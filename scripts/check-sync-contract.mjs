@@ -155,7 +155,7 @@ const checks = [
   ['conflitos preservam aviso local', /syncLocalNotice\(/],
   ['retomada após evento online', /\('online',function/],
   ['estado offline é monitorado', /\('offline',syncStatusUpdate\)/],
-  ['Realtime observa o sinal mínimo por organização, sem transmitir registros de app_records', /table':'org_sync_signal','filter':'org_id=eq\\./],
+  ['Realtime observa o sinal mínimo por organização, sem transmitir registros de app_records', /table':'org_sync_signal','filter':'org_id=eq\./],
   ['evento Realtime agenda recebimento rápido sem esperar polling', /function requestRealtimeRefresh\(\)[\s\S]{0,700}setTimeout\([\s\S]{0,400},150\)/],
   ['evento recebido durante pull ativo solicita novo recebimento após a conclusão', /if\(syncPullPromise\)\{syncRealtimeRefreshAgain=true;return;\}/],
   ['pull em andamento é seguido por nova leitura quando chega evento Realtime', /if\(syncRealtimeRefreshAgain\)\{syncRealtimeRefreshAgain=false;requestRealtimeRefresh\(\);\}/],
