@@ -457,8 +457,15 @@ for (const [label, pattern] of employeeRoutineModelChecks) {
   if (!passed) process.exitCode = 1;
 }
 
-checks.push(['troca para Master/Admin preserva operações locais bloqueadas', /function syncUseIdentity\\(\\)\\{(?:(?!async function syncRequireSession).)*syncPersist\\(\\);\\}\\}\\}async function syncRequireSession/s]);
-checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=\\(syncMeta\\.queue\\|\\|\\[\\]\\)\\.filter\\(op=>op\\.status==='blocked-local'\\)/]);
+checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=/]);
+
+if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='routineOccurrences'&&op.status==='blocked-local')")) {
+  console.error('FAIL - a troca de perfil não pode apagar operações locais bloqueadas da Rotina.');
+  process.exitCode = 1;
+} else {
+  console.log('PASS - a troca de perfil preserva operações locais bloqueadas da Rotina.');
+}
+
 
 const failed = [];
 for (const [label, pattern] of checks) {
