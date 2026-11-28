@@ -374,17 +374,16 @@ for (const [label, pattern, target] of personalRoutineSqlChecks) {
 
 
 const orgSyncSignalChecks = [
-  ['sinal Realtime guarda apenas identificador da organização, revisão e data', /create table public\\.org_sync_signal[\\s\\S]*org_id uuid primary key references public\\.organizations\\(id\\)[\\s\\S]*revision bigint[\\s\\S]*updated_at timestamptz/, orgSyncSignalMigration],
-  ['sinal Realtime tem RLS e permite somente leitura autenticada', /enable row level security[\\s\\S]*revoke all on public\\.org_sync_signal from anon, authenticated[\\s\\S]*grant select on public\\.org_sync_signal to authenticated/, orgSyncSignalMigration],
-  ['sinal Realtime restringe leitura a membros ativos da organização', /create policy org_sync_signal_select_active_org[\\s\\S]*using \\(private\\.is_active_org_member\\(org_id\\)\\)/, orgSyncSignalMigration],
-  ['trigger publica uma revisão mínima após insert, update ou delete em app_records', /after insert or update or delete on public\\.app_records[\\s\\S]*execute function public\\.bump_org_sync_signal/, orgSyncSignalMigration],
-  ['trigger incrementa a revisão por organização sem armazenar payload de app_records', /insert into public\\.org_sync_signal as current_signal[\\s\\S]*revision = current_signal\\.revision \\+ 1/, orgSyncSignalMigration],
-  ['sinal é incluído na publicação Realtime', /alter publication supabase_realtime add table public\\.org_sync_signal/, orgSyncSignalMigration],
-  ['função de trigger não pode ser executada diretamente por clientes', /revoke all on function public\\.bump_org_sync_signal\\(\\)[\\s\\S]*from public, anon, authenticated/, orgSyncSignalMigration],
-  ['rollback remove publicação, trigger, função e tabela do sinal', /alter publication supabase_realtime drop table public\\.org_sync_signal[\\s\\S]*drop trigger if exists app_records_bump_org_sync_signal[\\s\\S]*drop function if exists public\\.bump_org_sync_signal[\\s\\S]*drop table if exists public\\.org_sync_signal/, orgSyncSignalRollback],
+  ['sinal Realtime guarda apenas identificador da organização, revisão e data', orgSyncSignalMigration.includes('create table public.org_sync_signal') && orgSyncSignalMigration.includes('org_id uuid primary key references public.organizations(id)') && orgSyncSignalMigration.includes('revision bigint not null') && orgSyncSignalMigration.includes('updated_at timestamptz not null')],
+  ['sinal Realtime tem RLS e permite somente leitura autenticada', orgSyncSignalMigration.includes('alter table public.org_sync_signal enable row level security') && orgSyncSignalMigration.includes('revoke all on public.org_sync_signal from anon, authenticated') && orgSyncSignalMigration.includes('grant select on public.org_sync_signal to authenticated')],
+  ['sinal Realtime restringe leitura a membros ativos da organização', orgSyncSignalMigration.includes('create policy org_sync_signal_select_active_org') && orgSyncSignalMigration.includes('using (private.is_active_org_member(org_id))')],
+  ['trigger publica uma revisão mínima após insert, update ou delete em app_records', orgSyncSignalMigration.includes('after insert or update or delete on public.app_records') && orgSyncSignalMigration.includes('execute function public.bump_org_sync_signal')],
+  ['trigger incrementa a revisão por organização sem armazenar payload de app_records', orgSyncSignalMigration.includes('insert into public.org_sync_signal as current_signal') && orgSyncSignalMigration.includes('revision = current_signal.revision + 1')],
+  ['sinal é incluído na publicação Realtime', orgSyncSignalMigration.includes('alter publication supabase_realtime add table public.org_sync_signal')],
+  ['função de trigger não pode ser executada diretamente por clientes', orgSyncSignalMigration.includes('revoke all on function public.bump_org_sync_signal()') && orgSyncSignalMigration.includes('from public, anon, authenticated')],
+  ['rollback remove publicação, trigger, função e tabela do sinal', orgSyncSignalRollback.includes('alter publication supabase_realtime drop table public.org_sync_signal') && orgSyncSignalRollback.includes('drop trigger if exists app_records_bump_org_sync_signal') && orgSyncSignalRollback.includes('drop function if exists public.bump_org_sync_signal()') && orgSyncSignalRollback.includes('drop table if exists public.org_sync_signal')],
 ];
-for (const [label, pattern, target] of orgSyncSignalChecks) {
-  const passed = pattern.test(target);
+for (const [label, passed] of orgSyncSignalChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
