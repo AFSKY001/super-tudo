@@ -31,6 +31,14 @@ const legacyTombstoneReadMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126123000_allow_owner_read_legacy_checklist_tombstone.sql'),
   'utf8',
 );
+const orgSyncSignalMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261128134933_create_org_sync_signal.sql'),
+  'utf8',
+);
+const orgSyncSignalRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261128134933_undo_create_org_sync_signal.sql'),
+  'utf8',
+);
 
 const personalRoutineClassificationMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126180000_reclassify_personal_routine_sync_kinds.sql'),
@@ -147,7 +155,7 @@ const checks = [
   ['conflitos preservam aviso local', /syncLocalNotice\(/],
   ['retomada após evento online', /\('online',function/],
   ['estado offline é monitorado', /\('offline',syncStatusUpdate\)/],
-  ['Realtime observa alterações em app_records', /postgres_changes/],
+  ['Realtime observa o sinal mínimo por organização, sem transmitir registros de app_records', /table':'org_sync_signal','filter':'org_id=eq\\./],
   ['evento Realtime agenda recebimento rápido sem esperar polling', /function requestRealtimeRefresh\(\)[\s\S]{0,700}setTimeout\([\s\S]{0,400},150\)/],
   ['evento recebido durante pull ativo solicita novo recebimento após a conclusão', /if\(syncPullPromise\)\{syncRealtimeRefreshAgain=true;return;\}/],
   ['pull em andamento é seguido por nova leitura quando chega evento Realtime', /if\(syncRealtimeRefreshAgain\)\{syncRealtimeRefreshAgain=false;requestRealtimeRefresh\(\);\}/],
@@ -364,6 +372,28 @@ for (const [label, pattern, target] of personalRoutineSqlChecks) {
 }
 
 
+
+const orgSyncSignalChecks = [
+  ['sinal Realtime guarda apenas identificador da organização, revisão e data', /create table public\\.org_sync_signal[\\s\\S]*org_id uuid primary key references public\\.organizations\\(id\\)[\\s\\S]*revision bigint[\\s\\S]*updated_at timestamptz/, orgSyncSignalMigration],
+  ['sinal Realtime tem RLS e permite somente leitura autenticada', /enable row level security[\\s\\S]*revoke all on public\\.org_sync_signal from anon, authenticated[\\s\\S]*grant select on public\\.org_sync_signal to authenticated/, orgSyncSignalMigration],
+  ['sinal Realtime restringe leitura a membros ativos da organização', /create policy org_sync_signal_select_active_org[\\s\\S]*using \\(private\\.is_active_org_member\\(org_id\\)\\)/, orgSyncSignalMigration],
+  ['trigger publica uma revisão mínima após insert, update ou delete em app_records', /after insert or update or delete on public\\.app_records[\\s\\S]*execute function public\\.bump_org_sync_signal/, orgSyncSignalMigration],
+  ['trigger incrementa a revisão por organização sem armazenar payload de app_records', /insert into public\\.org_sync_signal as current_signal[\\s\\S]*revision = current_signal\\.revision \\+ 1/, orgSyncSignalMigration],
+  ['sinal é incluído na publicação Realtime', /alter publication supabase_realtime add table public\\.org_sync_signal/, orgSyncSignalMigration],
+  ['função de trigger não pode ser executada diretamente por clientes', /revoke all on function public\\.bump_org_sync_signal\\(\\)[\\s\\S]*from public, anon, authenticated/, orgSyncSignalMigration],
+  ['rollback remove publicação, trigger, função e tabela do sinal', /alter publication supabase_realtime drop table public\\.org_sync_signal[\\s\\S]*drop trigger if exists app_records_bump_org_sync_signal[\\s\\S]*drop function if exists public\\.bump_org_sync_signal[\\s\\S]*drop table if exists public\\.org_sync_signal/, orgSyncSignalRollback],
+];
+for (const [label, pattern, target] of orgSyncSignalChecks) {
+  const passed = pattern.test(target);
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+if (source.includes("'table':'app_records','filter':'org_id=eq.'")) {
+  console.error('FAIL - o canal Realtime não pode mais expor diretamente app_records.');
+  process.exitCode = 1;
+} else {
+  console.log('PASS - app_records não é transmitido diretamente pelo canal Realtime.');
+}
 
 const inlineScripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
   .filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && body.trim());
