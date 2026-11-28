@@ -457,7 +457,7 @@ for (const [label, pattern] of employeeRoutineModelChecks) {
   if (!passed) process.exitCode = 1;
 }
 
-checks.push(['troca para Master/Admin preserva operações locais bloqueadas', /function syncUseIdentity\\(\\)\\{(?:(?!async function syncRequireSession).)*syncPersist\\(\\);\\}\\}async function syncRequireSession/s]);
+checks.push(['troca para Master/Admin preserva operações locais bloqueadas', /function syncUseIdentity\\(\\)\\{(?:(?!async function syncRequireSession).)*syncPersist\\(\\);\\}\\}\\}async function syncRequireSession/s]);
 checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=\\(syncMeta\\.queue\\|\\|\\[\\]\\)\\.filter\\(op=>op\\.status==='blocked-local'\\)/]);
 
 const failed = [];
