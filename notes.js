@@ -61,7 +61,10 @@ function openDraftDb(){
  });
  return draftDbPromise;
 }
-function draftKey(id){return 'draft:'+org()+':'+user()+':'+(id||'new');}
+const currentIdentity=()=>({org:org(),user:user()});
+const isCurrentIdentity=owner=>!!owner&&owner.org===org()&&owner.user===user();
+let editorOpenGeneration=0;
+function draftKey(id,owner=currentIdentity()){return 'draft:'+owner.org+':'+owner.user+':'+(id||'new');}
 async function draftOperation(mode,action){
  const db=await openDraftDb();
  return new Promise((resolve,reject)=>{
@@ -75,26 +78,26 @@ async function draftOperation(mode,action){
   tx.onabort=()=>reject(tx.error||new Error('Gravação local interrompida.'));
  });
 }
-function draftSnapshot(){
+function draftSnapshot(owner=currentIdentity()){
  const n=state.editor;
- return {key:draftKey(n?.id),noteId:n?.id||null,baseUpdatedAt:state.lastUpdated||null,title:String(n?.title||'').trim().slice(0,120),body:sanitize(n?.body||'').slice(0,MAX_NOTE_BODY_LENGTH),color:n?.color||'amarelo',pinned:!!n?.pinned,archived:!!n?.archived,shared:!!n?.shared,savedAt:Date.now()};
+ return {key:draftKey(n?.id,owner),noteId:n?.id||null,baseUpdatedAt:state.lastUpdated||null,title:String(n?.title||'').trim().slice(0,120),body:sanitize(n?.body||'').slice(0,MAX_NOTE_BODY_LENGTH),color:n?.color||'amarelo',pinned:!!n?.pinned,archived:!!n?.archived,shared:!!n?.shared,savedAt:Date.now()};
 }
-function persistDraft(){
+function persistDraft(owner=currentIdentity()){
  if(!state.editor||state.readOnly||!state.dirty)return state.draftChain;
- const draft=draftSnapshot();
+ const draft=draftSnapshot(owner);
  state.draftChain=state.draftChain.then(()=>draftOperation('readwrite',store=>store.put(draft))).catch(error=>{
-  if(state.editor)status('Rascunho não protegido localmente: '+(error?.message||'falha no armazenamento.'));
+  if(isCurrentIdentity(owner)&&state.editor)status('Rascunho não protegido localmente: '+(error?.message||'falha no armazenamento.'));
   return false;
  });
  return state.draftChain;
 }
-function removeDraft(id){
- const key=draftKey(id);
+function removeDraft(id,owner=currentIdentity()){
+ const key=draftKey(id,owner);
  state.draftChain=state.draftChain.then(()=>draftOperation('readwrite',store=>store.delete(key))).catch(()=>false);
  return state.draftChain;
 }
-async function recoverDraft(id){
- try{return await draftOperation('readonly',store=>store.get(draftKey(id)));}catch(_){return null;}
+async function recoverDraft(id,owner=currentIdentity()){
+ try{return await draftOperation('readonly',store=>store.get(draftKey(id,owner)));}catch(_){return null;}
 }
 const notify=t=>root.stAlert?.(t);
 function noteColor(n){return colors[n.color]||colors.amarelo;}
@@ -209,41 +212,87 @@ async function saveNow(){
  if(!state.editor||state.readOnly)return true;
  if(!state.dirty)return true;
  clearTimeout(state.timer);
- const n=state.editor,title=String(n.title||'').trim().slice(0,120),body=sanitize(n.body||'').slice(0,MAX_NOTE_BODY_LENGTH);
- if(!title&&!textOf(body).trim()){state.dirty=false;status('');removeDraft(n.id||'new');return true;}
- const draftStored=await persistDraft();
- if(!root.navigator.onLine){status(draftStored===false?'Sem conexão. O navegador não conseguiu guardar este rascunho neste aparelho.':'Sem conexão · rascunho guardado neste aparelho');return false;}
- state.saving=true;status('Salvando…');
+ const owner=currentIdentity(),n=state.editor,baseUpdatedAt=state.lastUpdated;
+ if(!owner.org||!owner.user){notify('Sua sessão não está pronta para salvar. Entre novamente e tente recuperar o rascunho.');return false;}
+ const title=String(n.title||'').trim().slice(0,120),body=sanitize(n.body||'').slice(0,MAX_NOTE_BODY_LENGTH);
+ if(!title&&!textOf(body).trim()){state.dirty=false;status('');removeDraft(n.id||'new',owner);return true;}
+ const draftStored=await persistDraft(owner);
+ if(!isCurrentIdentity(owner))return false;
+ if(!root.navigator.onLine){if(state.editor===n)status(draftStored===false?'Sem conexão. O navegador não conseguiu guardar este rascunho neste aparelho.':'Sem conexão · rascunho guardado neste aparelho');return false;}
+ if(state.editor===n){state.saving=true;status('Salvando…');}
  const payload={title,body,color:n.color||'amarelo',pinned:!!n.pinned,archived:!!n.archived,shared:!!n.shared};
  const snapshot=JSON.stringify(payload),snapshotNoteId=n.id||null;
  const task=async()=>{
+  if(!isCurrentIdentity(owner))return false;
   try{
    let result;
    if(n.id){
-    let q=supa.from('notas').update(payload).eq('id',n.id);
-    if(state.lastUpdated)q=q.eq('updated_at',state.lastUpdated);
+    let q=supa.from('notas').update(payload).eq('id',n.id).eq('org_id',owner.org);
+    const expectedUpdatedAt=state.editor===n?state.lastUpdated:baseUpdatedAt;
+    if(expectedUpdatedAt)q=q.eq('updated_at',expectedUpdatedAt);
     result=await q.select('id,updated_at').maybeSingle();
     if(result.error)throw result.error;
     if(!result.data)throw new Error('Esta nota foi alterada em outro aparelho. Atualize o mural antes de salvar suas mudanças.');
    }else{
-    result=await supa.from('notas').insert({...payload,org_id:org()}).select('id,updated_at').single();
+    result=await supa.from('notas').insert({...payload,org_id:owner.org}).select('id,updated_at').single();
     if(result.error)throw result.error;
     n.id=result.data.id;
    }
-   state.lastUpdated=result.data.updated_at;n.updated_at=result.data.updated_at;state.saving=false;
+   n.updated_at=result.data.updated_at;
+   if(!isCurrentIdentity(owner)){
+    await removeDraft(n.id,owner);
+    if(!snapshotNoteId)await removeDraft('new',owner);
+    return true;
+   }
+   const stillEditing=state.editor===n;
+   if(stillEditing){state.lastUpdated=result.data.updated_at;state.saving=false;}
    const current=JSON.stringify({title:String(n.title||'').trim().slice(0,120),body:sanitize(n.body||'').slice(0,MAX_NOTE_BODY_LENGTH),color:n.color||'amarelo',pinned:!!n.pinned,archived:!!n.archived,shared:!!n.shared});
-   if(current===snapshot){state.dirty=false;await removeDraft(n.id);if(!snapshotNoteId)await removeDraft('new');status('Salvo ✓');return true;}
-   state.dirty=true;if(!snapshotNoteId)await removeDraft('new');await persistDraft();status('Salvando…');scheduleSave();return true;
-  }catch(error){state.saving=false;state.dirty=true;const message=error?.message||'Falha ao salvar';status(message.includes('alterada em outro aparelho')?'Conflito: atualize o mural antes de continuar.':'Não foi possível salvar. Tentando novamente…');state.error=message;if(!message.includes('alterada em outro aparelho')&&root.navigator.onLine){clearTimeout(state.timer);state.timer=setTimeout(()=>saveNow(),3000);}return false;}
+   if(current===snapshot){
+    if(stillEditing)state.dirty=false;
+    await removeDraft(n.id,owner);
+    if(!snapshotNoteId)await removeDraft('new',owner);
+    if(stillEditing)status('Salvo ✓');
+    return true;
+   }
+   if(stillEditing){
+    state.dirty=true;
+    if(!snapshotNoteId)await removeDraft('new',owner);
+    await persistDraft(owner);
+    status('Salvando…');scheduleSave();
+   }else{
+    await removeDraft(n.id,owner);
+    if(!snapshotNoteId)await removeDraft('new',owner);
+   }
+   return true;
+  }catch(error){
+   if(isCurrentIdentity(owner)&&state.editor===n){
+    state.saving=false;state.dirty=true;
+    const message=error?.message||'Falha ao salvar';
+    status(message.includes('alterada em outro aparelho')?'Conflito: atualize o mural antes de continuar.':'Não foi possível salvar. Tentando novamente…');
+    state.error=message;
+    if(!message.includes('alterada em outro aparelho')&&root.navigator.onLine){clearTimeout(state.timer);state.timer=setTimeout(()=>saveNow(),3000);}
+   }
+   return false;
+  }
  };
  state.saveChain=state.saveChain.then(task,task);return state.saveChain;
 }
 async function openEditor(id){
+ const owner=currentIdentity(),generation=++editorOpenGeneration;
  const n=id?state.notes.find(x=>String(x.id)===String(id)):null;
  if(id&&!n){await loadNotes();return;}
- state.editor=n?{...n,body:sanitize(n.body||'')}:{id:null,title:'',body:'',color:'amarelo',pinned:false,archived:false,shared:false};
- state.readOnly=!!n&&!canEdit(n);state.dirty=false;state.recoveredDraft=false;state.mode='write';state.paletteOpen=false;state.drawOpen=false;state.formatOpen=false;state.lastUpdated=n?.updated_at||null;state.menu=false;
- if(!state.readOnly){const draft=await recoverDraft(n?.id||'new');if(draft&&(!draft.noteId||String(draft.noteId)===String(n?.id||''))){state.editor={...state.editor,title:draft.title||'',body:sanitize(draft.body||''),color:colors[draft.color]?draft.color:'amarelo',pinned:!!draft.pinned,archived:!!draft.archived,shared:!!draft.shared};state.lastUpdated=draft.baseUpdatedAt||n?.updated_at||null;state.dirty=true;state.recoveredDraft=true;}}
+ const editor=n?{...n,body:sanitize(n.body||'')}:{id:null,title:'',body:'',color:'amarelo',pinned:false,archived:false,shared:false};
+ state.editor=editor;
+ state.readOnly=!!n&&!canEdit(n);state.dirty=false;state.saving=false;state.recoveredDraft=false;state.mode='write';state.paletteOpen=false;state.drawOpen=false;state.formatOpen=false;state.lastUpdated=n?.updated_at||null;state.menu=false;
+ if(!state.readOnly){
+  const draft=await recoverDraft(n?.id||'new',owner);
+  if(generation!==editorOpenGeneration||!isCurrentIdentity(owner)||state.editor!==editor)return;
+  if(draft&&(!draft.noteId||String(draft.noteId)===String(n?.id||''))){
+   state.editor={...editor,title:draft.title||'',body:sanitize(draft.body||''),color:colors[draft.color]?draft.color:'amarelo',pinned:!!draft.pinned,archived:!!draft.archived,shared:!!draft.shared};
+   state.lastUpdated=draft.baseUpdatedAt||n?.updated_at||null;state.dirty=true;state.recoveredDraft=true;
+  }
+ }
+ if(generation!==editorOpenGeneration||!isCurrentIdentity(owner)||state.editor!==editor&&state.editor?.id!==editor.id)return;
  render();if(state.recoveredDraft){status('Rascunho recuperado deste aparelho');if(root.navigator.onLine)scheduleSave();}
 }
 async function back(){
@@ -272,6 +321,7 @@ function subscribe(){
  state.channel=supa.channel('notes-'+org()).on('postgres_changes',{event:'*',schema:'public',table:'notas',filter:'org_id=eq.'+org()},()=>{if(!state.editor)loadNotes();}).subscribe();
 }
 function open(){
+ editorOpenGeneration++;
  if(!canView())return notify('Você não tem permissão para acessar o Bloco de notas.');
  cleanupViewport();
  V.tab='reg';V.rs='notes';V.reg=null;state.tab='minhas';state.search='';state.color='';state.editor=null;state.menu=false;bridge.R();subscribe();loadNotes();
