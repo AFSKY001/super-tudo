@@ -39,6 +39,15 @@ const orgSyncSignalRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261128134933_undo_create_org_sync_signal.sql'),
   'utf8',
 );
+const routineRoleScopeMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261128135721_align_routine_write_roles_with_full_access.sql'),
+  'utf8',
+);
+const routineRoleScopeRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261128135721_undo_align_routine_write_roles_with_full_access.sql'),
+  'utf8',
+);
+
 
 const personalRoutineClassificationMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126180000_reclassify_personal_routine_sync_kinds.sql'),
@@ -392,6 +401,19 @@ if (source.includes("'table':'app_records','filter':'org_id=eq.'")) {
   process.exitCode = 1;
 } else {
   console.log('PASS - app_records não é transmitido diretamente pelo canal Realtime.');
+}
+
+const routineRoleScopeMigrationChecks = [
+  ['função de ocorrência bloqueia Master, Admin e Gerência no servidor', routineRoleScopeMigration.includes("me.role not in ('master', 'admin', 'gerente')") && routineRoleScopeMigration.includes('when p_module=\'routineOccurrences\'')],
+  ['marcações pessoais legadas pt e done também bloqueiam Gerência', (routineRoleScopeMigration.split('CREATE OR REPLACE FUNCTION public.guard_personal_routine_sync_write')[1]?.match(/me\.role not in \('master', 'admin', 'gerente'\)/g)||[]).length === 2],
+  ['Gerência mantém autorização para administrar modelos e atribuições', routineRoleScopeMigration.includes("me.role in ('admin','gerente')")],
+  ['migração preserva SECURITY DEFINER com search_path restrito', (routineRoleScopeMigration.match(/SECURITY DEFINER[\s\S]{0,40}SET search_path TO ''/g)||[]).length === 2],
+  ['rollback restaura a regra anterior de escrita pessoal', (routineRoleScopeRollback.match(/me\.role not in \('master', 'admin'\)/g)||[]).length === 3],
+  ['interface já trata Gerência como acesso total e bloqueia marcação pessoal', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;"),
+];
+for (const [label, passed] of routineRoleScopeMigrationChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
 }
 
 const inlineScripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
