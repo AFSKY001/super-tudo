@@ -109,8 +109,11 @@ function visibleNotes(){
   return !q||normalize((n.title||'')+' '+textOf(n.body||'')).includes(q);
  }).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||new Date(b.updated_at)-new Date(a.updated_at));
 }
+let notesLoadGeneration=0;
 async function loadNotes(){
+ const generation=++notesLoadGeneration;
  if(state.tab==='lixeira')await cleanupTrash();
+ if(generation!==notesLoadGeneration)return;
  if(!org()||!user()){state.error='Entre novamente para acessar suas notas.';render();return;}
  state.loading=true;state.error='';render();
  try{
@@ -119,10 +122,12 @@ async function loadNotes(){
   else query=query.is('deleted_at',null);
   if(state.tab==='arquivadas')query=query.eq('archived',true);
   else if(state.tab!=='lixeira')query=query.eq('archived',false);
-  const {data,error}=await query;if(error)throw error;
+  const {data,error}=await query;
+  if(generation!==notesLoadGeneration)return;
+  if(error)throw error;
   state.notes=Array.isArray(data)?data:[];
- }catch(error){state.error=error?.message||'Não foi possível carregar as notas.';}
- finally{state.loading=false;render();}
+ }catch(error){if(generation===notesLoadGeneration)state.error=error?.message||'Não foi possível carregar as notas.';}
+ finally{if(generation===notesLoadGeneration){state.loading=false;render();}}
 }
 function noteCard(n,i){
  const title=n.title?'<h3>'+escHtml(n.title)+'</h3>':'';

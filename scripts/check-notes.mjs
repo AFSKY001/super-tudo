@@ -69,5 +69,6 @@ check(notes.includes('nt-empty-note-float')&&html.includes('.nt-empty-icon.nt-em
 check(notes.includes("child.tagName==='IMG'&&c==='nt-drawing-image'")&&notes.includes('safeImageSrc'),'only bounded PNG drawings may survive note sanitization.');
 check(html.includes('.nt-draw-panel')&&html.includes('#nt-draw-canvas')&&html.includes('.nt-body .nt-drawing-image'),'drawing controls and responsive image styles must exist.');
 check(html.includes('.nt-editor-tools')&&html.includes('.nt-palette-grid')&&html.includes('.nt-palette{position:sticky;bottom:8px')&&html.includes('.nt-check-item[data-checked="true"]'),'palette must appear as a compact lower panel and checklist styles must exist.');
+check(notes.includes('let notesLoadGeneration=0')&&notes.includes('const generation=++notesLoadGeneration')&&notes.includes('if(generation!==notesLoadGeneration)return')&&notes.includes('if(generation===notesLoadGeneration)state.error=')&&notes.includes('if(generation===notesLoadGeneration){state.loading=false;render();}'),'respostas antigas do mural não podem substituir o resultado da consulta mais recente nem encerrar seu estado de carregamento.');
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
 console.log('PASS - contrato do Bloco de notas ('+55+' verificações)');
