@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS public.app_notification_user_state_user_id_idx;
