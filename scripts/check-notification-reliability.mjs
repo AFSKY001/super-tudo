@@ -38,8 +38,8 @@ check(typeof pkg.version==='string'&&html.includes("const APP_VERSION='"+pkg.ver
 check(html.includes('@supabase/supabase-js@2.119.2'),'the app must use the current pinned Supabase SDK.');
 check(html.includes("'realtime':{'worker':!0x0}"),'Realtime heartbeat must use the browser worker.');
 check(sw.includes("self.addEventListener('push'")&&sw.includes('event.waitUntil')&&sw.includes('showNotification'),'service worker must retain background push delivery.');
-const notificationStateIndexMigration=await fs.readFile('supabase/migrations/20261128150000_index_notification_user_state_user_id.sql','utf8');
-const notificationStateIndexRollback=await fs.readFile('supabase/rollback/20261128150000_undo_index_notification_user_state_user_id.sql','utf8');
+const notificationStateIndexMigration=await fs.readFile('supabase/migrations/20261128144322_index_notification_user_state_user_id.sql','utf8');
+const notificationStateIndexRollback=await fs.readFile('supabase/rollback/20261128144322_undo_index_notification_user_state_user_id.sql','utf8');
 check(notificationStateIndexMigration.includes('CREATE INDEX IF NOT EXISTS app_notification_user_state_user_id_idx')&&notificationStateIndexMigration.includes('ON public.app_notification_user_state (user_id)'),'notification user-state auth foreign key must have its own leading-column index.');
 check(notificationStateIndexRollback.includes('DROP INDEX IF EXISTS public.app_notification_user_state_user_id_idx'),'notification user-state index must have a matching rollback.');
 if(fail.length){console.error(fail.join('\n'));process.exit(1);}
