@@ -409,7 +409,7 @@ const routineRoleScopeMigrationChecks = [
   ['Gerência mantém autorização para administrar modelos e atribuições', routineRoleScopeMigration.includes("me.role in ('admin','gerente')")],
   ['migração preserva SECURITY DEFINER com search_path restrito', (routineRoleScopeMigration.match(/SECURITY DEFINER[\s\S]{0,40}SET search_path TO ''/g)||[]).length === 2],
   ['rollback restaura a regra anterior de escrita pessoal', (routineRoleScopeRollback.match(/me\.role not in \('master', 'admin'\)/g)||[]).length === 3],
-  ['interface já trata Gerência como acesso total e bloqueia marcação pessoal', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;"),
+  ['interface já trata Gerência como acesso total e bloqueia marcação pessoal', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;")],
 ];
 for (const [label, passed] of routineRoleScopeMigrationChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
