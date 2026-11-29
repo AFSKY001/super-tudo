@@ -320,9 +320,9 @@ const routineMigrationChecks = [
   ['atividades removidas somem da lista diária sem apagar o histórico', routineSource.includes('function list(ids)') && routineSource.includes("o.status==='dismissed'") && routineSource.includes('Core.activeOn(assignment,day())')],
 ];
 const performanceFormatChecks = [
-  ['pontuação de checklist aceita campo i legado', /const _0xitems=Array\.isArray\(_0x494c5c\?\.l\)&&_0x494c5c\.l\.length\?_0x494c5c\.l:String\(_0x494c5c\?\.i\|\|''\)\.split\('\|'\)/.test(source)],
-  ['percentual de conclusão conta itens do campo i', /String\(model\.i \|\| ''\)\.split\('\|'\)/.test(source)],
-  ['análise de falhas por setor aceita checklist legado', /_0xlegacyChecklistItems=Array\.isArray\(_0x4390cf\['l'\]\)&&_0x4390cf\['l'\]\.length\?_0x4390cf\['l'\]:String\(_0x4390cf\['i'\]\|\|''\)\.split\('\|'\)/.test(source)],
+  ['núcleo da Rotina aceita itens de checklist no campo i legado', routineSource.includes("typeof c?.i==='string'?c.i.split('|'):[]")],
+  ['desempenho é calculado pelas ocorrências nativas da Rotina', routineSource.includes('const performance= (items,now=new Date())=>') && routineSource.includes('const total=done+overdue+pending')],
+  ['percentual não inclui atividades dispensadas no denominador', routineSource.includes('scheduled:total+dismissed,pct:total?Math.round(done/total*100):null')],
   ['conclusão do checklist é atribuída apenas ao responsável', /if \(assignedToPerson\) \{\s*total\+\+/.test(source)],
   ['qualidade do checklist é atribuída separadamente ao avaliado', /if \(evaluatedPerson && typeof sc === 'function'\)/.test(source)],
   ['flag de foto false é normalizada ao carregar checklist da nuvem', /function normalizeCkPhoto\([\s\S]*?String\(raw\)\.trim\(\)\.toLowerCase\(\)/.test(source)],
@@ -504,10 +504,10 @@ for (let index = 0; index < inlineScripts.length; index++) {
 
 
 const routineTaskDetailLayoutChecks = [
-  ['detalhes da Rotina usam contêiner próprio de rolagem vertical', source.includes('class="rot-task-detail-scroll"') && source.includes(`return '<section class="rot-task-detail-scroll">'+_0x23fb43`)],
-  ['rolagem dos detalhes respeita viewport e área segura inferior', source.includes('.rot-task-detail-scroll{') && source.includes('max-height:calc(100dvh - 176px)') && source.includes('overflow-y:auto') && source.includes('env(safe-area-inset-bottom,0px)')],
-  ['blocos e etapas dos detalhes mantêm espaçamento confortável', source.includes('.rot-task-detail-scroll > .c{') && source.includes('padding:16px') && source.includes('.rot-task-detail-scroll .it{') && source.includes('margin:10px 0') && source.includes('padding:12px')],
-  ['detalhes fecham o contêiner de rolagem sem alterar a conclusão da atividade', source.includes("+_0x427603(0x59a)+'</section>';}function addRotTaskPhoto")],
+  ['detalhes usam a janela própria da Rotina com rolagem vertical interna', routineSource.includes('.rt-details-sheet>.sheet-body{') && routineSource.includes('overflow-y:auto') && routineSource.includes('function detailsSheet()')],
+  ['janela de detalhes respeita viewport móvel e área segura inferior', routineSource.includes('@media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important}') && routineSource.includes('env(safe-area-inset-bottom,0px)')],
+  ['blocos de detalhes mantêm espaçamento e proporções confortáveis', routineSource.includes('.rt-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}') && routineSource.includes('.rt-detail-block{display:flex;flex-direction:column') && routineSource.includes('padding:15px 16px')],
+  ['fechamento da janela limpa o estado sem alterar a conclusão', routineSource.includes("function closeDetails(){V.rtDetailId='';V.rtDetailNeedsPhoto=false;V.sh=0;rMenu();}") && routineSource.includes('function complete(id)')],
 ];
 for (const [label, passed] of routineTaskDetailLayoutChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
