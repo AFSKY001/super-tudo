@@ -151,7 +151,7 @@ const checks = [
 
   ['gerador antigo não recria modelos de cronograma', /function migFix\(\)[\s\S]{0,300}fixmodels-2026[\s\S]{0,100}save\(\)/],
   ['ficha da rotina usa atribuições atuais em vez de tarefas pessoais antigas', routineSource.includes('bridge.ptHTML=personSection') && routineSource.includes('Rotinas atribuídas') && !source.slice(source.indexOf('function ptHTML'),source.indexOf('function rRotLegacyRegMain')).includes("S['pt']")],
-  ['ficha da rotina permite atribuir modelos e remover atribuições com histórico preservado', routineSource.includes("id:'rt-assign-'" ) && routineSource.includes('rtEnd(') && routineSource.includes('Rotinas atribuídas')],
+  ['ficha da rotina permite atribuir modelos e remover atribuições com histórico preservado', routineSource.includes('id="rt-assign-') && routineSource.includes('rtEnd(') && routineSource.includes('Rotinas atribuídas')],
   ['revisão atualiza o snapshot da nuvem antes de oferecer escolhas', /async function syncResolveConflictsUI\(\)[\s\S]*?const latestRecords=await Promise\.race\([\s\S]*?keys=Object\.keys\(syncMeta\.conflicts/],
   ['falha ao atualizar a nuvem impede resolver com snapshot antigo', /catch\(error\)\{[\s\S]{0,900}nenhuma resolução foi aplicada/],
   ['RPC de sincronização exige sessão autenticada da mesma conta', /async function syncRequireSession\(\)[\s\S]{0,650}getSession\(\)[\s\S]{0,500}session\?\.user\?\.id/],
