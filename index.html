@@ -3137,7 +3137,7 @@ function exportPerformanceCSV(){
       const index=perfIndex(activity);
       const name=person.n||'';
       const sector=person.s||'';
-      add(['Execução',name,sector,'Cronogramas concluídos',period.label,activity.tasks.percent===null?'':activity.tasks.percent,'%','','','',activity.tasks.done+' de '+activity.tasks.planned+' atividades']);
+      add(['Execução',name,sector,'Atividades da Rotina concluídas',period.label,activity.tasks.percent===null?'':activity.tasks.percent,'%','','','',activity.tasks.done+' de '+activity.tasks.planned+' atividades']);
       add(['Execução',name,sector,'Checklists completos',period.label,activity.checks.percent===null?'':activity.checks.percent,'%','','','',activity.checks.complete+' de '+activity.checks.total+' aplicações']);
       add(['Avaliação',name,sector,'Média das avaliações',period.label,activity.evals.avg===null?'':activity.evals.avg,'/10','','','',activity.evals.count+' avaliação(ões)']);
       add(['Resumo',name,sector,'Índice síntese',period.label,index===null?'':index,'/100','','','',perfIndexLabel(index)]);

@@ -317,7 +317,7 @@ const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor e data', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?occurrence\.status !== 'dismissed'/i.test(source)],
   ['painel Desempenho apresenta métricas adicionais sem alterar perfIndex', /perfActivityHTML\([^;]+perfExtraMetricsHTML\(/.test(source) && /function perfIndex\([^}]+\}/.test(source)],
-  ['índice síntese informa dimensões e escala de avaliação', /média simples das dimensões disponíveis: rotina, checklists completos e avaliações/.test(source)],
+  ['índice síntese informa dimensões e escala de avaliação', /média simples das dimensões disponíveis: rotinas, checklists completos e avaliações/.test(source)],
 ];
 const failedPerformanceIndex = [];
 for (const [label, passed] of performanceIndexChecks) {
