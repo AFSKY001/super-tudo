@@ -225,7 +225,7 @@ assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1800}func
 assert.match(indexSource,/function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/,'Retirar um modelo da seleção deve remover também seu valor enviado ao salvamento.');
 assert.match(indexSource,/\['source'\].{0,20}'employee-profile-model'[\s\S]{0,500}archivedAt/,'Excluir uma atribuição criada pelo cadastro deve desmarcar o modelo e arquivar a atribuição, preservando histórico.');
 assert.match(indexSource,/selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/,'Salvar o cadastro deve arquivar atribuições de modelos que foram retiradas da seleção.');
-assert.match(indexSource,/row\.mid===mid&&!row\.archivedAt[\s\S]{0,300}hadArchived[\s\S]{0,500}hadArchived\?'-'\+uid\(\)/,'Reatribuir um modelo arquivado deve criar uma nova atribuição sem sobrescrever o histórico anterior.');
+assert.match(indexSource,/function ensureAssignedChecklistsInRotinas\(\)\{\}/,'A conversão automática de atribuições antigas deve permanecer desativada; a Rotina atual administra atribuições nativas.');
 
 
 const canMarkSource=routineSource.slice(routineSource.indexOf('function canMark(o)'),routineSource.indexOf('function list(ids)'));
