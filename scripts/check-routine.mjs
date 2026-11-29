@@ -32,10 +32,11 @@ assert.doesNotMatch(routineHistoryGuardFixSource,/new\.data->'value'\s*-\s*'stat
 assert.match(routineAppRecordGuardFixSource,/coalesce\(new\.data->'value',\s*new\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve tratar payload plano e envelopado no caminho de dispensa automática.');
 assert.match(routineAppRecordGuardFixSource,/coalesce\(old\.data->'value',\s*old\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve normalizar também o payload anterior.');
 assert.doesNotMatch(routineAppRecordGuardFixSource,/new\.data->'value'\s*-\s*'status'/,'A proteção de escrita não pode subtrair chaves de value nulo.');
-assert.match(routineSource,/function migrate\(\)[\s\S]{0,700}bridge\.migrateCronogramaModelsToChecklists\(\)[\s\S]{0,4000}routine-assigned-checklists-v2[\s\S]{0,5000}if\(S\.migrations\.includes\('routine-v1'\)\)return/,'Migração de checklists atribuídos deve rodar mesmo quando routine-v1 já existe.');
+assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists|legacyActivities|legacyWeekdays|expandChecklistItems/,'A inicialização da Rotina não deve carregar conversores de dados do Cronograma ou de checklists antigos.');
+
 assert.match(routineSource,/const checklistItems=c=>\{const raw=Array\.isArray\(c\?\.l\)&&c\.l\.length\?c\.l:[\s\S]{0,140}c\.i\.split\('\|'\)/,'Itens legados em formato pipe precisam ser lidos para gerar as atividades.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'Atribuir uma Rotina deve liberar a permissão de menu da pessoa.');
-assert.match(routineSource,/const photoRequired=checklist\.ph===true\|\|checklist\.ph===1\|\|\['true','1','sim','required','obrigatoria'\]/,'O texto false no campo legado de foto não pode virar foto obrigatória.');
+
 assert.match(routineSource,/function card\(o\)[\s\S]{0,1800}role="checkbox"[\s\S]{0,700}rtDetails/,'A lista de Rotina deve usar um checkbox individual e abrir detalhes ao tocar na atividade.');
 assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,6000}data-sheet[\s\S]{0,2500}Horário limite[\s\S]{0,1200}Foto na conclusão/,'Os detalhes devem abrir em uma janela inferior arrastável com horário e regra de foto.');
 assert.match(routineSource,/async function undoComplete[\s\S]{0,800}status:'pending'[\s\S]{0,500}deletePhoto/,'Desmarcar uma conclusão manual deve voltar para pendente e limpar a comprovação associada.');
@@ -69,10 +70,11 @@ assert.match(routineSource,/if\(!refreshTaskRow\(id,'is-unchecking'\)\)R\(\)/,'A
 assert.doesNotMatch(routineSource,/Marcar como feita/,'O botão antigo de marcar como feita deve ser removido da lista.');
 
 assert.match(routineSource,/function modelPage\(\)[\s\S]{0,700}V\.rotChecklistHub=true;R\(\)[\s\S]{0,100}Modelos de checklist/,'A tela de modelos precisa manter o acesso aos modelos de checklist.');
-assert.ok(indexSource.includes("if(!syncPersist())throw new Error(syncLastError||'Não foi possível persistir os dados recebidos da nuvem.');syncBaseline=syncRows(S);syncReady=!0x0;migrateCronogramaModelsToChecklists();window.__ST_CLOUD_SYNC_READY__=true;window.dispatchEvent(new Event('st:cloud-sync-ready'));"),'A Rotina deve repetir a migração somente depois de persistir o snapshot recebido da nuvem e liberar a sincronização.');
+assert.ok(indexSource.includes("if(!syncPersist())throw new Error(syncLastError||'Não foi possível persistir os dados recebidos da nuvem.');syncBaseline=syncRows(S);syncReady=!0x0;window.__ST_CLOUD_SYNC_READY__=true;window.dispatchEvent(new Event('st:cloud-sync-ready'));"),'A sincronização só deve liberar a Rotina depois de persistir o snapshot recebido da nuvem.');
+assert.doesNotMatch(indexSource,/migrateCronogramaModelsToChecklists/,'A hidratação da nuvem não deve executar conversões do módulo Cronograma.');
 assert.match(indexSource,/window\.__ST_CLOUD_SYNC_READY__=true;window\.dispatchEvent\(new Event\('st:cloud-sync-ready'\)\)/,'A conclusão da sincronização deve ficar registrada para scripts carregados depois.');
 assert.match(routineSource,/if\(root\.__ST_CLOUD_SYNC_READY__\)\{migrate\(\);generateDay\(\);syncFunctions\(\);if\(typeof R==='function'\)R\(\);\}/,'A migração deve executar mesmo se a hidratação terminar antes de routine.js carregar.');
-assert.match(indexSource,/get rRotChecklistHub\(\)\{return rRotChecklistHub\},get migrateCronogramaModelsToChecklists\(\)\{return migrateCronogramaModelsToChecklists\}/,'O bridge deve expor a migração e a tela de modelos de checklist.');
+assert.match(indexSource,/get rRotChecklistHub\(\)\{return rRotChecklistHub\}/,'O bridge deve expor a tela de modelos de checklist sem expor a migração antiga de Cronograma.');
 assert.match(indexSource,/function rRotChecklistHub\(\)\{if\(V\.ce\)return rCe\(\);return/,'Ao editar um modelo, a tela de modelos deve encaminhar para o editor selecionado em vez de reapresentar a lista.');
 console.log('PASS - integração da conversão de cronogramas com a tela de modelos de checklist.');
 
@@ -103,26 +105,6 @@ assert.match(routineSource,/\.rt-task-status\.is-done\{color:var\(--tx\)\}/,'O s
 
 
 
-const expanded=Core.expandChecklistItems({
- idPrefix:'legacy-checklist-test',title:'Abertura da loja',description:'Checklist atribuído no cadastro.',
- steps:['Conferir validade','Organizar gôndola','Verificar etiquetas'],
- turns:['Abertura','Fechamento'],photo:'required',mandatory:true,
- recurrence:{type:'daily'},time:'08:00',source:{checklistId:'ck-test'}
-});
-assert.ok(routineSource.indexOf('const expandChecklistItems=')<routineSource.indexOf('const Core={'),'O expansor precisa ser inicializado antes de ser exportado pelo núcleo.');
-assert.equal(expanded.length,6,'Cada item do checklist deve virar uma atividade separada em cada turno.');
-assert.deepEqual(expanded.map(item=>item.title),[
- 'Conferir validade','Organizar gôndola','Verificar etiquetas',
- 'Conferir validade','Organizar gôndola','Verificar etiquetas'
-]);
-assert.ok(expanded.every(item=>item.steps.length===0),'A atividade individual não deve renderizar o checklist inteiro como lista interna.');
-assert.ok(expanded.every(item=>item.checklistSnapshot.length===1),'Cada atividade deve preservar somente seu próprio item no snapshot.');
-assert.equal(new Set(expanded.map(item=>item.id)).size,6,'Cada item/turno precisa de ID determinístico e exclusivo.');
-assert.ok(expanded.every(item=>item.photo==='required'&&item.mandatory),'Cada item deve preservar as regras de foto e obrigatoriedade do checklist.');
-assert.match(routineSource,/legacyActivities\.flatMap\(activity=>expandChecklistItems/,'Modelos já migrados precisam ser convertidos para atividades individuais.');
-assert.match(routineSource,/occurrence\.status==='pending'&&String\(occurrence\.date\)>=day\(\)\)delete D\.occurrences/,'Somente ocorrências pendentes atuais/futuras do cartão antigo devem ser regeneradas.');
-assert.match(routineSource,/source:\{\.\.\.source,type:'legacy-assigned-checklist-item'\}/,'As novas atividades devem ser identificadas para a migração não se repetir.');
-
 const assignment={id:'assign-1',modelId:'model-1',executorId:'person-1',verifierId:'leader-1',from:'2026-11-22',active:true};
 const activity={id:'activity-1',title:'Conferir setor',mandatory:true,photo:'required',time:'08:15',recurrence:{type:'weekly',days:[1,2,3,4,5]}};
 const model={id:'model-1',name:'Rotina do repositor',activities:[activity]};
@@ -141,7 +123,6 @@ assert.equal(Core.occurs(limited,'2026-11-23'),true);
 assert.equal(Core.occurs(limited,'2026-11-25'),true);
 assert.equal(Core.occurs(limited,'2026-11-30'),false);
 assert.equal(Core.occurs({type:'daily',startDate:'2026-11-23',endDate:'2026-11-24'},'2026-11-25'),false);
-assert.deepEqual(Core.legacyWeekdays([0,1,2,6]),[0,1,2,3],'Dias antigos do cronograma (segunda a domingo) devem ser convertidos para o padrão do calendário.');
 
 const db={models:[model],assignments:[assignment],occurrences:{}};
 const first=Core.generate(db,day, date.getTime());
@@ -244,7 +225,7 @@ assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1800}func
 assert.match(indexSource,/function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/,'Retirar um modelo da seleção deve remover também seu valor enviado ao salvamento.');
 assert.match(indexSource,/\['source'\].{0,20}'employee-profile-model'[\s\S]{0,500}archivedAt/,'Excluir uma atribuição criada pelo cadastro deve desmarcar o modelo e arquivar a atribuição, preservando histórico.');
 assert.match(indexSource,/selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/,'Salvar o cadastro deve arquivar atribuições de modelos que foram retiradas da seleção.');
-assert.match(indexSource,/row\.mid===mid&&!row\.archivedAt[\s\S]{0,300}hadArchived[\s\S]{0,500}hadArchived\?'-'\+uid\(\)/,'Reatribuir um modelo arquivado deve criar uma nova atribuição sem sobrescrever o histórico anterior.');
+assert.match(indexSource,/function ensureAssignedChecklistsInRotinas\(\)\{\}/,'A conversão automática de atribuições antigas deve permanecer desativada; a Rotina atual administra atribuições nativas.');
 
 
 const canMarkSource=routineSource.slice(routineSource.indexOf('function canMark(o)'),routineSource.indexOf('function list(ids)'));
