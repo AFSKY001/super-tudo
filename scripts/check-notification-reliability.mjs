@@ -33,7 +33,7 @@ check(start.includes("['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)"),
 const onlineAt=start.indexOf("window['addEventListener']('online'");
 const offlineAt=start.indexOf("window['addEventListener']('offline'",onlineAt);
 const onlineHandler=start.slice(onlineAt,offlineAt);
-check(onlineAt>=0&&offlineAt>onlineAt&&onlineHandler.includes('pushRecover()')&&!onlineHandler.includes('pushSyncNotifications()'),'online recovery must rely on pushStart catch-up instead of issuing a duplicate notification list request.');
+check(onlineAt>=0&&offlineAt>onlineAt&&onlineHandler.includes('pushRecover()')&&!onlineHandler.includes('pushSyncNotifications()')&&!onlineHandler.includes('pushFlushLocalNotifications()'),'online recovery must rely on pushStart catch-up without issuing duplicate list or pending-notification flush requests.');
 check(start.includes("setTimeout(()=>{V['pushRetryTimer']=null;pushRecover();},3000)"),'failed channels must retry with a bounded delay.');
 check(start.includes("window['addEventListener']('online'")&&start.includes("window['addEventListener']('offline'"),'network transitions must be observed.');
 check(start.includes("document['addEventListener']('visibilitychange'"),'returning to the foreground must re-establish Realtime.');
