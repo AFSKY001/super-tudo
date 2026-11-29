@@ -73,6 +73,10 @@ const personalRoutineAssignmentWriteRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261129120530_undo_allow_admin_routine_assignment_writes.sql'),
   'utf8',
 );
+const personalRoutineAssigneeMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129130000_allow_admin_team_members_as_routine_assignees.sql'),
+  'utf8',
+);
 const internalDefinerRpcMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261127110000_restrict_internal_security_definer_rpc.sql'),
   'utf8',
@@ -431,7 +435,7 @@ const personalRoutineDoneBranch = personalRoutineAssignmentWriteMigration
 const personalRoutineAssignmentChecks = [
   ['Admin e Gerência podem administrar registros pt de atribuição, não marcações', personalRoutineAssignmentBranch.includes("me.role in ('admin', 'gerente')") && personalRoutineAssignmentBranch.includes("public.has_perm_for_org('r:rot', new.org_id)")],
   ['atribuição pt só pode apontar para pessoa existente e ativa no cadastro da mesma organização', personalRoutineAssignmentBranch.includes("target.module = 'team'") && personalRoutineAssignmentBranch.includes("target.kind = 'cfg:team'") && personalRoutineAssignmentBranch.includes("target.deleted_at is null") && personalRoutineAssignmentBranch.includes("target.record_id = v_person_id")],
-  ['a administração de pt não permite atribuir Rotina ao registro de administrador', personalRoutineAssignmentBranch.includes("coalesce(target.data->'value'->>'adm', target.data->>'adm', 'false') <> 'true'")],
+  ['cadastro administrativo ativo também pode ser destinatário de atividade pessoal', personalRoutineAssigneeMigration.includes('admin flag') && personalRoutineAssigneeMigration.includes('regexp_replace') && personalRoutineAssigneeMigration.includes('Expected admin-assignee exclusion was not found')],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
   ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(_0x482dec,_0xmodule)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
