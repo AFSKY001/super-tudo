@@ -7,7 +7,7 @@ import Core from '../routine.js';
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
-const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126150000_restrict_routine_photo_storage_access.sql'),'utf8');
+const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129230000_move_routine_photo_helper_private.sql'),'utf8');
 const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126170000_dismiss_routine_occurrences_on_assignment_end.sql'),'utf8');
 const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104700_fix_routine_occurrence_sync_guard.sql'),'utf8');
 const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
