@@ -77,6 +77,7 @@ CREATE TABLE public.routine_legacy_kind_backup_20261129181258 (
   PRIMARY KEY (org_id, module, record_id)
 );
 REVOKE ALL ON TABLE public.routine_legacy_kind_backup_20261129181258 FROM PUBLIC, anon, authenticated;
+ALTER TABLE public.routine_legacy_kind_backup_20261129181258 ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO public.routine_legacy_kind_backup_20261129181258 (org_id,module,record_id,original_kind)
 SELECT org_id,module,record_id,kind
