@@ -2362,7 +2362,7 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 @media(prefers-reduced-motion:reduce){
   .rot-task-detail-scroll{scroll-behavior:auto}
 }
-</style></head><body>
+.perf-month-detail>div:first-child{flex:1}\n</style></head><body>
 <header><div><h1><img class="app-brand-logo" src="/logo.webp" alt="Super Tudo">Atacarejo Super Tudo</h1><p id="hd"></p></div><button type="button" class="dots notification-trigger" id="bl" onclick="V.nb=1;V.nd=null;rNb()" aria-label="Notificações"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bn" class="notification-count"></b></button><button type="button" id="syncStatus" class="sync-status-label" title="Revisar conflitos ou atualizar sincronização" aria-label="Revisar conflitos ou atualizar sincronização" onclick="runSyncStatusAction()"></button><button type="button" class="dots" id="dt" onclick="V.mn=1;rMenu()" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></svg></button><div id="mn"></div><div id="nbx"></div></header>
 <div id="sh"></div>
 <main id="app"></main>
@@ -3273,7 +3273,7 @@ function perfPersonEvolutionHTML(people, period) {
           : '<span class="b wa">Estável</span>';
     const details = monthly.map(item => {
       const index = perfIndex(item.data);
-      return '<div class="it"><div style="flex:1"><b>' + item.month.slice(5) + '/' +
+      return '<div class="it perf-month-detail"><div><b>' + item.month.slice(5) + '/' +
         item.month.slice(0, 4) + '</b><div class="mu">Rotina: ' +
         (item.data.routines.percent === null ? '—' : item.data.routines.percent.toFixed(1) + '%') +
         ' · Checklist: ' +
