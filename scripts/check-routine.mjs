@@ -289,6 +289,9 @@ assert.deepEqual(Core.calendarWeek('2026-11-27'),['2026-11-22','2026-11-23','202
 assert.equal(Core.calendarMonthGrid('2026-11-27').length,42,'A grade mensal deve manter seis semanas para não saltar de altura entre meses.');
 assert.equal(Core.calendarMonthGrid('2026-11-27')[0],'2026-11-01','O calendário mensal deve começar no domingo da primeira semana do mês.');
 assert.equal(Core.calendarShiftMonth('2026-01-31',1),'2026-02-28','Avançar mês deve limitar o dia ao último dia existente no mês de destino.');
+assert.equal(Core.activeOn({from:'2026-12-01',active:true},'2026-12-01'),true,'Uma atribuição que começa no futuro deve ser reutilizada ao criar atividade nessa data.');
+assert.equal(Core.activeOn({from:'2026-12-01',active:true},'2026-11-30'),false,'Uma atribuição futura não deve ser considerada ativa antes do início.');
+
 assert.match(routineSource,/const calendarWeek=date=>[\s\S]{0,450}getDay\(\)/,'O cálculo da semana deve usar datas locais e semana iniciada no domingo.');
 assert.match(routineSource,/const calendarMonthGrid=date=>[\s\S]{0,650}Array\.from\(\{length:42\}/,'O mês deve renderizar uma grade estável de seis semanas.');
 assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,1000}const previews=Core\.generate\(D,date\)\.created\.filter/,'O calendário deve pré-visualizar atividades de qualquer data sem gravá-las antecipadamente.');
@@ -305,6 +308,8 @@ assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1800}snapshot\?\.
 assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine,[\s\S]{0,400}includes\('r:rot'\)/,'A criação rápida deve exigir permissão r:rot e não deve aparecer para Master/admin, enquanto o calendário do Master inclui todos os funcionários.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,1500}recurrence:\{type:'date',date,startDate:date\}/,'Nova atividade deve começar como pontual na data escolhida e permitir alterar a recorrência no editor.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,1800}source==='manual-extra'[\s\S]{0,700}V\.rtDraft\.activities\.push/,'Novas atividades devem reutilizar o modelo extra individual existente, evitando duplicar atribuições.');
+assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,900}Core\.activeOn\(a,date\)/,'A criação no calendário deve reutilizar a atribuição válida na data selecionada, não apenas na data de hoje.');
+assert.match(routineSource,/function list\(ids\)[\s\S]{0,650}return assignment\?Core\.activeOn\(assignment,day\(\)\)\|\|o\.status==='done':o\.status==='done'/,'Ocorrências pendentes sem atribuição correspondente não devem reaparecer na lista diária.');
 assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,3000}calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário deve incluir todos os funcionários no Master e respeitar Minha rotina/Equipe nos demais perfis.');
 assert.match(routineSource,/V\.sh==='routine-calendar'[\s\S]{0,300}calendarSheet\(\)/,'O painel do calendário deve usar o gerenciador de janelas existente.');
 assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,500}calendarShift\(end<start\?1:-1\)/,'O calendário deve aceitar deslize horizontal para navegar.');
