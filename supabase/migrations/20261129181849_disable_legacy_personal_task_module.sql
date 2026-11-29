@@ -141,9 +141,25 @@ begin
 end;
 $function$;
 
-UPDATE public.app_records
-SET deleted_at = now(), updated_at = now()
+CREATE TABLE public.routine_legacy_personal_backup_20261129181849 (
+  org_id uuid NOT NULL,
+  module text NOT NULL,
+  record_id text NOT NULL,
+  original_updated_at timestamptz NOT NULL,
+  PRIMARY KEY (org_id, module, record_id)
+);
+REVOKE ALL ON TABLE public.routine_legacy_personal_backup_20261129181849 FROM PUBLIC, anon, authenticated;
+
+INSERT INTO public.routine_legacy_personal_backup_20261129181849 (org_id,module,record_id,original_updated_at)
+SELECT org_id,module,record_id,updated_at
+FROM public.app_records
 WHERE module IN ('pt','done') AND deleted_at IS NULL;
+
+UPDATE public.app_records r
+SET deleted_at = now(), updated_at = now()
+FROM public.routine_legacy_personal_backup_20261129181849 b
+WHERE r.org_id=b.org_id AND r.module=b.module AND r.record_id=b.record_id
+  AND r.deleted_at IS NULL;
 
 CREATE OR REPLACE FUNCTION public.guard_routine_app_record_write()
  RETURNS trigger
