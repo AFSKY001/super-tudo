@@ -258,6 +258,7 @@ function assignChecklistModel(checklistId,pid){
   activity.description='Checklist vinculado à atividade da Rotina.';
   activity.photo=checklist.ph?'required':'none';
   activity.checklistSnapshot=checklistItems(checklist);
+  activity.turns=Array.isArray(checklist.t)?[...checklist.t]:[];
   activity.source={type:'checklist-model',checklistId:String(checklistId)};
   activity.recurrence={type:'daily',startDate:day()};
   activity.time='08:00';
