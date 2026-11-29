@@ -3119,6 +3119,7 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   String(occurrence.date||'')>=startDate&&
   String(occurrence.date||'')<=endDate&&
   !(occurrence.snapshot&&occurrence.snapshot.mandatory===false)&&
+  assignments.some(assignment=>String(assignment.id)===String(occurrence.assignmentId))&&
   (!core||typeof core.assignmentValidOn!=='function'||core.assignmentValidOn(occurrence,assignments))
  );
  const summary=core&&typeof core.performance==='function'
