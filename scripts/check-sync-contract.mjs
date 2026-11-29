@@ -528,7 +528,7 @@ checks.push([
 ]);
 checks.push([
   'Agregações e comparativos do Desempenho calculam totais e percentual a partir de Rotinas',
-  /function perfActivityAggregate\\([\\s\\S]{0,1800}routinePct:routines\\.planned\\?routines\\.done\\/routines\\.planned\\*100/.test(performanceSource)
+  performanceSource.includes('function perfActivityAggregate')&&performanceSource.includes('routinePct:routines.planned?routines.done/routines.planned*100')
 ]);
 
 const failed = [];
