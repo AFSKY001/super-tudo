@@ -579,8 +579,8 @@ checks.push([
 ]);
 
 checks.push([
-  'exclusões legadas de pt só saem da fila quando sync_pull confirma tombstone remoto e revisão suficiente',
-  /const archivedLegacyDeletes=blocked\.filter\(op=>op\.module==='pt'&&op\.deleted===true\)/.test(source) && /if\(!server\?\.deleted_at\|\|!Number\.isFinite\(Number\(server\.revision\)\)\|\|Number\(server\.revision\)<baseRevision\)continue/.test(source)
+  'operações antigas de pt/r:cro só saem da fila quando sync_pull confirma tombstone r:rot remoto e revisão suficiente',
+  /const archivedLegacyQueue=blocked\.filter\(op=>op\.module==='pt'&&op\.kind==='r:cro'\)/.test(source) && /if\(!server\?\.deleted_at\|\|server\.kind!=='r:rot'\|\|!Number\.isFinite\(Number\(server\.revision\)\)\|\|Number\(server\.revision\)<baseRevision\)continue/.test(source)
 ]);
 
 const failed = [];
