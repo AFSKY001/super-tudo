@@ -251,7 +251,12 @@ assert.ok(employeeRoutineSection.includes('Rotinas atribuídas')&&employeeRoutin
 assert.ok(employeeRoutineSection.includes('Core.activeOn(a,day())'),'A lista do cadastro deve mostrar somente atribuições ativas.');
 assert.ok(employeeRoutineSection.includes('rt-remove-assignment')&&employeeRoutineSection.includes('rtEnd('),'Cada modelo atribuído deve ter ação X para remover a atribuição.');
 assert.ok(routineSource.includes('a.until=addDays(today,-1);a.active=false'),'Remover uma atribuição deve encerrá-la sem apagar o histórico anterior.');
-assert.ok(routineSource.includes("o.status!=='pending'")&&routineSource.includes("status:'dismissed'")&&routineSource.includes("Atribuição removida do cadastro do funcionário."),'A remoção deve dispensar apenas ocorrências futuras pendentes, preservando as concluídas e o histórico passado.');
+const endAssignmentSource=routineSource.slice(routineSource.indexOf('async function endAssignment(id)'),routineSource.indexOf('function currentPerson()',routineSource.indexOf('async function endAssignment(id)')));
+assert.ok(endAssignmentSource.includes('a.until=addDays(today,-1);a.active=false'),'Remover uma atribuição deve encerrar somente a partir de hoje.');
+assert.ok(!endAssignmentSource.includes("status:'dismissed'")&&!endAssignmentSource.includes('dismissedBy'),'O gestor não deve alterar ocorrências pertencentes ao funcionário ao remover uma atribuição.');
+assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final, preservando o histórico anterior.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-25',status:'done'},endedAssignmentDb.assignments),true,'Conclusões até a data final da atribuição devem continuar válidas.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'pending'},endedAssignmentDb.assignments),false,'Ocorrências após a data final não devem voltar ao histórico ativo.');
 assert.ok(!employeeRoutineSection.includes('rtExtra')&&!employeeRoutineSection.includes('Encerrar'),'O cadastro de funcionário não deve oferecer atividade extra nem botão Encerrar nesta área.');
 assert.ok(!indexSource.includes('pExtra(_0x34c024)+ptHTML(_0x34c024)'),'O cadastro não deve renderizar em paralelo a seleção legada por quadradinhos.');
 
