@@ -174,10 +174,20 @@ function openFunction(f){V.tab='reg';if(f.launch){V.rs='lanc';V.reg=f.launch;}el
 function migrate(){
  db();
  S.migrations=Array.isArray(S.migrations)?S.migrations:[];
- if(!S.migrations.includes('routine-v1')){
-  S.migrations.push('routine-v1');
-  save();
+ let changed=false;
+ if(!S.migrations.includes('routine-v1')){S.migrations.push('routine-v1');changed=true;}
+ if(!S.migrations.includes('routine-legacy-task-cleanup-v1')){
+  S.tasks=[];
+  S.taskEdits={};
+  S.taskRuns={};
+  S.done={};
+  S.taskHistory={};
+  S.rotCkByTask={};
+  S.pt=[];
+  S.migrations.push('routine-legacy-task-cleanup-v1');
+  changed=true;
  }
+ if(changed)save();
 }
 
 function refreshPending(m){for(const o of Object.values(db().occurrences)){if(o.status!=='pending'||o.date<day()||Core.state(o)!=='pending')continue;const at=db().assignments.find(a=>a.id===o.assignmentId);if(at?.modelId!==m.id)continue;const a=(m.activities||[]).find(x=>x.id===o.activityId);if(!a||!Core.occurs(a.recurrence,o.date)){Object.assign(o,{status:'dismissed',dismissedBy:'system',note:'Ocorrência cancelada após alteração do modelo.',updatedAt:Date.now()});continue;}o.snapshot=Core.snap(m,a);touch(o);}}
@@ -192,7 +202,7 @@ async function deletePhoto(id,path){const d=await photoDb();await req(d.transact
 function photoSheet(){return'<div class="ov dim" data-sheet-overlay onclick="rtPhotoClose()"></div><section class="sheet" data-sheet><div data-sheet-handle tabindex="0" role="button" aria-label="Arraste para fechar" style="height:22px;display:grid;place-items:center"><span style="width:38px;height:4px;border-radius:8px;background:var(--bd)"></span></div><div class="row sp"><h3>Prova da atividade</h3><button class="bt g" onclick="rtPhotoClose()">Fechar</button></div><img src="'+e(V.rtPhotoUrl||'')+'" alt="Foto de comprovação da atividade" style="display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:var(--r-m);background:var(--sf)"></section>';}
 function closePhoto(){const url=V.rtPhotoUrl;V.rtPhotoUrl='';V.sh=0;if(url)root.URL.revokeObjectURL(url);rMenu();}
 async function viewPhoto(id){const o=db().occurrences[id];if(!o?.photoId&&!o?.photoPath)return;try{let blob=o.photoId?await readPhoto(o.photoId):null;if(!blob&&o.photoPath){if(typeof root.stRoutinePhotoUrl!=='function')throw new Error('A visualização segura da foto não está disponível.');const url=await root.stRoutinePhotoUrl(o.photoPath),response=await fetch(url);if(!response.ok)throw new Error('Não foi possível baixar a foto da nuvem.');blob=await response.blob();}if(!blob)return root.stAlert('A foto não está disponível neste aparelho nem na nuvem.');if(V.rtPhotoUrl)root.URL.revokeObjectURL(V.rtPhotoUrl);V.rtPhotoUrl=root.URL.createObjectURL(blob);V.sh='routine-photo';rMenu();}catch(err){root.stAlert(err.message||'Não foi possível abrir a foto.');}}
-function canManage(){return(typeof isFullAccess==='function'&&isFullAccess())||!!V.me&&(['master','admin','gerente','encarregado'].includes(V.me.role)||(V.me.perm||[]).includes('r:cro'));}
+function canManage(){return(typeof isFullAccess==='function'&&isFullAccess())||!!V.me&&(['master','admin','gerente','encarregado'].includes(V.me.role)||(V.me.perm||[]).includes('r:rot'));}
 function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'');}
 function team(){const p=currentPerson();return p&&typeof teamOf==='function'?teamOf(p):[];}
 function modelPage(){
@@ -261,6 +271,14 @@ function visibleTeam(){const p=currentPerson();return p&&typeof teamOf==='functi
 function canSee(id){if(typeof isFullAccess==='function'&&isFullAccess())return true;const p=currentPerson();return!!p&&(String(p.id)===String(id)||visibleTeam().some(x=>String(x.id)===String(id)));}
 function canMark(o){if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;const identity=V.cloudIdentity||{},profile=V.me||{},roles=[identity.role,profile.role].map(x=>String(x||'').toLowerCase());if(roles.some(role=>role==='master'||role==='admin'))return false;const permissions=new Set([...(Array.isArray(identity.perm)?identity.perm:[]),...(Array.isArray(profile.perm)?profile.perm:[])]);if(!permissions.has('r:rot'))return false;const person=currentPerson(),own=!!person&&String(person.id)===String(o.executorId);const leader=roles.includes('encarregado')&&permissions.has('r:eqp')&&visibleTeam().some(member=>String(member.id)===String(o.executorId));return own||leader;}
 function list(ids){const assignments=new Map(db().assignments.map(a=>[String(a.id),a]));return Object.values(db().occurrences).filter(o=>{if(o.date!==day()||o.status==='dismissed'||!ids.includes(String(o.executorId)))return false;const assignment=assignments.get(String(o.assignmentId));return !assignment||Core.activeOn(assignment,day())||o.status==='done';}).sort((a,b)=>(Core.state(a)==='overdue'?-1:0)-(Core.state(b)==='overdue'?-1:0)||Core.hm(a.snapshot.time)-Core.hm(b.snapshot.time));}
+function todaySummary(){
+ const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess();
+ const ids=master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):
+  V.rtTab==='team'?[...(p?[String(p.id)]:[]),...visibleTeam().map(x=>String(x.id))]:(p?[String(p.id)]:[]);
+ const items=list([...new Set(ids)]);
+ return{items,...Core.progress(items)};
+}
+root.stRoutineTodaySummary=todaySummary;
 function card(o){
  const st=Core.state(o),s=o.snapshot,master=typeof isFullAccess==='function'&&isFullAccess();
  const allowed=canMark(o)&&st!=='dismissed'&&!o.viaSystem;
@@ -270,7 +288,7 @@ function card(o){
 function refreshRoutineIndicators(){
  if(!root.document)return;
  const master=typeof isFullAccess==='function'&&isFullAccess(),p=currentPerson();
- const teamIds=master?(S.team||[]).filter(x=>!x.adm&&/encarregado/i.test(String(x.f||''))).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id));
+ const teamIds=master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id));
  const mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine';
  const items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),label=overall.pct==null?'—':overall.pct+'%';
  const value=$('rt-day-progress-value'),count=$('rt-day-progress-count'),ring=$('rt-day-progress-ring'),ringValue=$('rt-day-progress-ring-value');
