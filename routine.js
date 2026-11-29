@@ -17,7 +17,6 @@ const assignmentValidOn=(o,assignments)=>{const a=(Array.isArray(assignments)?as
 const progress=items=>{const planned=(Array.isArray(items)?items:[]).filter(o=>o&&o.status!=='dismissed'&&o.snapshot?.mandatory!==false);const done=planned.filter(o=>o.status==='done').length,total=planned.length;return{done,total,pct:total?Math.round(done/total*100):null};};
 const performance= (items,now=new Date())=>{const planned=(Array.isArray(items)?items:[]).filter(o=>o&&o.snapshot?.mandatory!==false);let done=0,overdue=0,pending=0,dismissed=0;for(const o of planned){const status=state(o,now);if(status==='done')done++;else if(status==='dismissed')dismissed++;else if(status==='overdue')overdue++;else pending++;}const total=done+overdue+pending;return{done,overdue,pending,dismissed,total,scheduled:total+dismissed,pct:total?Math.round(done/total*100):null};};
 const generate=(db,day,now=Date.now())=>{const created=[],updated=[],models=new Map((db.models||[]).map(m=>[String(m.id),m]));for(const at of db.assignments||[]){if(!activeOn(at,day))continue;const m=models.get(String(at.modelId));if(!m||m.archivedAt)continue;for(const a of m.activities||[]){if(!a.title||!occurs(a.recurrence,day))continue;const id=idOf(at.id,a.id,day),old=(db.occurrences||{})[id];if(!old)created.push(makeOccurrence(at,m,a,day,now));else if(old.status==='pending'&&state(old,new Date(now))==='pending'&&day>=localDate(new Date(now))){const next=snap(m,a);if(JSON.stringify(old.snapshot)!==JSON.stringify(next))updated.push({...old,snapshot:next,updatedAt:now});}}}return{created,updated};};
-const legacyWeekdays=days=>[...new Set((Array.isArray(days)?days:[]).map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<7).map(day=>(day+1)%7))].sort((a,b)=>a-b);
 const calendarWeek=date=>{const d=parseDate(date);if(!d)return[];const start=addDays(date,-d.getDay());return Array.from({length:7},(_,index)=>addDays(start,index));};
 const calendarMonthGrid=date=>{const d=parseDate(date);if(!d)return[];const first=localDate(new Date(d.getFullYear(),d.getMonth(),1,12));const start=addDays(first,-parseDate(first).getDay());return Array.from({length:42},(_,index)=>addDays(start,index));};
 const calendarShiftMonth=(date,offset)=>{const d=parseDate(date);if(!d)return'';const target=new Date(d.getFullYear(),d.getMonth()+Number(offset||0),1,12);const last=new Date(target.getFullYear(),target.getMonth()+1,0,12).getDate();target.setDate(Math.min(d.getDate(),last));return localDate(target);};
@@ -52,24 +51,11 @@ const recipeValidate=value=>{
 };
 const recipeIngredient=()=>({nome:'',unidade:'',peso:''});
 
-const expandChecklistItems=({idPrefix,title,description='',steps=[],turns=[],photo='none',mandatory=true,recurrence={type:'daily'},time='08:00',source={}}={})=>{
- const items=(Array.isArray(steps)?steps:[]).map(String).filter(step=>step.trim()&&step.trim()[0]!=='#');
- const shifts=Array.isArray(turns)&&turns.length?turns.map(String):[''];
- return shifts.flatMap((turn,turnIndex)=>items.map((step,index)=>({
-  id:String(idPrefix)+(turn?'|turn|'+turnIndex:'')+'|item|'+index,
-  title:step,
-  description:[String(description||('Checklist: '+String(title||''))),turn?'Turno: '+turn:''].filter(Boolean).join(' · '),
-  steps:[],checklistSnapshot:[step],turns:turn?[turn]:[],
-  source:{...source,type:'legacy-assigned-checklist-item'},
-  functionId:'',photo,mandatory,
-  recurrence:JSON.parse(JSON.stringify(recurrence)),time,updatedAt:Date.now()
- })));
-};
-const Core={localDate,dateValue,parseDate,addDays,minutes,hm,idOf,occurs,snap,makeOccurrence,state,activeOn,assignmentValidOn,generate,progress,performance,legacyWeekdays,calendarWeek,calendarMonthGrid,calendarShiftMonth,expandChecklistItems};
+const Core={localDate,dateValue,parseDate,addDays,minutes,hm,idOf,occurs,snap,makeOccurrence,state,activeOn,assignmentValidOn,generate,progress,performance,calendarWeek,calendarMonthGrid,calendarShiftMonth};
 Core.recipes={normalize:recipeNormalize,validate:recipeValidate,ingredient:recipeIngredient};
 root.SuperTudoRoutineCore=Core;if(typeof module!=='undefined'&&module.exports)module.exports=Core;
 const bridge=root.__ST_ROUTINE_BRIDGE__;if(!root.document||!bridge)return;
-const S=bridge.S,V=bridge.V,CK=bridge.CK,person=bridge.person,teamOf=bridge.teamOf,isFullAccess=bridge.isFullAccess,migFix=bridge.migFix,save=bridge.save,today=bridge.today,esc=bridge.esc,rConf=bridge.rConf,rMov=bridge.rMov,rPdc=bridge.rPdc,rAvaReg=bridge.rAvaReg,rRegLanc=bridge.rRegLanc,LANC_KEYS=bridge.LANC_KEYS,FS=bridge.FS,RSEC=bridge.RSEC;
+const S=bridge.S,V=bridge.V,CK=bridge.CK,person=bridge.person,teamOf=bridge.teamOf,isFullAccess=bridge.isFullAccess,save=bridge.save,today=bridge.today,esc=bridge.esc,rConf=bridge.rConf,rMov=bridge.rMov,rPdc=bridge.rPdc,rAvaReg=bridge.rAvaReg,rRegLanc=bridge.rRegLanc,LANC_KEYS=bridge.LANC_KEYS,FS=bridge.FS,RSEC=bridge.RSEC;
 let R=bridge.R,rMenu=bridge.rMenu,rMenuCore=bridge.rMenuCore;
 const $=id=>root.document.getElementById(id),e=v=>esc(String(v??'')),Pickers=root.SuperTudoPickers;
 function installRoutineStyles(){
@@ -186,179 +172,14 @@ const FUNCOES=Object.fromEntries(defs.filter(f=>f.exists()).map(f=>[f.id,{label:
 root.FUNCOES=FUNCOES;
 function openFunction(f){V.tab='reg';if(f.launch){V.rs='lanc';V.reg=f.launch;}else{V.rs=f.section||'home';V.reg=null;}V.rotTask=null;R();}
 function migrate(){
- const D=db();
- if(typeof migFix==='function'){try{migFix();}catch(err){console.warn('Migração dos modelos antigos de cronograma:',err);}}
- if(typeof bridge.migrateCronogramaModelsToChecklists==='function'){
-  try{bridge.migrateCronogramaModelsToChecklists();}
-  catch(err){console.warn('Conversão dos modelos antigos para checklists:',err);}
+ db();
+ S.migrations=Array.isArray(S.migrations)?S.migrations:[];
+ if(!S.migrations.includes('routine-v1')){
+  S.migrations.push('routine-v1');
+  save();
  }
- S.routineMigrationWarnings=Array.isArray(S.routineMigrationWarnings)?S.routineMigrationWarnings:[];
- const modelMap=new Map(),assignmentIds=new Set(D.assignments.map(a=>a.id));
- const grantRoutinePermission=pid=>{
-  const person=who(pid);if(!person)return false;
-  person.perm=Array.isArray(person.perm)?person.perm:[];
-  if(person.perm.includes('r:rot'))return false;
-  person.perm=[...person.perm,'r:rot'];return true;
- };
- const assignedChecklistMigration='routine-assigned-checklists-v2';
- let added=false;
- if(typeof isFullAccess==='function'&&isFullAccess()){
-  Object.entries(CK||{}).forEach(([ckid,checklist])=>{
-   const pid=String(checklist?.p||'').trim(),name=String(checklist?.n||'').trim();
-   if(!pid||!who(pid)||!name)return;
-   const steps=checklistItems(checklist);
-   if(!steps.length)return;
-   const turns=Array.isArray(checklist.t)?checklist.t.map(String).filter(Boolean):[];
-   const photoRequired=checklist.ph===true||checklist.ph===1||['true','1','sim','required','obrigatoria'].includes(String(checklist.ph||'').trim().toLowerCase());
-   const signature=JSON.stringify([pid,name.toLowerCase(),steps,turns,photoRequired]);
-   let hash=2166136261;
-   for(let i=0;i<signature.length;i++)hash=Math.imul(hash^signature.charCodeAt(i),16777619)>>>0;
-   const suffix=hash.toString(36),modelId='legacy-assigned-checklist-'+pid+'-'+suffix;
-   const assignmentId='legacy-assigned-checklist-assignment-'+pid+'-'+suffix;
-   let model=D.models.find(item=>String(item.id)===modelId);
-   if(!model){
-    const activities=expandChecklistItems({
-     idPrefix:'legacy-assigned-activity-'+suffix,title:name,
-     description:'Checklist atribuído no cadastro do funcionário.',
-     steps,turns,photo:photoRequired?'required':'none',mandatory:true,
-     recurrence:{type:'daily'},time:'08:00',
-     source:{checklistId:String(ckid)}
-    });
-    model=touch({id:modelId,name,description:'Migrado automaticamente do checklist atribuído ao funcionário.',legacyId:String(ckid),legacyChecklistIds:[String(ckid)],legacySignature:suffix,activities,createdAt:Date.now()});
-    D.models.push(model);added=true;
-   }else{
-    const oldIds=Array.isArray(model.legacyChecklistIds)?model.legacyChecklistIds:[];
-    if(!oldIds.includes(String(ckid))){model.legacyChecklistIds=[...oldIds,String(ckid)];added=true;}
-    const legacyActivities=(model.activities||[]).filter(activity=>activity?.source?.type==='legacy-assigned-checklist'&&Array.isArray(activity.steps)&&activity.steps.length);
-    if(legacyActivities.length){
-     const oldActivityIds=new Set(legacyActivities.map(activity=>String(activity.id)));
-     const migrated=legacyActivities.flatMap(activity=>expandChecklistItems({
-      idPrefix:String(activity.id),title:name,description:activity.description||('Checklist: '+name),
-      steps:activity.steps,turns:activity.turns||turns,photo:activity.photo|| (photoRequired?'required':'none'),
-      mandatory:activity.mandatory!==false,recurrence:activity.recurrence||{type:'daily'},
-      time:activity.time||'08:00',
-      source:{checklistId:String(ckid),originalActivityId:String(activity.id)}
-     }));
-     model.activities=(model.activities||[]).filter(activity=>!oldActivityIds.has(String(activity.id))).concat(migrated);
-     for(const [occurrenceId,occurrence] of Object.entries(D.occurrences)){
-      if(oldActivityIds.has(String(occurrence.activityId))&&String(occurrence.assignmentId)===assignmentId&&occurrence.status==='pending'&&String(occurrence.date)>=day())delete D.occurrences[occurrenceId];
-     }
-     touch(model);added=true;
-    }
-   }
-   if(!assignmentIds.has(assignmentId)){
-    D.assignments.push(touch({id:assignmentId,modelId,executorId:pid,from:day(),until:null,active:true,source:'legacy-assigned-checklist'}));
-    assignmentIds.add(assignmentId);added=true;
-   }
-   if(grantRoutinePermission(pid))added=true;
-  });
-  if(!S.migrations.includes(assignedChecklistMigration)){S.migrations.push(assignedChecklistMigration);added=true;}
-  if(added)save();
- }
- if(S.migrations.includes('routine-v1'))return;
- const recurrenceFor=days=>{const mapped=Core.legacyWeekdays(days);return{type:'weekly',days:mapped.length?mapped:[0,1,2,3,4,5,6]};};
- const activityFrom=(item,turn,index,source)=>{
-  const checklist=item.ckid&&CK[item.ckid],steps=checklist?checklistItems(checklist):Array.isArray(item.steps)?item.steps.map(String):[];
-  return touch({
-   id:String(item.id||uid())+(turn?'|turn|'+index:''),
-   title:String(item.t||'Atividade')+(turn?' — '+String(turn):''),
-   description:item.desc||'',steps:[...steps],checklistSnapshot:[...steps],turns:turn?[String(turn)]:[],
-   legacyChecklistByPerson:{...(item.ckByPerson||{})},
-   source:{type:source,checklistId:item.ckid||''},functionId:'',
-   photo:item.photoMode==='required'?'required':item.photoMode==='optional'?'optional':'none',
-   mandatory:false,recurrence:recurrenceFor(item.days),time:item.time||'08:00',updatedAt:Date.now()
-  });
- };
- for(const old of S.tmod||[]){
-  if(!old?.id)continue;
-  const id='legacy-model-'+old.id;
-  if(!D.models.some(m=>m.id===id)){
-   const activities=[];
-   for(const item of old.items||[]){
-    const turns=item.ckid&&CK[item.ckid]&&Array.isArray(CK[item.ckid].t)?CK[item.ckid].t.filter(Boolean):[];
-    if(turns.length)turns.forEach((turn,index)=>activities.push(activityFrom(item,turn,index,'legacy-model-checklist')));
-    else activities.push(activityFrom(item,'',0,'legacy-model'));
-   }
-   D.models.push(touch({id,name:old.n||'Rotina migrada',description:'Migrada do modelo antigo de cronograma.',legacyId:old.id,activities,createdAt:Date.now()}));
-  }
-  modelMap.set(String(old.id),id);
- }
- const ptGroups=new Map();
- for(const old of S.pt||[]){
-  if(!old?.pid||!old.id)continue;
-  const baseId=String(old.id).replace(/-turn-\d+$/,'');
-  const key=String(old.pid)+'|'+baseId;
-  if(!ptGroups.has(key))ptGroups.set(key,[]);
-  ptGroups.get(key).push(old);
- }
- for(const rows of ptGroups.values()){
-  const first=rows[0],pid=String(first.pid);
-  let modelId=first.mid&&modelMap.get(String(first.mid));
-  if(!modelId){
-   modelId='legacy-personal-'+pid+'-'+String(first.id).replace(/-turn-\d+$/,'');
-   if(!D.models.some(m=>m.id===modelId)){
-    const activities=rows.map((row,index)=>{
-     const checklist=row.ckid&&CK[row.ckid],steps=checklist?checklistItems(checklist):Array.isArray(row.steps)?row.steps.map(String):[];
-     return touch({
-      id:'legacy-activity-'+row.id,title:String(row.t||'Atividade migrada')+(row.ckt?' — '+String(row.ckt):''),
-      description:row.desc||'',steps,checklistSnapshot:[...steps],turns:row.ckt?[String(row.ckt)]:[],
-      source:{type:'legacy-personal-checklist',checklistId:row.ckid||'',legacyCkId:row.legacyCkId||''},
-      functionId:'',photo:row.photoMode==='required'?'required':row.photoMode==='optional'?'optional':'none',
-      mandatory:false,recurrence:recurrenceFor(row.days),time:row.time||'08:00',updatedAt:Date.now()
-     });
-    });
-    D.models.push(touch({id:modelId,name:first.t||'Rotina individual migrada',description:'Atividade individual migrada do cronograma/checklist.',legacyId:first.id,activities,createdAt:Date.now()}));
-   }
-  }
-  const archivedAt=rows.map(row=>row.archivedAt).filter(Boolean).sort().at(-1)||null;
-  const from=dayValue(first.createdAt||first.from)||day();
-  const assignmentId='legacy-assignment-'+pid+'-'+modelId+'-'+from+'-'+(archivedAt?dayValue(archivedAt):'active');
-  if(!assignmentIds.has(assignmentId)){
-   D.assignments.push(touch({id:assignmentId,modelId,executorId:pid,from,until:archivedAt?addDays(dayValue(archivedAt),-1):null,active:!archivedAt,source:'legacy-pt'}));
-   assignmentIds.add(assignmentId);
-  }
-  if(!who(pid))S.routineMigrationWarnings.push(touch({id:'orphan-person-'+pid,personId:pid,reason:'A atribuição antiga aponta para uma pessoa que não existe mais no cadastro.',updatedAt:Date.now()}));
- }
- for(const old of S.tasks||[]){
-  if(!old?.id)continue;
-  const recipients=Array.isArray(old.r)?old.r:[];
-  const resolved=recipients.map(name=>({name,matches:(S.team||[]).filter(p=>String(p.n).trim().toLocaleLowerCase()===String(name).trim().toLocaleLowerCase())}));
-  const targets=resolved.filter(item=>item.matches.length===1).map(item=>item.matches[0]);
-  for(const item of resolved.filter(item=>item.matches.length!==1)){
-   S.routineMigrationWarnings.push(touch({id:'unmatched-task-'+old.id+'-'+String(item.name),taskId:old.id,recipient:String(item.name),reason:item.matches.length?'Nome de responsável duplicado no cadastro.':'Responsável não encontrado no cadastro.',updatedAt:Date.now()}));
-  }
-  const people=targets.length?targets:[null];
-  for(const target of people){
-   const pid=target?String(target.id):'';
-   const ckid=old.ckByPerson&&(old.ckByPerson[pid]||old.ckByPerson[target?.n])||old.ckid||'';
-   const checklist=ckid&&CK[ckid],turns=Array.isArray(old.turns)&&old.turns.length?[...old.turns]:checklist&&Array.isArray(checklist.t)?checklist.t.filter(Boolean):[];
-   const modelId='legacy-task-'+old.id+'-'+(target?pid:'shared');
-   if(!D.models.some(m=>m.id===modelId)){
-    const repeat=old.repeat==='weekly'?{type:'weekly',days:[...(old.days||[])]}:old.repeat==='monthly'?{type:'monthly',days:[Number(old.day||1)]}:old.repeat==='date'?{type:'date',date:old.date||''}:{type:'daily'};
-    const steps=checklist?checklistItems(checklist):Array.isArray(old.steps)?old.steps.map(String):[];
-    const turnList=turns.length?turns:[''];
-    const activities=turnList.map((turn,index)=>touch({
-     id:'legacy-task-activity-'+old.id+(target?'-'+pid:'')+(turn?'|turn|'+index:''),
-     title:String(old.t||'Atividade migrada')+(turn?' — '+String(turn):''),
-     description:old.desc||'',steps:[...steps],checklistSnapshot:[...steps],turns:turn?[String(turn)]:[],
-     legacyChecklistByPerson:{...(old.ckByPerson||{})},source:{type:'legacy-task',taskId:old.id,checklistId:ckid},
-     functionId:'',photo:old.photoMode==='required'?'required':old.photoMode==='optional'?'optional':'none',
-     mandatory:false,recurrence:repeat,time:old.time||'08:00',updatedAt:Date.now()
-    }));
-    D.models.push(touch({id:modelId,name:old.t||'Cronograma migrado',description:old.desc||'',legacyId:old.id,activities,createdAt:Date.now()}));
-   }
-   if(target){
-    const assignmentId='legacy-task-assignment-'+old.id+'-'+pid;
-    if(!assignmentIds.has(assignmentId)){
-     D.assignments.push(touch({id:assignmentId,modelId,executorId:pid,from:dayValue(old.createdAt)||day(),until:null,active:true,source:'legacy-task'}));
-     assignmentIds.add(assignmentId);
-    }
-   }
-  }
- }
- S.migrations.push('routine-v1');
- save();
 }
+
 function refreshPending(m){for(const o of Object.values(db().occurrences)){if(o.status!=='pending'||o.date<day()||Core.state(o)!=='pending')continue;const at=db().assignments.find(a=>a.id===o.assignmentId);if(at?.modelId!==m.id)continue;const a=(m.activities||[]).find(x=>x.id===o.activityId);if(!a||!Core.occurs(a.recurrence,o.date)){Object.assign(o,{status:'dismissed',dismissedBy:'system',note:'Ocorrência cancelada após alteração do modelo.',updatedAt:Date.now()});continue;}o.snapshot=Core.snap(m,a);touch(o);}}
 function generateDay(d=day()){const D=db(),todayDate=new Date(),target=d||day(),parts=String(target).split('-').map(Number),end=new Date(parts[0],parts[1]-1,parts[2]),created=[],updated=[];if(!Number.isFinite(end.getTime()))return{created,updated};for(let offset=59;offset>=0;offset--){const date=localDate(new Date(end.getFullYear(),end.getMonth(),end.getDate()-offset));const result=Core.generate(D,date);for(const occurrence of result.created){D.occurrences[occurrence.id]=occurrence;created.push(occurrence);}for(const occurrence of result.updated){D.occurrences[occurrence.id]=occurrence;updated.push(occurrence);}}if(created.length||updated.length)save();return{created,updated};}
 function syncFunctions(d=day()){let changed=false;for(const o of Object.values(db().occurrences)){if(o.date!==d||o.status!=='pending'||o.snapshot.photo==='required')continue;const f=FUNCOES[o.snapshot.functionId];if(!f?.feitoEm)continue;try{if(f.feitoEm(d,o.executorId)){Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:'system',madeByName:'Sistema',viaSystem:true,updatedAt:Date.now()});changed=true;}}catch(err){console.warn('Falha ao verificar função da Rotina',err);}}if(changed)save();return changed;}
@@ -377,8 +198,8 @@ function team(){const p=currentPerson();return p&&typeof teamOf==='function'?tea
 function modelPage(){
  if(V.rotChecklistHub&&typeof bridge.rRotChecklistHub==='function')return bridge.rRotChecklistHub();
  if(!canManage())return'<div class="c mu">Sem permissão para administrar Rotinas.</div>';
- generateDay();syncFunctions();const warnings=S.routineMigrationWarnings||[];
- return'<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">Modelos reutilizáveis e atribuições por pessoa.</p></div><div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div></div>'+(warnings.length?'<div class="c wa"><b>Revisar atribuições antigas</b><p class="mu">'+warnings.length+' registro(s) antigo(s) não puderam ser associados automaticamente a uma pessoa. Os dados originais foram preservados.</p></div>':'')+db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p><div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div></div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';}
+ generateDay();syncFunctions();
+ return'<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">Modelos reutilizáveis e atribuições por pessoa.</p></div><div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div></div>'+db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p><div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div></div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';}
 function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
 function newModel(){V.rtDraft={id:'new',name:'',description:'',activities:[]};V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
 function editModel(id){const m=db().models.find(x=>x.id===id);if(!m)return;V.rtDraft=clone(m);V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
