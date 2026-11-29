@@ -65,6 +65,14 @@ const personalRoutineWriteScopeRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261126193000_undo_enforce_personal_routine_write_scope.sql'),
   'utf8',
 );
+const personalRoutineAssignmentWriteMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129120200_allow_admin_routine_assignment_writes.sql'),
+  'utf8',
+);
+const personalRoutineAssignmentWriteRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261129120200_undo_allow_admin_routine_assignment_writes.sql'),
+  'utf8',
+);
 const internalDefinerRpcMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261127110000_restrict_internal_security_definer_rpc.sql'),
   'utf8',
@@ -412,6 +420,25 @@ const routineRoleScopeMigrationChecks = [
   ['interface já trata Gerência como acesso total e bloqueia marcação pessoal', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;")],
 ];
 for (const [label, passed] of routineRoleScopeMigrationChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+
+const personalRoutineAssignmentBranch = personalRoutineAssignmentWriteMigration
+  .split("if new.module = 'pt' then")[1]?.split("elsif new.module = 'done' then")[0] || '';
+const personalRoutineDoneBranch = personalRoutineAssignmentWriteMigration
+  .split("elsif new.module = 'done' then")[1]?.split("elsif new.module = 'routineOccurrences' then")[0] || '';
+const personalRoutineAssignmentChecks = [
+  ['Admin e Gerência podem administrar registros pt de atribuição, não marcações', personalRoutineAssignmentBranch.includes("me.role in ('admin', 'gerente')") && personalRoutineAssignmentBranch.includes("public.has_perm_for_org('r:rot', new.org_id)")],
+  ['atribuição pt só pode apontar para pessoa existente e ativa no cadastro da mesma organização', personalRoutineAssignmentBranch.includes("target.module = 'team'") && personalRoutineAssignmentBranch.includes("target.kind = 'cfg:team'") && personalRoutineAssignmentBranch.includes("target.deleted_at is null") && personalRoutineAssignmentBranch.includes("target.record_id = v_person_id")],
+  ['a administração de pt não permite atribuir Rotina ao registro de administrador', personalRoutineAssignmentBranch.includes("coalesce(target.data->'value'->>'adm', target.data->>'adm', 'false') <> 'true'")],
+  ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
+  ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
+  ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(kind,module)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
+  ['cliente libera pt para Admin e Gerência autorizados sem liberar r:rot de conclusão', source.includes("module==='pt'&&['admin','gerente'].includes(role)") && source.includes("if(kind==='r:rot')return !['master','admin'].includes(role)")],
+  ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
+];
+for (const [label, passed] of personalRoutineAssignmentChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
