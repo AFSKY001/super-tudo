@@ -7,6 +7,9 @@ import Core from '../routine.js';
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
+assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final para preservar histórico anterior.');
+assert.match(routineSource,/Modelo de Rotina arquivado\./,'Arquivar modelo deve registrar a dispensa das atividades pendentes futuras.');
+
 const assignmentFixture=[{id:'assignment-active',from:'2026-11-01',until:null,active:true},{id:'assignment-ended',from:'2026-11-01',until:'2026-11-28',active:false}];
 assert.equal(Core.assignmentValidOn({assignmentId:'assignment-active',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Ocorrência pendente de atribuição ativa deve continuar válida.');
 assert.equal(Core.assignmentValidOn({assignmentId:'assignment-ended',date:'2026-11-29',status:'pending'},assignmentFixture),false,'Ocorrência pendente após o encerramento da atribuição não pode voltar a aparecer.');
