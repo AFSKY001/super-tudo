@@ -2997,11 +2997,15 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
     evals: perfEvaluationStats(person, startDate, endDate)
   };
 }function perfRoutineStats(person, startDate, endDate) {
+  const lastDate = endDate > today() ? today() : endDate;
+  if (startDate > lastDate) {
+    return { planned: 0, done: 0, overdue: 0, pending: 0, dismissed: 0, percent: null };
+  }
   const rows = Object.values(S.routineOccurrences || {}).filter(occurrence =>
     occurrence &&
     String(occurrence.executorId || '') === String(person.id) &&
     String(occurrence.date || '') >= startDate &&
-    String(occurrence.date || '') <= endDate &&
+    String(occurrence.date || '') <= lastDate &&
     !(occurrence.snapshot && occurrence.snapshot.mandatory === false)
   );
   const core = window.SuperTudoRoutineCore;
@@ -3012,11 +3016,13 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
         overdue: 0,
         pending: rows.filter(occurrence => occurrence.status !== 'done' && occurrence.status !== 'dismissed').length,
         dismissed: rows.filter(occurrence => occurrence.status === 'dismissed').length,
-        total: rows.filter(occurrence => occurrence.status !== 'dismissed').length,
-        pct: null
+        total: rows.filter(occurrence => occurrence.status !== 'dismissed').length
       };
-  return { planned: summary.total, done: summary.done, overdue: summary.overdue,
-    pending: summary.pending, dismissed: summary.dismissed, percent: summary.pct };
+  const planned = Number(summary.total) || 0;
+  const done = Number(summary.done) || 0;
+  return { planned, done, overdue: Number(summary.overdue) || 0,
+    pending: Number(summary.pending) || 0, dismissed: Number(summary.dismissed) || 0,
+    percent: planned ? done / planned * 100 : null };
 }
 function perfExtraMetricsHTML(people, period) {
   const rows = people.map(person => ({
