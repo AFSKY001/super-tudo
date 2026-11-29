@@ -6,6 +6,7 @@ const source=await fs.readFile('sw.js','utf8');
 const handlers={};
 const entries=new Map();
 const deleted=[];
+const shown=[];
 let networkFetch=async()=>new Response('unexpected network response',{status:200});
 
 class MockRequest{
@@ -29,7 +30,7 @@ const caches={
 };
 const self={
   location:{origin:'https://super-tudo.test'},
-  registration:{showNotification:async()=>{}},
+  registration:{showNotification:async(title,options)=>{shown.push({title,options});}},
   clients:{claim:async()=>{},matchAll:async()=>[],openWindow:async()=>{}},
   addEventListener(type,handler){handlers[type]=handler;},
   skipWaiting:async()=>{}
@@ -86,5 +87,15 @@ handlers.activate(activateEvent);
 await activateEvent.promise;
 assert.ok(deleted.includes('super-tudo-v3.74.80'),'Activation must remove the previous Super Tudo cache.');
 assert.ok(!deleted.includes('unrelated-cache'),'Activation must preserve unrelated Cache Storage entries.');
+
+const pushEventA={data:{json:()=>({title:'Aviso A',body:'Primeiro aviso'})},waitUntil(promise){this.promise=promise;}};
+handlers.push(pushEventA);await pushEventA.promise;
+const pushEventB={data:{json:()=>({title:'Aviso B',body:'Segundo aviso'})},waitUntil(promise){this.promise=promise;}};
+handlers.push(pushEventB);await pushEventB.promise;
+assert.equal(shown.length,2,'each push event must display its notification.');
+assert.notEqual(shown[0].options.tag,shown[1].options.tag,'push notifications without explicit IDs must receive distinct tags instead of replacing one another.');
+const pushEventC={data:{json:()=>({title:'Aviso C',tag:'stable-notification-id'})},waitUntil(promise){this.promise=promise;}};
+handlers.push(pushEventC);await pushEventC.promise;
+assert.equal(shown[2].options.tag,'stable-notification-id','a unique server-provided notification tag must be preserved.');
 
 console.log('PASS - Service Worker runtime: cached picker fallback for HTTP 5xx/offline, 4xx passthrough, navigation fallback and scoped cache cleanup.');
