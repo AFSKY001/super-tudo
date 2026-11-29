@@ -34,6 +34,16 @@ assert.match(routineAppRecordGuardFixSource,/coalesce\(old\.data->'value',\s*old
 assert.doesNotMatch(routineAppRecordGuardFixSource,/new\.data->'value'\s*-\s*'status'/,'A proteção de escrita não pode subtrair chaves de value nulo.');
 assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists|legacyActivities|legacyWeekdays|expandChecklistItems/,'A inicialização da Rotina não deve carregar conversores de dados do Cronograma ou de checklists antigos.');
 
+const routineLegacyCleanup=routineSource.slice(routineSource.indexOf("function migrate()"),routineSource.indexOf("\nfunction ",routineSource.indexOf("function migrate()")+20));
+assert.match(routineSource,/const db=\(\)=>\{S\.routineModels=Array\.isArray\(S\.routineModels\)\?S\.routineModels:\[\];S\.routineAssignments=Array\.isArray\(S\.routineAssignments\)\?S\.routineAssignments:\[\];S\.routineOccurrences=/,'O núcleo atual deve usar somente modelos, atribuições e ocorrências nativas da Rotina.');
+assert.match(routineLegacyCleanup,/routine-legacy-task-cleanup-v1[\s\S]{0,250}S\.tasks=\[\];[\s\S]{0,100}S\.taskEdits=\{\};[\s\S]{0,100}S\.taskRuns=\{\};[\s\S]{0,100}S\.done=\{\};[\s\S]{0,100}S\.taskHistory=\{\};[\s\S]{0,100}S\.rotCkByTask=\{\};[\s\S]{0,100}S\.pt=\[\]/,'A migração local deve limpar o estado antigo de tarefas e atividades pessoais antes de a Rotina nativa assumir.');
+assert.equal((routineSource.match(/S\.pt/g)||[]).length,1,'O núcleo atual não deve ler nem gravar atribuições no módulo legado pt fora da limpeza única.');
+assert.equal((routineSource.match(/S\.tasks/g)||[]).length,1,'O núcleo atual não deve consultar tarefas antigas fora da limpeza única.');
+assert.match(routineSource,/bridge\.rRot=todayScreen;bridge\.rRotReg=modelPage;bridge\.rRotEmp=todayScreen;bridge\.ptHTML=personSection/,'As telas antigas devem ser substituídas pelas telas nativas da Rotina em todos os pontos de entrada.');
+assert.match(routineSource,/function assign\(pid\)[\s\S]{0,700}db\(\)\.assignments\.push/,'A atribuição individual deve ser gravada no modelo nativo routineAssignments.');
+assert.match(routineSource,/function generateDay\([\s\S]{0,900}D\.occurrences\[occurrence\.id\]=occurrence/,'As atividades do dia devem ser materializadas no modelo nativo routineOccurrences.');
+
+
 assert.match(routineSource,/const checklistItems=c=>\{const raw=Array\.isArray\(c\?\.l\)&&c\.l\.length\?c\.l:[\s\S]{0,140}c\.i\.split\('\|'\)/,'Itens legados em formato pipe precisam ser lidos para gerar as atividades.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'Atribuir uma Rotina deve liberar a permissão de menu da pessoa.');
 
