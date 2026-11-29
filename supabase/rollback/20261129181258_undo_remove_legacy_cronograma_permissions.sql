@@ -69,9 +69,21 @@ $function$
 ;
 
 
-UPDATE public.app_records
-SET kind='r:cro',updated_at=now()
-WHERE module in ('routineModels','routineAssignments') and kind='r:rot';
+DO $rollback$
+BEGIN
+  IF to_regclass('public.routine_legacy_kind_backup_20261129181258') IS NULL THEN
+    RAISE EXCEPTION 'Rollback interrompido: não existe backup dos registros reclassificados; nenhuma classificação foi alterada.';
+  END IF;
+END;
+$rollback$;
+
+UPDATE public.app_records r
+SET kind=b.original_kind,updated_at=now()
+FROM public.routine_legacy_kind_backup_20261129181258 b
+WHERE r.org_id=b.org_id AND r.module=b.module AND r.record_id=b.record_id
+  AND r.kind='r:rot' AND b.original_kind='r:cro';
+
+DROP TABLE public.routine_legacy_kind_backup_20261129181258;
 
 CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text, p_org_id uuid)
  RETURNS boolean
