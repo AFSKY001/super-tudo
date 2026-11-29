@@ -521,6 +521,7 @@ const employeeRoutineModelChecks = [
   ['excluir atribuição individual desmarca o modelo e arquiva sem apagar histórico', /employee-profile-model[\s\S]{0,700}archivedAt/],
   ['salvar cadastro arquiva modelos removidos da seleção', /selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/],
   ['migração de atribuições antigas para tarefas legadas foi removida do cliente', !/function ensureAssignedChecklistsInRotinas\s*\(/.test(source)],
+  ['editor e calendário pessoais antigos foram removidos do cliente', !/function (?:newTask|editTask|saveBaseTask|taskRepeatUI|saveTask|delTask|openCal|icsEscape|exportICS)\s*\(/.test(source)],
 ];
 for (const [label, pattern] of employeeRoutineModelChecks) {
   const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
