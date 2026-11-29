@@ -163,7 +163,7 @@ const checks = [
   ['comparação da liderança não consulta o adaptador antigo tasks', /function perfLeaderTeamAnalysisHTML[\s\S]*?current\.routines\.done[\s\S]*?current\.routines\.planned/.test(source) && !/function perfLeaderTeamAnalysisHTML[\s\S]*?current\.tasks/.test(source)],
   ['exportação do Desempenho usa percentuais e totais diretamente de routines', /activity\.routines\.percent[\s\S]{0,180}activity\.routines\.done[\s\S]{0,100}activity\.routines\.planned/.test(source) && !source.includes('activity.tasks')],
   ['cartões de acompanhamento da gerência não usam estilos inline', /perf-management-person/.test(source) && ! /\\x20style=\\x22flex:1\\x22/.test(source)],
-  ['detalhes mensais usam classe CSS compartilhada, sem style inline', /perf-month-detail>div:first-child\\{flex:1\\}/.test(source) && !/<[^>]+\\sstyle\\s*=/.test(source)],
+  ['detalhes mensais usam classe CSS compartilhada, sem style inline', source.includes('.perf-month-detail>div:first-child{flex:1}') && !/<[^>]+\\sstyle\\s*=/.test(source)],
   ['envio usa RPC sync_push', /supa\['rpc'\]\('sync_push'/],
   ['cliente Supabase usa fetch customizado somente para RPCs de sincronização', /global':\{'fetch':supaSyncFetch\}/],
   ['fetch customizado conta chamadas simultâneas de sync_push e sync_pull', /let syncHttpInFlight=0;const supaSyncFetch=\(input,init\)=>\{[\s\S]{0,900}syncHttpInFlight\+\+;syncStatusUpdate\(\)[\s\S]{0,500}syncHttpInFlight=Math\.max\(0,syncHttpInFlight-1\);syncStatusUpdate\(\)/],
