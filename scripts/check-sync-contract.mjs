@@ -77,6 +77,14 @@ const personalRoutineAssigneeMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261129123250_allow_admin_team_members_as_routine_assignees.sql'),
   'utf8',
 );
+const personalRoutineLegacyKindMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129124500_normalize_legacy_personal_routine_queue_kind.sql'),
+  'utf8',
+);
+const personalRoutineLegacyKindRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261129124500_undo_normalize_legacy_personal_routine_queue_kind.sql'),
+  'utf8',
+);
 const internalDefinerRpcMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261127110000_restrict_internal_security_definer_rpc.sql'),
   'utf8',
@@ -436,6 +444,8 @@ const personalRoutineAssignmentChecks = [
   ['Admin e Gerência podem administrar registros pt de atribuição, não marcações', personalRoutineAssignmentBranch.includes("me.role in ('admin', 'gerente')") && personalRoutineAssignmentBranch.includes("public.has_perm_for_org('r:rot', new.org_id)")],
   ['atribuição pt só pode apontar para pessoa existente e ativa no cadastro da mesma organização', personalRoutineAssignmentBranch.includes("target.module = 'team'") && personalRoutineAssignmentBranch.includes("target.kind = 'cfg:team'") && personalRoutineAssignmentBranch.includes("target.deleted_at is null") && personalRoutineAssignmentBranch.includes("target.record_id = v_person_id")],
   ['cadastro administrativo ativo também pode ser destinatário de atividade pessoal', personalRoutineAssigneeMigration.includes('admin flag') && personalRoutineAssigneeMigration.includes('regexp_replace') && personalRoutineAssigneeMigration.includes('Expected admin-assignee exclusion was not found')],
+  ['operações antigas de pt enfileiradas como r:cro são normalizadas para r:rot antes da autorização', personalRoutineLegacyKindMigration.includes("new.kind = ''r:cro''") && personalRoutineLegacyKindMigration.includes("new.kind := ''r:rot''")],
+  ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
   ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(_0x482dec,_0xmodule)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
