@@ -12,6 +12,13 @@ const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/m
 const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104700_fix_routine_occurrence_sync_guard.sql'),'utf8');
 const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
 const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105800_fix_routine_app_record_write_guard.sql'),'utf8');
+const teamLeadSyncSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129120000_sync_team_lead_members_from_team_data.sql'),'utf8');
+const teamLeadSyncRollback=fs.readFileSync(path.join(rootDir,'supabase/rollback/20261129120000_undo_sync_team_lead_members_from_team_data.sql'),'utf8');
+assert.ok(teamLeadSyncSource.includes("leader.module = 'team'")&&teamLeadSyncSource.includes("leader.kind = 'cfg:team'"),'A relação de liderança deve partir do mesmo cadastro de equipe consumido pela interface.');
+assert.ok(teamLeadSyncSource.includes("->'lead'")&&teamLeadSyncSource.includes("leader_members.role = 'encarregado'")&&teamLeadSyncSource.includes("leader_members.active = true"),'Somente a lista explícita de subordinados de um encarregado ativo pode gerar vínculos de equipe.');
+assert.ok(teamLeadSyncSource.includes('sync_team_lead_members_from_team_records')&&teamLeadSyncSource.includes('sync_team_lead_members_from_org_members'),'Alterações no cadastro e na associação de contas devem manter a projeção de permissões sincronizada.');
+assert.ok(teamLeadSyncSource.includes('pg_advisory_xact_lock')&&teamLeadSyncSource.includes('on conflict (org_id, leader_team_member_id, member_team_member_id)'),'A reconstrução dos vínculos deve ser serializada por organização e idempotente.');
+assert.ok(teamLeadSyncRollback.includes('drop trigger')&&!teamLeadSyncRollback.includes('delete from public.team_lead_members'),'O rollback deve remover os gatilhos sem apagar os vínculos existentes.');
 assert.match(routineAssignmentCloseSource,/after update of data on public\.app_records[\s\S]{0,500}dismiss_pending_routine_occurrences_on_assignment_end/,'Encerrar atribuição deve disparar dispensa no servidor.');
 assert.ok(routineAssignmentCloseSource.includes("to_jsonb('dismissed'::text)"),'O servidor deve dispensar ocorrências pendentes sem exclusão física.');
 assert.match(routineAssignmentCloseSource,/coalesce\(o\.data->'value'->>'status', o\.data->>'status'\) = 'pending'/,'Somente ocorrências pendentes podem ser dispensadas.');
