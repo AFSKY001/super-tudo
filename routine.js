@@ -263,11 +263,11 @@ function assignChecklistModel(checklistId,pid){
   activity.mandatory=true;
   model=touch({id:'rtm-'+uid(),name:activity.title,description:'Modelo criado a partir de um checklist.',activities:[activity],sourceChecklistId:String(checklistId),createdAt:Date.now(),archivedAt:null});
   db().models.push(model);
-  refreshPending(model);
  }
  if(db().assignments.some(a=>String(a.modelId)===String(model.id)&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse checklist já está atribuído a esta pessoa.');
  db().assignments.push(touch({id:'rta-'+uid(),modelId:model.id,executorId:String(pid),from:day(),until:null,active:true,source:'checklist-model'}));
  ensureRoutinePermission(pid);
+ generateDay();
  save();R();
 }
 root.rtAssignChecklistModel=assignChecklistModel;
