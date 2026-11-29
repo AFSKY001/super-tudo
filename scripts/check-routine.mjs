@@ -257,6 +257,8 @@ assert.ok(!endAssignmentSource.includes("status:'dismissed'")&&!endAssignmentSou
 assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final, preservando o histórico anterior.');
 assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-25',status:'done'},endedAssignmentDb.assignments),true,'Conclusões até a data final da atribuição devem continuar válidas.');
 assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'pending'},endedAssignmentDb.assignments),false,'Ocorrências após a data final não devem voltar ao histórico ativo.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'done'},endedAssignmentDb.assignments),true,'Conclusões registradas devem permanecer no histórico mesmo após a remoção da atribuição.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'dismissed'},endedAssignmentDb.assignments),true,'Dispensas registradas devem permanecer no histórico mesmo após a remoção da atribuição.');
 assert.ok(!employeeRoutineSection.includes('rtExtra')&&!employeeRoutineSection.includes('Encerrar'),'O cadastro de funcionário não deve oferecer atividade extra nem botão Encerrar nesta área.');
 assert.ok(!indexSource.includes('pExtra(_0x34c024)+ptHTML(_0x34c024)'),'O cadastro não deve renderizar em paralelo a seleção legada por quadradinhos.');
 
