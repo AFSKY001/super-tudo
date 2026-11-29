@@ -156,13 +156,13 @@ const checks = [
   ['falha ao atualizar a nuvem atualiza o indicador para erro', /async function runSyncStatusAction\(\)[\s\S]*?catch\(error\)\{[\s\S]{0,180}syncLastError=String\(error\?\.message/],
   ['diálogo de sincronização fica acima das camadas globais', /zIndex:'2147483001'/],
   ['revisão só confirma após fila pendente zerar', /const pending=\(syncMeta\.queue\|\|\[\]\)\.filter\(op=>!op\.status\)[\s\S]{0,700}não serão apresentadas como sincronizadas/],
-  ['cliente não envia nem aplica módulos antigos de tarefas', /function syncRows[\s\S]{0,3000}routineAssignments','r:rot'[\s\S]{0,1000}routineOccurrences','r:rot'/ .test(source) && /\['tasks','tmod','taskRuns','taskEdits','done'\]\.includes\(_0x3419a0\)/.test(source)],
+  ['cliente não envia nem aplica módulos antigos de tarefas', /^(?=[\s\S]*function syncRows[\s\S]{0,3000}routineAssignments','r:rot'[\s\S]{0,1000}routineOccurrences','r:rot')(?=[\s\S]*\['tasks','tmod','taskRuns','taskEdits','done'\]\.includes\(_0x3419a0\))/],
   ['migração antiga do Cronograma foi removida do HTML', !source.includes('migrateCronogramaModelsToChecklists') && !source.includes('cronogramas-para-checklists-v11')],
   ['módulo Rotina não depende mais de nomes antigos do Cronograma', !routineSource.includes('rCro')],
   ['telas de espera usam a Rotina atual, sem renderizar o calendário antigo', /function rRot\(\)\{return'<div class="c mu">Carregando Rotina/.test(source) && /function rRotReg\(\)\{return'<div class="c mu">Carregando modelos de Rotina/.test(source)],
   ['modelos e atribuições de Rotina entram na sincronização multiempresa', /\['routineModels','r:rot'\],\['routineAssignments','r:rot'\]/],
   ['ocorrências da Rotina são sincronizadas como registros idempotentes', /syncAddObject\([^;]{0,180}'routineOccurrences','r:rot'/],
-  ['módulo legado de marcações foi removido da fila e da aplicação', !/function syncAddDone\(/.test(source) && !/syncAddDone\(/.test(source) && /\['tasks','tmod','taskRuns','taskEdits','done'\]\.includes\(_0x3419a0\)/.test(source)],
+  ['módulo legado de marcações foi removido da fila e da aplicação', /^(?![\s\S]*syncAddDone\()(?=[\s\S]*\['tasks','tmod','taskRuns','taskEdits','done'\]\.includes\(_0x3419a0\))/],
   ['criação repetida de ocorrência idêntica é reconhecida sem descartar diferenças de conteúdo', /function syncRoutineCreateEquivalent\(op,record,result,baseRevision\)[\s\S]{0,1000}syncCanon\(normalize\(local\)\)===syncCanon\(normalize\(server\)\)/],
   ['conflito idempotente só é resolvido automaticamente quando a base não tinha revisão e a nuvem já tem o mesmo registro', /syncRoutineCreateEquivalent\(_0x2b4c27,_0x19c7ed,_0x1134c5,_0x335e74\)[\s\S]{0,500}server_revision/],
   ['cliente aplica modelos, atribuições e ocorrências recebidos da nuvem', /'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0[\s\S]{0,1100}'routineOccurrences'===_0x3419a0/],
@@ -462,8 +462,8 @@ const personalRoutineAssignmentChecks = [
   ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
-  ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(_0x482dec,_0xmodule)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
-  ['cliente libera pt para Admin e Gerência autorizados sem liberar r:rot de conclusão', source.includes("if('pt'===_0xmodule&&['admin','gerente'].includes(_0xrole))return'admin'===_0xrole||_0x3c2060['includes']('r:rot')") && source.includes("if('r:rot'===_0x482dec)return!['master','admin'].includes(_0xrole)")],
+  ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(kind,module)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
+  ['cliente libera pt para Admin e Gerência autorizados sem liberar r:rot de conclusão', source.includes("if(module==='pt'&&['admin','gerente'].includes(role))return role==='admin'||permissions.includes('r:rot');") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');")],
   ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
 ];
 for (const [label, passed] of personalRoutineAssignmentChecks) {
@@ -504,7 +504,7 @@ const employeeRoutineModelChecks = [
   ['seletor mantém lista removível e valores ocultos para o salvamento', /function addEmployeeRoutineModel\(\)[\s\S]{0,1800}function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/],
   ['excluir atribuição individual desmarca o modelo e arquiva sem apagar histórico', /employee-profile-model[\s\S]{0,700}archivedAt/],
   ['salvar cadastro arquiva modelos removidos da seleção', /selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/],
-  ['reatribuir modelo arquivado cria novo registro e preserva o histórico anterior', /row\.mid===mid&&!row\.archivedAt[\s\S]{0,300}hadArchived[\s\S]{0,500}hadArchived\?'-'\+uid\(\)/],
+  ['migração de atribuições antigas para tarefas legadas permanece desativada', /function ensureAssignedChecklistsInRotinas\(\)\{\}/],
 ];
 for (const [label, pattern] of employeeRoutineModelChecks) {
   const passed = pattern.test(source);
