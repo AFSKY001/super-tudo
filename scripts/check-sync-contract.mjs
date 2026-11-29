@@ -74,7 +74,7 @@ const personalRoutineAssignmentWriteRollback = fs.readFileSync(
   'utf8',
 );
 const personalRoutineAssigneeMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129130000_allow_admin_team_members_as_routine_assignees.sql'),
+  path.join(root, 'supabase/migrations/20261129123250_allow_admin_team_members_as_routine_assignees.sql'),
   'utf8',
 );
 const internalDefinerRpcMigration = fs.readFileSync(
