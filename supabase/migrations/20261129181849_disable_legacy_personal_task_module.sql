@@ -149,6 +149,7 @@ CREATE TABLE public.routine_legacy_personal_backup_20261129181849 (
   PRIMARY KEY (org_id, module, record_id)
 );
 REVOKE ALL ON TABLE public.routine_legacy_personal_backup_20261129181849 FROM PUBLIC, anon, authenticated;
+ALTER TABLE public.routine_legacy_personal_backup_20261129181849 ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO public.routine_legacy_personal_backup_20261129181849 (org_id,module,record_id,original_updated_at)
 SELECT org_id,module,record_id,updated_at
