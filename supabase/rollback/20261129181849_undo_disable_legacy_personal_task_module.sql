@@ -17,6 +17,21 @@ begin
        and new.deleted_at is not null then
       return new;
     end if;
+    if tg_op = 'UPDATE'
+       and session_user = 'postgres'
+       and old.module = new.module
+       and old.org_id is not distinct from new.org_id
+       and old.record_id is not distinct from new.record_id
+       and old.kind is not distinct from new.kind
+       and old.data is not distinct from new.data
+       and old.deleted_at is not null
+       and new.deleted_at is null
+       and exists (
+         select 1 from public.routine_legacy_personal_backup_20261129181849 b
+         where b.org_id=old.org_id and b.module=old.module and b.record_id=old.record_id
+       ) then
+      return new;
+    end if;
     raise exception 'módulo legado de tarefas desativado' using errcode = '42501';
   elsif new.module in ('routineModels','routineAssignments') then
     if new.kind is distinct from 'r:rot'
@@ -90,6 +105,21 @@ begin
        and new.deleted_at is not null then
       return new;
     end if;
+    if tg_op = 'UPDATE'
+       and session_user = 'postgres'
+       and old.module = new.module
+       and old.org_id is not distinct from new.org_id
+       and old.record_id is not distinct from new.record_id
+       and old.kind is not distinct from new.kind
+       and old.data is not distinct from new.data
+       and old.deleted_at is not null
+       and new.deleted_at is null
+       and exists (
+         select 1 from public.routine_legacy_personal_backup_20261129181849 b
+         where b.org_id=old.org_id and b.module=old.module and b.record_id=old.record_id
+       ) then
+      return new;
+    end if;
     raise exception 'módulo legado de atividades pessoais desativado'
       using errcode = '42501';
   elsif new.module = 'routineOccurrences' then
@@ -140,9 +170,21 @@ begin
 end;
 $function$;
 
-UPDATE public.app_records
-SET deleted_at = NULL, updated_at = now()
-WHERE module IN ('pt','done') AND deleted_at IS NOT NULL;
+DO $rollback$
+BEGIN
+  IF to_regclass('public.routine_legacy_personal_backup_20261129181849') IS NULL THEN
+    RAISE EXCEPTION 'Rollback interrompido: não existe backup dos registros arquivados; nenhum registro foi reativado.';
+  END IF;
+END;
+$rollback$;
+
+UPDATE public.app_records r
+SET deleted_at = NULL, updated_at = b.original_updated_at
+FROM public.routine_legacy_personal_backup_20261129181849 b
+WHERE r.org_id=b.org_id AND r.module=b.module AND r.record_id=b.record_id
+  AND r.deleted_at IS NOT NULL;
+
+DROP TABLE public.routine_legacy_personal_backup_20261129181849;
 
 CREATE OR REPLACE FUNCTION public.guard_routine_app_record_write()
  RETURNS trigger
