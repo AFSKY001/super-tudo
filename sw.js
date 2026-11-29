@@ -1,4 +1,4 @@
-const CACHE_NAME='super-tudo-v3.75.19';
+const CACHE_NAME='super-tudo-v3.75.20';
 const APP_CACHE_PREFIX = 'super-tudo-';
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -20,7 +20,7 @@ self.addEventListener('push', event => {
     body: payload.body || 'Você tem uma nova notificação.',
     icon: '/logo.webp',
     badge: '/logo.webp',
-    tag: payload.tag || 'super-tudo',
+    tag: payload.tag || ('super-tudo-' + (payload.data?.notificationId || (Date.now() + '-' + Math.random().toString(36).slice(2)))),
     data: payload.data || { url: '/' },
     renotify: false
   }));
