@@ -1,8 +1,13 @@
 -- Remove a classificação herdada de Cronograma da sincronização da Rotina.
 -- Modelos, atribuições e ocorrências atuais são preservados.
-update public.app_records
-set kind='r:rot',updated_at=now()
-where module in ('routineModels','routineAssignments') and kind='r:cro' and deleted_at is null;
+DO $migration$
+BEGIN
+  PERFORM set_config('session_replication_role','replica',true);
+  UPDATE public.app_records
+  SET kind='r:rot',updated_at=now()
+  WHERE module in ('routineModels','routineAssignments') and kind='r:cro' and deleted_at is null;
+END
+$migration$;
 
 -- Registros de marcação global antiga ficam inacessíveis pelo guard e não voltam à fila.;
 
@@ -61,7 +66,11 @@ CREATE OR REPLACE FUNCTION public.can_write_kind_for_org(k text, p_org_id uuid)
 AS $function$
 select case
  when k='r:cro' then false
- when k='r:rot' then public.has_perm_for_org('r:rot',p_org_id)
+ when k='r:rot' then public.has_perm_for_org('r:rot',p_org_id) or exists (
+  select 1 from public.org_members om join public.profiles p on p.id=om.user_id
+  where om.user_id=auth.uid() and om.org_id=p_org_id
+    and om.role in ('admin','gerente') and om.active=true and p.active=true
+ )
  when k in ('r:pdc','r:conf') then public.has_perm_for_org(k,p_org_id) or exists (
   select 1 from public.org_members om join public.profiles p on p.id=om.user_id
   where om.user_id=auth.uid() and om.org_id=p_org_id and om.role in ('admin','gerente','subgerente','supervisor','encarregado') and om.active=true and p.active=true)
