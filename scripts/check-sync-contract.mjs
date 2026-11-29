@@ -306,10 +306,10 @@ const routinePermissionChecks = [
   ['funções auxiliares não são RPC públicas', /revoke all on function public\.can_read_routine_record[\s\S]*?from public, anon, authenticated[\s\S]*?revoke all on function public\.can_write_routine_record[\s\S]*?from public, anon, authenticated[\s\S]*?revoke all on function public\.guard_routine_app_record_write[\s\S]*?from public, anon, authenticated/i],
 ];
 const routineMigrationChecks = [
-  ['migração automática de checklists atribuídos ao formato antigo foi removida', !routineSource.includes('routine-assigned-checklists-v2') && !routineSource.includes('legacySignature') && !routineSource.includes('expandChecklistItems') && !routineSource.includes('grantRoutinePermission')],
-  ['checklists legados leem itens separados por pipe', /typeof c\?\.i==='string'\?c\.i\.split\('\|'\)/.test(routineSource)],
-  ['atribuição manual também habilita o menu de Rotina', /function assign\(pid\)[\s\S]{0,900}ensureRoutinePermission\(pid\)/.test(routineSource)],
-  ['atividades removidas são ocultadas da lista diária sem apagar o histórico', /function list\(ids\)\{[\s\S]{0,900}o\.status==='dismissed'[\s\S]{0,500}Core\.activeOn\(assignment,day\(\)\)/.test(routineSource)],
+  ['conversor de checklists atribuídos ao formato antigo foi removido', !routineSource.includes('routine-assigned-checklists-v2') && !routineSource.includes('legacySignature') && !routineSource.includes('expandChecklistItems') && !routineSource.includes('grantRoutinePermission')],
+  ['checklists legados continuam lendo itens separados por pipe', /typeof c\\?\\.i==='string'\\?c\\.i\\.split\\('\\|'\\)/.test(routineSource)],
+  ['atribuição manual habilita a permissão da Rotina pelo fluxo atual', /function assign\\(pid\\)[\\s\\S]{0,900}ensureRoutinePermission\\(pid\\)/.test(routineSource)],
+  ['atividades removidas somem da lista diária sem apagar o histórico', /function list\\(ids\\)\\{[\\s\\S]{0,900}o\\.status==='dismissed'[\\s\\S]{0,500}Core\\.activeOn\\(assignment,day\\(\\)\\)/.test(routineSource)],
 ];
 const performanceFormatChecks = [
   ['pontuação de checklist aceita campo i legado', /const _0xitems=Array\.isArray\(_0x494c5c\?\.l\)&&_0x494c5c\.l\.length\?_0x494c5c\.l:String\(_0x494c5c\?\.i\|\|''\)\.split\('\|'\)/.test(source)],
@@ -337,7 +337,7 @@ for (const [label, passed] of routineKindCleanupChecks) {
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor, data e atribuição válida', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignments\.some[\s\S]*?assignmentValidOn/i.test(source)],
-  ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]{0,1000}'tasks'[\s\S]{0,300}'checks'[\s\S]{0,300}'evals'/.test(source)],
+  ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]{0,1000}'routines'[\s\S]{0,300}'checks'[\s\S]{0,300}'evals'/.test(source)],
   ['índice síntese informa que inclui Rotina, checklists e avaliações', /Índice síntese \/100 agora inclui a Rotina, os checklists completos e as avaliações/.test(source)],
 ];
 const failedPerformanceIndex = [];
