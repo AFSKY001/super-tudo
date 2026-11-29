@@ -63,6 +63,11 @@ const routineRoleScopeRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261128135721_undo_align_routine_write_roles_with_full_access.sql'),
   'utf8',
 );
+const routineAssignmentRoleMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129220000_align_routine_assignment_roles.sql'),
+  'utf8',
+);
+
 
 
 const personalRoutineClassificationMigration = fs.readFileSync(
@@ -175,6 +180,10 @@ const checks = [
   ['conflito idempotente só é resolvido automaticamente quando a base não tinha revisão e a nuvem já tem o mesmo registro', /syncRoutineCreateEquivalent\(_0x2b4c27,_0x19c7ed,_0x1134c5,_0x335e74\)[\s\S]{0,500}server_revision/],
   ['cliente aplica modelos, atribuições e ocorrências recebidos da nuvem', /'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0[\s\S]{0,1100}'routineOccurrences'===_0x3419a0/],
   ['cliente reconhece o fluxo restrito de encarregado em cfg:team', /function syncCanWrite\(kind,module\)[\s\S]{0,700}if\(kind==='cfg:team'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:eqp'\)\)/],
+  ['Master pode administrar modelos e atribuições de Rotina sem marcar ocorrências', routineAssignmentRoleMigration.includes("me.role in ('master','admin','gerente')") && /when p_module='routineModels'[\s\S]*?when p_module='routineAssignments'/.test(routineAssignmentRoleMigration) && /me\.role not in \('master', 'admin'\)/.test(routineAssignmentRoleMigration)],
+  ['encarregado com r:rot e r:eqp só atribui modelos a membros vinculados e não administradores', routineAssignmentRoleMigration.includes("me.role='encarregado'") && routineAssignmentRoleMigration.includes("public.has_perm_for_org('r:eqp',p_org_id)") && routineAssignmentRoleMigration.includes('tlm.member_team_member_id=coalesce(p_data') && routineAssignmentRoleMigration.includes("target.module='team'")],
+  ['cliente permite ao encarregado sincronizar atribuições da própria equipe, sem liberar edição de modelos', /if\(module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\);if\(module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/.test(source) && /_0x552b7f\.module==='routineModels'&&!\['master','admin','gerente'\]\.includes/.test(source)],
+
 
   ['salvamento local aciona a fila', /syncApplying\|\|syncQueueChanges\(\)/],
   ['fila contém identificador idempotente por operação', /'client_id':syncUuid\(\)/],
