@@ -332,7 +332,7 @@ const performanceFormatChecks = [
 ];
 const routineKindCleanupChecks = [
   ['migração reclassifica registros sem desativar triggers globais', !routineKindCleanupMigration.includes('session_replication_role') && routineKindCleanupMigration.includes("new.kind not in ('r:cro','r:rot')") && routineKindCleanupMigration.includes('UPDATE public.app_records')],
-  ['migração reclassifica modelos e atribuições para r:rot sem apagar registros', /update public\.app_records[\s\S]{0,220}module in \('routineModels','routineAssignments'\) and kind='r:cro'/i.test(routineKindCleanupMigration)],
+  ['migração reclassifica somente modelos e atribuições registrados no backup, sem apagar registros', routineKindCleanupMigration.includes('INSERT INTO public.routine_legacy_kind_backup_20261129181258') && /update public\.app_records r[\s\S]{0,260}FROM public\.routine_legacy_kind_backup_20261129181258 b/i.test(routineKindCleanupMigration)],
   ['migração bloqueia a leitura e a gravação com a permissão antiga', /when k='r:cro' then false/i.test(routineKindCleanupMigration) && /new\.kind is distinct from 'r:rot'/i.test(routineKindCleanupMigration)],
   ['migração remove o acesso ao módulo cfg:tasks e bloqueia módulos antigos', !/k='cfg:tasks'/i.test(routineKindCleanupMigration) && /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration)],
   ['migração bloqueia marcações globais antigas sem apagar ocorrências atuais da Rotina', /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration) && !/delete from public\.app_records/i.test(routineKindCleanupMigration)],
