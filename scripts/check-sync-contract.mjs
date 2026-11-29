@@ -332,6 +332,8 @@ const routineKindCleanupChecks = [
   ['migração remove o acesso ao módulo cfg:tasks e bloqueia módulos antigos', !/k='cfg:tasks'/i.test(routineKindCleanupMigration) && /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration)],
   ['migração bloqueia marcações globais antigas sem apagar ocorrências atuais da Rotina', /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration) && !/delete from public\.app_records/i.test(routineKindCleanupMigration)],
   ['rollback restaura kinds e guardas anteriores', /kind='r:cro'/i.test(routineKindCleanupRollback) && /CREATE OR REPLACE FUNCTION public\.guard_routine_app_record_write/i.test(routineKindCleanupRollback)],
+  ['nenhuma referência ativa ao Cronograma permanece no HTML', !/cronograma|rCro|r:cro/i.test(source.slice(0,source.indexOf('const APP_HIST')))],
+  ['migração automática com nomes fixos de funcionários foi removida', !source.includes('migrateV2') && !/Vinícius|Evellyn|Yago/.test(source.slice(0,source.indexOf('const APP_HIST')))],
 ];
 for (const [label, passed] of routineKindCleanupChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
