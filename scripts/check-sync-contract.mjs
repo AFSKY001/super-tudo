@@ -520,7 +520,7 @@ if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='rout
 
 const failed = [];
 for (const [label, pattern] of checks) {
-  const passed = pattern.test(source);
+  const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) failed.push(label);
 }
