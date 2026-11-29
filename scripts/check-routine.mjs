@@ -13,7 +13,7 @@ assert.equal(Core.assignmentValidOn({assignmentId:'assignment-ended',date:'2026-
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-29',status:'pending'},assignmentFixture),false,'Ocorrência pendente sem atribuição deve ser considerada órfã e ocultada.');
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'done'},assignmentFixture),true,'Conclusão deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'dismissed'},assignmentFixture),true,'Dispensa deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
-assert.match(routineSource,/function periodSummaryForPeople\(ids,start,end\)[\\s\\S]{0,450}Core\\.assignmentValidOn\(o,assignments\)/,'O resumo de desempenho deve aplicar a mesma regra de validade usada pela lista e pelo calendário.');
+assert.match(routineSource,/function periodSummaryForPeople\(ids,start,end\)[\s\S]{0,450}Core\.assignmentValidOn\(o,assignments\)/,'O resumo de desempenho deve aplicar a mesma regra de validade usada pela lista e pelo calendário.');
 
 const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129230000_move_routine_photo_helper_private.sql'),'utf8');
 const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126170000_dismiss_routine_occurrences_on_assignment_end.sql'),'utf8');
