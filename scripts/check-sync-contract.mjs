@@ -170,7 +170,7 @@ const checks = [
 
   ['salvamento local aciona a fila', /syncApplying\|\|syncQueueChanges\(\)/],
   ['fila contém identificador idempotente por operação', /'client_id':syncUuid\(\)/],
-  ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,1800}core\.performance\(rows\)[\s\S]{0,2500}routineDismissed[\s\S]{0,1800}dispensadas \(fora do percentual\)/],
+  ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,2200}core\.performance\(rows\)/.test(source) && /function perfExtraMetricsHTML\([\s\S]{0,3200}routineDismissed[\s\S]{0,1200}dispensadas \(fora do percentual\)/.test(source)],
   ['envio usa RPC sync_push', /supa\['rpc'\]\('sync_push'/],
   ['cliente Supabase usa fetch customizado somente para RPCs de sincronização', /global':\{'fetch':supaSyncFetch\}/],
   ['fetch customizado conta chamadas simultâneas de sync_push e sync_pull', /let syncHttpInFlight=0;const supaSyncFetch=\(input,init\)=>\{[\s\S]{0,900}syncHttpInFlight\+\+;syncStatusUpdate\(\)[\s\S]{0,500}syncHttpInFlight=Math\.max\(0,syncHttpInFlight-1\);syncStatusUpdate\(\)/],
@@ -328,9 +328,9 @@ const performanceFormatChecks = [
 ];
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
-  ['ocorrências obrigatórias da Rotina são medidas por executor e data', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?occurrence\.status !== 'dismissed'/i.test(source)],
-  ['painel Desempenho apresenta métricas adicionais sem alterar perfIndex', /perfActivityHTML\([^;]+perfExtraMetricsHTML\(/.test(source) && /function perfIndex\([^}]+\}/.test(source)],
-  ['índice síntese informa dimensões e escala de avaliação', /média simples das dimensões disponíveis: cronogramas, checklists completos e avaliações/.test(source)],
+  ['ocorrências obrigatórias da Rotina são medidas por executor, data e atribuição válida', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignmentValidOn/i.test(source)],
+  ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]*?tasks\[[^]]+\][\s\S]*?checks\[[^]]+\][\s\S]*?evals\[[^]]+\]/.test(source)],
+  ['índice síntese informa que inclui Rotina, checklists e avaliações', /Índice síntese \/100 agora inclui a Rotina, os checklists completos e as avaliações/.test(source)],
 ];
 const failedPerformanceIndex = [];
 for (const [label, passed] of performanceIndexChecks) {
