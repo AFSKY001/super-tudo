@@ -1,7 +1,7 @@
 -- Rollback da remoção da classificação legada.
 update public.app_records
 set kind='r:cro',updated_at=now()
-where module in ('routineModels','routineAssignments') and kind='r:rot';
+where module in ('routineModels','routineAssignments') and kind='r:rot';;
 
 CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text, p_org_id uuid)
  RETURNS boolean
@@ -74,7 +74,7 @@ select case
  else public.has_perm_for_org(k,p_org_id)
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.can_write_kind_for_org(k text, p_org_id uuid)
  RETURNS boolean
@@ -100,7 +100,7 @@ select case
  else public.has_perm_for_org(k,p_org_id)
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.guard_routine_app_record_write()
  RETURNS trigger
@@ -158,7 +158,7 @@ begin
   return new;
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.guard_personal_routine_sync_write()
  RETURNS trigger
@@ -340,5 +340,4 @@ begin
 
   return new;
 end;
-$function$
-
+$function$;
