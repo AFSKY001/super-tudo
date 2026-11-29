@@ -52,6 +52,10 @@ drop policy if exists rotinas_evidencias_select_org on storage.objects;
 drop policy if exists rotinas_evidencias_insert_org on storage.objects;
 drop policy if exists rotinas_evidencias_update_org on storage.objects;
 drop policy if exists rotinas_evidencias_delete_org on storage.objects;
+drop policy if exists rotinas_evidencias_select_routine_access on storage.objects;
+drop policy if exists rotinas_evidencias_insert_routine_access on storage.objects;
+drop policy if exists rotinas_evidencias_update_routine_access on storage.objects;
+drop policy if exists rotinas_evidencias_delete_routine_access on storage.objects;
 
 create policy rotinas_evidencias_select_routine_access
 on storage.objects
