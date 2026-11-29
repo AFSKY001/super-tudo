@@ -283,17 +283,23 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (stateError) throw stateError;
       const clearedAt = state?.notifications_cleared_at || null;
-      let query = admin.from("app_notifications")
-        .select("id, title, body, ref, cat, dedupe_key, created_at, read_at")
-        .eq("org_id", orgId)
-        .eq("recipient_user_id", user.id);
-      if (clearedAt) query = query.gt("created_at", clearedAt);
-      query = query.not("cat", "in", "(env,tar)");
-      const { data, error } = await query
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return json({ notifications: data || [], clearedAt });
+      const notifications = [];
+      const pageSize = 500;
+      for (let from = 0; ; from += pageSize) {
+        let query = admin.from("app_notifications")
+          .select("id, title, body, ref, cat, dedupe_key, created_at, read_at")
+          .eq("org_id", orgId)
+          .eq("recipient_user_id", user.id);
+        if (clearedAt) query = query.gt("created_at", clearedAt);
+        query = query.not("cat", "in", "(env,tar)");
+        const { data, error } = await query
+          .order("created_at", { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        notifications.push(...(data || []));
+        if (!data || data.length < pageSize) break;
+      }
+      return json({ notifications, clearedAt });
     }
 
     if (action === "mark-read" || action === "mark-all-read") {
