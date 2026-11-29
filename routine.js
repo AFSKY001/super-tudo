@@ -287,6 +287,18 @@ function summaryForPeople(ids){
  return{items,done:progress.done,total:progress.total,pct:progress.pct==null?null:progress.pct/100,checklistItems,checklistDone,checklistPct:checklistItems.length?checklistDone/checklistItems.length:null};
 }
 root.stRoutineSummaryForPeople=summaryForPeople;
+function periodSummaryForPeople(ids,start,end){
+ const allowed=new Set((Array.isArray(ids)?ids:[]).map(String));
+ const assignments=new Map(db().assignments.map(a=>[String(a.id),a]));
+ const items=Object.values(db().occurrences).filter(o=>{
+  if(!o||o.date<start||o.date>end||!allowed.has(String(o.executorId)))return false;
+  const assignment=assignments.get(String(o.assignmentId));
+  return !assignment||Core.activeOn(assignment,o.date)||o.status==='done';
+ });
+ const metrics=Core.performance(items);
+ return{...metrics,items};
+}
+root.stRoutinePeriodSummaryForPeople=periodSummaryForPeople;
 function card(o){
  const st=Core.state(o),s=o.snapshot,master=typeof isFullAccess==='function'&&isFullAccess();
  const allowed=canMark(o)&&st!=='dismissed'&&!o.viaSystem;
