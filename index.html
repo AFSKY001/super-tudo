@@ -3454,16 +3454,16 @@ async function syncBlockedQueueUI(){
   let blocked=(syncMeta.queue||[]).filter(op=>op.status&&op.status!=='conflict'&&op.status!=='blocked-local');
   if(!blocked.length&&!locallyBlocked.length)return;
   const readOnly=blocked.filter(op=>['routineModels','routineAssignments'].includes(op.module));
-  const archivedLegacyDeletes=blocked.filter(op=>op.module==='pt'&&op.deleted===true);
-  if((readOnly.length||archivedLegacyDeletes.length)&&V.cloudIdentity&&typeof navigator!=='undefined'&&navigator.onLine){
+  const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro');
+  if((readOnly.length||archivedLegacyQueue.length)&&V.cloudIdentity&&typeof navigator!=='undefined'&&navigator.onLine){
     try{
       const {data,error}=await supa.rpc('sync_pull',{p_since:null,p_org_id:V.cloudIdentity.org_id});
       if(error)throw error;
       const records=Array.isArray(data?.records)?data.records:[];
-      for(const op of archivedLegacyDeletes){
+      for(const op of archivedLegacyQueue){
         const server=records.find(row=>row&&row.module==='pt'&&String(row.record_id)===String(op.record_id));
         const baseRevision=Number(op.base_revision||0);
-        if(!server?.deleted_at||!Number.isFinite(Number(server.revision))||Number(server.revision)<baseRevision)continue;
+        if(!server?.deleted_at||server.kind!=='r:rot'||!Number.isFinite(Number(server.revision))||Number(server.revision)<baseRevision)continue;
         syncMeta.queue=syncMeta.queue.filter(item=>item!==op);
         syncMeta.revisions[op.key]=Number(server.revision);
         delete syncMeta.conflicts[op.key];
