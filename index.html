@@ -2040,8 +2040,8 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
 @property --p{syntax:"<number>";inherits:false;initial-value:0}
 .sheet{--extra:0px;display:flex;flex-direction:column;max-height:88vh;overflow:hidden;transform:translate3d(0,0,0);transform-origin:bottom center;transition:transform 500ms var(--ease)}
 .sheet.open{transform:translate3d(0,0,0)}
-.sheet.st-sheet-dragging,.sheet.st-sheet-size-spring{transition:none!important;will-change:max-height,transform}
-.sheet.st-sheet-expanded{max-height:calc(88vh + var(--extra))!important;max-height:calc(88svh + var(--extra))!important}.sheet.st-sheet-settling{transition:max-height 320ms cubic-bezier(.22,1.12,.36,1),transform 320ms cubic-bezier(.22,1.12,.36,1);will-change:max-height,transform}
+.sheet.st-sheet-dragging{transition:none!important;will-change:max-height,transform}
+.sheet.st-sheet-expanded{max-height:calc(88vh + var(--extra))!important;max-height:calc(88svh + var(--extra))!important}.sheet.st-sheet-settling{transition:max-height 320ms cubic-bezier(.22,1.12,.36,1),transform 320ms cubic-bezier(.22,1.12,.36,1);will-change:max-height,transform}.sheet.st-sheet-size-spring{transition:transform 220ms cubic-bezier(.22,1.12,.36,1)!important;will-change:max-height,transform}html[data-motion="reduce"] .sheet.st-sheet-size-spring{transition:none!important}@media(prefers-reduced-motion:reduce){.sheet.st-sheet-size-spring{transition:none!important}}
 .sheet .st-sheet-handle{display:flex;flex:0 0 44px;align-items:center;justify-content:center;width:100%;height:44px;min-height:44px;margin:-12px 0 -16px;padding:0;border:0;background:transparent;color:var(--mu);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .sheet .st-sheet-handle::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:var(--bd)}.sheet .st-sheet-handle.st-sheet-has-grip::before{display:none}
 .sheet .st-sheet-handle:active{cursor:grabbing;transform:none;filter:none}
@@ -3868,14 +3868,14 @@ function pointerMove(event){
  drag.samples.push({t:now,y:event.clientY});while(drag.samples.length>2&&now-drag.samples[0].t>PHYSICS.VELOCITY_WINDOW_MS)drag.samples.shift();event.preventDefault();
 }
 function springNaturalHeight(sheet,from,to,velocity,done){
- cancelSpring(sheet);sheet.classList.remove('st-sheet-dragging');sheet.classList.add('st-sheet-size-spring');
+ cancelSpring(sheet);sheet.classList.remove('st-sheet-dragging');sheet.classList.add('st-sheet-size-spring');sheet.style.transform='translate3d(0,0,0)';
  if(reduced()){sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');sheet.classList.remove('st-sheet-size-spring');if(done)done();return;}
  let x=from,v=Math.max(-2200,Math.min(2200,velocity)),last=performance.now();const state={frame:0};
  const tick=now=>{if(springs.get(sheet)!==state)return;const dt=Math.min(Math.max((now-last)/1000,1/240),1/30);last=now;v+=(-250*(x-to)-30*v)*dt;x+=v*dt;if(Math.abs(v)<8&&Math.abs(x-to)<.65){sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');sheet.classList.remove('st-sheet-size-spring');springs.delete(sheet);if(done)done();return;}const value=Math.max(to,x).toFixed(2)+'px';sheet.style.height=value;sheet.style.maxHeight=value;state.frame=requestAnimationFrame(tick);};
  springs.set(sheet,state);state.frame=requestAnimationFrame(tick);
 }
 function springSize(sheet,from,to,velocity,overlay,baseP,baseMax,expandedMax,done){
- cancelSpring(sheet);sheet.classList.remove('st-sheet-dragging');sheet.classList.add('st-sheet-size-spring');if(overlay)overlay.classList.remove('dragging');
+ cancelSpring(sheet);sheet.classList.remove('st-sheet-dragging');sheet.classList.add('st-sheet-size-spring');sheet.style.transform='translate3d(0,0,0)';if(overlay)overlay.classList.remove('dragging');
  if(reduced()){sheet.classList.toggle('st-sheet-expanded',to>(baseMax+expandedMax)/2);sheet.style.removeProperty('max-height');sheet.classList.remove('st-sheet-size-spring');if(overlay)overlay.style.removeProperty('--p');if(done)done();return;}
  let x=from,v=Math.max(-2200,Math.min(2200,velocity)),last=performance.now();const state={frame:0,baseP};
  const tick=now=>{
@@ -3912,6 +3912,11 @@ function finish(event,cancelled){
  }
  const shouldClose=!cancelled&&(state.y>state.height*PHYSICS.CLOSE_DIST||(state.y>0&&fingerVelocity>PHYSICS.CLOSE_VEL));
  if(shouldClose){const from=state.expanded?state.offset:state.y;spring(state.sheet,from,state.height,fingerVelocity,PHYSICS.SPRING_CLOSE,state.overlay,state.baseP,()=>closeSheet(state.sheet,state.overlay));return;}
+ if(cancelled&&state.expanded&&state.mode==='close'){
+  state.sheet.classList.add('st-sheet-settling');
+  springSize(state.sheet,state.baseMax,state.expandedMax,0,state.overlay,state.baseP,state.baseMax,state.expandedMax,()=>state.sheet.classList.remove('st-sheet-settling'));
+  return;
+ }
  if(state.expanded){
   state.sheet.classList.add('st-sheet-settling');
   springSize(state.sheet,state.baseMax,state.baseMax,-fingerVelocity,state.overlay,state.baseP,state.baseMax,state.expandedMax,()=>state.sheet.classList.remove('st-sheet-settling','st-sheet-expanded'));
