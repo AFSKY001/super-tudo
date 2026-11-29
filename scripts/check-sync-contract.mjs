@@ -47,6 +47,14 @@ const routineKindCleanupRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261129181258_undo_remove_legacy_cronograma_permissions.sql'),
   'utf8',
 );
+const legacyPersonalTaskMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129181849_disable_legacy_personal_task_module.sql'),
+  'utf8',
+);
+const legacyPersonalTaskRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261129181849_undo_disable_legacy_personal_task_module.sql'),
+  'utf8',
+);
 const routineRoleScopeMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261128135721_align_routine_write_roles_with_full_access.sql'),
   'utf8',
@@ -331,7 +339,7 @@ const routineKindCleanupChecks = [
   ['migração local limpa somente os campos do módulo antigo', routineSource.includes('routine-legacy-task-cleanup-v1') && routineSource.includes('S.tasks=[]') && routineSource.includes('S.pt=[]') && routineSource.includes('S.routineOccurrences')],
   ['painel usa ocorrências atuais da Rotina em vez de marcações antigas', source.includes('window.stRoutineTodaySummary?window.stRoutineTodaySummary().items:[]') && routineSource.includes('root.stRoutineTodaySummary=todaySummary')],
   ['visão Master da Rotina inclui todos os funcionários ativos', routineSource.includes("filter(x=>!x.adm&&x.active!==false&&!x.archivedAt)")],
-  ['módulos pessoais antigos são bloqueados e arquivados logicamente no banco', routineKindCleanupMigration.includes("new.module in ('pt','done')") && routineKindCleanupMigration.includes("SET deleted_at = now()") && routineKindCleanupMigration.includes("WHERE module IN ('pt','done')")],
+  ['módulos pessoais antigos são bloqueados e arquivados logicamente no banco', legacyPersonalTaskMigration.includes("new.module in ('pt','done')") && legacyPersonalTaskMigration.includes("SET deleted_at = now()") && legacyPersonalTaskMigration.includes("WHERE module IN ('pt','done')")],
   ['rollback restaura kinds e guardas anteriores', /kind='r:cro'/i.test(routineKindCleanupRollback) && /CREATE OR REPLACE FUNCTION public\.guard_routine_app_record_write/i.test(routineKindCleanupRollback)],
   ['nenhuma referência ativa ao Cronograma permanece no HTML', !/cronograma|rCro|(?:'|\")r:cro(?:'|\")/i.test(source.slice(0,source.indexOf('const APP_HIST')))],
   ['migração automática com nomes fixos de funcionários foi removida', !source.includes('migrateV2') && !source.includes('migrateCronogramaModelsToChecklists')],
