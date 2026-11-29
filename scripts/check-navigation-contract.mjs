@@ -13,6 +13,7 @@ const previousVersion = `${versionMajor}.${versionMinor}.${Math.max(0, versionPa
 const syncAction = source.slice(source.indexOf('async function runSyncStatusAction()'), source.indexOf('window.runSyncStatusAction=runSyncStatusAction;'));
 const checks = [
   ['gestos laterais não trocam mais as seções do aplicativo', !source.includes("'touchend',_0x166380=>") && !source.includes("document['addEventListener'](_0x2c2823(0x1e4)")],
+  ['cada toque no menu inferior redefine a área para sua tela inicial, inclusive no menu já selecionado', (()=>{const start=source.indexOf('go=_0x37524b=>');const end=source.indexOf(',scrollables=()=>',start);const handler=source.slice(start,end);return start>=0&&end>start&&!handler.includes("_0x37524b!==V['tab']&&(")&&handler.includes("V['rs']=")&&handler.includes("V['cfO']=null")&&handler.includes("V['pe']=null");})()],
   ['gesto horizontal do calendário da Rotina continua disponível dentro da tela', routine.includes('rtCalendarTouchStart(event)') && routine.includes('rtCalendarTouchEnd(event)')],
   ['versões do aplicativo e pacote alinhadas', pkg.version === sourceVersion?.[1]],
   ['sessões autenticadas da versão anterior continuam aceitas', includes(`_0x4892f1['version']==='${previousVersion}'`)],
