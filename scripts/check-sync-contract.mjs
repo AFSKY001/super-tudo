@@ -504,7 +504,7 @@ const personalRoutineAssignmentChecks = [
   ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
-  ['cliente mantém a autorização de r:rot sem abrir exceção para o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');") && source.includes("const archivedLegacyDeletes=blocked.filter(op=>op.module==='pt'&&op.deleted===true)")],
+  ['cliente mantém a autorização de r:rot sem abrir exceção para o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("server.kind==='r:rot'")],
   ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
 ];
 for (const [label, passed] of personalRoutineAssignmentChecks) {
