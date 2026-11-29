@@ -133,7 +133,7 @@ const checks = [
   ['conflito recebido só é notificado depois de persistido', /syncPersistOrThrow\('Não foi possível salvar o conflito recebido da nuvem\.'\),void syncLocalNotice/],
   ['exclusão legada recusada é descartada somente quando uma exclusão autorizada mais recente existe na nuvem', /const isLegacyAssignedChecklist=op\.module==='routineModels'[\s\S]{0,700}serverConfirmsAuthorizedDeletion[\s\S]{0,400}Number\(server\.revision\)>Number\(op\.base_revision\|\|0\)[\s\S]{0,350}syncMeta\.queue=syncMeta\.queue\.filter\(item=>item!==op\)/],
 
-  ['conversão antiga de Cronograma não existe mais no código carregado', /^(?![\\s\\S]*migrateCronogramaModelsToChecklists)[\\s\\S]*$/],
+  ['conversão antiga de Cronograma não existe mais no código carregado', /^(?![\s\S]*migrateCronogramaModelsToChecklists)[\s\S]*$/],
   ['ficha da Rotina mantém a ação de adicionar checklist completo', /function ptHTML\\([\\s\\S]*Adicionar\\x20checklist\\x20completo/],
   ['ficha da rotina mantém adicionar checklist completo', /function ptHTML\([\s\S]*Adicionar\\x20checklist\\x20completo/],
   ['revisão atualiza o snapshot da nuvem antes de oferecer escolhas', /async function syncResolveConflictsUI\(\)[\s\S]*?const latestRecords=await Promise\.race\([\s\S]*?keys=Object\.keys\(syncMeta\.conflicts/],
