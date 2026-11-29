@@ -117,3 +117,5 @@ using (
     split_part(name, '/', 3)
   )
 );
+
+DROP FUNCTION IF EXISTS private.can_write_routine_photo_path(uuid, text);
