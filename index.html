@@ -3007,14 +3007,21 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
 }function perfRoutineStats(person,startDate,endDate){
  const core=window.SuperTudoRoutineCore;
  const assignments=Array.isArray(S.routineAssignments)?S.routineAssignments:[];
+ const assignmentValid=occurrence=>{
+  if(core&&typeof core.assignmentValidOn==='function')return core.assignmentValidOn(occurrence,assignments);
+  const assignment=assignments.find(item=>String(item.id)===String(occurrence.assignmentId));
+  return !assignment||
+   (!assignment.from||assignment.from<=occurrence.date)&&
+   (!assignment.until||assignment.until>=occurrence.date)&&
+   (assignment.active!==false||!!assignment.until&&occurrence.date<=assignment.until);
+ };
  const rows=Object.values(S.routineOccurrences||{}).filter(occurrence=>
   occurrence&&
   String(occurrence.executorId||'')===String(person.id)&&
   String(occurrence.date||'')>=startDate&&
   String(occurrence.date||'')<=endDate&&
   !(occurrence.snapshot&&occurrence.snapshot.mandatory===false)&&
-  assignments.some(assignment=>String(assignment.id)===String(occurrence.assignmentId))&&
-  (!core||typeof core.assignmentValidOn!=='function'||core.assignmentValidOn(occurrence,assignments))
+  assignmentValid(occurrence)
  );
  const summary=core&&typeof core.performance==='function'
   ?core.performance(rows)
@@ -3061,7 +3068,7 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   (routinePercent===null?'—':routinePercent.toFixed(1)+'%')+
   '</div><div class="mu">'+routineDone+' concluídas · '+routineOverdue+' atrasadas · '+
   routinePending+' pendentes · '+routineDismissed+' dispensadas (fora do percentual). Total considerado: '+
-  routinePlanned+'. A geração histórica da Rotina é limitada a 60 dias.</div>'+
+  routinePlanned+'. A geração automática cobre os últimos 60 dias; períodos maiores consideram somente ocorrências efetivamente registradas. Ausência de registros não significa desempenho zero.</div>'+
   personRows+
   '<p class="mu">O Índice síntese /100 agora inclui a Rotina, os checklists completos e as avaliações (escala 1–4 convertida para 0–10). A qualidade detalhada dos checklists permanece como indicador complementar.</p></div>';
 }function perfIndex(_0x547780){const _0x1e1f38=_0x2c2823,_0x17086c=[];return null!==_0x547780['routines'][_0x1e1f38(0x309)]&&_0x17086c[_0x1e1f38(0x439)](_0x547780['routines']['percent']),null!==_0x547780['checks'][_0x1e1f38(0x309)]&&_0x17086c[_0x1e1f38(0x439)](_0x547780['checks']['percent']),null!==_0x547780['evals'][_0x1e1f38(0x48e)]&&_0x17086c['push'](0xa*_0x547780['evals']['avg']),_0x17086c['length']?_0x17086c['reduce']((_0x1490bd,_0x403c77)=>_0x1490bd+_0x403c77,0x0)/_0x17086c['length']:null;}function perfIndexLabel(_0x4dd54b){const _0x8445da=_0x2c2823;return null===_0x4dd54b?'Sem\x20dados\x20suficientes':_0x4dd54b>=0x55?'Muito\x20bom':_0x4dd54b>=0x46?'Bom':_0x4dd54b>=0x32?_0x8445da(0x5cf):'Crítico';}function perfPersonIndicatorSummary(_0x2c743a,_0x1beea8){const _0x2231e7=_0x2c2823,_0x2612cf=perfMetricKeys(_0x2231e7(0x679),_0x2c743a);return _0x2612cf['length']?_0x2612cf['map'](_0x4ad932=>{const _0x2ae117=_0x2231e7,_0x42af61=perfMetricDef(_0x4ad932),_0x47edb6=perfMetricValue(_0x4ad932,_0x1beea8['start'],_0x1beea8['end'],'employee',_0x2c743a),_0x5a6284=perfCompare(_0x47edb6,perfMetricValue(_0x4ad932,_0x1beea8[_0x2ae117(0x1a0)],_0x1beea8['prevEnd'],'employee',_0x2c743a),_0x42af61[_0x2ae117(0x159)]);return'<div\x20class=\x22it\x22><span>'+_0x42af61['e']+'\x20'+esc(_0x42af61['n'])+_0x2ae117(0x5b4)+(_0x47edb6[_0x2ae117(0x164)]?perfFmt(_0x47edb6['value'],_0x47edb6['unit']):'—')+'</b>\x20<span\x20class=\x22mu\x22>·\x20'+_0x5a6284['label']+'</span></span></div>';})['join'](''):'<div\x20class=\x22mu\x22>Sem\x20indicadores\x20operacionais\x20atribuídos.</div>';}function perfActivityAggregate(people,startDate,endDate){
