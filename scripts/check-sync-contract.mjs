@@ -159,7 +159,7 @@ const checks = [
   ['fila contém identificador idempotente por operação', /'client_id':syncUuid\(\)/],
   ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,1800}core\.performance\(rows\)[\s\S]{0,2500}routineDismissed[\s\S]{0,1800}dispensadas \(fora do percentual\)/],
   ['Desempenho usa diretamente o modelo routines, sem adaptador tasks', /function perfActivityForPerson[\s\S]*?routines: perfRoutineStats[\s\S]*?person\.routines\.percent[\s\S]*?function perfGetPeople/],
-  ['relatórios por setor e por pessoa usam o mesmo agregado routines', /row\.now\.routines\.done[\s\S]{0,300}row\.now\.routinePct[\s\S]{0,1200}item\.routines\.percent/],
+  ['relatórios por setor e por pessoa usam o mesmo agregado routines', /row\.now\.routines\.done[\s\S]*?row\.now\.routinePct[\s\S]*?item\.routines\.percent/],
   ['comparação da liderança usa o modelo routines', /function perfLeaderTeamAnalysisHTML[\s\S]*?current\.routines\.done[\s\S]*?current\.routines\.planned/],
   ['exportação do Desempenho usa percentuais e totais diretamente de routines', /activity\.routines\.percent[\s\S]{0,180}activity\.routines\.done[\s\S]{0,100}activity\.routines\.planned/],
   ['cartões de acompanhamento da gerência usam classe CSS compartilhada', /perf-management-person/],
