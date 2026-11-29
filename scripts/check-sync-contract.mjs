@@ -40,11 +40,11 @@ const orgSyncSignalRollback = fs.readFileSync(
   'utf8',
 );
 const routineKindCleanupMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129171513_remove_legacy_cronograma_permissions.sql'),
+  path.join(root, 'supabase/migrations/20261129181258_remove_legacy_cronograma_permissions.sql'),
   'utf8',
 );
 const routineKindCleanupRollback = fs.readFileSync(
-  path.join(root, 'supabase/rollback/20261129171513_undo_remove_legacy_cronograma_permissions.sql'),
+  path.join(root, 'supabase/rollback/20261129181258_undo_remove_legacy_cronograma_permissions.sql'),
   'utf8',
 );
 const routineRoleScopeMigration = fs.readFileSync(
