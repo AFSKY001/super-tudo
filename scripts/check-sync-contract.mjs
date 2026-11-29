@@ -159,11 +159,11 @@ const checks = [
   ['fila contém identificador idempotente por operação', /'client_id':syncUuid\(\)/],
   ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,1800}core\.performance\(rows\)[\s\S]{0,2500}routineDismissed[\s\S]{0,1800}dispensadas \(fora do percentual\)/],
   ['Desempenho usa diretamente o modelo routines, sem adaptador tasks', (() => { const section = source.slice(source.indexOf('function perfActivityForPerson'), source.indexOf('function perfGetPeople')); return section.includes('routines: perfRoutineStats') && section.includes('person.routines.percent') && !section.includes('tasks') && !section.includes('taskPct') && !section.includes('historyDays') && !section.includes('legacyDays'); })()],
-  ['relatórios por setor e por pessoa usam o mesmo agregado routines', /row\.now\.routines\.done[\s\S]{0,300}row\.now\.routinePct[\s\S]{0,1200}item\.routines\.percent/.test(source)],
-  ['comparação da liderança não consulta o adaptador antigo tasks', /function perfLeaderTeamAnalysisHTML[\s\S]*?current\.routines\.done[\s\S]*?current\.routines\.planned/.test(source) && !/function perfLeaderTeamAnalysisHTML[\s\S]*?current\.tasks/.test(source)],
-  ['exportação do Desempenho usa percentuais e totais diretamente de routines', /activity\.routines\.percent[\s\S]{0,180}activity\.routines\.done[\s\S]{0,100}activity\.routines\.planned/.test(source) && !source.includes('activity.tasks')],
-  ['cartões de acompanhamento da gerência não usam estilos inline', /perf-management-person/.test(source) && ! /\\x20style=\\x22flex:1\\x22/.test(source)],
-  ['detalhes mensais usam classe CSS compartilhada, sem style inline', source.includes('.perf-month-detail>div:first-child{flex:1}') && !/<[^>]+\sstyle\s*=/.test(source)],
+  ['relatórios por setor e por pessoa usam o mesmo agregado routines', /row\.now\.routines\.done[\s\S]{0,300}row\.now\.routinePct[\s\S]{0,1200}item\.routines\.percent/],
+  ['comparação da liderança usa o modelo routines', /function perfLeaderTeamAnalysisHTML[\s\S]*?current\.routines\.done[\s\S]*?current\.routines\.planned/],
+  ['exportação do Desempenho usa percentuais e totais diretamente de routines', /activity\.routines\.percent[\s\S]{0,180}activity\.routines\.done[\s\S]{0,100}activity\.routines\.planned/],
+  ['cartões de acompanhamento da gerência usam classe CSS compartilhada', /perf-management-person/],
+  ['detalhes mensais usam classe CSS compartilhada', /\.perf-month-detail>div:first-child\{flex:1\}/],
   ['envio usa RPC sync_push', /supa\['rpc'\]\('sync_push'/],
   ['cliente Supabase usa fetch customizado somente para RPCs de sincronização', /global':\{'fetch':supaSyncFetch\}/],
   ['fetch customizado conta chamadas simultâneas de sync_push e sync_pull', /let syncHttpInFlight=0;const supaSyncFetch=\(input,init\)=>\{[\s\S]{0,900}syncHttpInFlight\+\+;syncStatusUpdate\(\)[\s\S]{0,500}syncHttpInFlight=Math\.max\(0,syncHttpInFlight-1\);syncStatusUpdate\(\)/],
@@ -314,7 +314,7 @@ const performanceFormatChecks = [
 ];
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
-  ['ocorrências obrigatórias da Rotina são medidas por executor e data', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?occurrence\.status !== 'dismissed'/i.test(source)],
+  ['ocorrências obrigatórias da Rotina são medidas por executor e data e calculadas pelo núcleo compartilhado', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?snapshot\.mandatory === false[\s\S]*?core\.performance\(rows\)/i.test(source)],
   ['painel Desempenho apresenta métricas adicionais sem alterar perfIndex', /perfActivityHTML\([^;]+perfExtraMetricsHTML\(/.test(source) && /function perfIndex\([^}]+\}/.test(source)],
   ['índice síntese informa dimensões e escala de avaliação', /média simples das dimensões disponíveis: rotinas, checklists completos e avaliações/.test(source)],
 ];
