@@ -18,7 +18,6 @@ CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text
  SET search_path TO ''
 AS $function$
 select case
- when exists (select 1 from public.app_records r where r.org_id=p_org_id and r.record_id=p_record_id and r.module in ('tasks','tmod','taskRuns','taskEdits','done')) then false
  when k='r:rot' then public.can_read_routine_record(p_record_id,p_org_id)
  when k='r:cro' then false
  when k in ('r:pdc','r:conf') then public.has_perm_for_org(k,p_org_id) or exists (
