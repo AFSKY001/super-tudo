@@ -251,7 +251,7 @@ const checks = [
   ['indicador diferencia conflito de bloqueio de permissão', /some\(item=>item&&item\.status==='conflict'\)\)\s*\{\s*await syncResolveConflictsUI\(\)/],
   ['operações recusadas não são reenviadas automaticamente', /não serão reenviados automaticamente/],
 
-  ['somente Master, Administração e Gerência podem gravar modelos e atribuições de Rotina', /function syncCanWrite\([\s\S]{0,500}if\(\['routineModels','routineAssignments'\]\.includes\(module\)\)return\['master','admin','gerente'\]\.includes\(role\)/],
+  ['modelos ficam restritos aos perfis de gestão e atribuições seguem a autorização específica do executor ou líder', /if\(module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\);if\(module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/],
   ['operações recusadas de modelos de Rotina são reconciliadas com o snapshot da nuvem antes de limpar a fila', /async function syncBlockedQueueUI\(\)[\s\S]{0,5000}supa\.rpc\('sync_pull'[\s\S]{0,3000}syncCanon\(local\.data\)!==syncCanon\(serverData\)/],
   ['aviso de envio bloqueado reaparece após consulta à nuvem', /syncBlockedNoticeShown[\s\S]{0,600}syncBlockedQueueUI\(\)/],
 ];
