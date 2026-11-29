@@ -162,7 +162,7 @@ const checks = [
   ['relatórios por setor e por pessoa usam o mesmo agregado routines', /row\.now\.routines\.done[\s\S]{0,300}row\.now\.routinePct[\s\S]{0,1200}item\.routines\.percent/.test(source)],
   ['comparação da liderança não consulta o adaptador antigo tasks', /function perfLeaderTeamAnalysisHTML[\s\S]*?current\.routines\.done[\s\S]*?current\.routines\.planned/.test(source) && !/function perfLeaderTeamAnalysisHTML[\s\S]*?current\.tasks/.test(source)],
   ['exportação do Desempenho usa percentuais e totais diretamente de routines', /activity\.routines\.percent[\s\S]{0,180}activity\.routines\.done[\s\S]{0,100}activity\.routines\.planned/.test(source) && !source.includes('activity.tasks')],
-  ['cartões de acompanhamento da gerência não usam estilos inline', /perf-management-person/.test(source) && !source.includes('\\\\x20style=\\\\x22flex:1\\\\x22')],
+  ['cartões de acompanhamento da gerência não usam estilos inline', /perf-management-person/.test(source) && ! /\\x20style=\\x22flex:1\\x22/.test(source)],
   ['detalhes mensais usam classe CSS compartilhada, sem style inline', /perf-month-detail>div:first-child\\{flex:1\\}/.test(source) && !/<[^>]+\\sstyle\\s*=/.test(source)],
   ['envio usa RPC sync_push', /supa\['rpc'\]\('sync_push'/],
   ['cliente Supabase usa fetch customizado somente para RPCs de sincronização', /global':\{'fetch':supaSyncFetch\}/],
