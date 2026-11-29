@@ -327,6 +327,8 @@ const performanceFormatChecks = [
   ['qualidade do checklist é atribuída separadamente ao avaliado', /if \(evaluatedPerson && typeof sc === 'function'\)/.test(source)],
   ['flag de foto false é normalizada ao carregar checklist da nuvem', /function normalizeCkPhoto\([\s\S]*?String\(raw\)\.trim\(\)\.toLowerCase\(\)/.test(source)],
   ['checklist legado false não exige foto na pontuação', /photoFlag === true \|\| photoFlag === 1 \|\| \['true','1','sim','required','obrigatoria'\]/.test(source)],
+  ['evolução mensal usa classe CSS compartilhada em vez de estilo inline', source.includes('perf-month-detail') && source.includes('.perf-month-detail>div:first-child{flex:1}') && !source.slice(source.indexOf('function perfPersonEvolutionHTML'),source.indexOf('function perfGetPeople')).includes('style=\\x22flex:1\\x22')],
+  ['cartões de acompanhamento da gerência usam classe CSS compartilhada em vez de estilo inline', source.includes('perf-management-person') && source.includes('.perf-management-person>div:first-child{flex:1}') && !source.slice(source.indexOf('function perfManagementActionHTML'),source.indexOf('function perfLeaderTeamAnalysisHTML')).includes('style=\\x22flex:1\\x22')],
 ];
 const routineKindCleanupChecks = [
   ['migração reclassifica registros sem desativar triggers globais', !routineKindCleanupMigration.includes('session_replication_role') && routineKindCleanupMigration.includes("new.kind not in ('r:cro','r:rot')") && routineKindCleanupMigration.includes('UPDATE public.app_records')],
