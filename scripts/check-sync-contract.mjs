@@ -78,11 +78,11 @@ const personalRoutineAssigneeMigration = fs.readFileSync(
   'utf8',
 );
 const personalRoutineLegacyKindMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129124500_normalize_legacy_personal_routine_queue_kind.sql'),
+  path.join(root, 'supabase/migrations/20261129124146_normalize_legacy_personal_routine_queue_kind.sql'),
   'utf8',
 );
 const personalRoutineLegacyKindRollback = fs.readFileSync(
-  path.join(root, 'supabase/rollback/20261129124500_undo_normalize_legacy_personal_routine_queue_kind.sql'),
+  path.join(root, 'supabase/rollback/20261129124146_undo_normalize_legacy_personal_routine_queue_kind.sql'),
   'utf8',
 );
 const internalDefinerRpcMigration = fs.readFileSync(
