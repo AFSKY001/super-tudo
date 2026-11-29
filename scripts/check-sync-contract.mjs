@@ -520,7 +520,7 @@ const employeeRoutineModelChecks = [
   ['seletor mantém lista removível e valores ocultos para o salvamento', /function addEmployeeRoutineModel\(\)[\s\S]{0,1800}function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/],
   ['excluir atribuição individual desmarca o modelo e arquiva sem apagar histórico', /employee-profile-model[\s\S]{0,700}archivedAt/],
   ['salvar cadastro arquiva modelos removidos da seleção', /selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/],
-  ['migração de atribuições antigas para tarefas legadas permanece desativada', /function ensureAssignedChecklistsInRotinas\(\)\{\}/],
+  ['migração de atribuições antigas para tarefas legadas foi removida do cliente', !/function ensureAssignedChecklistsInRotinas\s*\(/.test(source)],
 ];
 for (const [label, pattern] of employeeRoutineModelChecks) {
   const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
