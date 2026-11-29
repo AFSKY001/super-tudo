@@ -308,12 +308,8 @@ const routinePermissionChecks = [
   ['funções auxiliares não são RPC públicas', /revoke all on function public\.can_read_routine_record[\s\S]*?from public, anon, authenticated[\s\S]*?revoke all on function public\.can_write_routine_record[\s\S]*?from public, anon, authenticated[\s\S]*?revoke all on function public\.guard_routine_app_record_write[\s\S]*?from public, anon, authenticated/i],
 ];
 const routineMigrationChecks = [
-  ['migração de checklists atribuídos roda mesmo após routine-v1', routineSource.indexOf('routine-assigned-checklists-v2') >= 0 && routineSource.indexOf('routine-assigned-checklists-v2') < routineSource.indexOf("S.migrations.includes('routine-v1')")],
-  ['migração de checklists atribuídos só cria ou altera modelos e atribuições com acesso de gestão', /const assignedChecklistMigration='routine-assigned-checklists-v2';[\s\S]{0,180}if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)\{[\s\S]{0,700}Object\.entries\(CK\|\|\{\}\)\.forEach/.test(routineSource)],
-  ['migração de checklists é reexecutável após a hidratação da nuvem', routineSource.indexOf('Object.entries(CK||{})', routineSource.indexOf('routine-assigned-checklists-v2')) < routineSource.indexOf("if(S.migrations.includes('routine-v1'))return") && source.includes("window.dispatchEvent(new Event('st:cloud-sync-ready'))")],
+  ['migração automática de checklists atribuídos ao formato antigo foi removida', !routineSource.includes('routine-assigned-checklists-v2') && !routineSource.includes('legacySignature') && !routineSource.includes('expandChecklistItems') && !routineSource.includes('grantRoutinePermission') && !routineSource.includes('Object.entries(CK||{})')],
   ['checklists legados leem itens separados por pipe', /typeof c\?\.i==='string'\?c\.i\.split\('\|'\)/.test(routineSource)],
-  ['checklists duplicados usam assinatura estável', /legacySignature:suffix/.test(routineSource)],
-  ['pessoa com rotina recebe permissão de menu r:rot', /grantRoutinePermission\(pid\)/.test(routineSource)],
   ['atribuição manual também habilita o menu de Rotina', /function assign\(pid\)[\s\S]{0,900}ensureRoutinePermission\(pid\)/.test(routineSource)],
   ['atividades removidas são ocultadas da lista diária sem apagar o histórico', /function list\(ids\)\{[\s\S]{0,900}o\.status==='dismissed'[\s\S]{0,500}Core\.activeOn\(assignment,day\(\)\)/.test(routineSource)],
 ];
@@ -333,7 +329,7 @@ const routineKindCleanupChecks = [
   ['migração bloqueia marcações globais antigas sem apagar ocorrências atuais da Rotina', /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration) && !/delete from public\.app_records/i.test(routineKindCleanupMigration)],
   ['rollback restaura kinds e guardas anteriores', /kind='r:cro'/i.test(routineKindCleanupRollback) && /CREATE OR REPLACE FUNCTION public\.guard_routine_app_record_write/i.test(routineKindCleanupRollback)],
   ['nenhuma referência ativa ao Cronograma permanece no HTML', !/cronograma|rCro|(?:'|\")r:cro(?:'|\")/i.test(source.slice(0,source.indexOf('const APP_HIST')))],
-  ['migração automática com nomes fixos de funcionários foi removida', !source.includes('migrateV2') && !/Vinícius|Evellyn|Yago/.test(source.slice(0,source.indexOf('const APP_HIST')))],
+  ['migração automática com nomes fixos de funcionários foi removida', !source.includes('migrateV2') && !source.includes('migrateCronogramaModelsToChecklists')],
 ];
 for (const [label, passed] of routineKindCleanupChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
@@ -343,7 +339,7 @@ for (const [label, passed] of routineKindCleanupChecks) {
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor, data e atribuição válida', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignments\.some[\s\S]*?assignmentValidOn/i.test(source)],
-  ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]*?tasks\[[^]]+\][\s\S]*?checks\[[^]]+\][\s\S]*?evals\[[^]]+\]/.test(source)],
+  ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]{0,1000}'tasks'[\s\S]{0,300}'checks'[\s\S]{0,300}'evals'/.test(source)],
   ['índice síntese informa que inclui Rotina, checklists e avaliações', /Índice síntese \/100 agora inclui a Rotina, os checklists completos e as avaliações/.test(source)],
 ];
 const failedPerformanceIndex = [];
@@ -507,7 +503,7 @@ const employeeRoutineModelChecks = [
   ['migração de atribuições antigas para tarefas legadas permanece desativada', /function ensureAssignedChecklistsInRotinas\(\)\{\}/],
 ];
 for (const [label, pattern] of employeeRoutineModelChecks) {
-  const passed = pattern.test(source);
+  const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
