@@ -1,0 +1,344 @@
+-- Restaura os registros antigos e as proteções anteriores.
+CREATE OR REPLACE FUNCTION public.guard_routine_app_record_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if new.module in ('tasks','tmod','taskRuns','taskEdits','done','pt') then
+    if tg_op = 'UPDATE'
+       and old.module = new.module
+       and old.org_id is not distinct from new.org_id
+       and old.record_id is not distinct from new.record_id
+       and old.kind is not distinct from new.kind
+       and old.data is not distinct from new.data
+       and old.deleted_at is null
+       and new.deleted_at is not null then
+      return new;
+    end if;
+    raise exception 'módulo legado de tarefas desativado' using errcode = '42501';
+  elsif new.module in ('routineModels','routineAssignments') then
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+      raise exception 'permissão insuficiente para administrar modelos/atribuições de Rotina'
+        using errcode = '42501';
+    end if;
+  elsif new.module = 'routineOccurrences' then
+    -- A única escrita indireta permitida é a dispensa automática feita pelo
+    -- trigger de encerramento da atribuição (profundidade > 1).
+    if tg_op = 'UPDATE'
+       and pg_trigger_depth() > 1
+       and old.module = 'routineOccurrences'
+       and coalesce(old.data->'value'->>'status', old.data->>'status') = 'pending'
+       and coalesce(new.data->'value'->>'status', new.data->>'status') = 'dismissed'
+       and coalesce(old.data->'value'->>'assignmentId', old.data->>'assignmentId')
+           = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+       and coalesce(old.data->'value'->>'date', old.data->>'date')
+           = coalesce(new.data->'value'->>'date', new.data->>'date')
+       and (
+         coalesce(new.data->'value', new.data) - 'status' - 'updatedAt' - 'note'
+       ) = (
+         coalesce(old.data->'value', old.data) - 'status' - 'updatedAt' - 'note'
+       )
+       and exists (
+         select 1
+         from public.app_records a
+         where a.org_id = new.org_id
+           and a.module = 'routineAssignments'
+           and a.record_id = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+           and a.deleted_at is null
+           and coalesce(a.data->'value'->>'active', a.data->>'active', 'true') = 'false'
+           and (
+             nullif(coalesce(a.data->'value'->>'until', a.data->>'until'), '') is null
+             or coalesce(new.data->'value'->>'date', new.data->>'date')
+                > coalesce(a.data->'value'->>'until', a.data->>'until')
+           )
+       ) then
+      return new;
+    end if;
+
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+      raise exception 'permissão insuficiente para marcar esta ocorrência de Rotina'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.guard_personal_routine_sync_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_person_id text;
+  v_allowed boolean := false;
+begin
+  if new.module in ('pt','done') then
+    if tg_op = 'UPDATE'
+       and old.module = new.module
+       and old.org_id is not distinct from new.org_id
+       and old.record_id is not distinct from new.record_id
+       and old.kind is not distinct from new.kind
+       and old.data is not distinct from new.data
+       and old.deleted_at is null
+       and new.deleted_at is not null then
+      return new;
+    end if;
+    raise exception 'módulo legado de atividades pessoais desativado'
+      using errcode = '42501';
+  elsif new.module = 'routineOccurrences' then
+    -- Preserve the trusted nested update that dismisses pending occurrences
+    -- after an assignment is ended. The existing routine guard has the same
+    -- narrow exception; this guard must not block it earlier in trigger order.
+    if tg_op = 'UPDATE'
+       and pg_trigger_depth() > 1
+       and old.module = 'routineOccurrences'
+       and coalesce(old.data->'value'->>'status', old.data->>'status') = 'pending'
+       and coalesce(new.data->'value'->>'status', new.data->>'status') = 'dismissed'
+       and coalesce(old.data->'value'->>'assignmentId', old.data->>'assignmentId')
+           = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+       and coalesce(old.data->'value'->>'date', old.data->>'date')
+           = coalesce(new.data->'value'->>'date', new.data->>'date')
+       and (
+         coalesce(new.data->'value', new.data) - 'status' - 'updatedAt' - 'note'
+       ) = (
+         coalesce(old.data->'value', old.data) - 'status' - 'updatedAt' - 'note'
+       )
+       and exists (
+         select 1
+         from public.app_records a
+         where a.org_id = new.org_id
+           and a.module = 'routineAssignments'
+           and a.record_id = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+           and a.deleted_at is null
+           and coalesce(a.data->'value'->>'active', a.data->>'active', 'true') = 'false'
+           and (
+             nullif(coalesce(a.data->'value'->>'until', a.data->>'until'), '') is null
+             or coalesce(new.data->'value'->>'date', new.data->>'date')
+                > coalesce(a.data->'value'->>'until', a.data->>'until')
+           )
+       ) then
+      return new;
+    end if;
+
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(
+         'routineOccurrences', new.record_id, new.data, new.org_id
+       ) then
+      raise exception 'permissão insuficiente para alterar ocorrência da Rotina'
+        using errcode = '42501';
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
+
+UPDATE public.app_records
+SET deleted_at = NULL, updated_at = now()
+WHERE module IN ('pt','done') AND deleted_at IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.guard_routine_app_record_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if new.module in ('tasks','tmod','taskRuns','taskEdits','done') then
+    raise exception 'módulo legado de tarefas desativado' using errcode = '42501';
+  elsif new.module in ('routineModels','routineAssignments') then
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+      raise exception 'permissão insuficiente para administrar modelos/atribuições de Rotina'
+        using errcode = '42501';
+    end if;
+  elsif new.module = 'routineOccurrences' then
+    -- A única escrita indireta permitida é a dispensa automática feita pelo
+    -- trigger de encerramento da atribuição (profundidade > 1).
+    if tg_op = 'UPDATE'
+       and pg_trigger_depth() > 1
+       and old.module = 'routineOccurrences'
+       and coalesce(old.data->'value'->>'status', old.data->>'status') = 'pending'
+       and coalesce(new.data->'value'->>'status', new.data->>'status') = 'dismissed'
+       and coalesce(old.data->'value'->>'assignmentId', old.data->>'assignmentId')
+           = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+       and coalesce(old.data->'value'->>'date', old.data->>'date')
+           = coalesce(new.data->'value'->>'date', new.data->>'date')
+       and (
+         coalesce(new.data->'value', new.data) - 'status' - 'updatedAt' - 'note'
+       ) = (
+         coalesce(old.data->'value', old.data) - 'status' - 'updatedAt' - 'note'
+       )
+       and exists (
+         select 1
+         from public.app_records a
+         where a.org_id = new.org_id
+           and a.module = 'routineAssignments'
+           and a.record_id = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+           and a.deleted_at is null
+           and coalesce(a.data->'value'->>'active', a.data->>'active', 'true') = 'false'
+           and (
+             nullif(coalesce(a.data->'value'->>'until', a.data->>'until'), '') is null
+             or coalesce(new.data->'value'->>'date', new.data->>'date')
+                > coalesce(a.data->'value'->>'until', a.data->>'until')
+           )
+       ) then
+      return new;
+    end if;
+
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+      raise exception 'permissão insuficiente para marcar esta ocorrência de Rotina'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.guard_personal_routine_sync_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_person_id text;
+  v_allowed boolean := false;
+begin
+  if new.module = 'pt' then
+    if new.kind = 'r:cro' then
+      new.kind := 'r:rot';
+    end if;
+    v_person_id := coalesce(
+      nullif(btrim(new.data->>'pid'), ''),
+      nullif(btrim(new.data->'value'->>'pid'), ''),
+      nullif(btrim(new.data->>'personId'), ''),
+      nullif(btrim(new.data->'value'->>'personId'), ''),
+      nullif(btrim(new.data->>'executorId'), ''),
+      nullif(btrim(new.data->'value'->>'executorId'), '')
+    );
+
+    -- Older locally queued pt inserts can omit pid even though the stable
+    -- record key still identifies the person. Resolve only against a live team record in the same organization.
+    if v_person_id is null or not exists (
+      select 1
+      from public.app_records target
+      where target.org_id = new.org_id
+        and target.module = 'team'
+        and target.kind = 'cfg:team'
+        and target.record_id = v_person_id
+        and target.deleted_at is null
+    ) then
+      select target.record_id
+        into v_person_id
+      from public.app_records target
+      where target.org_id = new.org_id
+        and target.module = 'team'
+        and target.kind = 'cfg:team'
+        and target.deleted_at is null
+        and left(new.record_id, length('ptck-' || target.record_id || '-'))
+            = 'ptck-' || target.record_id || '-'
+      order by length(target.record_id) desc
+      limit 1;
+    end if;
+
+    select exists (
+      select 1
+      from public.org_members me
+      join public.profiles p on p.id = me.user_id
+      join public.app_records target
+        on target.org_id = new.org_id
+       and target.module = 'team'
+       and target.kind = 'cfg:team'
+       and target.record_id = v_person_id
+       and target.deleted_at is null
+      where me.user_id = auth.uid()
+        and me.org_id = new.org_id
+        and me.active = true
+        and p.active = true
+        and (
+          -- Master/Admin and Gerência manage assignments across the org.
+          -- Completion writes remain restricted in the separate branches.
+          me.role in ('master', 'admin', 'gerente')
+          or (
+            me.role not in ('master', 'admin', 'gerente')
+            and public.has_perm_for_org('r:rot', new.org_id)
+            and (
+              v_person_id = me.team_member_id
+              or (
+                me.role = 'encarregado'
+                and public.has_perm_for_org('r:eqp', new.org_id)
+                and exists (
+                  select 1
+                  from public.team_lead_members tlm
+                  where tlm.org_id = new.org_id
+                    and tlm.leader_team_member_id = me.team_member_id
+                    and tlm.member_team_member_id = v_person_id
+                )
+              )
+            )
+          )
+        )
+    ) into v_allowed;
+
+    if new.kind is distinct from 'r:rot' or not v_allowed then
+      raise exception 'permissão insuficiente para administrar esta atividade pessoal da Rotina'
+        using errcode = '42501';
+    end if;
+
+  elsif new.module = 'routineOccurrences' then
+    -- Preserve the trusted nested update that dismisses pending occurrences
+    -- after an assignment is ended. The existing routine guard has the same
+    -- narrow exception; this guard must not block it earlier in trigger order.
+    if tg_op = 'UPDATE'
+       and pg_trigger_depth() > 1
+       and old.module = 'routineOccurrences'
+       and coalesce(old.data->'value'->>'status', old.data->>'status') = 'pending'
+       and coalesce(new.data->'value'->>'status', new.data->>'status') = 'dismissed'
+       and coalesce(old.data->'value'->>'assignmentId', old.data->>'assignmentId')
+           = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+       and coalesce(old.data->'value'->>'date', old.data->>'date')
+           = coalesce(new.data->'value'->>'date', new.data->>'date')
+       and (
+         coalesce(new.data->'value', new.data) - 'status' - 'updatedAt' - 'note'
+       ) = (
+         coalesce(old.data->'value', old.data) - 'status' - 'updatedAt' - 'note'
+       )
+       and exists (
+         select 1
+         from public.app_records a
+         where a.org_id = new.org_id
+           and a.module = 'routineAssignments'
+           and a.record_id = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+           and a.deleted_at is null
+           and coalesce(a.data->'value'->>'active', a.data->>'active', 'true') = 'false'
+           and (
+             nullif(coalesce(a.data->'value'->>'until', a.data->>'until'), '') is null
+             or coalesce(new.data->'value'->>'date', new.data->>'date')
+                > coalesce(a.data->'value'->>'until', a.data->>'until')
+           )
+       ) then
+      return new;
+    end if;
+
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(
+         'routineOccurrences', new.record_id, new.data, new.org_id
+       ) then
+      raise exception 'permissão insuficiente para alterar ocorrência da Rotina'
+        using errcode = '42501';
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
