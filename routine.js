@@ -13,7 +13,7 @@ const snap=(m,a)=>({modelId:m.id,modelName:m.name,title:String(a.title||''),desc
 const makeOccurrence=(at,m,a,day,now=Date.now())=>({id:idOf(at.id,a.id,day),assignmentId:at.id,activityId:a.id,executorId:at.executorId,date:day,status:'pending',snapshot:snap(m,a),madeAt:null,madeBy:null,madeByName:'',viaSystem:false,photoId:null,photoPath:null,note:'',createdAt:now,updatedAt:now});
 const state=(o,now=new Date())=>{if(!o)return'pending';if(o.status==='done'||o.status==='dismissed')return o.status;const d=localDate(now);if(o.date<d)return'overdue';if(o.date>d)return'pending';return minutes(now)>hm(o.snapshot.time)?'overdue':'pending';};
 const activeOn=(a,d)=>a&&(!a.from||a.from<=d)&&(!a.until||a.until>=d)&&(a.active!==false||!!a.until&&d<=a.until);
-const assignmentValidOn=(o,assignments)=>{const a=(Array.isArray(assignments)?assignments:[]).find(x=>String(x.id)===String(o?.assignmentId));return !a||activeOn(a,o?.date);};
+const assignmentValidOn=(o,assignments)=>{if(!o)return false;const a=(Array.isArray(assignments)?assignments:[]).find(x=>String(x.id)===String(o.assignmentId));return !a||!!activeOn(a,o.date)||o.status==='done'||o.status==='dismissed';};
 const progress=items=>{const planned=(Array.isArray(items)?items:[]).filter(o=>o&&o.status!=='dismissed'&&o.snapshot?.mandatory!==false);const done=planned.filter(o=>o.status==='done').length,total=planned.length;return{done,total,pct:total?Math.round(done/total*100):null};};
 const performance= (items,now=new Date())=>{const planned=(Array.isArray(items)?items:[]).filter(o=>o&&o.snapshot?.mandatory!==false);let done=0,overdue=0,pending=0,dismissed=0;for(const o of planned){const status=state(o,now);if(status==='done')done++;else if(status==='dismissed')dismissed++;else if(status==='overdue')overdue++;else pending++;}const total=done+overdue+pending;return{done,overdue,pending,dismissed,total,scheduled:total+dismissed,pct:total?Math.round(done/total*100):null};};
 const generate=(db,day,now=Date.now())=>{const created=[],updated=[],models=new Map((db.models||[]).map(m=>[String(m.id),m]));for(const at of db.assignments||[]){if(!activeOn(at,day))continue;const m=models.get(String(at.modelId));if(!m||m.archivedAt)continue;for(const a of m.activities||[]){if(!a.title||!occurs(a.recurrence,day))continue;const id=idOf(at.id,a.id,day),old=(db.occurrences||{})[id];if(!old)created.push(makeOccurrence(at,m,a,day,now));else if(old.status==='pending'&&state(old,new Date(now))==='pending'&&day>=localDate(new Date(now))){const next=snap(m,a);if(JSON.stringify(old.snapshot)!==JSON.stringify(next))updated.push({...old,snapshot:next,updatedAt:now});}}}return{created,updated};};
@@ -174,10 +174,20 @@ function openFunction(f){V.tab='reg';if(f.launch){V.rs='lanc';V.reg=f.launch;}el
 function migrate(){
  db();
  S.migrations=Array.isArray(S.migrations)?S.migrations:[];
- if(!S.migrations.includes('routine-v1')){
-  S.migrations.push('routine-v1');
-  save();
+ let changed=false;
+ if(!S.migrations.includes('routine-v1')){S.migrations.push('routine-v1');changed=true;}
+ if(!S.migrations.includes('routine-legacy-task-cleanup-v1')){
+  S.tasks=[];
+  S.taskEdits={};
+  S.taskRuns={};
+  S.done={};
+  S.taskHistory={};
+  S.rotCkByTask={};
+  S.pt=[];
+  S.migrations.push('routine-legacy-task-cleanup-v1');
+  changed=true;
  }
+ if(changed)save();
 }
 
 function refreshPending(m){for(const o of Object.values(db().occurrences)){if(o.status!=='pending'||o.date<day()||Core.state(o)!=='pending')continue;const at=db().assignments.find(a=>a.id===o.assignmentId);if(at?.modelId!==m.id)continue;const a=(m.activities||[]).find(x=>x.id===o.activityId);if(!a||!Core.occurs(a.recurrence,o.date)){Object.assign(o,{status:'dismissed',dismissedBy:'system',note:'Ocorrência cancelada após alteração do modelo.',updatedAt:Date.now()});continue;}o.snapshot=Core.snap(m,a);touch(o);}}
@@ -192,7 +202,7 @@ async function deletePhoto(id,path){const d=await photoDb();await req(d.transact
 function photoSheet(){return'<div class="ov dim" data-sheet-overlay onclick="rtPhotoClose()"></div><section class="sheet" data-sheet><div data-sheet-handle tabindex="0" role="button" aria-label="Arraste para fechar" style="height:22px;display:grid;place-items:center"><span style="width:38px;height:4px;border-radius:8px;background:var(--bd)"></span></div><div class="row sp"><h3>Prova da atividade</h3><button class="bt g" onclick="rtPhotoClose()">Fechar</button></div><img src="'+e(V.rtPhotoUrl||'')+'" alt="Foto de comprovação da atividade" style="display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:var(--r-m);background:var(--sf)"></section>';}
 function closePhoto(){const url=V.rtPhotoUrl;V.rtPhotoUrl='';V.sh=0;if(url)root.URL.revokeObjectURL(url);rMenu();}
 async function viewPhoto(id){const o=db().occurrences[id];if(!o?.photoId&&!o?.photoPath)return;try{let blob=o.photoId?await readPhoto(o.photoId):null;if(!blob&&o.photoPath){if(typeof root.stRoutinePhotoUrl!=='function')throw new Error('A visualização segura da foto não está disponível.');const url=await root.stRoutinePhotoUrl(o.photoPath),response=await fetch(url);if(!response.ok)throw new Error('Não foi possível baixar a foto da nuvem.');blob=await response.blob();}if(!blob)return root.stAlert('A foto não está disponível neste aparelho nem na nuvem.');if(V.rtPhotoUrl)root.URL.revokeObjectURL(V.rtPhotoUrl);V.rtPhotoUrl=root.URL.createObjectURL(blob);V.sh='routine-photo';rMenu();}catch(err){root.stAlert(err.message||'Não foi possível abrir a foto.');}}
-function canManage(){return(typeof isFullAccess==='function'&&isFullAccess())||!!V.me&&(['master','admin','gerente','encarregado'].includes(V.me.role)||(V.me.perm||[]).includes('r:cro'));}
+function canManage(){return(typeof isFullAccess==='function'&&isFullAccess())||!!V.me&&(['master','admin','gerente','encarregado'].includes(V.me.role)||(V.me.perm||[]).includes('r:rot'));}
 function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'');}
 function team(){const p=currentPerson();return p&&typeof teamOf==='function'?teamOf(p):[];}
 function modelPage(){
@@ -219,7 +229,18 @@ function importChecklist(){before();const c=CK[V.rtChecklist];if(!c)return;const
 function copyActivities(){before();const m=db().models.find(x=>x.id===$('rt-copy-source')?.value);if(!m)return;V.rtDraft.activities.push(...clone(m.activities).map(a=>({...a,id:uid()})));rMenu();}
 function ensureRoutinePermission(pid){const person=who(pid);if(!person)return false;person.perm=Array.isArray(person.perm)?person.perm:[];if(!person.perm.includes('r:rot'))person.perm=[...person.perm,'r:rot'];return true;}
 function saveModel(){readDraft();const d=V.rtDraft;if(!d?.name)return root.stAlert('Informe o nome do modelo.');if(!d.activities.length||d.activities.some(a=>!a.title))return root.stAlert('Informe o título de todas as atividades.');if(d.activities.some(a=>a.recurrence.type==='weekly'&&!a.recurrence.days?.length||a.recurrence.type==='monthly'&&!a.recurrence.days?.length||a.recurrence.type==='date'&&!a.recurrence.date||a.recurrence.type==='dates'&&!a.recurrence.dates?.length||['daily','weekly','monthly'].includes(a.recurrence.type)&&(!a.recurrence.startDate||a.recurrence.count!==undefined&&(!Number.isInteger(Number(a.recurrence.count))||Number(a.recurrence.count)<1)||a.recurrence.endDate!==undefined&&!parseDate(a.recurrence.endDate))))return root.stAlert('Complete as regras de recorrência.');const target=String(V.rtExtraTarget||'');if(target&&!who(target))return root.stAlert('Não foi possível identificar o funcionário desta atividade.');const list=db().models,id=d.id==='new'?'rtm-'+uid():d.id,old=list.find(x=>x.id===id),m=touch({...d,id,activities:d.activities.map(a=>({...a,updatedAt:Date.now()})),createdAt:old?.createdAt||Date.now(),archivedAt:null});if(old)Object.assign(old,m);else list.push(m);refreshPending(m);if(target){db().assignments.push(touch({id:'rta-'+uid(),modelId:id,executorId:target,from:day(),until:null,active:true,source:'manual-extra'}));ensureRoutinePermission(target);}V.rtDraft=null;V.rtExtraTarget='';V.sh=0;save();rMenu();R();}
-function archiveModel(id){const m=db().models.find(x=>x.id===id);if(!m)return;Promise.resolve(root.stConfirm('Arquivar o modelo? O histórico será preservado.')).then(ok=>{if(!ok)return;m.archivedAt=day();touch(m);db().assignments.filter(a=>a.modelId===id).forEach(a=>{a.active=false;touch(a);});save();R();});}
+function archiveModel(id){
+ const m=db().models.find(x=>x.id===id);if(!m)return;
+ Promise.resolve(root.stConfirm('Arquivar o modelo? O histórico será preservado.')).then(ok=>{
+  if(!ok)return;
+  const today=day(),cutoff=addDays(today,-1);
+  m.archivedAt=today;touch(m);
+  db().assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
+   a.until=cutoff;a.active=false;touch(a);
+  });
+  save();R();
+ });
+}
 function personSection(p){
  const pid=String(p.id),leader=supervisor(pid);
  const assignments=db().assignments.filter(a=>String(a.executorId)===pid&&Core.activeOn(a,day()));
@@ -235,18 +256,42 @@ function personSection(p){
  (leader?'<p class="mu u-mt8">👑 Responsável definido em Dados: '+e(leader.n)+'</p>':'<p class="mu u-mt8">Defina o líder e os subordinados em Dados para compartilhar a responsabilidade.</p>')+
  '</div>';
 }
-function assign(pid){const mid=$('rt-assign-'+pid)?.value;if(!mid)return root.stAlert('Escolha um modelo.');if(!who(pid))return root.stAlert('Não foi possível identificar o funcionário.');if(db().assignments.some(a=>a.modelId===mid&&String(a.executorId)===pid&&Core.activeOn(a,day())))return root.stAlert('Esse modelo já está atribuído.');db().assignments.push(touch({id:'rta-'+uid(),modelId:mid,executorId:pid,from:day(),until:null,active:true,source:'person-profile'}));ensureRoutinePermission(pid);save();R();}
+function assignChecklistModel(checklistId,pid){
+ if(!canManage())return root.stAlert('Sem permissão para atribuir Rotinas.');
+ const person=who(pid),checklist=CK?.[checklistId];
+ if(!person||!checklist)return root.stAlert('Não foi possível localizar o funcionário ou o checklist.');
+ if(!canSee(pid))return root.stAlert('Você só pode atribuir Rotinas a pessoas da sua equipe.');
+ const existing=db().models.find(m=>m.sourceChecklistId===String(checklistId)&&!m.archivedAt);
+ let model=existing;
+ if(!model){
+  const activity=defaults();
+  activity.title=String(checklist.n||'Checklist').trim()||'Checklist';
+  activity.description='Checklist vinculado à atividade da Rotina.';
+  activity.photo=checklist.ph?'required':'none';
+  activity.checklistSnapshot=checklistItems(checklist);
+  activity.turns=Array.isArray(checklist.t)?[...checklist.t]:[];
+  activity.source={type:'checklist-model',checklistId:String(checklistId)};
+  activity.recurrence={type:'daily',startDate:day()};
+  activity.time='08:00';
+  activity.mandatory=true;
+  model=touch({id:'rtm-'+uid(),name:activity.title,description:'Modelo criado a partir de um checklist.',activities:[activity],sourceChecklistId:String(checklistId),createdAt:Date.now(),archivedAt:null});
+  db().models.push(model);
+ }
+ if(db().assignments.some(a=>String(a.modelId)===String(model.id)&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse checklist já está atribuído a esta pessoa.');
+ db().assignments.push(touch({id:'rta-'+uid(),modelId:model.id,executorId:String(pid),from:day(),until:null,active:true,source:'checklist-model'}));
+ ensureRoutinePermission(pid);
+ generateDay();
+ save();R();
+}
+root.rtAssignChecklistModel=assignChecklistModel;
+function assign(pid){const mid=$('rt-assign-'+pid)?.value;if(!mid)return root.stAlert('Escolha um modelo.');if(!who(pid))return root.stAlert('Não foi possível identificar o funcionário.');if(!canSee(pid))return root.stAlert('Você só pode atribuir Rotinas a pessoas da sua equipe.');if(db().assignments.some(a=>a.modelId===mid&&String(a.executorId)===pid&&Core.activeOn(a,day())))return root.stAlert('Esse modelo já está atribuído.');db().assignments.push(touch({id:'rta-'+uid(),modelId:mid,executorId:pid,from:day(),until:null,active:true,source:'person-profile'}));ensureRoutinePermission(pid);save();R();}
 function extra(pid){V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extra - '+whoName(pid),description:'Atividade individual adicional.',activities:[defaults()]};V.sh='routine-editor';rMenu();}
 async function endAssignment(id){
  const a=db().assignments.find(x=>x.id===id);if(!a||!Core.activeOn(a,day()))return;
  if(typeof root.stConfirm==='function'){const confirmed=await root.stConfirm('Remover este modelo do cadastro da pessoa? As atividades já concluídas e o histórico serão preservados.',{title:'Remover rotina'});if(!confirmed)return;}
- const today=day(),me=V.me||V.cloudIdentity||{},actorId=me.id||me.team_member_id||'system',actorName=me.n||me.name||'Gestor';
+ const today=day();
  a.until=addDays(today,-1);a.active=false;touch(a);
- for(const o of Object.values(db().occurrences)){
-  if(o.assignmentId!==a.id||o.date<today||o.status!=='pending')continue;
-  Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:actorId,dismissedByName:actorName,note:'Atribuição removida do cadastro do funcionário.',updatedAt:Date.now()});
- }
- try{
+  try{
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
   else save();
  }catch(error){
@@ -260,7 +305,34 @@ function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'
 function visibleTeam(){const p=currentPerson();return p&&typeof teamOf==='function'?teamOf(p):[];}
 function canSee(id){if(typeof isFullAccess==='function'&&isFullAccess())return true;const p=currentPerson();return!!p&&(String(p.id)===String(id)||visibleTeam().some(x=>String(x.id)===String(id)));}
 function canMark(o){if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;const identity=V.cloudIdentity||{},profile=V.me||{},roles=[identity.role,profile.role].map(x=>String(x||'').toLowerCase());if(roles.some(role=>role==='master'||role==='admin'))return false;const permissions=new Set([...(Array.isArray(identity.perm)?identity.perm:[]),...(Array.isArray(profile.perm)?profile.perm:[])]);if(!permissions.has('r:rot'))return false;const person=currentPerson(),own=!!person&&String(person.id)===String(o.executorId);const leader=roles.includes('encarregado')&&permissions.has('r:eqp')&&visibleTeam().some(member=>String(member.id)===String(o.executorId));return own||leader;}
-function list(ids){const assignments=new Map(db().assignments.map(a=>[String(a.id),a]));return Object.values(db().occurrences).filter(o=>{if(o.date!==day()||o.status==='dismissed'||!ids.includes(String(o.executorId)))return false;const assignment=assignments.get(String(o.assignmentId));return !assignment||Core.activeOn(assignment,day())||o.status==='done';}).sort((a,b)=>(Core.state(a)==='overdue'?-1:0)-(Core.state(b)==='overdue'?-1:0)||Core.hm(a.snapshot.time)-Core.hm(b.snapshot.time));}
+function list(ids){const assignments=new Map(db().assignments.map(a=>[String(a.id),a]));return Object.values(db().occurrences).filter(o=>{if(o.date!==day()||o.status==='dismissed'||!ids.includes(String(o.executorId)))return false;const assignment=assignments.get(String(o.assignmentId));return assignment?Core.activeOn(assignment,day())||o.status==='done':o.status==='done';}).sort((a,b)=>(Core.state(a)==='overdue'?-1:0)-(Core.state(b)==='overdue'?-1:0)||Core.hm(a.snapshot.time)-Core.hm(b.snapshot.time));}
+function todaySummary(){
+ const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess();
+ const ids=master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):
+  V.rtTab==='team'?[...(p?[String(p.id)]:[]),...visibleTeam().map(x=>String(x.id))]:(p?[String(p.id)]:[]);
+ const summary=summaryForPeople(ids);
+ return{items:summary.items,done:summary.done,total:summary.total,pct:summary.pct==null?null:Math.round(summary.pct*100)};
+}
+root.stRoutineTodaySummary=todaySummary;
+function summaryForPeople(ids){
+ const items=list([...new Set((Array.isArray(ids)?ids:[]).map(String))]).map(o=>({...o,i:o.id}));
+ const progress=Core.progress(items);
+ const checklistItems=items.filter(o=>(Array.isArray(o.snapshot?.checklistSnapshot)&&o.snapshot.checklistSnapshot.length>0)||(Array.isArray(o.snapshot?.turns)&&o.snapshot.turns.length>0));
+ const checklistDone=checklistItems.filter(o=>o.status==='done').length;
+ return{items,done:progress.done,total:progress.total,pct:progress.pct==null?null:progress.pct/100,checklistItems,checklistDone,checklistPct:checklistItems.length?checklistDone/checklistItems.length:null};
+}
+root.stRoutineSummaryForPeople=summaryForPeople;
+function periodSummaryForPeople(ids,start,end){
+ const allowed=new Set((Array.isArray(ids)?ids:[]).map(String));
+ const assignments=db().assignments;
+ const items=Object.values(db().occurrences).filter(o=>{
+  if(!o||o.date<start||o.date>end||!allowed.has(String(o.executorId)))return false;
+  return Core.assignmentValidOn(o,assignments);
+ });
+ const metrics=Core.performance(items);
+ return{...metrics,items};
+}
+root.stRoutinePeriodSummaryForPeople=periodSummaryForPeople;
 function card(o){
  const st=Core.state(o),s=o.snapshot,master=typeof isFullAccess==='function'&&isFullAccess();
  const allowed=canMark(o)&&st!=='dismissed'&&!o.viaSystem;
@@ -270,7 +342,7 @@ function card(o){
 function refreshRoutineIndicators(){
  if(!root.document)return;
  const master=typeof isFullAccess==='function'&&isFullAccess(),p=currentPerson();
- const teamIds=master?(S.team||[]).filter(x=>!x.adm&&/encarregado/i.test(String(x.f||''))).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id));
+ const teamIds=master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id));
  const mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine';
  const items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),label=overall.pct==null?'—':overall.pct+'%';
  const value=$('rt-day-progress-value'),count=$('rt-day-progress-count'),ring=$('rt-day-progress-ring'),ringValue=$('rt-day-progress-ring-value');
@@ -327,18 +399,18 @@ function historyScreen(){
  if(!from||from<minDate)from=minDate;
  if(!to||to>todayDate)to=todayDate;
  V.rtHistoryFrom=from;V.rtHistoryTo=to;
- const valid=from<=to,teamIds=(S.team||[]).filter(x=>!x.adm&&/encarregado/i.test(String(x.f||''))).map(x=>String(x.id));
+ const valid=from<=to,teamIds=(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id));
  const teamSet=new Set(teamIds),assignments=db().assignments;
  const rows=valid?Object.values(db().occurrences).filter(o=>teamSet.has(String(o.executorId))&&o.date>=from&&o.date<=to&&o.snapshot?.mandatory!==false&&Core.assignmentValidOn(o,assignments)):[ ];
  const all=Core.performance(rows),people=new Map();
  rows.forEach(o=>{const id=String(o.executorId);if(!people.has(id))people.set(id,[]);people.get(id).push(o);});
  const sorted=[...people].map(([id,items])=>({id,items,progress:Core.performance(items)})).sort((a,b)=>(a.progress.pct??101)-(b.progress.pct??101)||whoName(a.id).localeCompare(whoName(b.id),'pt-BR'));
  const dateLabel=d=>{const p=Core.parseDate(d);return p?p.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}):d;};
- let html='<div class="row sp"><div><h2 style="margin:0">Desempenho da equipe</h2><p class="mu">Histórico das atividades obrigatórias dos encarregados</p></div><button class="bt g" onclick="V.rtHistory=false;R()">Voltar</button></div>';
+ let html='<div class="row sp"><div><h2 style="margin:0">Desempenho da equipe</h2><p class="mu">Histórico das atividades obrigatórias dos funcionários</p></div><button class="bt g" onclick="V.rtHistory=false;R()">Voltar</button></div>';
  html+='<div class="rt-history-filters"><label>De<input type="date" min="'+e(minDate)+'" max="'+e(todayDate)+'" value="'+e(from)+'" onchange="V.rtHistoryFrom=this.value;R()"></label><label>Até<input type="date" min="'+e(minDate)+'" max="'+e(todayDate)+'" value="'+e(to)+'" onchange="V.rtHistoryTo=this.value;R()"></label></div>';
  html+='<div class="mu" style="font-size:12px">Período máximo: 60 dias. O percentual considera atividades obrigatórias não dispensadas; as dispensadas aparecem separadamente.</div>';
  if(!valid)html+='<div class="rt-history-empty">A data inicial não pode ser posterior à data final.</div>';
- else if(!rows.length)html+='<div class="rt-history-empty">Não há atividades obrigatórias registradas neste período para os encarregados.</div>';
+ else if(!rows.length)html+='<div class="rt-history-empty">Não há atividades obrigatórias registradas neste período para os funcionários.</div>';
  else{
   html+='<div class="rt-history-summary"><div class="rt-history-metric"><b>'+(all.pct==null?'—':all.pct+'%')+'</b><span>Desempenho</span></div><div class="rt-history-metric"><b>'+all.done+'</b><span>Concluídas</span></div><div class="rt-history-metric"><b>'+all.overdue+'</b><span>Atrasadas</span></div><div class="rt-history-metric"><b>'+all.dismissed+'</b><span>Dispensadas</span></div></div><div class="mu" style="font-size:12px;margin:0 0 8px">'+all.pending+' pendentes · '+all.total+' consideradas no percentual</div>';
   html+='<div class="mu" style="font-size:12px;margin:12px 0 6px">'+dateLabel(from)+' até '+dateLabel(to)+'</div>';
@@ -349,7 +421,7 @@ function historyScreen(){
 function calendarDateLabel(date,options={weekday:'long',day:'2-digit',month:'long',year:'numeric'}){const d=Core.parseDate(date);return d?d.toLocaleDateString('pt-BR',options):String(date||'');}
 function calendarItemsOn(date,ids){
  const allowed=new Set((ids||[]).map(String)),D=db();
- const existing=Object.values(D.occurrences).filter(o=>o&&o.date===date&&allowed.has(String(o.executorId))&&Core.assignmentValidOn(o,D.assignments)).sort((a,b)=>Core.hm(a.snapshot?.time)-Core.hm(b.snapshot?.time));
+ const existing=Object.values(D.occurrences).filter(o=>{if(!o||o.date!==date||!allowed.has(String(o.executorId)))return false;const assignment=D.assignments.find(a=>String(a.id)===String(o.assignmentId));return assignment?Core.activeOn(assignment,o.date):o.status==='done'||o.status==='dismissed';}).sort((a,b)=>Core.hm(a.snapshot?.time)-Core.hm(b.snapshot?.time));
  const known=new Set(existing.map(o=>String(o.id)));
  const previews=Core.generate(D,date).created.filter(o=>allowed.has(String(o.executorId))&&!known.has(String(o.id)));
  return{existing,previews,all:[...existing,...previews].sort((a,b)=>Core.hm(a.snapshot?.time)-Core.hm(b.snapshot?.time))};
@@ -395,14 +467,14 @@ function calendarNewActivity(){
  const date=Core.dateValue(V.rtCalendarDate||day())||day(),p=currentPerson();
  if(!V.rtCalendarCanCreate||!p)return root.stAlert('Você não tem permissão para criar uma atividade neste calendário.');
  if(date<day())return root.stAlert('Escolha hoje ou uma data futura para criar uma atividade.');
- const D=db(),assignment=D.assignments.find(a=>String(a.executorId)===String(p.id)&&a.source==='manual-extra'&&Core.activeOn(a,day())),model=assignment&&D.models.find(m=>String(m.id)===String(assignment.modelId)&&!m.archivedAt);
+ const D=db(),assignment=D.assignments.find(a=>String(a.executorId)===String(p.id)&&a.source==='manual-extra'&&Core.activeOn(a,date)),model=assignment&&D.models.find(m=>String(m.id)===String(assignment.modelId)&&!m.archivedAt);
  const activity={...defaults(),recurrence:{type:'date',date,startDate:date}};
  if(model){V.rtDraft=clone(model);V.rtDraft.activities.push(activity);V.rtExtraTarget='';}
  else{V.rtDraft={id:'new',name:'Atividade extra - '+whoName(p.id),description:'Atividade individual adicional.',activities:[activity]};V.rtExtraTarget=String(p.id);}
  V.rtChecklist='';V.sh='routine-editor';rMenu();
 }
 function toggleTeamPerson(pid){const key=String(pid??'');if(!key)return;V.rtExpandedPerson=String(V.rtExpandedPerson||'')===key?'':key;R();}
-function todayScreen(){if(V.rtHistory&&typeof isFullAccess==='function'&&isFullAccess())return historyScreen();generateDay();syncFunctions();const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess(),teamIds=master?(S.team||[]).filter(x=>!x.adm&&/encarregado/i.test(String(x.f||''))).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id)),mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine',items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),done=overall.done,pct=overall.pct;let html='<div class="row sp"><div><h2 style="margin:0">Rotina de hoje</h2><p class="mu">'+e(day())+'</p></div>'+(master?'<button class="bt g" onclick="V.rtHistory=true;R()">Desempenho</button>':'')+'<button class="bt g" onclick="V.tab=\'reg\';V.rs=\'rot\';R()">Modelos</button></div>';if(canTeam&&!master)html+='<div class="chs"><button class="ch '+(tab==='mine'?'on':'')+'" onclick="V.rtTab=\'mine\';R()">Minha rotina</button><button class="ch '+(tab==='team'?'on':'')+'" onclick="V.rtTab=\'team\';R()">Equipe</button></div>';html+=calendarMarkup(master?(S.team||[]).filter(x=>!x.adm).map(x=>String(x.id)):tab==='team'?teamIds:mine,!master&&tab==='mine'&&!!p&&canManage()&&!['master','admin'].includes(String(V.cloudIdentity?.role||V.me?.role||'').toLowerCase())&&(Array.isArray(V.cloudIdentity?.perm)?V.cloudIdentity.perm:Array.isArray(V.me?.perm)?V.me.perm:[]).includes('r:rot'));html+='<div class="c row sp" id="rt-day-progress"><div><div class="mu">Progresso do dia</div><div class="big" id="rt-day-progress-value">'+(pct==null?'—':pct+'%')+'</div><div class="mu" id="rt-day-progress-count">'+done+' de '+overall.total+' obrigatórias concluídas</div></div><div class="st-check-ring" id="rt-day-progress-ring" style="--st-progress:'+(pct||0)+'%"><span id="rt-day-progress-ring-value">'+(pct==null?'—':pct+'%')+'</span></div></div>';if(tab==='team'){const groups=new Map();items.forEach(o=>{const k=String(o.executorId);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);});html+=[...groups].map(([pid,rows])=>{const personProgress=Core.progress(rows),completed=personProgress.done,total=personProgress.total,progress=personProgress.pct??0,expanded=String(V.rtExpandedPerson||'')===pid;return'<section class="c rt-person-card" id="rt-person-card-'+e(pid)+'" data-person-id="'+e(pid)+'"><button type="button" class="rt-person-toggle" onclick="rtToggleTeamPerson(\''+e(pid)+'\')" aria-expanded="'+(expanded?'true':'false')+'"><b>'+e(whoName(pid))+'</b><span class="row" style="gap:10px"><span class="rt-person-progress">'+completed+'/'+total+'</span><span class="st-check-ring" style="--st-progress:'+progress+'%"><span>'+(personProgress.pct==null?'—':progress+'%')+'</span></span><span class="mu" aria-hidden="true">'+(expanded?'⌃':'⌄')+'</span></span></button>'+(expanded?'<div class="rt-person-activities">'+rows.map(card).join('')+'</div>':'')+'</section>';}).join('')||'<div class="c mu">Nenhuma rotina atribuída à equipe hoje.</div>'; }else html+=items.map(card).join('')||'<div class="c mu">Nenhuma atividade atribuída para hoje.</div>';return html;}
+function todayScreen(){if(V.rtHistory&&typeof isFullAccess==='function'&&isFullAccess())return historyScreen();generateDay();syncFunctions();const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess(),teamIds=master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id)),mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine',items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),done=overall.done,pct=overall.pct;let html='<div class="row sp"><div><h2 style="margin:0">Rotina de hoje</h2><p class="mu">'+e(day())+'</p></div>'+(master?'<button class="bt g" onclick="V.rtHistory=true;R()">Desempenho</button>':'')+'<button class="bt g" onclick="V.tab=\'reg\';V.rs=\'rot\';R()">Modelos</button></div>';if(canTeam&&!master)html+='<div class="chs"><button class="ch '+(tab==='mine'?'on':'')+'" onclick="V.rtTab=\'mine\';R()">Minha rotina</button><button class="ch '+(tab==='team'?'on':'')+'" onclick="V.rtTab=\'team\';R()">Equipe</button></div>';html+=calendarMarkup(master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):tab==='team'?teamIds:mine,!master&&tab==='mine'&&!!p&&canManage()&&!['master','admin'].includes(String(V.cloudIdentity?.role||V.me?.role||'').toLowerCase())&&(Array.isArray(V.cloudIdentity?.perm)?V.cloudIdentity.perm:Array.isArray(V.me?.perm)?V.me.perm:[]).includes('r:rot'));html+='<div class="c row sp" id="rt-day-progress"><div><div class="mu">Progresso do dia</div><div class="big" id="rt-day-progress-value">'+(pct==null?'—':pct+'%')+'</div><div class="mu" id="rt-day-progress-count">'+done+' de '+overall.total+' obrigatórias concluídas</div></div><div class="st-check-ring" id="rt-day-progress-ring" style="--st-progress:'+(pct||0)+'%"><span id="rt-day-progress-ring-value">'+(pct==null?'—':pct+'%')+'</span></div></div>';if(tab==='team'){const groups=new Map();items.forEach(o=>{const k=String(o.executorId);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);});html+=[...groups].map(([pid,rows])=>{const personProgress=Core.progress(rows),completed=personProgress.done,total=personProgress.total,progress=personProgress.pct??0,expanded=String(V.rtExpandedPerson||'')===pid;return'<section class="c rt-person-card" id="rt-person-card-'+e(pid)+'" data-person-id="'+e(pid)+'"><button type="button" class="rt-person-toggle" onclick="rtToggleTeamPerson(\''+e(pid)+'\')" aria-expanded="'+(expanded?'true':'false')+'"><b>'+e(whoName(pid))+'</b><span class="row" style="gap:10px"><span class="rt-person-progress">'+completed+'/'+total+'</span><span class="st-check-ring" style="--st-progress:'+progress+'%"><span>'+(personProgress.pct==null?'—':progress+'%')+'</span></span><span class="mu" aria-hidden="true">'+(expanded?'⌃':'⌄')+'</span></span></button>'+(expanded?'<div class="rt-person-activities">'+rows.map(card).join('')+'</div>':'')+'</section>';}).join('')||'<div class="c mu">Nenhuma rotina atribuída à equipe hoje.</div>'; }else html+=items.map(card).join('')||'<div class="c mu">Nenhuma atividade atribuída para hoje.</div>';return html;}
 async function dismiss(id){const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed')return;const confirm=root.stConfirm?root.stConfirm('Dispensar esta atividade? Ela ficará registrada no histórico.'):Promise.resolve(root.confirm('Dispensar esta atividade?'));if(!await Promise.resolve(confirm))return;const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:mid||'unknown',dismissedByName:who(mid)?.n||me.n||me.name||'Usuário atual',updatedAt:Date.now()});save();R();}
 async function complete(id){
  const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed'||o.viaSystem)return;
@@ -424,7 +496,7 @@ async function toggleComplete(id){
  return complete(id);
 }
 const oldMenu=rMenuCore;if(typeof oldMenu==='function')rMenuCore=function(){if(V.sh==='routine-editor'||V.sh==='routine-photo'||V.sh==='routine-details'||V.sh==='routine-calendar'){$('mn').innerHTML='';$('sh').innerHTML=V.sh==='routine-editor'?editorSheet():V.sh==='routine-photo'?photoSheet():V.sh==='routine-details'?detailsSheet():calendarSheet();return;}return oldMenu();};bridge.rMenuCore=rMenuCore;
-bridge.rCroMain=todayScreen;bridge.rRotReg=modelPage;bridge.rCroReg=modelPage;bridge.rRot=todayScreen;bridge.rRotEmp=todayScreen;bridge.ptHTML=personSection;
+bridge.rRot=todayScreen;bridge.rRotReg=modelPage;bridge.rRotEmp=todayScreen;bridge.ptHTML=personSection;
 root.rtNew=newModel;root.rtEdit=editModel;root.rtCopy=duplicateModel;root.rtArchive=archiveModel;root.rtAdd=addActivity;root.rtRemove=removeActivity;root.rtChooseChecklist=chooseChecklist;root.rtImportChecklist=importChecklist;root.rtCopyActivities=copyActivities;root.rtSave=saveModel;root.rtAssign=assign;root.rtExtra=extra;root.rtEnd=endAssignment;root.rtDone=complete;root.rtToggle=toggleComplete;root.rtDetails=openDetails;root.rtDetailsClose=closeDetails;root.rtDismiss=dismiss;root.rtOpenFn=id=>FUNCOES[id]?.abrir?.();root.rtPhoto=viewPhoto;root.rtPhotoClose=closePhoto;
 root.rtToggleTeamPerson=toggleTeamPerson;root.rtGenerateDay=generateDay;root.rtSyncFunctions=syncFunctions;root.rtMigrate=migrate;root.rtCalendarOpen=calendarOpen;root.rtCalendarClose=calendarClose;root.rtCalendarShift=calendarShift;root.rtCalendarToday=calendarToday;root.rtCalendarToggle=calendarToggle;root.rtCalendarTouchStart=calendarTouchStart;root.rtCalendarTouchEnd=calendarTouchEnd;root.rtCalendarNewActivity=calendarNewActivity;
 migrate();generateDay();syncFunctions();

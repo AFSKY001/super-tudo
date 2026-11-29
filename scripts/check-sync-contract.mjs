@@ -39,6 +39,22 @@ const orgSyncSignalRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261128134933_undo_create_org_sync_signal.sql'),
   'utf8',
 );
+const routineKindCleanupMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129181258_remove_legacy_cronograma_permissions.sql'),
+  'utf8',
+);
+const routineKindCleanupRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261129181258_undo_remove_legacy_cronograma_permissions.sql'),
+  'utf8',
+);
+const legacyPersonalTaskMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129181849_disable_legacy_personal_task_module.sql'),
+  'utf8',
+);
+const legacyPersonalTaskRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261129181849_undo_disable_legacy_personal_task_module.sql'),
+  'utf8',
+);
 const routineRoleScopeMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261128135721_align_routine_write_roles_with_full_access.sql'),
   'utf8',
@@ -47,6 +63,21 @@ const routineRoleScopeRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261128135721_undo_align_routine_write_roles_with_full_access.sql'),
   'utf8',
 );
+const routineAssignmentRoleMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129220000_align_routine_assignment_roles.sql'),
+  'utf8',
+);
+const routineAssignmentPermissionFixMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129223000_fix_routine_assignment_full_access_permissions.sql'),
+  'utf8',
+);
+const routineLeaderModelReadMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129234000_allow_team_leads_to_read_routine_models.sql'),
+  'utf8',
+);
+
+
+
 
 
 const personalRoutineClassificationMigration = fs.readFileSync(
@@ -117,7 +148,7 @@ const checks = [
   ['primeira leitura completa estabelece uma referência silenciosa antes de processar registros históricos', /_0x2e3b27=!!syncMeta\['notificationBaseline'\]/],
   ['referência de notificações fica persistida após a leitura completa', /syncMeta\['notificationBaseline'\]=true,syncMeta\['lastSync'\]=new Date\(\)\['toISOString'\]\(\)/],
   ['registros legados de notificações não são reaplicados pela sincronização geral', /if\(_0x3419a0==='log:nt'\)return;/],
-  ['fila antiga de notificações legadas é descartada ao iniciar a identidade', /syncMeta\.queue=syncMeta\.queue\.filter\(op=>op&&op\.module!=='log:nt'\)/],
+  ['fila antiga de notificações legadas é descartada ao iniciar a identidade', source.includes("syncMeta.queue=syncMeta.queue.filter(op=>op&&op.module!=='log:nt'&&!['pt','tasks','tmod','taskRuns','taskEdits','done'].includes(op.module));")],
   ['reconciliação preserva notificações locais e cópias legadas mesmo quando não aparecem na página atual da nuvem', /async function pushSyncNotifications\(\)[\s\S]*?S\['log'\]\['nt'\]=\(S\['log'\]\['nt'\]\|\|\[\]\)\.flatMap\(item=>\{const recipients=\(item\['to'\]\|\|\[\]\)\.map\(String\),timestamp=[\s\S]*?return \[item\];\}\);rows\.forEach\(pushAddRemote\)/],
   ['fila local de sincronização persistida', /st_cloud_sync_v1/],
   ['falha ao carregar fila local pausa sincronização e preserva dados existentes', /syncStorageLoadFailed=!1;try\{const _0xrawSyncMeta=localStorage\.getItem\('st_cloud_sync_v1:'\+_0x25e5d5\)/],
@@ -131,11 +162,11 @@ const checks = [
   ['pull exige persistência local antes de consultar a nuvem', /async function pullCloudTeamRun\(\)[\s\S]{0,500}if\(syncStorageLoadFailed\)throw[\s\S]{0,220}if\(!syncPersist\(\)\)throw/],
   ['pull só libera baseline e syncReady depois de persistir snapshot', /Não foi possível persistir os dados recebidos da nuvem\.'\);syncBaseline=syncRows\(S\);syncReady=!0x0/],
   ['conflito recebido só é notificado depois de persistido', /syncPersistOrThrow\('Não foi possível salvar o conflito recebido da nuvem\.'\),void syncLocalNotice/],
-  ['exclusão legada recusada é descartada somente quando uma exclusão autorizada mais recente existe na nuvem', /const isLegacyAssignedChecklist=op\.module==='routineModels'[\s\S]{0,700}serverConfirmsAuthorizedDeletion[\s\S]{0,400}Number\(server\.revision\)>Number\(op\.base_revision\|\|0\)[\s\S]{0,350}syncMeta\.queue=syncMeta\.queue\.filter\(item=>item!==op\)/],
+  ['checklists auxiliares antigos ficam ocultos e não aparecem como modelos independentes', /function rotChecklistModels\(\)[\s\S]*?=>!_0x[0-9a-f]+\['p'\]&&!_0x[0-9a-f]+\['rc'\]&&!_0x[0-9a-f]+\['rm'\]/],
 
-  ['conversão antiga de Cronograma não existe mais no código carregado', /^(?![\s\S]*migrateCronogramaModelsToChecklists)[\s\S]*$/],
-  ['ficha da Rotina mantém a ação de adicionar checklist completo', /function ptHTML\([\s\S]*Adicionar\\x20checklist\\x20completo/],
-  ['ficha da rotina mantém adicionar checklist completo', /function ptHTML\([\s\S]*Adicionar\\x20checklist\\x20completo/],
+  ['gerador antigo não recria modelos de cronograma', /function migFix\(\)[\s\S]{0,300}fixmodels-2026[\s\S]{0,100}save\(\)/],
+  ['ficha da rotina usa atribuições atuais em vez de tarefas pessoais antigas', routineSource.includes('bridge.ptHTML=personSection') && routineSource.includes('Rotinas atribuídas') && !source.slice(source.indexOf('function ptHTML'),source.indexOf('function rCk')).includes("S['pt']")],
+  ['ficha da rotina permite atribuir modelos e remover atribuições com histórico preservado', routineSource.includes('id="rt-assign-') && routineSource.includes('rtEnd(') && routineSource.includes('Rotinas atribuídas')],
   ['revisão atualiza o snapshot da nuvem antes de oferecer escolhas', /async function syncResolveConflictsUI\(\)[\s\S]*?const latestRecords=await Promise\.race\([\s\S]*?keys=Object\.keys\(syncMeta\.conflicts/],
   ['falha ao atualizar a nuvem impede resolver com snapshot antigo', /catch\(error\)\{[\s\S]{0,900}nenhuma resolução foi aplicada/],
   ['RPC de sincronização exige sessão autenticada da mesma conta', /async function syncRequireSession\(\)[\s\S]{0,650}getSession\(\)[\s\S]{0,500}session\?\.user\?\.id/],
@@ -148,16 +179,28 @@ const checks = [
   ['falha ao atualizar a nuvem atualiza o indicador para erro', /async function runSyncStatusAction\(\)[\s\S]*?catch\(error\)\{[\s\S]{0,180}syncLastError=String\(error\?\.message/],
   ['diálogo de sincronização fica acima das camadas globais', /zIndex:'2147483001'/],
   ['revisão só confirma após fila pendente zerar', /const pending=\(syncMeta\.queue\|\|\[\]\)\.filter\(op=>!op\.status\)[\s\S]{0,700}não serão apresentadas como sincronizadas/],
-  ['modelos e atribuições de Rotina entram na sincronização multiempresa', /\['routineModels','r:cro'\],\['routineAssignments','r:cro'\]/],
+  ['cliente não envia nem aplica módulos antigos de tarefas', /^(?=[\s\S]*function syncRows[\s\S]{0,3000}routineAssignments','r:rot'[\s\S]{0,1000}routineOccurrences','r:rot')(?=[\s\S]*\['tasks','tmod','taskRuns','taskEdits','done','pt'\]\.includes\(_0x3419a0\))/],
+  ['migração antiga do Cronograma foi removida do HTML', !source.includes('migrateCronogramaModelsToChecklists') && !source.includes('cronogramas-para-checklists-v11')],
+  ['módulo Rotina não depende mais de nomes antigos do Cronograma', !routineSource.includes('rCro')],
+  ['telas de espera usam a Rotina atual, sem renderizar o calendário antigo', /function rRot\(\)\{return'<div class="c mu">Carregando Rotina/.test(source) && /function rRotReg\(\)\{return'<div class="c mu">Carregando modelos de Rotina/.test(source)],
+  ['modelos e atribuições de Rotina entram na sincronização multiempresa', /\['routineModels','r:rot'\],\['routineAssignments','r:rot'\]/],
   ['ocorrências da Rotina são sincronizadas como registros idempotentes', /syncAddObject\([^;]{0,180}'routineOccurrences','r:rot'/],
+  ['módulo legado de marcações foi removido da fila e da aplicação', /^(?![\s\S]*syncAddDone\()(?=[\s\S]*\['tasks','tmod','taskRuns','taskEdits','done','pt'\]\.includes\(_0x3419a0\))/],
   ['criação repetida de ocorrência idêntica é reconhecida sem descartar diferenças de conteúdo', /function syncRoutineCreateEquivalent\(op,record,result,baseRevision\)[\s\S]{0,1000}syncCanon\(normalize\(local\)\)===syncCanon\(normalize\(server\)\)/],
   ['conflito idempotente só é resolvido automaticamente quando a base não tinha revisão e a nuvem já tem o mesmo registro', /syncRoutineCreateEquivalent\(_0x2b4c27,_0x19c7ed,_0x1134c5,_0x335e74\)[\s\S]{0,500}server_revision/],
   ['cliente aplica modelos, atribuições e ocorrências recebidos da nuvem', /'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0[\s\S]{0,1100}'routineOccurrences'===_0x3419a0/],
-  ['cliente reconhece o fluxo restrito de encarregado em cfg:team', /'encarregado'===_0xrole&&_0x3c2060\['includes'\]\('r:eqp'\)/],
+  ['cliente reconhece o fluxo restrito de encarregado em cfg:team', /function syncCanWrite\(kind,module\)[\s\S]{0,700}if\(kind==='cfg:team'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:eqp'\)\)/],
+  ['Master pode administrar modelos e atribuições de Rotina sem marcar ocorrências', routineAssignmentRoleMigration.includes("me.role in ('master','admin','gerente')") && /when p_module='routineModels'[\s\S]*?when p_module='routineAssignments'/.test(routineAssignmentRoleMigration) && /me\.role not in \('master', 'admin'\)/.test(routineAssignmentRoleMigration)],
+  ['encarregado com r:rot e r:eqp só atribui modelos a membros vinculados e não administradores', routineAssignmentRoleMigration.includes("me.role='encarregado'") && routineAssignmentRoleMigration.includes("public.has_perm_for_org('r:eqp',p_org_id)") && routineAssignmentRoleMigration.includes('tlm.member_team_member_id=coalesce(p_data') && routineAssignmentRoleMigration.includes("target.module='team'")],
+  ['Master/Admin/Gerência não dependem de permissão adicional r:rot para atribuições', routineAssignmentPermissionFixMigration.includes("me.role in ('master','admin','gerente')") && !/and public\.has_perm_for_org\('r:rot',p_org_id\)\s+and \(\s+me\.role in/.test(routineAssignmentPermissionFixMigration) && /me\.role='encarregado'[\s\S]*?public\.has_perm_for_org\('r:rot',p_org_id\)[\s\S]*?public\.has_perm_for_org\('r:eqp',p_org_id\)/.test(routineAssignmentPermissionFixMigration)],
+  ['encarregado com r:rot e r:eqp pode ler modelos da Rotina antes da primeira atribuição', routineLeaderModelReadMigration.includes("me.role = ''encarregado''") && routineLeaderModelReadMigration.includes("has_perm_for_org(''r:rot'', p_org_id)") && routineLeaderModelReadMigration.includes("has_perm_for_org(''r:eqp'', p_org_id)") && routineLeaderModelReadMigration.includes("model_row.module = ''routineModels''")],
+
+  ['cliente permite ao encarregado sincronizar atribuições da própria equipe, sem liberar edição de modelos', /if\(module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\);if\(module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/.test(source) && /_0x552b7f\.module==='routineModels'&&!\['master','admin','gerente'\]\.includes/.test(source)],
+
 
   ['salvamento local aciona a fila', /syncApplying\|\|syncQueueChanges\(\)/],
   ['fila contém identificador idempotente por operação', /'client_id':syncUuid\(\)/],
-  ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,1800}core\.performance\(rows\)[\s\S]{0,2500}routineDismissed[\s\S]{0,1800}dispensadas \(fora do percentual\)/],
+  ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,2200}core\.performance\(rows\)/.test(source) && /function perfExtraMetricsHTML\([\s\S]{0,3200}routineDismissed[\s\S]{0,1200}dispensadas \(fora do percentual\)/.test(source)],
   ['envio usa RPC sync_push', /supa\['rpc'\]\('sync_push'/],
   ['cliente Supabase usa fetch customizado somente para RPCs de sincronização', /global':\{'fetch':supaSyncFetch\}/],
   ['fetch customizado conta chamadas simultâneas de sync_push e sync_pull', /let syncHttpInFlight=0;const supaSyncFetch=\(input,init\)=>\{[\s\S]{0,900}syncHttpInFlight\+\+;syncStatusUpdate\(\)[\s\S]{0,500}syncHttpInFlight=Math\.max\(0,syncHttpInFlight-1\);syncStatusUpdate\(\)/],
@@ -221,7 +264,7 @@ const checks = [
   ['indicador diferencia conflito de bloqueio de permissão', /some\(item=>item&&item\.status==='conflict'\)\)\s*\{\s*await syncResolveConflictsUI\(\)/],
   ['operações recusadas não são reenviadas automaticamente', /não serão reenviados automaticamente/],
 
-  ['modelos e atribuições de Rotina são somente leitura para encarregados e funcionários', /\['routineModels','routineAssignments'\]\.includes\(_0x552b7f\.module\)&&!\['master','admin','gerente'\]\.includes\(\(V\.cloudIdentity\|\|\{\}\)\.role\)/],
+  ['modelos ficam restritos aos perfis de gestão e atribuições seguem a autorização específica do executor ou líder', /if\(module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\);if\(module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/],
   ['operações recusadas de modelos de Rotina são reconciliadas com o snapshot da nuvem antes de limpar a fila', /async function syncBlockedQueueUI\(\)[\s\S]{0,5000}supa\.rpc\('sync_pull'[\s\S]{0,3000}syncCanon\(local\.data\)!==syncCanon\(serverData\)/],
   ['aviso de envio bloqueado reaparece após consulta à nuvem', /syncBlockedNoticeShown[\s\S]{0,600}syncBlockedQueueUI\(\)/],
 ];
@@ -293,24 +336,57 @@ const routinePermissionChecks = [
   ['funções auxiliares não são RPC públicas', /revoke all on function public\.can_read_routine_record[\s\S]*?from public, anon, authenticated[\s\S]*?revoke all on function public\.can_write_routine_record[\s\S]*?from public, anon, authenticated[\s\S]*?revoke all on function public\.guard_routine_app_record_write[\s\S]*?from public, anon, authenticated/i],
 ];
 const routineMigrationChecks = [
-  ['checklists legados leem itens separados por pipe', /typeof c\?\.i==='string'\?c\.i\.split\('\|'\)/.test(routineSource)],
-  ['atribuição manual também habilita o menu de Rotina', /function assign\(pid\)[\s\S]{0,900}ensureRoutinePermission\(pid\)/.test(routineSource)],
-  ['atividades removidas são ocultadas da lista diária sem apagar o histórico', /function list\(ids\)\{[\s\S]{0,900}o\.status==='dismissed'[\s\S]{0,500}Core\.activeOn\(assignment,day\(\)\)/.test(routineSource)],
+  ['conversor de checklists atribuídos ao formato antigo foi removido', !routineSource.includes('routine-assigned-checklists-v2') && !routineSource.includes('legacySignature') && !routineSource.includes('expandChecklistItems') && !routineSource.includes('grantRoutinePermission')],
+  ['checklists legados continuam lendo itens separados por pipe', routineSource.includes("typeof c?.i==='string'?c.i.split('|')")],
+  ['atribuição manual habilita a permissão da Rotina pelo fluxo atual', routineSource.includes('function assign(pid)') && routineSource.includes('ensureRoutinePermission(pid)')],
+  ['atividades removidas somem da lista diária sem apagar o histórico', routineSource.includes('function list(ids)') && routineSource.includes("o.status==='dismissed'") && routineSource.includes('Core.activeOn(assignment,day())')],
 ];
 const performanceFormatChecks = [
-  ['pontuação de checklist aceita campo i legado', /const _0xitems=Array\.isArray\(_0x494c5c\?\.l\)&&_0x494c5c\.l\.length\?_0x494c5c\.l:String\(_0x494c5c\?\.i\|\|''\)\.split\('\|'\)/.test(source)],
-  ['percentual de conclusão conta itens do campo i', /String\(model\.i \|\| ''\)\.split\('\|'\)/.test(source)],
-  ['análise de falhas por setor aceita checklist legado', /_0xlegacyChecklistItems=Array\.isArray\(_0x4390cf\['l'\]\)&&_0x4390cf\['l'\]\.length\?_0x4390cf\['l'\]:String\(_0x4390cf\['i'\]\|\|''\)\.split\('\|'\)/.test(source)],
+  ['núcleo da Rotina aceita itens de checklist no campo i legado', routineSource.includes("typeof c?.i==='string'?c.i.split('|'):[]")],
+  ['desempenho é calculado pelas ocorrências nativas da Rotina', routineSource.includes('const performance= (items,now=new Date())=>') && routineSource.includes('const total=done+overdue+pending')],
+  ['percentual não inclui atividades dispensadas no denominador', routineSource.includes('scheduled:total+dismissed,pct:total?Math.round(done/total*100):null')],
   ['conclusão do checklist é atribuída apenas ao responsável', /if \(assignedToPerson\) \{\s*total\+\+/.test(source)],
   ['qualidade do checklist é atribuída separadamente ao avaliado', /if \(evaluatedPerson && typeof sc === 'function'\)/.test(source)],
   ['flag de foto false é normalizada ao carregar checklist da nuvem', /function normalizeCkPhoto\([\s\S]*?String\(raw\)\.trim\(\)\.toLowerCase\(\)/.test(source)],
   ['checklist legado false não exige foto na pontuação', /photoFlag === true \|\| photoFlag === 1 \|\| \['true','1','sim','required','obrigatoria'\]/.test(source)],
+  ['evolução mensal usa classe CSS compartilhada', source.includes('perf-month-detail') && source.includes('.perf-month-detail>div:first-child,.perf-management-person>div:first-child{flex:1}')],
+  ['cartões de acompanhamento da gerência usam classe CSS compartilhada', source.includes('perf-management-person') && source.includes('.perf-month-detail>div:first-child,.perf-management-person>div:first-child{flex:1}')],
 ];
+const routineKindCleanupChecks = [
+  ['migração reclassifica registros sem desativar triggers globais', !routineKindCleanupMigration.includes('session_replication_role') && routineKindCleanupMigration.includes("new.kind not in ('r:cro','r:rot')") && routineKindCleanupMigration.includes('UPDATE public.app_records')],
+  ['migração reclassifica somente modelos e atribuições registrados no backup, sem apagar registros', routineKindCleanupMigration.includes('INSERT INTO public.routine_legacy_kind_backup_20261129181258') && /update public\.app_records r[\s\S]{0,260}FROM public\.routine_legacy_kind_backup_20261129181258 b/i.test(routineKindCleanupMigration)],
+  ['migração bloqueia a leitura e a gravação com a permissão antiga', /when k='r:cro' then false/i.test(routineKindCleanupMigration) && /new\.kind is distinct from 'r:rot'/i.test(routineKindCleanupMigration)],
+  ['migração remove o acesso ao módulo cfg:tasks e bloqueia módulos antigos', !/k='cfg:tasks'/i.test(routineKindCleanupMigration) && /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration)],
+  ['migração bloqueia marcações globais antigas sem apagar ocorrências atuais da Rotina', /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration) && !/delete from public\.app_records/i.test(routineKindCleanupMigration)],
+  ['módulo pessoal antigo não é enviado nem recebido; exclusões legadas só são conciliadas após tombstone remoto confirmado', !source.includes("['pt',_0x5e9937(0x3f1)]") && source.includes("if(['tasks','tmod','taskRuns','taskEdits','done','pt'].includes(_0x3419a0))return;") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("if(!server?.deleted_at")],
+  ['fila local descarta operações antigas de Cronograma e atividades pessoais', source.includes("!['pt','tasks','tmod','taskRuns','taskEdits','done'].includes(op.module)")],
+  ['migração local limpa somente os campos do módulo antigo', routineSource.includes('routine-legacy-task-cleanup-v1') && routineSource.includes('S.tasks=[]') && routineSource.includes('S.pt=[]') && routineSource.includes('S.routineOccurrences')],
+  ['painel usa ocorrências atuais da Rotina em vez de marcações antigas', source.includes('window.stRoutineTodaySummary?window.stRoutineTodaySummary().items:[]') && routineSource.includes('root.stRoutineTodaySummary=todaySummary')],
+  ['visão Master da Rotina inclui todos os funcionários ativos', routineSource.includes("filter(x=>!x.adm&&x.active!==false&&!x.archivedAt)")],
+  ['painel do funcionário calcula progresso com ocorrências atuais da Rotina', source.slice(source.indexOf('function pStat('),source.indexOf('const mn=')).includes('window.stRoutineSummaryForPeople') && routineSource.includes('root.stRoutineSummaryForPeople=summaryForPeople')],
+  ['indicador mensal de Rotina usa ocorrências históricas e não tarefas antigas', source.includes('window.stRoutinePeriodSummaryForPeople?window.stRoutinePeriodSummaryForPeople') && routineSource.includes('Core.performance(items)') && routineSource.includes('root.stRoutinePeriodSummaryForPeople=periodSummaryForPeople')],
+  ['resumo de atividades pessoais não consulta mais dayTasks nem marcações antigas', !source.slice(source.indexOf('function pStat('),source.indexOf('const mn=')).includes('dayTasks(') && !source.slice(source.indexOf('function pStat('),source.indexOf('const mn=')).includes('myT(')],
+  ['atribuição de checklist não grava mais no módulo pessoal antigo', source.slice(source.indexOf('function applyModel'),source.indexOf('function aplCk')).includes('window.rtAssignChecklistModel') && !source.slice(source.indexOf('function applyModel'),source.indexOf('function aplCk')).includes("S['pt']") && routineSource.includes('root.rtAssignChecklistModel=assignChecklistModel')],
+  ['checklist atribuído vira modelo e ocorrência da Rotina', routineSource.includes('sourceChecklistId:String(checklistId)') && routineSource.includes('activity.checklistSnapshot=checklistItems(checklist)') && routineSource.includes('activity.turns=Array.isArray(checklist.t)?[...checklist.t]:[]') && routineSource.includes("source:'checklist-model'") && routineSource.includes('generateDay();')],
+  ['ficha de funcionário não renderiza mais a seção antiga de tarefas', !source.slice(source.indexOf('function rPes'),source.indexOf('function rMng')).includes('copyTaskUI(') && !source.slice(source.indexOf('function rPes'),source.indexOf('function rMng')).includes('crSec(') && routineSource.includes('bridge.ptHTML=personSection')],
+  ['fallback da ficha não expõe atividades pessoais antigas', source.includes('function ptHTML(){return') && !source.slice(source.indexOf('function ptHTML'),source.indexOf('function rCk')).includes("S['pt']")],
+  ['atribuições de Rotina e checklist respeitam o escopo da equipe', (routineSource.match(/if\(!canSee\(pid\)\)return root\.stAlert\('Você só pode atribuir Rotinas a pessoas da sua equipe\.'\)/g)||[]).length===2 && source.includes("filter'](_0xf0ee68=>isFullAccess()||teamCanEdit(_0xf0ee68))")],
+  ['módulos pessoais antigos são bloqueados e arquivados logicamente no banco', legacyPersonalTaskMigration.includes("new.module in ('pt','done')") && legacyPersonalTaskMigration.includes("SET deleted_at = now()") && legacyPersonalTaskMigration.includes("WHERE module IN ('pt','done')")],
+  ['rollback restaura kinds e guardas anteriores', /kind='r:cro'/i.test(routineKindCleanupRollback) && /CREATE OR REPLACE FUNCTION public\.guard_routine_app_record_write/i.test(routineKindCleanupRollback)],
+  ['nenhuma referência ativa ao Cronograma permanece no HTML', !/cronograma|rCro|(?:'|\")r:cro(?:'|\")/i.test(source.slice(0,source.indexOf('const APP_HIST')))],
+  ['migração automática com nomes fixos de funcionários foi removida', !source.includes('migrateV2') && !source.includes('migrateCronogramaModelsToChecklists')],
+];
+for (const [label, passed] of routineKindCleanupChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
-  ['ocorrências obrigatórias da Rotina são medidas por executor e data', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?occurrence\.status !== 'dismissed'/i.test(source)],
-  ['painel Desempenho apresenta métricas adicionais sem alterar perfIndex', /perfActivityHTML\([^;]+perfExtraMetricsHTML\(/.test(source) && /function perfIndex\([^}]+\}/.test(source)],
-  ['índice síntese informa dimensões e escala de avaliação', /média simples das dimensões disponíveis: rotinas, checklists completos e avaliações/.test(source)],
+  ['ocorrências obrigatórias da Rotina são medidas por executor, data e validade histórica da atribuição', /function perfRoutineStats[\s\S]*?const assignmentValid=occurrence=>[\s\S]*?core\.assignmentValidOn\(occurrence,assignments\)[\s\S]*?const rows=Object\.values\(S\.routineOccurrences[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignmentValid\(occurrence\)/i.test(source)],
+  ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]{0,1000}'routines'[\s\S]{0,300}'checks'[\s\S]{0,300}'evals'/.test(source)],
+  ['índice síntese informa que inclui Rotina, checklists e avaliações', /Índice síntese \/100 agora inclui a Rotina, os checklists completos e as avaliações/.test(source)],
+  ['períodos futuros não incluem atividades da Rotina antes da data atual', /function perfRoutineStats\(person,startDate,endDate\)\{[\s\S]{0,220}const lastDate=endDate>today\(\)\?today\(\):endDate;[\s\S]{0,180}if\(startDate>lastDate\)[\s\S]{0,180}percent:null/.test(source)],
 ];
 const failedPerformanceIndex = [];
 for (const [label, passed] of performanceIndexChecks) {
@@ -428,8 +504,7 @@ const personalRoutineAssignmentChecks = [
   ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
-  ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(_0x482dec,_0xmodule)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
-  ['cliente libera pt para Admin e Gerência autorizados sem liberar r:rot de conclusão', source.includes("if('pt'===_0xmodule&&['admin','gerente'].includes(_0xrole))return'admin'===_0xrole||_0x3c2060['includes']('r:rot')") && source.includes("if('r:rot'===_0x482dec)return!['master','admin'].includes(_0xrole)")],
+  ['cliente mantém a autorização de r:rot sem abrir exceção para o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("server.kind==='r:rot'")],
   ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
 ];
 for (const [label, passed] of personalRoutineAssignmentChecks) {
@@ -454,10 +529,10 @@ for (let index = 0; index < inlineScripts.length; index++) {
 
 
 const routineTaskDetailLayoutChecks = [
-  ['detalhes da Rotina usam contêiner próprio de rolagem vertical', source.includes('class="rot-task-detail-scroll"') && source.includes(`return '<section class="rot-task-detail-scroll">'+_0x23fb43`)],
-  ['rolagem dos detalhes respeita viewport e área segura inferior', source.includes('.rot-task-detail-scroll{') && source.includes('max-height:calc(100dvh - 176px)') && source.includes('overflow-y:auto') && source.includes('env(safe-area-inset-bottom,0px)')],
-  ['blocos e etapas dos detalhes mantêm espaçamento confortável', source.includes('.rot-task-detail-scroll > .c{') && source.includes('padding:16px') && source.includes('.rot-task-detail-scroll .it{') && source.includes('margin:10px 0') && source.includes('padding:12px')],
-  ['detalhes fecham o contêiner de rolagem sem alterar a conclusão da atividade', source.includes("+_0x427603(0x59a)+'</section>';}function addRotTaskPhoto")],
+  ['detalhes usam a janela própria da Rotina com rolagem vertical interna', routineSource.includes('.rt-details-sheet>.sheet-body{') && routineSource.includes('overflow-y:auto') && routineSource.includes('function detailsSheet()')],
+  ['janela de detalhes respeita viewport móvel e área segura inferior', routineSource.includes('@media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important}') && routineSource.includes('env(safe-area-inset-bottom,0px)')],
+  ['blocos de detalhes mantêm espaçamento e proporções confortáveis', routineSource.includes('.rt-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}') && routineSource.includes('.rt-detail-block{display:flex;flex-direction:column') && routineSource.includes('padding:15px 16px')],
+  ['fechamento da janela limpa o estado sem alterar a conclusão', routineSource.includes("function closeDetails(){V.rtDetailId='';V.rtDetailNeedsPhoto=false;V.sh=0;rMenu();}") && routineSource.includes('function complete(id)')],
 ];
 for (const [label, passed] of routineTaskDetailLayoutChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
@@ -470,10 +545,12 @@ const employeeRoutineModelChecks = [
   ['seletor mantém lista removível e valores ocultos para o salvamento', /function addEmployeeRoutineModel\(\)[\s\S]{0,1800}function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/],
   ['excluir atribuição individual desmarca o modelo e arquiva sem apagar histórico', /employee-profile-model[\s\S]{0,700}archivedAt/],
   ['salvar cadastro arquiva modelos removidos da seleção', /selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/],
-  ['migração de atribuições antigas do Cronograma permanece desativada', /function ensureAssignedChecklistsInRotinas\(\)\{\}/],
+  ['migração de atribuições antigas para tarefas legadas foi removida do cliente', !/function ensureAssignedChecklistsInRotinas\s*\(/.test(source)],
+  ['editor e calendário pessoais antigos foram removidos do cliente', !/function (?:newTask|editTask|saveBaseTask|taskRepeatUI|saveTask|delTask|openCal|icsEscape|exportICS)\s*\(/.test(source)],
+  ['atribuição e cópia de tarefas do Cronograma foram removidas do cliente', !/const crSec\s*=|function addCr\s*\(|function delCr\s*\(|const copyTaskUI\s*=|function cpTask\s*\(|taskRepeatLabel/.test(source)],
 ];
 for (const [label, pattern] of employeeRoutineModelChecks) {
-  const passed = pattern.test(source);
+  const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
@@ -488,9 +565,27 @@ if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='rout
 }
 
 
+
+const performanceStart=source.indexOf('function perfActivityForPerson');
+const performanceEnd=source.indexOf('const APP_HIST',performanceStart);
+const performanceSource=performanceStart>=0&&performanceEnd>performanceStart?source.slice(performanceStart,performanceEnd):'';
+checks.push([
+  'Desempenho usa diretamente a estrutura de ocorrências da Rotina, sem alias de tarefas ou histórico diário legado',
+  !!performanceSource&&performanceSource.includes('routines,')&&!performanceSource.includes('tasks')&&!performanceSource.includes('taskPct')&&!performanceSource.includes('historyDays')&&!performanceSource.includes('legacyDays')
+]);
+checks.push([
+  'Agregações e comparativos do Desempenho calculam totais e percentual a partir de Rotinas',
+  performanceSource.includes('function perfActivityAggregate')&&performanceSource.includes('routinePct:routines.planned?routines.done/routines.planned*100')
+]);
+
+checks.push([
+  'operações antigas de pt/r:cro só saem da fila quando sync_pull confirma tombstone r:rot remoto e revisão suficiente',
+  /const archivedLegacyQueue=blocked\.filter\(op=>op\.module==='pt'&&op\.kind==='r:cro'\)/.test(source) && /if\(!server\?\.deleted_at\|\|server\.kind!=='r:rot'\|\|!Number\.isFinite\(Number\(server\.revision\)\)\|\|Number\(server\.revision\)<baseRevision\)continue/.test(source)
+]);
+
 const failed = [];
 for (const [label, pattern] of checks) {
-  const passed = pattern.test(source);
+  const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) failed.push(label);
 }

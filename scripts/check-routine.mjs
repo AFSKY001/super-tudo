@@ -7,7 +7,17 @@ import Core from '../routine.js';
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
-const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126150000_restrict_routine_photo_storage_access.sql'),'utf8');
+assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final para preservar histórico anterior.');
+
+const assignmentFixture=[{id:'assignment-active',from:'2026-11-01',until:null,active:true},{id:'assignment-ended',from:'2026-11-01',until:'2026-11-28',active:false}];
+assert.equal(Core.assignmentValidOn({assignmentId:'assignment-active',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Ocorrência pendente de atribuição ativa deve continuar válida.');
+assert.equal(Core.assignmentValidOn({assignmentId:'assignment-ended',date:'2026-11-29',status:'pending'},assignmentFixture),false,'Ocorrência pendente após o encerramento da atribuição não pode voltar a aparecer.');
+assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Relatórios históricos devem preservar ocorrências sem atribuição recuperável.');
+assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'done'},assignmentFixture),true,'Conclusão deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
+assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'dismissed'},assignmentFixture),true,'Dispensa deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
+assert.match(routineSource,/function periodSummaryForPeople\(ids,start,end\)[\s\S]{0,450}Core\.assignmentValidOn\(o,assignments\)/,'O resumo de desempenho deve aplicar a mesma regra de validade usada pela lista e pelo calendário.');
+
+const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129230000_move_routine_photo_helper_private.sql'),'utf8');
 const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126170000_dismiss_routine_occurrences_on_assignment_end.sql'),'utf8');
 const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104700_fix_routine_occurrence_sync_guard.sql'),'utf8');
 const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
@@ -19,6 +29,16 @@ assert.ok(teamLeadSyncSource.includes("->'lead'")&&teamLeadSyncSource.includes("
 assert.ok(teamLeadSyncSource.includes('sync_team_lead_members_team_insert')&&teamLeadSyncSource.includes('sync_team_lead_members_team_update')&&teamLeadSyncSource.includes('sync_team_lead_members_team_delete')&&teamLeadSyncSource.includes('sync_team_lead_members_from_org_members'),'Alterações no cadastro e na associação de contas devem manter a projeção de permissões sincronizada.');
 assert.ok(teamLeadSyncSource.includes('pg_advisory_xact_lock')&&teamLeadSyncSource.includes('on conflict (org_id, leader_team_member_id, member_team_member_id)'),'A reconstrução dos vínculos deve ser serializada por organização e idempotente.');
 assert.ok(teamLeadSyncRollback.includes('drop trigger')&&!teamLeadSyncRollback.includes('delete from public.team_lead_members'),'O rollback deve remover os gatilhos sem apagar os vínculos existentes.');
+const legacyKindMigration=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129181258_remove_legacy_cronograma_permissions.sql'),'utf8');
+const legacyKindRollback=fs.readFileSync(path.join(rootDir,'supabase/rollback/20261129181258_undo_remove_legacy_cronograma_permissions.sql'),'utf8');
+const legacyPersonalMigration=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129181849_disable_legacy_personal_task_module.sql'),'utf8');
+const legacyPersonalRollback=fs.readFileSync(path.join(rootDir,'supabase/rollback/20261129181849_undo_disable_legacy_personal_task_module.sql'),'utf8');
+assert.ok(legacyKindMigration.includes('routine_legacy_kind_backup_20261129181258')&&legacyKindMigration.includes('INSERT INTO public.routine_legacy_kind_backup_20261129181258')&&legacyKindMigration.includes('FROM public.routine_legacy_kind_backup_20261129181258 b')&&legacyKindMigration.includes('ENABLE ROW LEVEL SECURITY')&&legacyKindMigration.includes('REVOKE ALL ON TABLE'),'A migração de classificação deve registrar exatamente os registros convertidos.');
+assert.ok(legacyKindRollback.includes('routine_legacy_kind_backup_20261129181258')&&legacyKindRollback.includes('DROP TABLE public.routine_legacy_kind_backup_20261129181258')&&!legacyKindRollback.includes("WHERE module in ('routineModels','routineAssignments') and kind='r:rot';"),'O rollback de classificação deve reverter somente registros registrados no backup.');
+assert.ok(legacyPersonalMigration.includes('routine_legacy_personal_backup_20261129181849')&&legacyPersonalMigration.includes('original_updated_at')&&legacyPersonalMigration.includes('INSERT INTO public.routine_legacy_personal_backup_20261129181849')&&legacyPersonalMigration.includes('ENABLE ROW LEVEL SECURITY')&&legacyPersonalMigration.includes('REVOKE ALL ON TABLE'),'A migração pessoal deve guardar os registros ativos e o updated_at original antes do arquivamento.');
+assert.ok(legacyPersonalRollback.includes('routine_legacy_personal_backup_20261129181849')&&legacyPersonalRollback.includes('session_user = \'postgres\'')&&legacyPersonalRollback.includes('updated_at = b.original_updated_at'),'O rollback pessoal deve restaurar apenas os registros arquivados por ele e preservar updated_at.');
+assert.ok(legacyKindRollback.includes('Rollback interrompido')&&legacyPersonalRollback.includes('Rollback interrompido'),'Rollbacks sem backup devem falhar de forma segura, sem reclassificar ou reativar registros indiscriminadamente.');
+
 assert.match(routineAssignmentCloseSource,/after update of data on public\.app_records[\s\S]{0,500}dismiss_pending_routine_occurrences_on_assignment_end/,'Encerrar atribuição deve disparar dispensa no servidor.');
 assert.ok(routineAssignmentCloseSource.includes("to_jsonb('dismissed'::text)"),'O servidor deve dispensar ocorrências pendentes sem exclusão física.');
 assert.match(routineAssignmentCloseSource,/coalesce\(o\.data->'value'->>'status', o\.data->>'status'\) = 'pending'/,'Somente ocorrências pendentes podem ser dispensadas.');
@@ -33,6 +53,19 @@ assert.match(routineAppRecordGuardFixSource,/coalesce\(new\.data->'value',\s*new
 assert.match(routineAppRecordGuardFixSource,/coalesce\(old\.data->'value',\s*old\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve normalizar também o payload anterior.');
 assert.doesNotMatch(routineAppRecordGuardFixSource,/new\.data->'value'\s*-\s*'status'/,'A proteção de escrita não pode subtrair chaves de value nulo.');
 assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists|legacyActivities|legacyWeekdays|expandChecklistItems/,'A inicialização da Rotina não deve carregar conversores de dados do Cronograma ou de checklists antigos.');
+assert.doesNotMatch(indexSource,/function moveMonth\(|function ensureAssignedChecklistsInRotinas\(|function rRotLegacy\(|function rRotLegacyEmp\(|function rRotLegacyReg\(|function rRotLegacyRegMain\(/,'O cliente não deve manter auxiliares obsoletos do Cronograma nem telas/wrappers de Rotina sem uso.');
+assert.doesNotMatch(indexSource,/function dayTasks\(|function captureTaskHistory\(|function myT\(|function openRotTask\(|function rTaskDetail\(|function completeRotTask\(|function addRotTaskPhoto\(|function delRotTaskPhoto\(/,'O cliente não deve manter o fluxo antigo de tarefas diárias e histórico pessoal, substituído pelas ocorrências nativas da Rotina.');
+assert.match(indexSource,/function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/,'A chave de contexto usada pelo salvamento de checklists deve continuar disponível.');
+
+const routineLegacyCleanup=routineSource.slice(routineSource.indexOf("function migrate()"),routineSource.indexOf("\nfunction ",routineSource.indexOf("function migrate()")+20));
+assert.match(routineSource,/const db=\(\)=>\{S\.routineModels=Array\.isArray\(S\.routineModels\)\?S\.routineModels:\[\];S\.routineAssignments=Array\.isArray\(S\.routineAssignments\)\?S\.routineAssignments:\[\];S\.routineOccurrences=/,'O núcleo atual deve usar somente modelos, atribuições e ocorrências nativas da Rotina.');
+assert.match(routineLegacyCleanup,/routine-legacy-task-cleanup-v1[\s\S]{0,250}S\.tasks=\[\];[\s\S]{0,100}S\.taskEdits=\{\};[\s\S]{0,100}S\.taskRuns=\{\};[\s\S]{0,100}S\.done=\{\};[\s\S]{0,100}S\.taskHistory=\{\};[\s\S]{0,100}S\.rotCkByTask=\{\};[\s\S]{0,100}S\.pt=\[\]/,'A migração local deve limpar o estado antigo de tarefas e atividades pessoais antes de a Rotina nativa assumir.');
+assert.equal((routineSource.match(/S\.pt/g)||[]).length,1,'O núcleo atual não deve ler nem gravar atribuições no módulo legado pt fora da limpeza única.');
+assert.equal((routineSource.match(/S\.tasks/g)||[]).length,1,'O núcleo atual não deve consultar tarefas antigas fora da limpeza única.');
+assert.match(routineSource,/bridge\.rRot=todayScreen;bridge\.rRotReg=modelPage;bridge\.rRotEmp=todayScreen;bridge\.ptHTML=personSection/,'As telas antigas devem ser substituídas pelas telas nativas da Rotina em todos os pontos de entrada.');
+assert.match(routineSource,/function assign\(pid\)[\s\S]{0,700}db\(\)\.assignments\.push/,'A atribuição individual deve ser gravada no modelo nativo routineAssignments.');
+assert.match(routineSource,/function generateDay\([\s\S]{0,900}D\.occurrences\[occurrence\.id\]=occurrence/,'As atividades do dia devem ser materializadas no modelo nativo routineOccurrences.');
+
 
 assert.match(routineSource,/const checklistItems=c=>\{const raw=Array\.isArray\(c\?\.l\)&&c\.l\.length\?c\.l:[\s\S]{0,140}c\.i\.split\('\|'\)/,'Itens legados em formato pipe precisam ser lidos para gerar as atividades.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'Atribuir uma Rotina deve liberar a permissão de menu da pessoa.');
@@ -47,8 +80,10 @@ assert.match(indexSource,/window\.stRoutinePhotoUpload=async function\(path,blob
 assert.match(indexSource,/window\.stRoutinePhotoUrl=async function\(path\)[\s\S]{0,700}createSignedUrl\(path,3600\)/,'A leitura da foto deve usar URL assinada temporária.');
 assert.match(indexSource,/window\.stRoutinePhotoDelete=async function\(path\)[\s\S]{0,700}storage\.from\('rotinas-evidencias'\)\.remove/,'A exclusão da comprovação deve remover o objeto remoto associado.');
 assert.match(routinePhotoPolicySource,/public\.can_read_routine_record\([\s\S]{0,180}split_part\(name, '\/', 3\)/,'A leitura de fotos deve seguir a autorização de leitura da ocorrência da Rotina.');
-assert.match(routinePhotoPolicySource,/create or replace function public\.can_write_routine_photo_path[\s\S]{0,1200}has_perm_for_org\('r:rot'/,'O upload e a exclusão devem exigir permissão de Rotina e atribuição compatível.');
-assert.match(routinePhotoPolicySource,/drop policy if exists rotinas_evidencias_select_org[\s\S]{0,500}create policy rotinas_evidencias_select_routine_access/,'As políticas antigas, abertas a qualquer membro da empresa, devem ser substituídas.');
+assert.match(routinePhotoPolicySource,/create or replace function private\.can_write_routine_photo_path[\s\S]{0,1200}has_perm_for_org\('r:rot'/,'O upload e a exclusão devem exigir permissão de Rotina e atribuição compatível.');
+assert.match(routinePhotoPolicySource,/drop function public\.can_write_routine_photo_path\(uuid, text\)/,'O helper de Storage não deve permanecer exposto no schema public.');
+assert.match(routinePhotoPolicySource,/grant execute on function private\.can_write_routine_photo_path\(uuid, text\) to authenticated/,'A política de Storage deve poder executar o helper privado.');
+assert.ok(routinePhotoPolicySource.includes('drop policy if exists rotinas_evidencias_select_routine_access on storage.objects;') && routinePhotoPolicySource.includes('create policy rotinas_evidencias_select_routine_access'),'As políticas antigas devem ser substituídas por políticas restritas à Rotina.');
 assert.match(indexSource,/const baseMax=maxHeightFor\(sheet,false\),expandedMax=maxHeightFor\(sheet,true\)/,'Puxar a alça para cima deve expandir a janela até perto do topo.');
 assert.match(indexSource,/sheet\.classList\.toggle\('st-sheet-expanded',to>\(baseMax\+expandedMax\)\/2\)/,'A janela deve manter o ponto de parada expandido ou parcial após a mola.');
 assert.match(indexSource,/\.sheet\.st-sheet-expanded\{max-height:calc\(88vh \+ var\(--extra\)\)!important;max-height:calc\(88svh \+ var\(--extra\)\)!important/,'Janelas expandidas devem preservar espaço para rolagem interna quase até o topo.');
@@ -94,9 +129,10 @@ assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}Responsáve
 assert.doesNotMatch(routineSource,/rt-leader-|Encarregado<select|verifierId/,'Rotinas não deve manter um segundo campo de encarregado/verificador.');
 assert.match(routineSource,/function canSee\(id\)\{[^}]*visibleTeam\(\)/,'A liderança deve acessar as rotinas dos subordinados pela equipe cadastrada em Dados.');
 assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,500}teamIds=master\?[\s\S]{0,160}:visibleTeam\(\)\.map/,'A aba Equipe da Rotina deve listar os subordinados da liderança cadastrada em Dados.');
-assert.match(routineSource,/teamIds=master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&\/encarregado\/i\.test\(String\(x\.f\|\|''\)\)\)/,'O painel do Master deve acompanhar somente os encarregados, sem incluir os demais funcionários.');
-assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,500}Core\.assignmentValidOn\(o,D\.assignments\)/,'O calendário deve ocultar ocorrências futuras de atribuições encerradas, preservando o histórico até a data final.');
-assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário do Master deve considerar todos os funcionários não administrativos, sem limitar as atividades aos encarregados.');
+assert.match(routineSource,/teamIds=master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)/,'A visão do Master deve acompanhar todos os funcionários ativos, não apenas encarregados.');
+assert.match(routineSource,/const valid=from<=to,teamIds=\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)/,'O histórico de desempenho do Master deve incluir todos os funcionários ativos.');
+assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,700}return assignment\?Core\.activeOn\(assignment,o\.date\):o\.status==='done'\|\|o\.status==='dismissed'/,'O calendário deve ocultar ocorrências pendentes órfãs e preservar as concluídas/dispensadas.');
+assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário do Master deve considerar todos os funcionários ativos não administrativos.');
 assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}generateDay\(date\)/,'A renderização da janela do calendário não deve disparar gravações de ocorrências; deve usar a prévia não mutável de calendarItemsOn.');
 const teamToggleSource=routineSource.slice(routineSource.indexOf('function toggleTeamPerson(pid)'),routineSource.indexOf('function todayScreen()'));
 assert.ok(teamToggleSource.includes("V.rtExpandedPerson=String(V.rtExpandedPerson||'')===key?'':key")&&teamToggleSource.includes('R();')&&!teamToggleSource.includes('current.appendChild')&&!teamToggleSource.includes('querySelectorAll'),'A expansão deve ser renderizada a partir do estado, manter uma pessoa aberta por vez e sobreviver a novas renderizações.');
@@ -174,6 +210,11 @@ const detailedPerformanceRows=[
 ];
 assert.deepEqual(Core.performance(detailedPerformanceRows,performanceNow),{done:1,overdue:2,pending:2,dismissed:1,total:5,scheduled:6,pct:20},'O painel deve separar concluídas, atrasadas, pendentes e dispensadas; dispensadas e opcionais não entram no percentual.');
 assert.deepEqual(Core.performance([{status:'dismissed',date:'2026-11-26',snapshot:{mandatory:true,time:'08:00'}},{status:'done',date:'2026-11-26',snapshot:{mandatory:false,time:'08:00'}}],performanceNow),{done:0,overdue:0,pending:0,dismissed:1,total:0,scheduled:1,pct:null},'Período só com dispensadas/ opcionais deve ter percentual indisponível.');
+assert.equal(Core.assignmentValidOn({assignmentId:'missing',date:'2026-11-25'},[]),true,'Ocorrências históricas devem continuar válidas para relatório mesmo se a atribuição não estiver mais presente.');
+assert.equal(Core.assignmentValidOn({assignmentId:'closed',date:'2026-11-25'},[{id:'closed',from:'2026-11-01',until:'2026-11-24',active:false}]),false,'Ocorrências posteriores ao encerramento da atribuição não podem entrar no relatório.');
+assert.equal(Core.assignmentValidOn({assignmentId:'closed',date:'2026-11-24'},[{id:'closed',from:'2026-11-01',until:'2026-11-24',active:false}]),true,'O histórico até a data de encerramento da atribuição deve permanecer válido.');
+assert.match(indexSource,/const assignmentValid=occurrence=>[\s\S]{0,650}core\.assignmentValidOn\(occurrence,assignments\)/,'O Desempenho deve aplicar a mesma regra de validade histórica da Rotina.');
+assert.match(indexSource,/períodos maiores consideram somente ocorrências efetivamente registradas[\s\S]{0,100}Ausência de registros não significa desempenho zero/,'Relatórios longos devem explicar a cobertura limitada sem transformar falta de histórico em desempenho zero.');
 const historicalDb={models:[{id:'m1',activities:[{id:'a1',title:'Diária',recurrence:{type:'daily'},mandatory:true}]}],assignments:[{id:'as1',modelId:'m1',executorId:'p1',active:true,from:'2026-10-01'}],occurrences:{}};
 const oldDay=Core.generate(historicalDb,'2026-11-25');
 assert.equal(oldDay.created.length,1,'A geração deve criar ocorrência para dia anterior ainda dentro da janela histórica.');
@@ -210,7 +251,14 @@ assert.ok(employeeRoutineSection.includes('Rotinas atribuídas')&&employeeRoutin
 assert.ok(employeeRoutineSection.includes('Core.activeOn(a,day())'),'A lista do cadastro deve mostrar somente atribuições ativas.');
 assert.ok(employeeRoutineSection.includes('rt-remove-assignment')&&employeeRoutineSection.includes('rtEnd('),'Cada modelo atribuído deve ter ação X para remover a atribuição.');
 assert.ok(routineSource.includes('a.until=addDays(today,-1);a.active=false'),'Remover uma atribuição deve encerrá-la sem apagar o histórico anterior.');
-assert.ok(routineSource.includes("o.status!=='pending'")&&routineSource.includes("status:'dismissed'")&&routineSource.includes("Atribuição removida do cadastro do funcionário."),'A remoção deve dispensar apenas ocorrências futuras pendentes, preservando as concluídas e o histórico passado.');
+const endAssignmentSource=routineSource.slice(routineSource.indexOf('async function endAssignment(id)'),routineSource.indexOf('function currentPerson()',routineSource.indexOf('async function endAssignment(id)')));
+assert.ok(endAssignmentSource.includes('a.until=addDays(today,-1);a.active=false'),'Remover uma atribuição deve encerrar somente a partir de hoje.');
+assert.ok(!endAssignmentSource.includes("status:'dismissed'")&&!endAssignmentSource.includes('dismissedBy'),'O gestor não deve alterar ocorrências pertencentes ao funcionário ao remover uma atribuição.');
+assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final, preservando o histórico anterior.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-25',status:'done'},endedAssignmentDb.assignments),true,'Conclusões até a data final da atribuição devem continuar válidas.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'pending'},endedAssignmentDb.assignments),false,'Ocorrências após a data final não devem voltar ao histórico ativo.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'done'},endedAssignmentDb.assignments),true,'Conclusões registradas devem permanecer no histórico mesmo após a remoção da atribuição.');
+assert.equal(Core.assignmentValidOn({assignmentId:'ended',date:'2026-11-26',status:'dismissed'},endedAssignmentDb.assignments),true,'Dispensas registradas devem permanecer no histórico mesmo após a remoção da atribuição.');
 assert.ok(!employeeRoutineSection.includes('rtExtra')&&!employeeRoutineSection.includes('Encerrar'),'O cadastro de funcionário não deve oferecer atividade extra nem botão Encerrar nesta área.');
 assert.ok(!indexSource.includes('pExtra(_0x34c024)+ptHTML(_0x34c024)'),'O cadastro não deve renderizar em paralelo a seleção legada por quadradinhos.');
 
@@ -225,7 +273,7 @@ assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1800}func
 assert.match(indexSource,/function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/,'Retirar um modelo da seleção deve remover também seu valor enviado ao salvamento.');
 assert.match(indexSource,/\['source'\].{0,20}'employee-profile-model'[\s\S]{0,500}archivedAt/,'Excluir uma atribuição criada pelo cadastro deve desmarcar o modelo e arquivar a atribuição, preservando histórico.');
 assert.match(indexSource,/selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/,'Salvar o cadastro deve arquivar atribuições de modelos que foram retiradas da seleção.');
-assert.match(indexSource,/function ensureAssignedChecklistsInRotinas\(\)\{\}/,'A conversão automática de atribuições antigas deve permanecer desativada; a Rotina atual administra atribuições nativas.');
+assert.doesNotMatch(indexSource,/function ensureAssignedChecklistsInRotinas\s*\(/,'A conversão automática de atribuições antigas deve permanecer removida; a Rotina atual administra atribuições nativas.');
 
 
 const canMarkSource=routineSource.slice(routineSource.indexOf('function canMark(o)'),routineSource.indexOf('function list(ids)'));
@@ -258,6 +306,9 @@ assert.deepEqual(Core.calendarWeek('2026-11-27'),['2026-11-22','2026-11-23','202
 assert.equal(Core.calendarMonthGrid('2026-11-27').length,42,'A grade mensal deve manter seis semanas para não saltar de altura entre meses.');
 assert.equal(Core.calendarMonthGrid('2026-11-27')[0],'2026-11-01','O calendário mensal deve começar no domingo da primeira semana do mês.');
 assert.equal(Core.calendarShiftMonth('2026-01-31',1),'2026-02-28','Avançar mês deve limitar o dia ao último dia existente no mês de destino.');
+assert.equal(Core.activeOn({from:'2026-12-01',active:true},'2026-12-01'),true,'Uma atribuição que começa no futuro deve ser reutilizada ao criar atividade nessa data.');
+assert.equal(Core.activeOn({from:'2026-12-01',active:true},'2026-11-30'),false,'Uma atribuição futura não deve ser considerada ativa antes do início.');
+
 assert.match(routineSource,/const calendarWeek=date=>[\s\S]{0,450}getDay\(\)/,'O cálculo da semana deve usar datas locais e semana iniciada no domingo.');
 assert.match(routineSource,/const calendarMonthGrid=date=>[\s\S]{0,650}Array\.from\(\{length:42\}/,'O mês deve renderizar uma grade estável de seis semanas.');
 assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,1000}const previews=Core\.generate\(D,date\)\.created\.filter/,'O calendário deve pré-visualizar atividades de qualquer data sem gravá-las antecipadamente.');
@@ -271,10 +322,12 @@ assert.equal(JSON.stringify(historicalPreviewDb),historicalPreviewBefore,'Gerar 
 assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,3000}aria-pressed/,'Os dias do calendário devem ter estado selecionado acessível.');
 assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,2800}card\(o\)[\s\S]{0,1000}Programada/,'O painel inferior deve exibir registros existentes e prévias de atividades futuras.');
 assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1800}snapshot\?\.modelName\|\|'Rotina'/,'O painel do dia deve identificar o modelo de Rotina de cada atividade.');
-assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine,[\s\S]{0,400}includes\('r:rot'\)/,'A criação rápida deve exigir permissão r:rot e não deve aparecer para Master/admin, enquanto o calendário do Master inclui todos os funcionários.');
+assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine,[\s\S]{0,400}includes\('r:rot'\)/,'A criação rápida deve exigir permissão r:rot e não deve aparecer para Master/admin, enquanto o calendário do Master inclui todos os funcionários.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,1500}recurrence:\{type:'date',date,startDate:date\}/,'Nova atividade deve começar como pontual na data escolhida e permitir alterar a recorrência no editor.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,1800}source==='manual-extra'[\s\S]{0,700}V\.rtDraft\.activities\.push/,'Novas atividades devem reutilizar o modelo extra individual existente, evitando duplicar atribuições.');
-assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,3000}calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário deve incluir todos os funcionários no Master e respeitar Minha rotina/Equipe nos demais perfis.');
+assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,900}Core\.activeOn\(a,date\)/,'A criação no calendário deve reutilizar a atribuição válida na data selecionada, não apenas na data de hoje.');
+assert.match(routineSource,/function list\(ids\)[\s\S]{0,650}return assignment\?Core\.activeOn\(assignment,day\(\)\)\|\|o\.status==='done':o\.status==='done'/,'Ocorrências pendentes sem atribuição correspondente não devem reaparecer na lista diária.');
+assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,3000}calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>!x\.adm&&x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário deve incluir todos os funcionários no Master e respeitar Minha rotina/Equipe nos demais perfis.');
 assert.match(routineSource,/V\.sh==='routine-calendar'[\s\S]{0,300}calendarSheet\(\)/,'O painel do calendário deve usar o gerenciador de janelas existente.');
 assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,500}calendarShift\(end<start\?1:-1\)/,'O calendário deve aceitar deslize horizontal para navegar.');
 assert.match(routineSource,/\.rt-calendar-day\{[\s\S]{0,500}min-height:58px/,'Os dias do calendário devem manter área de toque confortável.');
