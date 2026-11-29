@@ -30,6 +30,10 @@ check(!catchup.includes('stNotificationArrival'),'initial notification catch-up 
 check(!html.includes('function syncNotice(')&&!html.includes('syncNotice(_0x3e9d29)'),'generic cloud record changes must not create local notifications.');
 check(catchup.includes("String(item['key']||'').startsWith('cloud|')"),'legacy generic cloud notifications must be removed from the local notification list during catch-up.');
 check(start.includes("['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)"),'channel failures must trigger recovery.');
+const onlineAt=start.indexOf("window['addEventListener']('online'");
+const offlineAt=start.indexOf("window['addEventListener']('offline'",onlineAt);
+const onlineHandler=start.slice(onlineAt,offlineAt);
+check(onlineAt>=0&&offlineAt>onlineAt&&onlineHandler.includes('pushRecover()')&&!onlineHandler.includes('pushSyncNotifications()'),'online recovery must rely on pushStart catch-up instead of issuing a duplicate notification list request.');
 check(start.includes("setTimeout(()=>{V['pushRetryTimer']=null;pushRecover();},3000)"),'failed channels must retry with a bounded delay.');
 check(start.includes("window['addEventListener']('online'")&&start.includes("window['addEventListener']('offline'"),'network transitions must be observed.');
 check(start.includes("document['addEventListener']('visibilitychange'"),'returning to the foreground must re-establish Realtime.');
