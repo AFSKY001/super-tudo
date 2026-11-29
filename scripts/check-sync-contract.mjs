@@ -67,6 +67,11 @@ const routineAssignmentRoleMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261129220000_align_routine_assignment_roles.sql'),
   'utf8',
 );
+const routineAssignmentPermissionFixMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129223000_fix_routine_assignment_full_access_permissions.sql'),
+  'utf8',
+);
+
 
 
 
@@ -182,6 +187,8 @@ const checks = [
   ['cliente reconhece o fluxo restrito de encarregado em cfg:team', /function syncCanWrite\(kind,module\)[\s\S]{0,700}if\(kind==='cfg:team'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:eqp'\)\)/],
   ['Master pode administrar modelos e atribuições de Rotina sem marcar ocorrências', routineAssignmentRoleMigration.includes("me.role in ('master','admin','gerente')") && /when p_module='routineModels'[\s\S]*?when p_module='routineAssignments'/.test(routineAssignmentRoleMigration) && /me\.role not in \('master', 'admin'\)/.test(routineAssignmentRoleMigration)],
   ['encarregado com r:rot e r:eqp só atribui modelos a membros vinculados e não administradores', routineAssignmentRoleMigration.includes("me.role='encarregado'") && routineAssignmentRoleMigration.includes("public.has_perm_for_org('r:eqp',p_org_id)") && routineAssignmentRoleMigration.includes('tlm.member_team_member_id=coalesce(p_data') && routineAssignmentRoleMigration.includes("target.module='team'")],
+  ['Master/Admin/Gerência não dependem de permissão adicional r:rot para atribuições', routineAssignmentPermissionFixMigration.includes("me.role in ('master','admin','gerente')") && !/and public\.has_perm_for_org\('r:rot',p_org_id\)\s+and \(\s+me\.role in/.test(routineAssignmentPermissionFixMigration) && /me\.role='encarregado'[\s\S]*?public\.has_perm_for_org\('r:rot',p_org_id\)[\s\S]*?public\.has_perm_for_org\('r:eqp',p_org_id\)/.test(routineAssignmentPermissionFixMigration)],
+
   ['cliente permite ao encarregado sincronizar atribuições da própria equipe, sem liberar edição de modelos', /if\(module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\);if\(module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/.test(source) && /_0x552b7f\.module==='routineModels'&&!\['master','admin','gerente'\]\.includes/.test(source)],
 
 
