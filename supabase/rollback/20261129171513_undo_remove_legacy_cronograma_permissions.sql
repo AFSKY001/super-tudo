@@ -3,12 +3,6 @@ update public.app_records
 set kind='r:cro',updated_at=now()
 where module in ('routineModels','routineAssignments') and kind='r:rot';
 
-update public.app_records
-set deleted_at=null,updated_at=now()
-where module='done' and kind='r:cro'
-  and cardinality(string_to_array(record_id,'|'))<3
-  and deleted_at is not null;
-
 CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text, p_org_id uuid)
  RETURNS boolean
  LANGUAGE sql
