@@ -73,5 +73,9 @@ check(notes.includes("child.tagName==='IMG'&&c==='nt-drawing-image'")&&notes.inc
 check(html.includes('.nt-draw-panel')&&html.includes('#nt-draw-canvas')&&html.includes('.nt-body .nt-drawing-image'),'drawing controls and responsive image styles must exist.');
 check(html.includes('.nt-editor-tools')&&html.includes('.nt-palette-grid')&&html.includes('.nt-palette{position:sticky;bottom:8px')&&html.includes('.nt-check-item[data-checked="true"]'),'palette must appear as a compact lower panel and checklist styles must exist.');
 check(notes.includes('let notesLoadGeneration=0')&&notes.includes('const generation=++notesLoadGeneration')&&notes.includes('if(generation!==notesLoadGeneration)return')&&notes.includes('if(generation===notesLoadGeneration)state.error=')&&notes.includes('if(generation===notesLoadGeneration){state.loading=false;render();}'),'respostas antigas do mural não podem substituir o resultado da consulta mais recente nem encerrar seu estado de carregamento.');
+check(notes.includes("root.requestAnimationFrame(()=>{if(V.rs==='notes')render();});"),'the notes board must render after its route host is mounted.');
+check(notes.includes('query.abortSignal(loadController.signal)')&&notes.includes('15000')&&notes.includes('O carregamento das notas demorou demais'),'the notes board must leave its loading state with a retryable error if the server does not respond.');
+check(notes.includes('async function share(value)')&&notes.includes('const saved=await saveNow()')&&notes.includes("Compartilhada com a equipe ✓"),'sharing changes must be saved immediately and report the confirmed result.');
+check(notes.includes("if(!title&&!textOf(body).trim()&&!n.id)"),'an existing empty note must still persist its sharing flag.');
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
-console.log('PASS - contrato do Bloco de notas ('+58+' verificações)');
+console.log('PASS - contrato do Bloco de notas ('+62+' verificações)');
