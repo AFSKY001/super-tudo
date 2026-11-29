@@ -423,7 +423,7 @@ requireCheck(sheetController.includes("sheet.querySelector(':scope > .sheet-body
 requireCheck(!html.includes('function handleSheet(s)') && !html.includes("handle.addEventListener('pointerdown'") && !html.includes('.st-sheet-underfill{'), 'Legacy per-handle drag listeners and obsolete underfill CSS must be removed.');
 
 requireCheck(!html.includes('migrateCronogramaModelsToChecklists') && !html.includes('cronogramas-para-checklists-v11') && !routine.includes('migrateCronogramaModelsToChecklists'), 'Obsolete Cronograma migration and conversion code must be absent.');
-requireCheck(/function ensureAssignedChecklistsInRotinas\(\)\{\}/.test(html), 'Automatic conversion of employee checklists into legacy task rows must remain disabled.');
+requireCheck(!/function ensureAssignedChecklistsInRotinas\s*\(/.test(html), 'Automatic conversion of employee checklists into legacy task rows must be removed from the client.');
 requireCheck(!routine.includes('legacyWeekdays') && !routine.includes('expandChecklistItems'), 'Routine must not retain helpers used only by the old schedule conversion.');
 requireCheck(!html.includes('function tmList()')&&!html.includes('function tmOpen(')&&!html.includes('function tmRead(')&&!html.includes('function tmSave(')&&!html.includes('function tmEditor()'), 'Legacy cronograma list and editor code must be removed after conversion.');
 requireCheck(html.includes("if(!syncPersist())throw new Error(syncLastError||'Não foi possível persistir os dados recebidos da nuvem.');syncBaseline=syncRows(S);syncReady=!0x0;window.__ST_CLOUD_SYNC_READY__=true;window.dispatchEvent(new Event('st:cloud-sync-ready'));return _0x32cd9d;"), 'Cloud sync must establish its baseline only after persisting the pulled snapshot.');
