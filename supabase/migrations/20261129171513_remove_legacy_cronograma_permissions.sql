@@ -1,15 +1,68 @@
--- Remove a classificação herdada de Cronograma da sincronização da Rotina.
--- Modelos, atribuições e ocorrências atuais são preservados.
-DO $migration$
-BEGIN
-  PERFORM set_config('session_replication_role','replica',true);
-  UPDATE public.app_records
-  SET kind='r:rot',updated_at=now()
-  WHERE module in ('routineModels','routineAssignments') and kind='r:cro' and deleted_at is null;
-END
-$migration$;
+-- Reclassifica modelos e atribuições dentro da mesma transação sem desativar triggers globais.
+CREATE OR REPLACE FUNCTION public.guard_routine_app_record_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if new.module in ('tasks','tmod','taskRuns','taskEdits','done') then
+    raise exception 'módulo legado de tarefas desativado' using errcode = '42501';
+  elsif new.module in ('routineModels','routineAssignments') then
+    if new.kind not in ('r:cro','r:rot')
+       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+      raise exception 'permissão insuficiente para administrar modelos/atribuições de Rotina'
+        using errcode = '42501';
+    end if;
+  elsif new.module = 'routineOccurrences' then
+    -- A única escrita indireta permitida é a dispensa automática feita pelo
+    -- trigger de encerramento da atribuição (profundidade > 1).
+    if tg_op = 'UPDATE'
+       and pg_trigger_depth() > 1
+       and old.module = 'routineOccurrences'
+       and coalesce(old.data->'value'->>'status', old.data->>'status') = 'pending'
+       and coalesce(new.data->'value'->>'status', new.data->>'status') = 'dismissed'
+       and coalesce(old.data->'value'->>'assignmentId', old.data->>'assignmentId')
+           = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+       and coalesce(old.data->'value'->>'date', old.data->>'date')
+           = coalesce(new.data->'value'->>'date', new.data->>'date')
+       and (
+         coalesce(new.data->'value', new.data) - 'status' - 'updatedAt' - 'note'
+       ) = (
+         coalesce(old.data->'value', old.data) - 'status' - 'updatedAt' - 'note'
+       )
+       and exists (
+         select 1
+         from public.app_records a
+         where a.org_id = new.org_id
+           and a.module = 'routineAssignments'
+           and a.record_id = coalesce(new.data->'value'->>'assignmentId', new.data->>'assignmentId')
+           and a.deleted_at is null
+           and coalesce(a.data->'value'->>'active', a.data->>'active', 'true') = 'false'
+           and (
+             nullif(coalesce(a.data->'value'->>'until', a.data->>'until'), '') is null
+             or coalesce(new.data->'value'->>'date', new.data->>'date')
+                > coalesce(a.data->'value'->>'until', a.data->>'until')
+           )
+       ) then
+      return new;
+    end if;
 
--- Registros de marcação global antiga ficam inacessíveis pelo guard e não voltam à fila.;
+    if new.kind is distinct from 'r:rot'
+       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+      raise exception 'permissão insuficiente para marcar esta ocorrência de Rotina'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$function$
+;
+
+
+UPDATE public.app_records
+SET kind='r:rot',updated_at=now()
+WHERE module in ('routineModels','routineAssignments') and kind='r:cro' and deleted_at is null;
 
 CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text, p_org_id uuid)
  RETURNS boolean
