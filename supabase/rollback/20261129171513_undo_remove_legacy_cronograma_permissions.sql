@@ -10,7 +10,16 @@ AS $function$
 begin
   if new.module in ('routineModels','routineAssignments') then
     if new.kind not in ('r:cro','r:rot')
-       or not public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id) then
+       or not (
+         (tg_op = 'UPDATE'
+          and old.kind = 'r:rot' and new.kind = 'r:cro'
+          and old.module = new.module
+          and old.record_id = new.record_id
+          and old.org_id = new.org_id
+          and old.data is not distinct from new.data
+          and old.deleted_at is not distinct from new.deleted_at)
+         or public.can_write_routine_record(new.module, new.record_id, new.data, new.org_id)
+       ) then
       raise exception 'permissão insuficiente para administrar modelos/atribuições de Rotina'
         using errcode = '42501';
     end if;
