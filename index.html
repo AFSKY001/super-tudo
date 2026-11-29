@@ -3014,14 +3014,17 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   if (startDate > lastDate) {
     return { planned: 0, done: 0, overdue: 0, pending: 0, dismissed: 0, percent: null };
   }
+  const assignments = Array.isArray(S.routineAssignments) ? S.routineAssignments : [];
+  const core = window.SuperTudoRoutineCore;
   const rows = Object.values(S.routineOccurrences || {}).filter(occurrence =>
     occurrence &&
     String(occurrence.executorId || '') === String(person.id) &&
     String(occurrence.date || '') >= startDate &&
     String(occurrence.date || '') <= lastDate &&
+    assignments.some(assignment => String(assignment.id) === String(occurrence.assignmentId)) &&
+    (!core || typeof core.assignmentValidOn !== 'function' || core.assignmentValidOn(occurrence, assignments)) &&
     !(occurrence.snapshot && occurrence.snapshot.mandatory === false)
   );
-  const core = window.SuperTudoRoutineCore;
   const summary = core && typeof core.performance === 'function'
     ? core.performance(rows)
     : {
