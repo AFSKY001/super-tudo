@@ -3099,7 +3099,7 @@ function perfIndex(_0x547780){const _0x1e1f38=_0x2c2823,_0x17086c=[];return null
     ' (' + current.evalN + ' avaliação(ões))</div></div><div class="c"><b>Equipe vinculada</b>';
   html += current.data.map(personData => {
     const score = perfIndex(personData);
-    return '<div class="it"><div style="flex:1"><b>' + esc(personData.p.n) + '</b><div class="mu">' +
+    return '<div class="it"><div><b>' + esc(personData.p.n) + '</b><div class="mu">' +
       esc(personData.p.s || 'Sem setor') + ' · Rotina ' +
       (personData.routines.percent === null ? '—' : personData.routines.percent.toFixed(1) + '%') +
       ' · Checklists ' + (personData.checks.percent === null ? '—' : personData.checks.percent.toFixed(1) + '%') +
