@@ -32,7 +32,7 @@ assert.doesNotMatch(routineHistoryGuardFixSource,/new\.data->'value'\s*-\s*'stat
 assert.match(routineAppRecordGuardFixSource,/coalesce\(new\.data->'value',\s*new\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve tratar payload plano e envelopado no caminho de dispensa automática.');
 assert.match(routineAppRecordGuardFixSource,/coalesce\(old\.data->'value',\s*old\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve normalizar também o payload anterior.');
 assert.doesNotMatch(routineAppRecordGuardFixSource,/new\.data->'value'\s*-\s*'status'/,'A proteção de escrita não pode subtrair chaves de value nulo.');
-assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists/,'A inicialização da Rotina não deve executar conversões do módulo Cronograma.');
+assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists|legacyActivities|legacyWeekdays|expandChecklistItems/,'A inicialização da Rotina não deve carregar conversores de dados do Cronograma ou de checklists antigos.');
 
 assert.match(routineSource,/const checklistItems=c=>\{const raw=Array\.isArray\(c\?\.l\)&&c\.l\.length\?c\.l:[\s\S]{0,140}c\.i\.split\('\|'\)/,'Itens legados em formato pipe precisam ser lidos para gerar as atividades.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'Atribuir uma Rotina deve liberar a permissão de menu da pessoa.');
@@ -105,26 +105,6 @@ assert.match(routineSource,/\.rt-task-status\.is-done\{color:var\(--tx\)\}/,'O s
 
 
 
-const expanded=Core.expandChecklistItems({
- idPrefix:'legacy-checklist-test',title:'Abertura da loja',description:'Checklist atribuído no cadastro.',
- steps:['Conferir validade','Organizar gôndola','Verificar etiquetas'],
- turns:['Abertura','Fechamento'],photo:'required',mandatory:true,
- recurrence:{type:'daily'},time:'08:00',source:{checklistId:'ck-test'}
-});
-assert.ok(routineSource.indexOf('const expandChecklistItems=')<routineSource.indexOf('const Core={'),'O expansor precisa ser inicializado antes de ser exportado pelo núcleo.');
-assert.equal(expanded.length,6,'Cada item do checklist deve virar uma atividade separada em cada turno.');
-assert.deepEqual(expanded.map(item=>item.title),[
- 'Conferir validade','Organizar gôndola','Verificar etiquetas',
- 'Conferir validade','Organizar gôndola','Verificar etiquetas'
-]);
-assert.ok(expanded.every(item=>item.steps.length===0),'A atividade individual não deve renderizar o checklist inteiro como lista interna.');
-assert.ok(expanded.every(item=>item.checklistSnapshot.length===1),'Cada atividade deve preservar somente seu próprio item no snapshot.');
-assert.equal(new Set(expanded.map(item=>item.id)).size,6,'Cada item/turno precisa de ID determinístico e exclusivo.');
-assert.ok(expanded.every(item=>item.photo==='required'&&item.mandatory),'Cada item deve preservar as regras de foto e obrigatoriedade do checklist.');
-assert.match(routineSource,/legacyActivities\.flatMap\(activity=>expandChecklistItems/,'Modelos já migrados precisam ser convertidos para atividades individuais.');
-assert.match(routineSource,/occurrence\.status==='pending'&&String\(occurrence\.date\)>=day\(\)\)delete D\.occurrences/,'Somente ocorrências pendentes atuais/futuras do cartão antigo devem ser regeneradas.');
-
-
 const assignment={id:'assign-1',modelId:'model-1',executorId:'person-1',verifierId:'leader-1',from:'2026-11-22',active:true};
 const activity={id:'activity-1',title:'Conferir setor',mandatory:true,photo:'required',time:'08:15',recurrence:{type:'weekly',days:[1,2,3,4,5]}};
 const model={id:'model-1',name:'Rotina do repositor',activities:[activity]};
@@ -143,7 +123,6 @@ assert.equal(Core.occurs(limited,'2026-11-23'),true);
 assert.equal(Core.occurs(limited,'2026-11-25'),true);
 assert.equal(Core.occurs(limited,'2026-11-30'),false);
 assert.equal(Core.occurs({type:'daily',startDate:'2026-11-23',endDate:'2026-11-24'},'2026-11-25'),false);
-assert.deepEqual(Core.legacyWeekdays([0,1,2,6]),[0,1,2,3],'Dias antigos do cronograma (segunda a domingo) devem ser convertidos para o padrão do calendário.');
 
 const db={models:[model],assignments:[assignment],occurrences:{}};
 const first=Core.generate(db,day, date.getTime());

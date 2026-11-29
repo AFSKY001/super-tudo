@@ -17,7 +17,6 @@ const assignmentValidOn=(o,assignments)=>{const a=(Array.isArray(assignments)?as
 const progress=items=>{const planned=(Array.isArray(items)?items:[]).filter(o=>o&&o.status!=='dismissed'&&o.snapshot?.mandatory!==false);const done=planned.filter(o=>o.status==='done').length,total=planned.length;return{done,total,pct:total?Math.round(done/total*100):null};};
 const performance= (items,now=new Date())=>{const planned=(Array.isArray(items)?items:[]).filter(o=>o&&o.snapshot?.mandatory!==false);let done=0,overdue=0,pending=0,dismissed=0;for(const o of planned){const status=state(o,now);if(status==='done')done++;else if(status==='dismissed')dismissed++;else if(status==='overdue')overdue++;else pending++;}const total=done+overdue+pending;return{done,overdue,pending,dismissed,total,scheduled:total+dismissed,pct:total?Math.round(done/total*100):null};};
 const generate=(db,day,now=Date.now())=>{const created=[],updated=[],models=new Map((db.models||[]).map(m=>[String(m.id),m]));for(const at of db.assignments||[]){if(!activeOn(at,day))continue;const m=models.get(String(at.modelId));if(!m||m.archivedAt)continue;for(const a of m.activities||[]){if(!a.title||!occurs(a.recurrence,day))continue;const id=idOf(at.id,a.id,day),old=(db.occurrences||{})[id];if(!old)created.push(makeOccurrence(at,m,a,day,now));else if(old.status==='pending'&&state(old,new Date(now))==='pending'&&day>=localDate(new Date(now))){const next=snap(m,a);if(JSON.stringify(old.snapshot)!==JSON.stringify(next))updated.push({...old,snapshot:next,updatedAt:now});}}}return{created,updated};};
-const legacyWeekdays=days=>[...new Set((Array.isArray(days)?days:[]).map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<7).map(day=>(day+1)%7))].sort((a,b)=>a-b);
 const calendarWeek=date=>{const d=parseDate(date);if(!d)return[];const start=addDays(date,-d.getDay());return Array.from({length:7},(_,index)=>addDays(start,index));};
 const calendarMonthGrid=date=>{const d=parseDate(date);if(!d)return[];const first=localDate(new Date(d.getFullYear(),d.getMonth(),1,12));const start=addDays(first,-parseDate(first).getDay());return Array.from({length:42},(_,index)=>addDays(start,index));};
 const calendarShiftMonth=(date,offset)=>{const d=parseDate(date);if(!d)return'';const target=new Date(d.getFullYear(),d.getMonth()+Number(offset||0),1,12);const last=new Date(target.getFullYear(),target.getMonth()+1,0,12).getDate();target.setDate(Math.min(d.getDate(),last));return localDate(target);};
@@ -52,24 +51,11 @@ const recipeValidate=value=>{
 };
 const recipeIngredient=()=>({nome:'',unidade:'',peso:''});
 
-const expandChecklistItems=({idPrefix,title,description='',steps=[],turns=[],photo='none',mandatory=true,recurrence={type:'daily'},time='08:00',source={}}={})=>{
- const items=(Array.isArray(steps)?steps:[]).map(String).filter(step=>step.trim()&&step.trim()[0]!=='#');
- const shifts=Array.isArray(turns)&&turns.length?turns.map(String):[''];
- return shifts.flatMap((turn,turnIndex)=>items.map((step,index)=>({
-  id:String(idPrefix)+(turn?'|turn|'+turnIndex:'')+'|item|'+index,
-  title:step,
-  description:[String(description||('Checklist: '+String(title||''))),turn?'Turno: '+turn:''].filter(Boolean).join(' · '),
-  steps:[],checklistSnapshot:[step],turns:turn?[turn]:[],
-  source:{...source,type:'legacy-assigned-checklist-item'},
-  functionId:'',photo,mandatory,
-  recurrence:JSON.parse(JSON.stringify(recurrence)),time,updatedAt:Date.now()
- })));
-};
-const Core={localDate,dateValue,parseDate,addDays,minutes,hm,idOf,occurs,snap,makeOccurrence,state,activeOn,assignmentValidOn,generate,progress,performance,legacyWeekdays,calendarWeek,calendarMonthGrid,calendarShiftMonth,expandChecklistItems};
+const Core={localDate,dateValue,parseDate,addDays,minutes,hm,idOf,occurs,snap,makeOccurrence,state,activeOn,assignmentValidOn,generate,progress,performance,calendarWeek,calendarMonthGrid,calendarShiftMonth};
 Core.recipes={normalize:recipeNormalize,validate:recipeValidate,ingredient:recipeIngredient};
 root.SuperTudoRoutineCore=Core;if(typeof module!=='undefined'&&module.exports)module.exports=Core;
 const bridge=root.__ST_ROUTINE_BRIDGE__;if(!root.document||!bridge)return;
-const S=bridge.S,V=bridge.V,CK=bridge.CK,person=bridge.person,teamOf=bridge.teamOf,isFullAccess=bridge.isFullAccess,migFix=bridge.migFix,save=bridge.save,today=bridge.today,esc=bridge.esc,rConf=bridge.rConf,rMov=bridge.rMov,rPdc=bridge.rPdc,rAvaReg=bridge.rAvaReg,rRegLanc=bridge.rRegLanc,LANC_KEYS=bridge.LANC_KEYS,FS=bridge.FS,RSEC=bridge.RSEC;
+const S=bridge.S,V=bridge.V,CK=bridge.CK,person=bridge.person,teamOf=bridge.teamOf,isFullAccess=bridge.isFullAccess,save=bridge.save,today=bridge.today,esc=bridge.esc,rConf=bridge.rConf,rMov=bridge.rMov,rPdc=bridge.rPdc,rAvaReg=bridge.rAvaReg,rRegLanc=bridge.rRegLanc,LANC_KEYS=bridge.LANC_KEYS,FS=bridge.FS,RSEC=bridge.RSEC;
 let R=bridge.R,rMenu=bridge.rMenu,rMenuCore=bridge.rMenuCore;
 const $=id=>root.document.getElementById(id),e=v=>esc(String(v??'')),Pickers=root.SuperTudoPickers;
 function installRoutineStyles(){
@@ -187,7 +173,6 @@ root.FUNCOES=FUNCOES;
 function openFunction(f){V.tab='reg';if(f.launch){V.rs='lanc';V.reg=f.launch;}else{V.rs=f.section||'home';V.reg=null;}V.rotTask=null;R();}
 function migrate(){
  db();
- S.routineMigrationWarnings=Array.isArray(S.routineMigrationWarnings)?S.routineMigrationWarnings:[];
  S.migrations=Array.isArray(S.migrations)?S.migrations:[];
  if(!S.migrations.includes('routine-v1')){
   S.migrations.push('routine-v1');
@@ -213,8 +198,8 @@ function team(){const p=currentPerson();return p&&typeof teamOf==='function'?tea
 function modelPage(){
  if(V.rotChecklistHub&&typeof bridge.rRotChecklistHub==='function')return bridge.rRotChecklistHub();
  if(!canManage())return'<div class="c mu">Sem permissão para administrar Rotinas.</div>';
- generateDay();syncFunctions();const warnings=S.routineMigrationWarnings||[];
- return'<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">Modelos reutilizáveis e atribuições por pessoa.</p></div><div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div></div>'+(warnings.length?'<div class="c wa"><b>Revisar atribuições antigas</b><p class="mu">'+warnings.length+' registro(s) antigo(s) não puderam ser associados automaticamente a uma pessoa. Os dados originais foram preservados.</p></div>':'')+db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p><div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div></div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';}
+ generateDay();syncFunctions();
+ return'<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">Modelos reutilizáveis e atribuições por pessoa.</p></div><div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div></div>'+db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p><div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div></div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';}
 function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
 function newModel(){V.rtDraft={id:'new',name:'',description:'',activities:[]};V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
 function editModel(id){const m=db().models.find(x=>x.id===id);if(!m)return;V.rtDraft=clone(m);V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
