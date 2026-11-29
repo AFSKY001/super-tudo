@@ -33,6 +33,7 @@ assert.match(routineAppRecordGuardFixSource,/coalesce\(new\.data->'value',\s*new
 assert.match(routineAppRecordGuardFixSource,/coalesce\(old\.data->'value',\s*old\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve normalizar também o payload anterior.');
 assert.doesNotMatch(routineAppRecordGuardFixSource,/new\.data->'value'\s*-\s*'status'/,'A proteção de escrita não pode subtrair chaves de value nulo.');
 assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists|legacyActivities|legacyWeekdays|expandChecklistItems/,'A inicialização da Rotina não deve carregar conversores de dados do Cronograma ou de checklists antigos.');
+assert.doesNotMatch(indexSource,/function moveMonth\(|function ensureAssignedChecklistsInRotinas\(|function rRotLegacy\(/,'O cliente não deve manter auxiliares obsoletos do Cronograma nem wrappers de Rotina sem uso.');
 
 const routineLegacyCleanup=routineSource.slice(routineSource.indexOf("function migrate()"),routineSource.indexOf("\nfunction ",routineSource.indexOf("function migrate()")+20));
 assert.match(routineSource,/const db=\(\)=>\{S\.routineModels=Array\.isArray\(S\.routineModels\)\?S\.routineModels:\[\];S\.routineAssignments=Array\.isArray\(S\.routineAssignments\)\?S\.routineAssignments:\[\];S\.routineOccurrences=/,'O núcleo atual deve usar somente modelos, atribuições e ocorrências nativas da Rotina.');
