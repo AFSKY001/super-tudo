@@ -69,9 +69,26 @@ $function$
 ;
 
 
-UPDATE public.app_records
+CREATE TABLE public.routine_legacy_kind_backup_20261129181258 (
+  org_id uuid NOT NULL,
+  module text NOT NULL,
+  record_id text NOT NULL,
+  original_kind text NOT NULL,
+  PRIMARY KEY (org_id, module, record_id)
+);
+REVOKE ALL ON TABLE public.routine_legacy_kind_backup_20261129181258 FROM PUBLIC, anon, authenticated;
+
+INSERT INTO public.routine_legacy_kind_backup_20261129181258 (org_id,module,record_id,original_kind)
+SELECT org_id,module,record_id,kind
+FROM public.app_records
+WHERE module IN ('routineModels','routineAssignments')
+  AND kind='r:cro' AND deleted_at IS NULL;
+
+UPDATE public.app_records r
 SET kind='r:rot',updated_at=now()
-WHERE module in ('routineModels','routineAssignments') and kind='r:cro' and deleted_at is null;
+FROM public.routine_legacy_kind_backup_20261129181258 b
+WHERE r.org_id=b.org_id AND r.module=b.module AND r.record_id=b.record_id
+  AND r.kind=b.original_kind AND r.deleted_at IS NULL;
 
 CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text, p_org_id uuid)
  RETURNS boolean
