@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const routine = fs.readFileSync(path.join(root, 'routine.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const includes = (value) => source.includes(value);
 const sourceVersion = source.match(/const APP_VERSION='([^']+)'/);
@@ -11,6 +12,8 @@ const [versionMajor, versionMinor, versionPatch] = String(pkg.version || '').spl
 const previousVersion = `${versionMajor}.${versionMinor}.${Math.max(0, versionPatch - 1)}`;
 const syncAction = source.slice(source.indexOf('async function runSyncStatusAction()'), source.indexOf('window.runSyncStatusAction=runSyncStatusAction;'));
 const checks = [
+  ['gestos laterais não trocam mais as seções do aplicativo', !source.includes("'touchend',_0x166380=>") && !source.includes("document['addEventListener'](_0x2c2823(0x1e4)")],
+  ['gesto horizontal do calendário da Rotina continua disponível dentro da tela', routine.includes('rtCalendarTouchStart(event)') && routine.includes('rtCalendarTouchEnd(event)')],
   ['versões do aplicativo e pacote alinhadas', pkg.version === sourceVersion?.[1]],
   ['sessões autenticadas da versão anterior continuam aceitas', includes(`_0x4892f1['version']==='${previousVersion}'`)],
   ['barra mantém superfície dark navy, transparência e blur', includes('#nav{isolation:isolate;') && includes('background:rgba(17,24,39,.96)') && includes('border:1px solid #35445A') && includes('backdrop-filter:blur(22px)')],
