@@ -328,7 +328,7 @@ const performanceFormatChecks = [
 ];
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
-  ['ocorrências obrigatórias da Rotina são medidas por executor, data e atribuição válida', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignmentValidOn/i.test(source)],
+  ['ocorrências obrigatórias da Rotina são medidas por executor, data e atribuição válida', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignments\.some[\s\S]*?assignmentValidOn/i.test(source)],
   ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]*?tasks\[[^]]+\][\s\S]*?checks\[[^]]+\][\s\S]*?evals\[[^]]+\]/.test(source)],
   ['índice síntese informa que inclui Rotina, checklists e avaliações', /Índice síntese \/100 agora inclui a Rotina, os checklists completos e as avaliações/.test(source)],
 ];
