@@ -4,12 +4,7 @@ update public.app_records
 set kind='r:rot',updated_at=now()
 where module in ('routineModels','routineAssignments') and kind='r:cro' and deleted_at is null;
 
--- Descarta somente a marcação global legada de tarefa (chave data|atividade).
-update public.app_records
-set deleted_at=coalesce(deleted_at,now()),updated_at=now()
-where module='done' and kind='r:cro'
-  and cardinality(string_to_array(record_id,'|'))<3
-  and deleted_at is null;
+-- Registros de marcação global antiga ficam inacessíveis pelo guard e não voltam à fila.
 
 CREATE OR REPLACE FUNCTION public.can_read_kind_for_org(k text, p_record_id text, p_org_id uuid)
  RETURNS boolean
