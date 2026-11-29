@@ -578,6 +578,11 @@ checks.push([
   performanceSource.includes('function perfActivityAggregate')&&performanceSource.includes('routinePct:routines.planned?routines.done/routines.planned*100')
 ]);
 
+checks.push([
+  'exclusões legadas de pt só saem da fila quando sync_pull confirma tombstone remoto e revisão suficiente',
+  /const archivedLegacyDeletes=blocked\.filter\(op=>op\.module==='pt'&&op\.deleted===true\)/.test(source) && /if\(!server\?\.deleted_at\|\|!Number\.isFinite\(Number\(server\.revision\)\)\|\|Number\(server\.revision\)<baseRevision\)continue/.test(source)
+]);
+
 const failed = [];
 for (const [label, pattern] of checks) {
   const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
