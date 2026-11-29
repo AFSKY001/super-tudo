@@ -66,11 +66,11 @@ const personalRoutineWriteScopeRollback = fs.readFileSync(
   'utf8',
 );
 const personalRoutineAssignmentWriteMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129120200_allow_admin_routine_assignment_writes.sql'),
+  path.join(root, 'supabase/migrations/20261129120530_allow_admin_routine_assignment_writes.sql'),
   'utf8',
 );
 const personalRoutineAssignmentWriteRollback = fs.readFileSync(
-  path.join(root, 'supabase/rollback/20261129120200_undo_allow_admin_routine_assignment_writes.sql'),
+  path.join(root, 'supabase/rollback/20261129120530_undo_allow_admin_routine_assignment_writes.sql'),
   'utf8',
 );
 const internalDefinerRpcMigration = fs.readFileSync(
