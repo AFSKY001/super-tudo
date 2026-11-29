@@ -188,6 +188,11 @@ const detailedPerformanceRows=[
 ];
 assert.deepEqual(Core.performance(detailedPerformanceRows,performanceNow),{done:1,overdue:2,pending:2,dismissed:1,total:5,scheduled:6,pct:20},'O painel deve separar concluídas, atrasadas, pendentes e dispensadas; dispensadas e opcionais não entram no percentual.');
 assert.deepEqual(Core.performance([{status:'dismissed',date:'2026-11-26',snapshot:{mandatory:true,time:'08:00'}},{status:'done',date:'2026-11-26',snapshot:{mandatory:false,time:'08:00'}}],performanceNow),{done:0,overdue:0,pending:0,dismissed:1,total:0,scheduled:1,pct:null},'Período só com dispensadas/ opcionais deve ter percentual indisponível.');
+assert.equal(Core.assignmentValidOn({assignmentId:'missing',date:'2026-11-25'},[]),true,'Ocorrências históricas devem continuar válidas para relatório mesmo se a atribuição não estiver mais presente.');
+assert.equal(Core.assignmentValidOn({assignmentId:'closed',date:'2026-11-25'},[{id:'closed',from:'2026-11-01',until:'2026-11-24',active:false}]),false,'Ocorrências posteriores ao encerramento da atribuição não podem entrar no relatório.');
+assert.equal(Core.assignmentValidOn({assignmentId:'closed',date:'2026-11-24'},[{id:'closed',from:'2026-11-01',until:'2026-11-24',active:false}]),true,'O histórico até a data de encerramento da atribuição deve permanecer válido.');
+assert.match(indexSource,/const assignmentValid=occurrence=>[\\s\\S]{0,650}core\\.assignmentValidOn\\(occurrence,assignments\\)/,'O Desempenho deve aplicar a mesma regra de validade histórica da Rotina.');
+assert.match(indexSource,/períodos maiores consideram somente ocorrências efetivamente registradas[\\s\\S]{0,100}Ausência de registros não significa desempenho zero/,'Relatórios longos devem explicar a cobertura limitada sem transformar falta de histórico em desempenho zero.');
 const historicalDb={models:[{id:'m1',activities:[{id:'a1',title:'Diária',recurrence:{type:'daily'},mandatory:true}]}],assignments:[{id:'as1',modelId:'m1',executorId:'p1',active:true,from:'2026-10-01'}],occurrences:{}};
 const oldDay=Core.generate(historicalDb,'2026-11-25');
 assert.equal(oldDay.created.length,1,'A geração deve criar ocorrência para dia anterior ainda dentro da janela histórica.');
