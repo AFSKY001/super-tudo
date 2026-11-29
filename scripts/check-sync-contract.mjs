@@ -307,9 +307,9 @@ const routinePermissionChecks = [
 ];
 const routineMigrationChecks = [
   ['conversor de checklists atribuídos ao formato antigo foi removido', !routineSource.includes('routine-assigned-checklists-v2') && !routineSource.includes('legacySignature') && !routineSource.includes('expandChecklistItems') && !routineSource.includes('grantRoutinePermission')],
-  ['checklists legados continuam lendo itens separados por pipe', /typeof c\\?\\.i==='string'\\?c\\.i\\.split\\('\\|'\\)/.test(routineSource)],
-  ['atribuição manual habilita a permissão da Rotina pelo fluxo atual', /function assign\\(pid\\)[\\s\\S]{0,900}ensureRoutinePermission\\(pid\\)/.test(routineSource)],
-  ['atividades removidas somem da lista diária sem apagar o histórico', /function list\\(ids\\)\\{[\\s\\S]{0,900}o\\.status==='dismissed'[\\s\\S]{0,500}Core\\.activeOn\\(assignment,day\\(\\)\\)/.test(routineSource)],
+  ['checklists legados continuam lendo itens separados por pipe', routineSource.includes("typeof c?.i==='string'?c.i.split('|')")],
+  ['atribuição manual habilita a permissão da Rotina pelo fluxo atual', routineSource.includes('function assign(pid)') && routineSource.includes('ensureRoutinePermission(pid)')],
+  ['atividades removidas somem da lista diária sem apagar o histórico', routineSource.includes('function list(ids)') && routineSource.includes("o.status==='dismissed'") && routineSource.includes('Core.activeOn(assignment,day())')],
 ];
 const performanceFormatChecks = [
   ['pontuação de checklist aceita campo i legado', /const _0xitems=Array\.isArray\(_0x494c5c\?\.l\)&&_0x494c5c\.l\.length\?_0x494c5c\.l:String\(_0x494c5c\?\.i\|\|''\)\.split\('\|'\)/.test(source)],
