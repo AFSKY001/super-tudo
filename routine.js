@@ -188,11 +188,7 @@ function openFunction(f){V.tab='reg';if(f.launch){V.rs='lanc';V.reg=f.launch;}el
 function migrate(){
  const D=db();
  if(typeof migFix==='function'){try{migFix();}catch(err){console.warn('Migração dos modelos antigos de cronograma:',err);}}
- if(typeof bridge.migrateCronogramaModelsToChecklists==='function'){
-  try{bridge.migrateCronogramaModelsToChecklists();}
-  catch(err){console.warn('Conversão dos modelos antigos para checklists:',err);}
- }
- S.routineMigrationWarnings=Array.isArray(S.routineMigrationWarnings)?S.routineMigrationWarnings:[];
+  S.routineMigrationWarnings=Array.isArray(S.routineMigrationWarnings)?S.routineMigrationWarnings:[];
  const modelMap=new Map(),assignmentIds=new Set(D.assignments.map(a=>a.id));
  const grantRoutinePermission=pid=>{
   const person=who(pid);if(!person)return false;
