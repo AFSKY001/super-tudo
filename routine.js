@@ -233,8 +233,7 @@ function archiveModel(id){
  const m=db().models.find(x=>x.id===id);if(!m)return;
  Promise.resolve(root.stConfirm('Arquivar o modelo? O histórico será preservado.')).then(ok=>{
   if(!ok)return;
-  const today=day(),cutoff=addDays(today,-1),me=V.me||V.cloudIdentity||{};
-  const actorId=me.id||me.team_member_id||'system',actorName=me.n||me.name||'Gestor';
+  const today=day(),cutoff=addDays(today,-1);
   m.archivedAt=today;touch(m);
   db().assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
    a.until=cutoff;a.active=false;touch(a);
@@ -290,7 +289,7 @@ function extra(pid){V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extr
 async function endAssignment(id){
  const a=db().assignments.find(x=>x.id===id);if(!a||!Core.activeOn(a,day()))return;
  if(typeof root.stConfirm==='function'){const confirmed=await root.stConfirm('Remover este modelo do cadastro da pessoa? As atividades já concluídas e o histórico serão preservados.',{title:'Remover rotina'});if(!confirmed)return;}
- const today=day(),me=V.me||V.cloudIdentity||{},actorId=me.id||me.team_member_id||'system',actorName=me.n||me.name||'Gestor';
+ const today=day();
  a.until=addDays(today,-1);a.active=false;touch(a);
   try{
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
