@@ -275,10 +275,18 @@ function todaySummary(){
  const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess();
  const ids=master?(S.team||[]).filter(x=>!x.adm&&x.active!==false&&!x.archivedAt).map(x=>String(x.id)):
   V.rtTab==='team'?[...(p?[String(p.id)]:[]),...visibleTeam().map(x=>String(x.id))]:(p?[String(p.id)]:[]);
- const items=list([...new Set(ids)]);
- return{items,...Core.progress(items)};
+ const summary=summaryForPeople(ids);
+ return{items:summary.items,done:summary.done,total:summary.total,pct:summary.pct==null?null:Math.round(summary.pct*100)};
 }
 root.stRoutineTodaySummary=todaySummary;
+function summaryForPeople(ids){
+ const items=list([...new Set((Array.isArray(ids)?ids:[]).map(String))]).map(o=>({...o,i:o.id}));
+ const progress=Core.progress(items);
+ const checklistItems=items.filter(o=>(Array.isArray(o.snapshot?.checklistSnapshot)&&o.snapshot.checklistSnapshot.length>0)||(Array.isArray(o.snapshot?.turns)&&o.snapshot.turns.length>0));
+ const checklistDone=checklistItems.filter(o=>o.status==='done').length;
+ return{items,done:progress.done,total:progress.total,pct:progress.pct==null?null:progress.pct/100,checklistItems,checklistDone,checklistPct:checklistItems.length?checklistDone/checklistItems.length:null};
+}
+root.stRoutineSummaryForPeople=summaryForPeople;
 function card(o){
  const st=Core.state(o),s=o.snapshot,master=typeof isFullAccess==='function'&&isFullAccess();
  const allowed=canMark(o)&&st!=='dismissed'&&!o.viaSystem;
