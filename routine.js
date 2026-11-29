@@ -238,10 +238,6 @@ function archiveModel(id){
   m.archivedAt=today;touch(m);
   db().assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
    a.until=cutoff;a.active=false;touch(a);
-   Object.values(db().occurrences).forEach(o=>{
-    if(o.assignmentId!==a.id||o.date<today||o.status!=='pending')return;
-    Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:actorId,dismissedByName:actorName,note:'Modelo de Rotina arquivado.',updatedAt:Date.now()});
-   });
   });
   save();R();
  });
@@ -296,11 +292,7 @@ async function endAssignment(id){
  if(typeof root.stConfirm==='function'){const confirmed=await root.stConfirm('Remover este modelo do cadastro da pessoa? As atividades já concluídas e o histórico serão preservados.',{title:'Remover rotina'});if(!confirmed)return;}
  const today=day(),me=V.me||V.cloudIdentity||{},actorId=me.id||me.team_member_id||'system',actorName=me.n||me.name||'Gestor';
  a.until=addDays(today,-1);a.active=false;touch(a);
- for(const o of Object.values(db().occurrences)){
-  if(o.assignmentId!==a.id||o.date<today||o.status!=='pending')continue;
-  Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:actorId,dismissedByName:actorName,note:'Atribuição removida do cadastro do funcionário.',updatedAt:Date.now()});
- }
- try{
+  try{
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
   else save();
  }catch(error){
