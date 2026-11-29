@@ -39,6 +39,14 @@ const orgSyncSignalRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261128134933_undo_create_org_sync_signal.sql'),
   'utf8',
 );
+const routineKindCleanupMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261129171513_remove_legacy_cronograma_permissions.sql'),
+  'utf8',
+);
+const routineKindCleanupRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261129171513_undo_remove_legacy_cronograma_permissions.sql'),
+  'utf8',
+);
 const routineRoleScopeMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261128135721_align_routine_write_roles_with_full_access.sql'),
   'utf8',
@@ -160,9 +168,13 @@ const checks = [
   ['falha ao atualizar a nuvem atualiza o indicador para erro', /async function runSyncStatusAction\(\)[\s\S]*?catch\(error\)\{[\s\S]{0,180}syncLastError=String\(error\?\.message/],
   ['diálogo de sincronização fica acima das camadas globais', /zIndex:'2147483001'/],
   ['revisão só confirma após fila pendente zerar', /const pending=\(syncMeta\.queue\|\|\[\]\)\.filter\(op=>!op\.status\)[\s\S]{0,700}não serão apresentadas como sincronizadas/],
+  ['cliente não envia nem aplica módulos antigos de tarefas', /function syncRows[\s\S]{0,3000}routineAssignments','r:rot'[\s\S]{0,1000}routineOccurrences','r:rot'/ .test(source) && /\['tasks','tmod','taskRuns','taskEdits'\]\.includes\(_0x3419a0\)/.test(source)],
+  ['migração antiga do Cronograma foi removida do HTML', !source.includes('migrateCronogramaModelsToChecklists') && !source.includes('cronogramas-para-checklists-v11')],
+  ['módulo Rotina não depende mais de nomes antigos do Cronograma', !routineSource.includes('rCro')],
+  ['telas de espera usam a Rotina atual, sem renderizar o calendário antigo', /function rRot\(\)\{return'<div class="c mu">Carregando Rotina/.test(source) && /function rRotReg\(\)\{return'<div class="c mu">Carregando modelos de Rotina/.test(source)],
   ['modelos e atribuições de Rotina entram na sincronização multiempresa', /\['routineModels','r:cro'\],\['routineAssignments','r:cro'\]/],
   ['ocorrências da Rotina são sincronizadas como registros idempotentes', /syncAddObject\([^;]{0,180}'routineOccurrences','r:rot'/],
-  ['marcações pessoais usam r:rot e marcas legadas de Cronograma continuam r:cro', /function syncAddDone\(map,values\)[\s\S]{0,350}id\.split\('\|'\)\.length>=3\?'r:rot':'r:cro'[\s\S]{0,1800}syncAddDone\(_0x15b650,_0x4ebf0e\['done'\]\)/],
+  ['marcações individuais legadas só entram na fila com chave pessoal e kind r:rot', /function syncAddDone\(map,values\)[\s\S]{0,350}id\.split\('\|'\)\.length<3\)return[\s\S]{0,250}kind:'r:rot'[\s\S]{0,1500}syncAddDone\(_0x15b650,_0x4ebf0e\['done'\]\)/],
   ['criação repetida de ocorrência idêntica é reconhecida sem descartar diferenças de conteúdo', /function syncRoutineCreateEquivalent\(op,record,result,baseRevision\)[\s\S]{0,1000}syncCanon\(normalize\(local\)\)===syncCanon\(normalize\(server\)\)/],
   ['conflito idempotente só é resolvido automaticamente quando a base não tinha revisão e a nuvem já tem o mesmo registro', /syncRoutineCreateEquivalent\(_0x2b4c27,_0x19c7ed,_0x1134c5,_0x335e74\)[\s\S]{0,500}server_revision/],
   ['cliente aplica modelos, atribuições e ocorrências recebidos da nuvem', /'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0[\s\S]{0,1100}'routineOccurrences'===_0x3419a0/],
@@ -236,7 +248,7 @@ const checks = [
   ['modelo convertido fornece a lista de itens exigida pelo renderizador', /CK\[key\]=\{\.\.\.CK\[temporary\][\s\S]{0,180}l:\[\.\.\.titles\]/],
   ['migração atualiza nome e itens dos modelos já convertidos', /if\(existing\.n!==name\)[\s\S]*?if\(existing\.i!==titles\.join\('\|'\)\)[\s\S]*?if\(!Array\.isArray\(existing\.l\)/],
 
-  ['modelos e atribuições de Rotina são somente leitura para encarregados e funcionários', /\['routineModels','routineAssignments'\]\.includes\(_0x552b7f\.module\)&&!\['master','admin','gerente'\]\.includes\(\(V\.cloudIdentity\|\|\{\}\)\.role\)/],
+  ['somente Master, Administração e Gerência podem gravar modelos e atribuições de Rotina', /function syncCanWrite\([\s\S]{0,500}if\(\['routineModels','routineAssignments'\]\.includes\(module\)\)return\['master','admin','gerente'\]\.includes\(role\)/],
   ['operações recusadas de modelos de Rotina são reconciliadas com o snapshot da nuvem antes de limpar a fila', /async function syncBlockedQueueUI\(\)[\s\S]{0,5000}supa\.rpc\('sync_pull'[\s\S]{0,3000}syncCanon\(local\.data\)!==syncCanon\(serverData\)/],
   ['aviso de envio bloqueado reaparece após consulta à nuvem', /syncBlockedNoticeShown[\s\S]{0,600}syncBlockedQueueUI\(\)/],
 ];
@@ -326,6 +338,18 @@ const performanceFormatChecks = [
   ['flag de foto false é normalizada ao carregar checklist da nuvem', /function normalizeCkPhoto\([\s\S]*?String\(raw\)\.trim\(\)\.toLowerCase\(\)/.test(source)],
   ['checklist legado false não exige foto na pontuação', /photoFlag === true \|\| photoFlag === 1 \|\| \['true','1','sim','required','obrigatoria'\]/.test(source)],
 ];
+const routineKindCleanupChecks = [
+  ['migração reclassifica modelos e atribuições para r:rot sem apagar registros', /update public\.app_records[\s\S]{0,220}module in \('routineModels','routineAssignments'\) and kind='r:cro'/i.test(routineKindCleanupMigration)],
+  ['migração bloqueia a leitura e a gravação com a permissão antiga', /when k='r:cro' then false/i.test(routineKindCleanupMigration) && /new\.kind is distinct from 'r:rot'/i.test(routineKindCleanupMigration)],
+  ['migração remove o acesso ao módulo cfg:tasks e bloqueia módulos antigos', !/k='cfg:tasks'/i.test(routineKindCleanupMigration) && /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration)],
+  ['migração encerra somente a marcação global antiga e preserva ocorrências da Rotina', /module='done'[\s\S]{0,200}deleted_at/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration)],
+  ['rollback restaura kinds e guardas anteriores', /kind='r:cro'/i.test(routineKindCleanupRollback) && /CREATE OR REPLACE FUNCTION public\.guard_routine_app_record_write/i.test(routineKindCleanupRollback)],
+];
+for (const [label, passed] of routineKindCleanupChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor, data e atribuição válida', /function perfRoutineStats[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignments\.some[\s\S]*?assignmentValidOn/i.test(source)],
