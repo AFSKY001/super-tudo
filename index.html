@@ -3091,10 +3091,10 @@ function perfPersonIndicatorSummary(person, period) {
     const previous = perfCompare(
       current,
       perfMetricValue(key, period.prevStart, period.prevEnd, 'employee', person),
-      definition.unit
+      definition.dir
     );
     return '<div class="it"><span>' + definition.e + ' ' + esc(definition.n) +
-      '</span><b>' + (current.hasValue ? perfFmt(current.value, current.unit) : '—') +
+      '</span><b>' + (current.hasData ? perfFmt(current.value, current.unit) : '—') +
       '</b> <span class="mu">· ' + previous.label + '</span></div>';
   }).join('') : '<div class="mu">Sem indicadores operacionais atribuídos.</div>';
 }
