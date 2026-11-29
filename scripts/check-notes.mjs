@@ -30,7 +30,7 @@ const notesOpen=notes.slice(notes.indexOf('function open(){'),notes.indexOf('asy
 check(notesOpen.includes('cleanupViewport();')&&notesOpen.includes('state.editor=null'),'re-entering the notes module must release the previous viewport listeners before resetting the editor.');
 check(notes.includes('root.stNotesOpen=open')&&notes.includes('onclick="window.stNotes')&&notes.includes('oninput="window.stNotes')&&html.includes('onclick="window.stNotesOpen()'),'notes inline event handlers must explicitly resolve functions from window.');
 check(!notes.includes('appendTileToGrid')&&((html.match(/data-notes-tile/g)||[]).length===1),'notes tile must have one insertion path only.');
-check(notes.includes("if(!title&&!textOf(body).trim())")&&notes.includes("setTimeout(()=>saveNow(),800)"),'empty notes must not be inserted and autosave must be debounced.');
+check(notes.includes("if(!title&&!textOf(body).trim()&&!n.id)")&&notes.includes("setTimeout(()=>saveNow(),800)"),'new empty notes must not be inserted, existing empty notes must still save sharing changes, and autosave must be debounced.');
 check(notes.includes("getData('text/plain')")&&notes.includes('function sanitize(html)')&&notes.includes("['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE']"),'pasted text and displayed HTML must be sanitized.');
 check(notes.includes("state.lastUpdated")&&notes.includes("q=q.eq('updated_at',expectedUpdatedAt)"),'note updates must detect stale revisions rather than silently overwrite another device.');
 check(notes.includes('if(!state.dirty)return true;')&&notes.includes('const current=JSON.stringify')&&notes.includes('if(current===snapshot)'),'autosave must preserve edits made while an earlier save is still in flight.');
