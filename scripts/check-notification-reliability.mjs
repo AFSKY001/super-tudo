@@ -24,11 +24,11 @@ check(catchup.includes('Array.isArray(result?.notifications)')&&catchup.includes
 check(catchup.includes("Date.parse(result.clearedAt||'')")&&catchup.includes("timestamp<=cutoff")&&catchup.includes("dismissed.has(id)"),'notification catch-up must apply the server-side per-user dismissal cutoff to stale legacy copies.');
 const pushFunction=await fs.readFile('supabase/functions/push-notifications/index.ts','utf8');
 check(pushFunction.includes('app_notification_user_state')&&pushFunction.includes('notifications_cleared_at')&&pushFunction.includes('.lte("created_at", clearedAt)'),'the server must persist each user notification-clear timestamp and delete only notifications at or before it.');
-check(pushFunction.includes('return json({ notifications: data || [], clearedAt });'),'notification list must return the durable dismissal cutoff to every device.');
+check(pushFunction.includes('const pageSize = 500;')&&pushFunction.includes('.range(from, from + pageSize - 1)')&&pushFunction.includes('notifications.push(...(data || []))')&&pushFunction.includes('return json({ notifications, clearedAt });')&&!pushFunction.includes('.limit(100)'),'notification history must be fully paginated; a fixed 100-row limit must never silently hide older notifications.');
 check(pushFunction.includes('["env", "tar"].includes(cat)')&&pushFunction.includes('query.not("cat", "in", "(env,tar)")'),'generic sync record-change notices must be suppressed at creation and excluded from notification history.');
 check(!catchup.includes('stNotificationArrival'),'initial notification catch-up must not replay arrival animations.');
 check(!html.includes('function syncNotice(')&&!html.includes('syncNotice(_0x3e9d29)'),'generic cloud record changes must not create local notifications.');
-check(catchup.includes("String(item['key']||'').startsWith('cloud|')"),'legacy generic cloud notifications must be removed from the local notification list during catch-up.');
+check(!catchup.includes("String(item['key']||'').startsWith('cloud|')")&&catchup.includes('return [item]'),'legacy cloud-backed notifications must be preserved locally and merged by their cloud ID instead of being discarded on every catch-up.');
 check(start.includes("['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)"),'channel failures must trigger recovery.');
 const onlineAt=start.indexOf("window['addEventListener']('online'");
 const offlineAt=start.indexOf("window['addEventListener']('offline'",onlineAt);
