@@ -518,6 +518,19 @@ if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='rout
 }
 
 
+
+const performanceStart=source.indexOf('function perfActivityForPerson');
+const performanceEnd=source.indexOf('const APP_HIST',performanceStart);
+const performanceSource=performanceStart>=0&&performanceEnd>performanceStart?source.slice(performanceStart,performanceEnd):'';
+checks.push([
+  'Desempenho usa diretamente a estrutura de ocorrências da Rotina, sem alias de tarefas ou histórico diário legado',
+  !!performanceSource&&performanceSource.includes('routines,')&&!/\\btasks\\b|\\btaskPct\\b|\\bhistoryDays\\b|\\blegacyDays\\b/.test(performanceSource)
+]);
+checks.push([
+  'Agregações e comparativos do Desempenho calculam totais e percentual a partir de Rotinas',
+  /function perfActivityAggregate\\([\\s\\S]{0,1800}routinePct:routines\\.planned\\?routines\\.done\\/routines\\.planned\\*100/.test(performanceSource)
+]);
+
 const failed = [];
 for (const [label, pattern] of checks) {
   const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
