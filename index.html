@@ -3005,6 +3005,8 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   evals:perfEvaluationStats(person,startDate,endDate)
  };
 }function perfRoutineStats(person,startDate,endDate){
+ const lastDate=endDate>today()?today():endDate;
+ if(startDate>lastDate)return{planned:0,done:0,overdue:0,pending:0,dismissed:0,percent:null};
  const core=window.SuperTudoRoutineCore;
  const assignments=Array.isArray(S.routineAssignments)?S.routineAssignments:[];
  const assignmentValid=occurrence=>{
@@ -3019,7 +3021,7 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   occurrence&&
   String(occurrence.executorId||'')===String(person.id)&&
   String(occurrence.date||'')>=startDate&&
-  String(occurrence.date||'')<=endDate&&
+  String(occurrence.date||'')<=lastDate&&
   !(occurrence.snapshot&&occurrence.snapshot.mandatory===false)&&
   assignmentValid(occurrence)
  );
