@@ -77,6 +77,10 @@ begin
       return old;
     end if;
 
+    if tg_op = 'UPDATE' and old.org_id is distinct from new.org_id then
+      perform public.rebuild_team_lead_members(old.org_id);
+    end if;
+
     perform public.rebuild_team_lead_members(new.org_id);
     return new;
   end if;
@@ -91,7 +95,11 @@ begin
   if tg_op = 'UPDATE'
      and old.module = 'team'
      and old.kind = 'cfg:team'
-     and old.org_id is distinct from new.org_id then
+     and (
+       new.module is distinct from 'team'
+       or new.kind is distinct from 'cfg:team'
+       or old.org_id is distinct from new.org_id
+     ) then
     perform public.rebuild_team_lead_members(old.org_id);
   end if;
 
@@ -103,14 +111,28 @@ begin
 end;
 $$;
 
-drop trigger if exists sync_team_lead_members_from_team_records on public.app_records;
-create trigger sync_team_lead_members_from_team_records
-after insert or update or delete on public.app_records
+drop trigger if exists sync_team_lead_members_team_insert on public.app_records;
+drop trigger if exists sync_team_lead_members_team_update on public.app_records;
+drop trigger if exists sync_team_lead_members_team_delete on public.app_records;
+create trigger sync_team_lead_members_team_insert
+after insert on public.app_records
+for each row
+when (new.module = 'team' and new.kind = 'cfg:team')
+execute function public.sync_team_lead_members_after_change();
+
+create trigger sync_team_lead_members_team_update
+after update on public.app_records
 for each row
 when (
   (old.module = 'team' and old.kind = 'cfg:team')
   or (new.module = 'team' and new.kind = 'cfg:team')
 )
+execute function public.sync_team_lead_members_after_change();
+
+create trigger sync_team_lead_members_team_delete
+after delete on public.app_records
+for each row
+when (old.module = 'team' and old.kind = 'cfg:team')
 execute function public.sync_team_lead_members_after_change();
 
 drop trigger if exists sync_team_lead_members_from_org_members on public.org_members;
