@@ -158,6 +158,7 @@ const checks = [
   ['salvamento local aciona a fila', /syncApplying\|\|syncQueueChanges\(\)/],
   ['fila contém identificador idempotente por operação', /'client_id':syncUuid\(\)/],
   ['painel geral usa o núcleo de desempenho da Rotina e separa dispensadas', /function perfRoutineStats\([\s\S]{0,1800}core\.performance\(rows\)[\s\S]{0,2500}routineDismissed[\s\S]{0,1800}dispensadas \(fora do percentual\)/],
+  ['Desempenho usa diretamente o modelo routines, sem adaptador tasks', (() => { const section = source.slice(source.indexOf('function perfActivityForPerson'), source.indexOf('function perfGetPeople')); return section.includes('routines: perfRoutineStats') && section.includes("person.routines.percent") && !/\\btasks\\b|taskPct|historyDays|legacyDays/.test(section); })()],
   ['envio usa RPC sync_push', /supa\['rpc'\]\('sync_push'/],
   ['cliente Supabase usa fetch customizado somente para RPCs de sincronização', /global':\{'fetch':supaSyncFetch\}/],
   ['fetch customizado conta chamadas simultâneas de sync_push e sync_pull', /let syncHttpInFlight=0;const supaSyncFetch=\(input,init\)=>\{[\s\S]{0,900}syncHttpInFlight\+\+;syncStatusUpdate\(\)[\s\S]{0,500}syncHttpInFlight=Math\.max\(0,syncHttpInFlight-1\);syncStatusUpdate\(\)/],
