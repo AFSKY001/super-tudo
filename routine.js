@@ -245,6 +245,32 @@ function personSection(p){
  (leader?'<p class="mu u-mt8">👑 Responsável definido em Dados: '+e(leader.n)+'</p>':'<p class="mu u-mt8">Defina o líder e os subordinados em Dados para compartilhar a responsabilidade.</p>')+
  '</div>';
 }
+function assignChecklistModel(checklistId,pid){
+ if(!canManage())return root.stAlert('Sem permissão para atribuir Rotinas.');
+ const person=who(pid),checklist=CK?.[checklistId];
+ if(!person||!checklist)return root.stAlert('Não foi possível localizar o funcionário ou o checklist.');
+ const existing=db().models.find(m=>m.sourceChecklistId===String(checklistId)&&!m.archivedAt);
+ let model=existing;
+ if(!model){
+  const activity=defaults();
+  activity.title=String(checklist.n||'Checklist').trim()||'Checklist';
+  activity.description='Checklist vinculado à atividade da Rotina.';
+  activity.photo=checklist.ph?'required':'none';
+  activity.checklistSnapshot=checklistItems(checklist);
+  activity.source={type:'checklist-model',checklistId:String(checklistId)};
+  activity.recurrence={type:'daily',startDate:day()};
+  activity.time='08:00';
+  activity.mandatory=true;
+  model=touch({id:'rtm-'+uid(),name:activity.title,description:'Modelo criado a partir de um checklist.',activities:[activity],sourceChecklistId:String(checklistId),createdAt:Date.now(),archivedAt:null});
+  db().models.push(model);
+  refreshPending(model);
+ }
+ if(db().assignments.some(a=>String(a.modelId)===String(model.id)&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse checklist já está atribuído a esta pessoa.');
+ db().assignments.push(touch({id:'rta-'+uid(),modelId:model.id,executorId:String(pid),from:day(),until:null,active:true,source:'checklist-model'}));
+ ensureRoutinePermission(pid);
+ save();R();
+}
+root.rtAssignChecklistModel=assignChecklistModel;
 function assign(pid){const mid=$('rt-assign-'+pid)?.value;if(!mid)return root.stAlert('Escolha um modelo.');if(!who(pid))return root.stAlert('Não foi possível identificar o funcionário.');if(db().assignments.some(a=>a.modelId===mid&&String(a.executorId)===pid&&Core.activeOn(a,day())))return root.stAlert('Esse modelo já está atribuído.');db().assignments.push(touch({id:'rta-'+uid(),modelId:mid,executorId:pid,from:day(),until:null,active:true,source:'person-profile'}));ensureRoutinePermission(pid);save();R();}
 function extra(pid){V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extra - '+whoName(pid),description:'Atividade individual adicional.',activities:[defaults()]};V.sh='routine-editor';rMenu();}
 async function endAssignment(id){
