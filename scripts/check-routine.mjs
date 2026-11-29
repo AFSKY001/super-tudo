@@ -72,8 +72,6 @@ assert.match(indexSource,/window\.stRoutinePhotoDelete=async function\(path\)[\s
 assert.match(routinePhotoPolicySource,/public\.can_read_routine_record\([\s\S]{0,180}split_part\(name, '\/', 3\)/,'A leitura de fotos deve seguir a autorização de leitura da ocorrência da Rotina.');
 assert.match(routinePhotoPolicySource,/create or replace function private\.can_write_routine_photo_path[\s\S]{0,1200}has_perm_for_org\('r:rot'/,'O upload e a exclusão devem exigir permissão de Rotina e atribuição compatível.');
 assert.match(routinePhotoPolicySource,/drop function public\.can_write_routine_photo_path\(uuid, text\)/,'O helper de Storage não deve permanecer exposto no schema public.');
-assert.match(routinePhotoPolicySource,/grant execute on function private\.can_write_routine_photo_path\(uuid, text\) to authenticated/,'A política de Storage deve poder executar o helper privado.');
-assert.match(routinePhotoPolicySource,/drop function public\\.can_write_routine_photo_path\\(uuid, text\\)/,'O helper de Storage não deve permanecer exposto no schema public.');
 assert.match(routinePhotoPolicySource,/grant execute on function private\\.can_write_routine_photo_path\\(uuid, text\\) to authenticated/,'A política de Storage deve poder executar o helper privado.');
 assert.match(routinePhotoPolicySource,/drop policy if exists rotinas_evidencias_select_org[\s\S]{0,500}create policy rotinas_evidencias_select_routine_access/,'As políticas antigas, abertas a qualquer membro da empresa, devem ser substituídas.');
 assert.match(indexSource,/const baseMax=maxHeightFor\(sheet,false\),expandedMax=maxHeightFor\(sheet,true\)/,'Puxar a alça para cima deve expandir a janela até perto do topo.');
