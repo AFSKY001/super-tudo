@@ -3135,7 +3135,7 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
  return{
   planned:total,done,overdue:Number(summary.overdue)||0,
   pending:Number(summary.pending)||0,dismissed:Number(summary.dismissed)||0,
-  percent:summary.pct==null?(total?done/total*100:null):summary.pct
+  percent:total?done/total*100:null
  };
 }function perfExtraMetricsHTML(people,period){
  const rows=people.map(person=>({
