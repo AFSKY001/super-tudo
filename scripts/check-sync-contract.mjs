@@ -133,7 +133,7 @@ const checks = [
   ['primeira leitura completa estabelece uma referência silenciosa antes de processar registros históricos', /_0x2e3b27=!!syncMeta\['notificationBaseline'\]/],
   ['referência de notificações fica persistida após a leitura completa', /syncMeta\['notificationBaseline'\]=true,syncMeta\['lastSync'\]=new Date\(\)\['toISOString'\]\(\)/],
   ['registros legados de notificações não são reaplicados pela sincronização geral', /if\(_0x3419a0==='log:nt'\)return;/],
-  ['fila antiga de notificações legadas é descartada ao iniciar a identidade', /syncMeta\.queue=syncMeta\.queue\.filter\(op=>op&&op\.module!=='log:nt'&&!\['pt','tasks','tmod','taskRuns','taskEdits','done'\]\.includes\(op\.module\)\)/],
+  ['fila antiga de notificações legadas é descartada ao iniciar a identidade', source.includes("syncMeta.queue=syncMeta.queue.filter(op=>op&&op.module!=='log:nt'&& !['pt'")],
   ['reconciliação preserva notificações locais e cópias legadas mesmo quando não aparecem na página atual da nuvem', /async function pushSyncNotifications\(\)[\s\S]*?S\['log'\]\['nt'\]=\(S\['log'\]\['nt'\]\|\|\[\]\)\.flatMap\(item=>\{const recipients=\(item\['to'\]\|\|\[\]\)\.map\(String\),timestamp=[\s\S]*?return \[item\];\}\);rows\.forEach\(pushAddRemote\)/],
   ['fila local de sincronização persistida', /st_cloud_sync_v1/],
   ['falha ao carregar fila local pausa sincronização e preserva dados existentes', /syncStorageLoadFailed=!1;try\{const _0xrawSyncMeta=localStorage\.getItem\('st_cloud_sync_v1:'\+_0x25e5d5\)/],
@@ -334,7 +334,7 @@ const routineKindCleanupChecks = [
   ['migração bloqueia a leitura e a gravação com a permissão antiga', /when k='r:cro' then false/i.test(routineKindCleanupMigration) && /new\.kind is distinct from 'r:rot'/i.test(routineKindCleanupMigration)],
   ['migração remove o acesso ao módulo cfg:tasks e bloqueia módulos antigos', !/k='cfg:tasks'/i.test(routineKindCleanupMigration) && /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration)],
   ['migração bloqueia marcações globais antigas sem apagar ocorrências atuais da Rotina', /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration) && !/delete from public\.app_records/i.test(routineKindCleanupMigration)],
-  ['módulo pessoal antigo não é mais enviado nem recebido pela sincronização', !source.includes("['pt',_0x5e9937(0x3f1)]") && !source.includes("module==='pt'") && /'done','pt'\\]\\.includes\\(_0x3419a0\\)/.test(source)],
+  ['módulo pessoal antigo não é mais enviado nem recebido pela sincronização', !source.includes("['pt',_0x5e9937(0x3f1)]") && !source.includes("module==='pt'") && source.includes("['tasks','tmod','taskRuns','taskEdits','done','pt'].includes(_0x3419a0)")],
   ['fila local descarta operações antigas de Cronograma e atividades pessoais', /!\\['pt','tasks','tmod','taskRuns','taskEdits','done'\\]\\.includes\\(op\\.module\\)/.test(source)],
   ['migração local limpa somente os campos do módulo antigo', routineSource.includes('routine-legacy-task-cleanup-v1') && routineSource.includes('S.tasks=[]') && routineSource.includes('S.pt=[]') && routineSource.includes('S.routineOccurrences')],
   ['painel usa ocorrências atuais da Rotina em vez de marcações antigas', source.includes('window.stRoutineTodaySummary?window.stRoutineTodaySummary().items:[]') && routineSource.includes('root.stRoutineTodaySummary=todaySummary')],
@@ -471,8 +471,7 @@ const personalRoutineAssignmentChecks = [
   ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
-  ['cliente considera o módulo pt ao decidir se pode enfileirar a alteração', source.includes("function syncCanWrite(kind,module)") && source.includes("syncCanWrite(_0x552b7f[_0x2e0bc4(0x53a)],_0x552b7f.module)")],
-  ['cliente libera pt para Admin e Gerência autorizados sem liberar r:rot de conclusão', source.includes("if(module==='pt'&&['admin','gerente'].includes(role))return role==='admin'||permissions.includes('r:rot');") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');")],
+  ['cliente mantém a autorização de r:rot sem abrir exceção para o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');") && !source.includes("module==='pt'")],
   ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
 ];
 for (const [label, passed] of personalRoutineAssignmentChecks) {
