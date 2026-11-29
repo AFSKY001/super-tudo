@@ -524,7 +524,7 @@ const performanceEnd=source.indexOf('const APP_HIST',performanceStart);
 const performanceSource=performanceStart>=0&&performanceEnd>performanceStart?source.slice(performanceStart,performanceEnd):'';
 checks.push([
   'Desempenho usa diretamente a estrutura de ocorrências da Rotina, sem alias de tarefas ou histórico diário legado',
-  !!performanceSource&&performanceSource.includes('routines,')&&!/\\btasks\\b|\\btaskPct\\b|\\bhistoryDays\\b|\\blegacyDays\\b/.test(performanceSource)
+  !!performanceSource&&performanceSource.includes('routines,')&&!performanceSource.includes('tasks')&&!performanceSource.includes('taskPct')&&!performanceSource.includes('historyDays')&&!performanceSource.includes('legacyDays')
 ]);
 checks.push([
   'Agregações e comparativos do Desempenho calculam totais e percentual a partir de Rotinas',
