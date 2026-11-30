@@ -69,6 +69,20 @@ requireCheck(html.includes("'trf':{'n':'Transformação'") && !html.includes("'t
 requireCheck(html.includes("'trf':'<path d=\"M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3\"/>'"), 'Transformação must have a registered vector icon in the shared launch icon map.');
 requireCheck(lock.version === pkg.version && lock.packages?.['']?.version === pkg.version, 'package-lock.json root versions must match package.json.');
 requireCheck(sourceVersion?.[1] === pkg.version, 'index.html APP_VERSION must match package.json.');
+const loginStart=html.indexOf('async function doLogin(){');
+const loginEnd=html.indexOf('}const pdn=',loginStart);
+const loginFlow=loginStart>=0&&loginEnd>loginStart?html.slice(loginStart,loginEnd):'';
+requireCheck(loginFlow.includes('V.wel=null;V.me=null;V.cloudIdentity=null;V.sbSession=null;') &&
+ loginFlow.includes('localStorage.removeItem(\'st_auth_state\')') &&
+ loginFlow.includes('supa.auth.signOut({scope:\'local\'})') &&
+ loginFlow.includes('V.authChecking=false;V.authRestoring=false;') &&
+ loginFlow.includes('authWithTimeout('),
+ 'A falha em qualquer etapa do login deve limpar o estado intermediário, encerrar a sessão parcial sem bloquear a interface e retornar ao formulário.');
+requireCheck(loginFlow.includes('authenticatedSession.user?.id') &&
+ loginFlow.includes('String(profile.id||\'\')') &&
+ loginFlow.includes('localStorage.setItem(\'st_auth_state\''),
+ 'O login só pode persistir e abrir a conta depois de confirmar que a sessão corresponde ao perfil autenticado.');
+
 requireCheck(cacheVersion?.[1] === pkg.version, 'sw.js cache version must match package.json.');
 requireCheck(html.includes('<script src="/routine.js"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
 requireCheck(!routine.includes('toISOString') && routine.includes("indexedDB.open('super-tudo-routine-photos'") && routine.includes("'image/jpeg',.7") && routine.includes('900/Math.max'), 'Routine dates must stay local and proof photos must be compressed into IndexedDB.');
