@@ -635,3 +635,13 @@ for (const [label, passed] of sharedActivityContextChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
+
+
+const legacyToggleCleanupChecks = [
+  ['alternador antigo de conclusão geral sem chamadas foi removido', !source.includes('function tgp(')],
+  ['chave de contexto necessária ao checklist vinculado à Rotina permanece disponível', /function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/.test(source)],
+];
+for (const [label, passed] of legacyToggleCleanupChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
