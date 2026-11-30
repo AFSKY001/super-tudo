@@ -2696,7 +2696,13 @@ function stockBuildCatalog(){
   const bar=String(record.bar||record.cb||record.ean||record.codigoBarras||'').trim();
   if(!name&&!code&&!bar)return;
   const nc=stockNorm(code),nb=stockNorm(bar),nn=stockNorm(name);
-  let product=(nc&&byCode.get(nc))||(nb&&byBar.get(nb))||(nn&&byName.get(nn));
+  let product=(nc&&byCode.get(nc))||(nb&&byBar.get(nb));
+  if(!product&&nn){
+   const named=byName.get(nn);
+   const codeConflict=named&&nc&&named.code&&stockNorm(named.code)!==nc;
+   const barConflict=named&&nb&&named.bar&&stockNorm(named.bar)!==nb;
+   if(named&&!codeConflict&&!barConflict)product=named;
+  }
   if(!product){
    product={key:'stock-'+(nc?'c-'+nc:nb?'b-'+nb:'n-'+nn),name:name||'Produto sem descrição',code,bar,history:[]};
    catalog.push(product);
@@ -2706,9 +2712,13 @@ function stockBuildCatalog(){
   if(bar&&!product.bar)product.bar=bar;
   if(nc)byCode.set(nc,product);
   if(nb)byBar.set(nb,product);
-  if(nn)byName.set(nn,product);
+  if(nn){
+   const named=byName.get(nn);
+   if(named===undefined)byName.set(nn,product);
+   else if(named!==product)byName.set(nn,null);
+  }
   const id=record.id?String(record.id):'';
-  const eventKey=id||[source,code,bar,name,record.d||record.data||'',record.q||'',record.m||''].join('|');
+  const eventKey=id?source+'|'+id:[source,code,bar,name,record.d||record.data||'',record.q||'',record.m||''].join('|');
   if(seen.has(eventKey))return;
   seen.add(eventKey);
   const date=record.d||record.data||record.dataArquivo||record.created_at||record.createdAt||'';
