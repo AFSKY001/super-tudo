@@ -43,7 +43,8 @@ requireCheck(
   html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
   html.includes('currentPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
   html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
-  html.includes('currentPerformanceIndex,previousPerformanceIndex'),
+  html.includes("perfActivityForPerson(_0x561aa1,_0xd34515['start'],_0xd34515['end'],currentRoutineIndex,currentPerformanceIndex)") &&
+  html.includes("perfActivityForPerson(_0x561aa1,_0xd34515['prevStart'],_0xd34515[_0x26c294(0x2b4)],previousRoutineIndex,previousPerformanceIndex)"),
   'Performance views must reuse period indexes across sectors, management alerts, and leader-team comparisons.'
 );
 
