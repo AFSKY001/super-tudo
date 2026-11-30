@@ -37,7 +37,8 @@ const checks = [
   ['cliente Supabase monitora chamadas simultâneas das RPCs de sincronização', includes("'global':{'fetch':supaSyncFetch}") && includes('syncHttpInFlight>0')],
   ['ação de revisão de sincronização continua disponível', includes('async function runSyncStatusAction()') && includes('onclick="runSyncStatusAction()"')],
   ['atualização manual redesenha a tela atual após sincronização confirmada', syncAction.includes('    R();') && syncAction.indexOf('    R();') < syncAction.indexOf('Atualização concluída.')],
-  ['edições em andamento bloqueiam redesenho automático até sair do campo', includes("_editSelector='input,textarea,select,[contenteditable=\"true\"],[contenteditable=\"\"]'") && includes('window.__stDeferredRenderListener') && includes("document.addEventListener('focusout',window.__stDeferredRenderListener)") && includes('setTimeout(()=>R(),350)')],
+  ['sincronização automática não redesenha a tela inteira', !includes('window.__stDeferredRenderListener') && !includes("syncBaseline=syncRows(S),V['me']&&R();") && !includes("syncApplying=!0x0,save(),syncApplying=!1,V['me']&&R());if(!syncPersist()") && !includes("syncBootstrapTeam(),syncFlush();V['me']&&R();})")],
+  ['sincronização em tempo real e periódica continua ativa sem renderização global', includes('function requestRealtimeRefresh()') && includes('function pullCloudTeamRun()') && includes('setInterval(function(){') && includes("localStorage['setItem'](K,JSON['stringify'](S)),syncApplying||syncQueueChanges()")],
   ['indicador anuncia os estados por aria-live', includes('sync-status-live') && includes('aria-live="polite"') && includes('aria-atomic="true"')]
 ];
 let failed = 0;
