@@ -33,7 +33,7 @@ requireCheck(
   html.includes('const annualRoutineIndex=perfRoutineOccurrenceIndex(months[0].start,months[months.length-1].end);') &&
   html.includes('const monthlyRoutineIndexes=new Map(months.map(month=>[month.key,new Map()]));') &&
   html.includes('monthlyRoutineIndexes.get(month.key)') &&
-  html.includes('perfActivityAggregate(people,month.start,month.end,monthlyRoutineIndexes.get(month.key))'),
+  html.includes('perfActivityAggregate(people,month.start,month.end,monthlyRoutineIndexes.get(month.key),performanceIndexes.get(month.key))'),
   'Annual activity report must scan routine occurrences once and distribute them into month-specific indexes.'
 );
 
