@@ -2912,6 +2912,7 @@ function rRegLancMain(){const _0x18d4ce=_0x2c2823;if('ck'===V['reg'])return rRot
  return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+rounded+'"><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="'+percentage+'" height="6" rx="3"></rect></svg></div>';
 }
 async function doLogin(){
+ if(V.lgL)return;
  const company=String($('lg_c')?.value||'').trim().toLowerCase();
  const username=String($('lg_u')?.value||'').trim().toLowerCase();
  const password=String($('lg_p')?.value||'');
@@ -3015,11 +3016,15 @@ async function doLogin(){
   V.authChecking=false;V.authRestoring=false;
   try{localStorage.removeItem('st_auth_state');}catch(_){}
   if(sessionInstalled){
-   authWithTimeout(
-    supa.auth.signOut({scope:'local'}),
-    3000,
-    'A limpeza da sessão anterior demorou.'
-   ).catch(signOutError=>console.warn('Falha ao limpar a sessão incompleta:',signOutError));
+   try{
+    await authWithTimeout(
+     supa.auth.signOut({scope:'local'}),
+     3000,
+     'A limpeza da sessão anterior demorou.'
+    );
+   }catch(signOutError){
+    console.warn('Falha ao limpar a sessão incompleta:',signOutError);
+   }
   }
   R();
  }
@@ -3630,7 +3635,7 @@ function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](
   const _0x4892f1=saved;
   const identity=saved?.identity;
   const validSavedState=!!(
-   session&&saved&&(saved.version===APP_VERSION||_0x4892f1['version']==='3.75.29'||acceptedVersions.has(saved.version))&&saved.wel&&identity&&
+   session&&String(session.user?.id||'')===String(identity?.id||'')&&saved&&(saved.version===APP_VERSION||_0x4892f1['version']==='3.75.29'||acceptedVersions.has(saved.version))&&saved.wel&&identity&&
    ['master','admin','gerente','encarregado'].includes(identity.role)&&
    Array.isArray(identity.perm)
   );
@@ -3644,28 +3649,36 @@ function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](
    migrateV3();migrateV4();migrateV5();
    V.wel=saved.wel;
    V.authChecking=false;
-   try{
-    await authWithTimeout(
-     pullCloudTeam(),
-     10000,
-     'A atualização dos dados demorou. A sessão será aberta com os dados locais.'
-    );
-   }catch(error){
-    console.warn('Falha ao atualizar equipe durante a restauração:',error);
+   if(identity.role==='encarregado'){
+    try{
+     await authWithTimeout(
+      pullCloudTeam(),
+      10000,
+      'A atualização dos dados demorou. A sessão será aberta com os dados locais.'
+     );
+    }catch(error){
+     console.warn('Falha ao atualizar equipe durante a restauração:',error);
+    }
    }
    if(meOf(V['wel'])){V.authRestoring=false;return void enterApp();}
   }
   localStorage.removeItem('st_auth_state');
   if(session){
-   authWithTimeout(supa.auth.signOut(),3000,'')
-    .catch(error=>console.warn('Não foi possível limpar a sessão anterior:',error));
+   try{
+    await authWithTimeout(supa.auth.signOut({scope:'local'}),3000,'A limpeza da sessão anterior demorou.');
+   }catch(cleanupError){
+    console.warn('Não foi possível limpar a sessão anterior:',cleanupError);
+   }
   }
  }catch(error){
   console.warn('Falha ao restaurar a sessão:',error);
   localStorage.removeItem('st_auth_state');
   if(session){
-   authWithTimeout(supa.auth.signOut(),3000,'')
-    .catch(signOutError=>console.warn('Não foi possível limpar a sessão anterior:',signOutError));
+   try{
+    await authWithTimeout(supa.auth.signOut({scope:'local'}),3000,'A limpeza da sessão anterior demorou.');
+   }catch(signOutError){
+    console.warn('Não foi possível limpar a sessão anterior:',signOutError);
+   }
   }
  }
  V.sbSession=null;
