@@ -89,6 +89,18 @@ requireCheck(loginFlow.includes('authenticatedSession.user?.id') &&
  loginFlow.includes('localStorage.setItem(\'st_auth_state\''),
  'O login só pode persistir e abrir a conta depois de confirmar que a sessão corresponde ao perfil autenticado.');
 
+const restoreStart=html.indexOf('async function restoreLogin(){');
+const restoreEnd=html.indexOf('}R(),restoreLogin()',restoreStart);
+const restoreFlow=restoreStart>=0&&restoreEnd>restoreStart?html.slice(restoreStart,restoreEnd):'';
+requireCheck(restoreFlow.includes("String(session.user?.id||'')===String(identity?.id||'')") &&
+ restoreFlow.includes("if(identity.role==='encarregado')") &&
+ restoreFlow.includes("await authWithTimeout(supa.auth.signOut({scope:'local'})"),
+ 'Session restoration must validate the saved identity, avoid unnecessary team downloads for administrators and managers, and finish local sign-out before returning to the login form.');
+requireCheck(loginFlow.includes('if(V.lgL)return;') &&
+ /await authWithTimeout\([\s\S]{0,100}supa\.auth\.signOut\(\{scope:\\'local\\'\}\)/.test(loginFlow),
+ 'Login submission must be single-flight and await cleanup after a partial authentication failure before allowing a retry.');
+
+
 requireCheck(cacheVersion?.[1] === pkg.version, 'sw.js cache version must match package.json.');
 requireCheck(html.includes('<script src="/routine.js"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
 requireCheck(!routine.includes('toISOString') && routine.includes("indexedDB.open('super-tudo-routine-photos'") && routine.includes("'image/jpeg',.7") && routine.includes('900/Math.max'), 'Routine dates must stay local and proof photos must be compressed into IndexedDB.');
