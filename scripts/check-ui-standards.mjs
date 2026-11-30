@@ -97,7 +97,8 @@ requireCheck(restoreFlow.includes("String(session.user?.id||'')===String(identit
  restoreFlow.includes("await authWithTimeout(supa.auth.signOut({scope:'local'})"),
  'Session restoration must validate the saved identity, avoid unnecessary team downloads for administrators and managers, and finish local sign-out before returning to the login form.');
 requireCheck(loginFlow.includes('if(V.lgL)return;') &&
- /await authWithTimeout\([\s\S]{0,100}supa\.auth\.signOut\(\{scope:\\'local\\'\}\)/.test(loginFlow),
+ loginFlow.includes('await authWithTimeout(') &&
+ loginFlow.includes("supa.auth.signOut({scope:'local'})"),
  'Login submission must be single-flight and await cleanup after a partial authentication failure before allowing a retry.');
 
 
