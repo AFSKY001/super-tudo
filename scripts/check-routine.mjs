@@ -266,8 +266,11 @@ assert.ok(assignSource.indexOf('db().assignments.push')<assignSource.indexOf('ge
 const editorStart=routineSource.indexOf('function editorSheet()');
 const editorEnd=routineSource.indexOf('function ',editorStart+20);
 const editorSource=routineSource.slice(editorStart,editorEnd);
-assert.match(editorSource,/<details class="c rt-activity-accordion"/,'As atividades do editor devem ser blocos expansíveis.');
-assert.match(editorSource,/Salvar atividade/,'Cada atividade deve ter uma ação própria para concluir sua edição.');
+const activityEditorStart=routineSource.indexOf('function activityHtml(a,i)');
+const activityEditorEnd=routineSource.indexOf('function ',activityEditorStart+20);
+const activityEditorSource=routineSource.slice(activityEditorStart,activityEditorEnd);
+assert.match(activityEditorSource,/<details class="c rt-activity-accordion"/,'As atividades do editor devem ser blocos expansíveis.');
+assert.match(activityEditorSource,/Salvar atividade/,'Cada atividade deve ter uma ação própria para concluir sua edição.');
 assert.match(editorSource,/Toque em uma atividade para editar/,'O editor deve explicar o fluxo de edição individual e salvamento final.');
 assert.match(routineSource,/function activityToggle\(el\)[\s\S]{0,450}querySelectorAll\('\.rt-activity-accordion\[open\]'\)/,'Abrir uma atividade deve fechar automaticamente as outras.');
 assert.match(routineSource,/function renderEditorPreservingScroll\(\)[\s\S]{0,450}scrollTop=top[\s\S]{0,250}requestAnimationFrame/,'Atualizar o editor deve restaurar a posição da rolagem antes e depois do próximo frame.');
