@@ -606,3 +606,20 @@ if (failed.length) {
 } else {
   console.log('Contrato estático de sincronização aprovado: ' + checks.length + ' verificações, além da sintaxe dos scripts inline.');
 }
+
+
+const evolutionStart = source.indexOf('function perfPersonEvolutionHTML');
+const evolutionNext = source.indexOf('function ', evolutionStart + 30);
+const evolutionSource = evolutionStart >= 0
+  ? source.slice(evolutionStart, evolutionNext > evolutionStart ? evolutionNext : undefined)
+  : '';
+const monthlyEvolutionChecks = [
+  ['evolução mensal indexa ocorrências da Rotina uma vez para todo o intervalo', /const routineRows=perfRoutineOccurrenceIndex\(months\[0\]\.start,months\[months\.length-1\]\.end\)/.test(evolutionSource)],
+  ['evolução mensal prepara os índices de checklist e avaliação antes de percorrer funcionários', /const performanceIndexes=new Map\(\);[\s\S]{0,180}months\.forEach\(month=>\{[\s\S]{0,160}perfPerformanceIndex\(people,month\.start,month\.end\)/.test(evolutionSource)],
+  ['cada funcionário reutiliza os índices específicos do mês', /perfActivityForPerson\([\s\S]{0,180}routineIndexes\.get\(month\.key\)[\s\S]{0,100}performanceIndexes\.get\(month\.key\)/.test(evolutionSource)],
+  ['evolução mensal não recalcula índices globais dentro do loop de funcionários', !/people\.map\(person=>\{[\s\S]{0,500}perfRoutineOccurrenceIndex\(|people\.map\(person=>\{[\s\S]{0,500}perfPerformanceIndex\(/.test(evolutionSource)],
+];
+for (const [label, passed] of monthlyEvolutionChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
