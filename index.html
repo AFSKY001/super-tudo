@@ -3151,7 +3151,42 @@ function perfActivityHTML(people,period,includeIndicators,context){
   return card+'</div>';
  }).join('');
  return html;
-}function perfActivityAnnualHTML(_0x152a94,_0x237b6d){const _0xe03264=_0x2c2823,_0x4dc1e0=[];for(let _0x4141f5=0x1;_0x4141f5<=0xc;_0x4141f5++){const _0x5a2b83=String(_0x237b6d)+'-'+String(_0x4141f5)['padStart'](0x2,'0'),_0x224d31=_0x5a2b83+'-01',_0x1c3d64=_0x5a2b83+'-'+String(perfLastDay(+_0x237b6d,_0x4141f5))[_0xe03264(0x3d0)](0x2,'0');if(_0x224d31>today())continue;const _0x136f8a=perfActivityAggregate(_0x152a94,_0x224d31,_0x1c3d64>today()?today():_0x1c3d64);_0x4dc1e0['push']({'key':_0x5a2b83,'a':_0x136f8a});}return'<h3>Execução\x20e\x20qualidade\x20mês\x20a\x20mês\x20·\x20'+_0x237b6d+'</h3><div\x20class=\x22c\x22>'+(_0x4dc1e0['length']?_0x4dc1e0['map'](_0x35a9b0=>_0xe03264(0x304)+_0x35a9b0[_0xe03264(0x20d)]['slice'](0x5)+'/'+_0x35a9b0['key'][_0xe03264(0x568)](0x0,0x4)+'</b><div\x20class=\x22mu\x22>Rotina:\x20'+(null===_0x35a9b0['a']['routinePct']?'—':_0x35a9b0['a']['routinePct'][_0xe03264(0x552)](0x1)+'%')+'\x20·\x20Checklists:\x20'+(null===_0x35a9b0['a']['checkPct']?'—':_0x35a9b0['a'][_0xe03264(0x2e2)]['toFixed'](0x1)+'%')+'\x20·\x20Avaliação:\x20'+(null===_0x35a9b0['a'][_0xe03264(0x181)]?'—':_0x35a9b0['a'][_0xe03264(0x181)]['toFixed'](0x1)+'/10')+_0xe03264(0x183))['join'](''):'<div\x20class=\x22mu\x22>Sem\x20dados\x20no\x20ano.</div>')+'</div>';}function perfPersonEvolutionHTML(people,period){
+}function perfActivityAnnualHTML(people,year){
+ const months=[];
+ for(let month=1;month<=12;month++){
+  const key=String(year)+'-'+String(month).padStart(2,'0');
+  const start=key+'-01';
+  if(start>today())continue;
+  const endCandidate=key+'-'+String(perfLastDay(Number(year),month)).padStart(2,'0');
+  months.push({key,start,end:endCandidate>today()?today():endCandidate});
+ }
+ const heading='<h3>Execução e qualidade mês a mês · '+year+'</h3><div class="c">';
+ if(!months.length)return heading+'<div class="mu">Sem dados no ano.</div></div>';
+ const annualRoutineIndex=perfRoutineOccurrenceIndex(months[0].start,months[months.length-1].end);
+ const monthlyRoutineIndexes=new Map(months.map(month=>[month.key,new Map()]));
+ annualRoutineIndex.forEach((rows,executor)=>{
+  rows.forEach(row=>{
+   const monthKey=String(row.date||'').slice(0,7);
+   const monthIndex=monthlyRoutineIndexes.get(monthKey);
+   if(!monthIndex)return;
+   let monthRows=monthIndex.get(executor);
+   if(!monthRows){monthRows=[];monthIndex.set(executor,monthRows);}
+   monthRows.push(row);
+  });
+ });
+ const results=months.map(month=>({
+  key:month.key,
+  aggregate:perfActivityAggregate(people,month.start,month.end,monthlyRoutineIndexes.get(month.key))
+ }));
+ const rows=results.map(item=>{
+  const aggregate=item.aggregate;
+  const routine=aggregate.routinePct===null?'—':aggregate.routinePct.toFixed(1)+'%';
+  const checks=aggregate.checkPct===null?'—':aggregate.checkPct.toFixed(1)+'%';
+  const evaluation=aggregate.evalAvg===null?'—':aggregate.evalAvg.toFixed(1)+'/10';
+  return'<div class="it"><b>'+item.key.slice(5)+'/'+item.key.slice(0,4)+'</b><div class="mu">Rotina: '+routine+' · Checklists: '+checks+' · Avaliação: '+evaluation+'</div></div>';
+ }).join('');
+ return heading+rows+'</div>';
+}function perfPersonEvolutionHTML(people,period){
  const months=[];
  const referenceMonth=period.mode==='year'?period.key+'-12':period.key;
  const referenceDate=new Date(Number(referenceMonth.slice(0,4)),Number(referenceMonth.slice(5,7))-1,1);
