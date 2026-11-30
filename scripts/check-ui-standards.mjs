@@ -38,6 +38,14 @@ requireCheck(
 );
 
 requireCheck(
+  html.includes('function perfPerformanceIndexesByMonth(people,months)') &&
+  html.includes('const monthByKey=new Map(months.map(month=>[month.key,month]));') &&
+  html.includes('const performanceIndexes=perfPerformanceIndexesByMonth(people,months);') &&
+  html.includes('performanceIndexes.get(month.key)'),
+  'Monthly evolution and annual performance reports must index checklist runs and evaluations once across the selected months.'
+);
+
+requireCheck(
   html.includes('function perfActivityAggregate(people,startDate,endDate,sharedRoutineIndex,sharedPerformanceIndex)') &&
   html.includes('const routineIndex=sharedRoutineIndex||perfRoutineOccurrenceIndex(startDate,endDate);') &&
   html.includes('const performanceIndex=sharedPerformanceIndex||perfPerformanceIndex(people,startDate,endDate);') &&
