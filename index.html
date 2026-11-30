@@ -3446,7 +3446,7 @@ function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](
   const saved=JSON.parse(localStorage.getItem('st_auth_state')||'null');
   const identity=saved?.identity;
   const validSavedState=!!(
-   session&&saved&&acceptedVersions.has(saved.version)&&saved.wel&&identity&&
+   session&&saved&&(saved.version===APP_VERSION||saved.version==='3.75.29'||acceptedVersions.has(saved.version))&&saved.wel&&identity&&
    ['master','admin','gerente','encarregado'].includes(identity.role)&&
    Array.isArray(identity.perm)
   );
