@@ -196,7 +196,7 @@ const requiredPatterns = [
   ['global navigation active indicator', /nav button\.on::after\s*\{[^}]*width:\s*18px/s],
   ['global field focus feedback', /input\[type="checkbox"\]:focus-visible[\s\S]*box-shadow:/s],
   ['global reduced-motion contract', /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*nav::before\{transition:transform 180ms ease,width 180ms ease!important\}/s],
-  ['navigation compact labels', /'Painel'.*'Rotina'.*'Avaliações'.*'Desemp\\.'.*'Equipe'.*'Gestão'.*'Ajustes'/s],
+  ['navigation compact labels', /'Painel'.*'Rotina'.*'Avaliações'.*'Desemp[.]'.*'Equipe'.*'Gestão'.*'Ajustes'/s],
   ['navigation selected pill', /nav button\.on\s*\{[^}]*background:var\(--prs\)!important/s],
   ['navigation current page semantics', /aria-current=/],
   ['gear icon with center', /'config':'<path d="M10 2\.8h4[\s\S]*<circle cx="12" cy="11\.7" r="3\.1"\/>/],
