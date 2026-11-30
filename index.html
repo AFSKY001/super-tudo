@@ -2996,19 +2996,22 @@ function accHTML(){
     qualityN
   };
 }
-function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2c2823,_0x2bfc6f=(S['ev']||[])['filter'](_0x1bc592=>perfInRange(_0x1bc592['d'],_0x4b979b,_0x1b3d96)&&((!_0x1bc592['t']||_0x3a7ebb(0x9e)===_0x1bc592['t'])&&String(_0x1bc592['p']||'')===String(_0x3bb407['id'])||'resp'===_0x1bc592['t']&&nomeChave(_0x1bc592['n']||'')===nomeChave(_0x3bb407['n']||''))),_0x30e3f2=_0x2bfc6f[_0x3a7ebb(0x298)]?_0x2bfc6f['reduce']((_0x3155b4,_0x36cdf3)=>_0x3155b4+avg(_0x36cdf3['r']),0x0)/_0x2bfc6f['length']*2.5:null;return{'count':_0x2bfc6f['length'],'avg':_0x30e3f2};}function perfActivityForPerson(person,startDate,endDate){
- const routines=perfRoutineStats(person,startDate,endDate);
+function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2c2823,_0x2bfc6f=(S['ev']||[])['filter'](_0x1bc592=>perfInRange(_0x1bc592['d'],_0x4b979b,_0x1b3d96)&&((!_0x1bc592['t']||_0x3a7ebb(0x9e)===_0x1bc592['t'])&&String(_0x1bc592['p']||'')===String(_0x3bb407['id'])||'resp'===_0x1bc592['t']&&nomeChave(_0x1bc592['n']||'')===nomeChave(_0x3bb407['n']||''))),_0x30e3f2=_0x2bfc6f[_0x3a7ebb(0x298)]?_0x2bfc6f['reduce']((_0x3155b4,_0x36cdf3)=>_0x3155b4+avg(_0x36cdf3['r']),0x0)/_0x2bfc6f['length']*2.5:null;return{'count':_0x2bfc6f['length'],'avg':_0x30e3f2};}function perfActivityForPerson(person,startDate,endDate,routineIndex){
+ const routines=perfRoutineStats(person,startDate,endDate,routineIndex);
  return{
   p:person,
   routines,
   checks:perfChecklistStats(person,startDate,endDate),
   evals:perfEvaluationStats(person,startDate,endDate)
  };
-}function perfRoutineStats(person,startDate,endDate){
+}
+function perfRoutineOccurrenceIndex(startDate,endDate){
  const lastDate=endDate>today()?today():endDate;
- if(startDate>lastDate)return{planned:0,done:0,overdue:0,pending:0,dismissed:0,percent:null};
- const core=window.SuperTudoRoutineCore;
+ const byExecutor=new Map();
+ if(startDate>lastDate)return byExecutor;
+ const occurrences=S.routineOccurrences||{};
  const assignments=Array.isArray(S.routineAssignments)?S.routineAssignments:[];
+ const core=window.SuperTudoRoutineCore;
  const assignmentValid=occurrence=>{
   if(core&&typeof core.assignmentValidOn==='function')return core.assignmentValidOn(occurrence,assignments);
   const assignment=assignments.find(item=>String(item.id)===String(occurrence.assignmentId));
@@ -3017,24 +3020,28 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
    (!assignment.until||assignment.until>=occurrence.date)&&
    (assignment.active!==false||!!assignment.until&&occurrence.date<=assignment.until);
  };
- const rows=Object.values(S.routineOccurrences||{}).filter(occurrence=>
-  occurrence&&
-  String(occurrence.executorId||'')===String(person.id)&&
-  String(occurrence.date||'')>=startDate&&
-  String(occurrence.date||'')<=lastDate&&
-  !(occurrence.snapshot&&occurrence.snapshot.mandatory===false)&&
-  assignmentValid(occurrence)
- );
- const summary=core&&typeof core.performance==='function'
-  ?core.performance(rows)
-  :(()=>{
-    const done=rows.filter(row=>row.status==='done').length;
-    const overdue=rows.filter(row=>row.status==='overdue'||(row.status!=='done'&&row.status!=='dismissed'&&row.date<today())).length;
-    const dismissed=rows.filter(row=>row.status==='dismissed').length;
-    const pending=rows.length-done-overdue-dismissed;
-    const total=done+overdue+pending;
-    return{done,overdue,pending,dismissed,total,pct:total?Math.round(done/total*100):null};
-   })();
+ Object.values(occurrences).forEach(occurrence=>{
+  if(!occurrence||
+   String(occurrence.date||'')<startDate||
+   String(occurrence.date||'')>lastDate||
+   (occurrence.snapshot&&occurrence.snapshot.mandatory===false)||
+   !assignmentValid(occurrence))return;
+  const executor=String(occurrence.executorId||'');
+  if(!executor)return;
+  let rows=byExecutor.get(executor);
+  if(!rows){rows=[];byExecutor.set(executor,rows);}
+  rows.push(occurrence);
+ });
+ return byExecutor;
+}
+function perfRoutineStats(person,startDate,endDate,routineIndex){
+ const lastDate=endDate>today()?today():endDate;
+ if(startDate>lastDate)return{planned:0,done:0,overdue:0,pending:0,dismissed:0,percent:null};
+ const index=routineIndex||perfRoutineOccurrenceIndex(startDate,lastDate);
+ const rows=index.get(String(person.id))||[];
+ const core=window.SuperTudoRoutineCore;
+ if(!core||typeof core.performance!=='function')throw new Error('O núcleo de desempenho da Rotina não foi carregado.');
+ const summary=core.performance(rows);
  const total=Number(summary.total)||0,done=Number(summary.done)||0;
  return{
   planned:total,done,overdue:Number(summary.overdue)||0,
@@ -3042,10 +3049,11 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   percent:total?done/total*100:null
  };
 }function perfExtraMetricsHTML(people,period){
+ const routineIndex=perfRoutineOccurrenceIndex(period.start,period.end);
  const rows=people.map(person=>({
   person,
   checks:perfChecklistStats(person,period.start,period.end),
-  routines:perfRoutineStats(person,period.start,period.end)
+  routines:perfRoutineStats(person,period.start,period.end,routineIndex)
  }));
  const qualityN=rows.reduce((sum,row)=>sum+row.checks.qualityN,0);
  const qualitySum=rows.reduce((sum,row)=>sum+(row.checks.quality===null?0:row.checks.quality*row.checks.qualityN),0);
@@ -3074,7 +3082,8 @@ function perfEvaluationStats(_0x3bb407,_0x4b979b,_0x1b3d96){const _0x3a7ebb=_0x2
   personRows+
   '<p class="mu">O Índice síntese /100 agora inclui a Rotina, os checklists completos e as avaliações (escala 1–4 convertida para 0–10). A qualidade detalhada dos checklists permanece como indicador complementar.</p></div>';
 }function perfIndex(_0x547780){const _0x1e1f38=_0x2c2823,_0x17086c=[];return null!==_0x547780['routines'][_0x1e1f38(0x309)]&&_0x17086c[_0x1e1f38(0x439)](_0x547780['routines']['percent']),null!==_0x547780['checks'][_0x1e1f38(0x309)]&&_0x17086c[_0x1e1f38(0x439)](_0x547780['checks']['percent']),null!==_0x547780['evals'][_0x1e1f38(0x48e)]&&_0x17086c['push'](0xa*_0x547780['evals']['avg']),_0x17086c['length']?_0x17086c['reduce']((_0x1490bd,_0x403c77)=>_0x1490bd+_0x403c77,0x0)/_0x17086c['length']:null;}function perfIndexLabel(_0x4dd54b){const _0x8445da=_0x2c2823;return null===_0x4dd54b?'Sem\x20dados\x20suficientes':_0x4dd54b>=0x55?'Muito\x20bom':_0x4dd54b>=0x46?'Bom':_0x4dd54b>=0x32?_0x8445da(0x5cf):'Crítico';}function perfPersonIndicatorSummary(_0x2c743a,_0x1beea8){const _0x2231e7=_0x2c2823,_0x2612cf=perfMetricKeys(_0x2231e7(0x679),_0x2c743a);return _0x2612cf['length']?_0x2612cf['map'](_0x4ad932=>{const _0x2ae117=_0x2231e7,_0x42af61=perfMetricDef(_0x4ad932),_0x47edb6=perfMetricValue(_0x4ad932,_0x1beea8['start'],_0x1beea8['end'],'employee',_0x2c743a),_0x5a6284=perfCompare(_0x47edb6,perfMetricValue(_0x4ad932,_0x1beea8[_0x2ae117(0x1a0)],_0x1beea8['prevEnd'],'employee',_0x2c743a),_0x42af61[_0x2ae117(0x159)]);return'<div\x20class=\x22it\x22><span>'+_0x42af61['e']+'\x20'+esc(_0x42af61['n'])+_0x2ae117(0x5b4)+(_0x47edb6[_0x2ae117(0x164)]?perfFmt(_0x47edb6['value'],_0x47edb6['unit']):'—')+'</b>\x20<span\x20class=\x22mu\x22>·\x20'+_0x5a6284['label']+'</span></span></div>';})['join'](''):'<div\x20class=\x22mu\x22>Sem\x20indicadores\x20operacionais\x20atribuídos.</div>';}function perfActivityAggregate(people,startDate,endDate){
- const data=people.map(person=>perfActivityForPerson(person,startDate,endDate));
+ const routineIndex=perfRoutineOccurrenceIndex(startDate,endDate);
+ const data=people.map(person=>perfActivityForPerson(person,startDate,endDate,routineIndex));
  const routines=data.reduce((total,row)=>({
   planned:total.planned+row.routines.planned,
   done:total.done+row.routines.done,
