@@ -15,6 +15,13 @@ assert.equal(Core.assignmentValidOn({assignmentId:'assignment-ended',date:'2026-
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Relatórios históricos devem preservar ocorrências sem atribuição recuperável.');
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'done'},assignmentFixture),true,'Conclusão deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'dismissed'},assignmentFixture),true,'Dispensa deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
+const currentModel={id:'model-current',activities:[{id:'activity-kept',title:'Atividade válida',recurrence:{type:'daily'}}]};
+const currentAssignment={id:'assignment-current',modelId:'model-current',from:'2026-11-01',until:null,active:true};
+assert.equal(Core.occurrenceCurrentOn({assignmentId:'assignment-current',activityId:'activity-kept',date:'2026-11-30',status:'pending'},[currentAssignment],[currentModel],'2026-11-30'),true,'Atividade existente em atribuição ativa deve aparecer na Rotina.');
+assert.equal(Core.occurrenceCurrentOn({assignmentId:'assignment-current',activityId:'activity-deleted',date:'2026-11-30',status:'pending'},[currentAssignment],[currentModel],'2026-11-30'),false,'Atividade removida do modelo não pode continuar aparecendo na Rotina.');
+assert.equal(Core.occurrenceCurrentOn({assignmentId:'assignment-ended',activityId:'activity-kept',date:'2026-11-30',status:'pending'},[{id:'assignment-ended',modelId:'model-current',from:'2026-11-01',until:'2026-11-29',active:false}],[currentModel],'2026-11-30'),false,'Ocorrência de atribuição encerrada não pode aparecer na Rotina atual.');
+assert.equal(Core.occurrenceCurrentOn({assignmentId:'missing-assignment',activityId:'activity-kept',date:'2026-11-30',status:'pending'},[],[currentModel],'2026-11-30'),false,'Ocorrência pendente órfã não pode aparecer na Rotina atual.');
+assert.equal(Core.occurrenceCurrentOn({assignmentId:'missing-assignment',activityId:'activity-deleted',date:'2026-11-27',status:'done'},[],[],'2026-11-30'),true,'Conclusão antiga deve continuar preservada no histórico.');
 assert.match(routineSource,/function periodSummaryForPeople\(ids,start,end\)[\s\S]{0,450}Core\.assignmentValidOn\(o,assignments\)/,'O resumo de desempenho deve aplicar a mesma regra de validade usada pela lista e pelo calendário.');
 
 const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129230000_move_routine_photo_helper_private.sql'),'utf8');
@@ -256,6 +263,9 @@ const saveModelEnd=routineSource.indexOf('function archiveModel(',saveModelStart
 const saveModelSource=routineSource.slice(saveModelStart,saveModelEnd);
 assert.ok(saveModelSource.indexOf('db().assignments.push')<saveModelSource.indexOf('refreshPending(m)'),'A atribuição individual deve existir antes da atualização das ocorrências pendentes.');
 assert.ok(saveModelSource.indexOf('refreshPending(m)')<saveModelSource.indexOf('generateDay(day(),false)'),'Salvar atividade individual deve atualizar pendências e gerar ocorrências antes da persistência.');
+assert.match(routineSource,/function refreshPending\(m\)\{[^}]*o\.status!=='pending'\|\|o\.date<day\(\)/,'Ao remover uma atividade, até ocorrências já vencidas do dia devem ser canceladas, sem deixar cópias antigas visíveis.');
+assert.doesNotMatch(routineSource,/function refreshPending\(m\)\{[^}]*Core\.state\(o\)!=='pending'/,'A reconciliação não pode ignorar ocorrências vencidas ao editar o modelo.');
+assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceCurrentOn\(o,D\.assignments,D\.models,day\(\)\)/,'A lista diária deve validar atribuição, modelo e atividade atual antes de exibir uma ocorrência.');
 assert.ok(saveModelSource.includes('generateDay(day(),false)'),'Salvar uma atividade individual deve gerar a ocorrência do dia sem disparar uma gravação intermediária.');
 const assignStart=routineSource.indexOf('function assign(pid)');
 const assignEnd=routineSource.indexOf('function extra(pid)',assignStart);
