@@ -33,6 +33,10 @@ jobs:
           node -e "const p=require('./package.json'); const v=require('./node_modules/wrangler/package.json').version; if(v!==p.devDependencies.wrangler) throw new Error('Wrangler version mismatch'); console.log('Wrangler '+v)"
       - name: Check offline and cloud sync contract
         run: npm run check:sync
+      - name: Check bottom navigation and screen routing
+        run: npm run check:navigation
+      - name: Check notification sound settings and playback
+        run: npm run check:notification-sounds
       - name: Verify global UI standards
         run: npm run check:ui
       - name: Check notification deletion and realtime reliability
