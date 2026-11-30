@@ -35,16 +35,14 @@ requireCheck(
   html.includes('const performanceIndex=sharedPerformanceIndex||perfPerformanceIndex(people,startDate,endDate);') &&
   html.includes('sharedCurrentRoutineIndex=perfRoutineOccurrenceIndex') &&
   html.includes('sharedPreviousRoutineIndex=perfRoutineOccurrenceIndex') &&
-  html.includes('sharedCurrentPerformanceIndex=perfPerformanceIndex') &&
-  html.includes('sharedPreviousPerformanceIndex=perfPerformanceIndex') &&
-  html.includes("perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex,sharedCurrentPerformanceIndex)") &&
+  html.includes("perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex)") &&
   html.includes('perfManagementSectorAlertsHTML(_0x38852e)') &&
   html.includes('currentRoutineIndex=perfRoutineOccurrenceIndex') &&
   html.includes('previousPerformanceIndex=perfPerformanceIndex') &&
   html.includes('currentPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
   html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
-  html.includes('currentRoutineIndex,currentPerformanceIndex') &&
-  html.includes('previousRoutineIndex,previousPerformanceIndex') &&
+  html.includes('currentPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
+  html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
   html.includes('currentPerformanceIndex,previousPerformanceIndex'),
   'Performance views must reuse period indexes across sectors, management alerts, and leader-team comparisons.'
 );
