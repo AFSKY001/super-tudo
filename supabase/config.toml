@@ -1,6 +1,9 @@
 # Configuration matching the active Supabase Edge Function JWT settings.
-# login-usuario is the public sign-in entry point and validates credentials itself.
+# Both sign-in endpoints validate credentials themselves before issuing a session.
 [functions.login-usuario]
+verify_jwt = false
+
+[functions.login-empresa]
 verify_jwt = false
 
 [functions.bug-reports]
