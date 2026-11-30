@@ -41,6 +41,8 @@ requireCheck(
   html.includes('perfManagementSectorAlertsHTML(_0x38852e)') &&
   html.includes('currentRoutineIndex=perfRoutineOccurrenceIndex') &&
   html.includes('previousPerformanceIndex=perfPerformanceIndex') &&
+  html.includes('currentRoutineIndex,currentPerformanceIndex') &&
+  html.includes('previousRoutineIndex,previousPerformanceIndex') &&
   html.includes('currentPerformanceIndex,previousPerformanceIndex'),
   'Performance views must reuse period indexes across sectors, management alerts, and leader-team comparisons.'
 );
