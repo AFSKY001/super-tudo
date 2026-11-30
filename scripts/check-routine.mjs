@@ -262,6 +262,21 @@ const assignEnd=routineSource.indexOf('function extra(pid)',assignStart);
 const assignSource=routineSource.slice(assignStart,assignEnd);
 assert.ok(assignSource.indexOf('db().assignments.push')<assignSource.indexOf('generateDay(day(),false)')&&assignSource.indexOf('generateDay(day(),false)')<assignSource.indexOf('save()'),'A atribuição de modelo no cadastro deve gerar as atividades antes de salvar a alteração.');
 
+
+const editorStart=routineSource.indexOf('function editorSheet()');
+const editorEnd=routineSource.indexOf('function ',editorStart+20);
+const editorSource=routineSource.slice(editorStart,editorEnd);
+assert.match(editorSource,/<details class="c rt-activity-accordion"/,'As atividades do editor devem ser blocos expansíveis.');
+assert.match(editorSource,/Salvar atividade/,'Cada atividade deve ter uma ação própria para concluir sua edição.');
+assert.match(editorSource,/Toque em uma atividade para editar/,'O editor deve explicar o fluxo de edição individual e salvamento final.');
+assert.match(routineSource,/function activityToggle\(el\)[\s\S]{0,450}querySelectorAll\('\.rt-activity-accordion\[open\]'\)/,'Abrir uma atividade deve fechar automaticamente as outras.');
+assert.match(routineSource,/function renderEditorPreservingScroll\(\)[\s\S]{0,450}scrollTop=top[\s\S]{0,250}requestAnimationFrame/,'Atualizar o editor deve restaurar a posição da rolagem antes e depois do próximo frame.');
+assert.match(routineSource,/function chooseChecklist\(id\)[\s\S]{0,120}renderEditorPreservingScroll\(\)/,'Selecionar um modelo de checklist não deve reiniciar a posição da janela.');
+assert.match(routineSource,/function importChecklist\(\)[\s\S]{0,900}V\.rtChecklist='';renderEditorPreservingScroll\(\)/,'Copiar os itens deve limpar a seleção do checklist e manter a posição da janela.');
+assert.match(routineSource,/function copyActivities\(\)[\s\S]{0,350}renderEditorPreservingScroll\(\)/,'Copiar atividades de outra rotina deve preservar a posição da janela.');
+assert.match(routineSource,/function addActivity\(\)[\s\S]{0,220}renderEditorPreservingScroll\(\)/,'Adicionar atividade manual deve preservar a posição e abrir a nova atividade.');
+assert.match(routineSource,/root\.rtActivityToggle=activityToggle;root\.rtSaveActivity=saveActivity/,'Os controles de expansão e salvamento individual devem estar disponíveis na interface.');
+
 console.log('PASS - verificações do núcleo de Rotina, datas locais, migração de dias e imutabilidade.');
 
 const employeeRoutineSection=routineSource.slice(routineSource.indexOf('function personSection(p)'),routineSource.indexOf('function assign(pid)'));
