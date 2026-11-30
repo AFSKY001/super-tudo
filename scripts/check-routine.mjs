@@ -266,6 +266,8 @@ assert.ok(saveModelSource.indexOf('refreshPending(m)')<saveModelSource.indexOf('
 assert.match(routineSource,/function refreshPending\(m\)\{[^}]*o\.status!=='pending'\|\|o\.date<day\(\)/,'Ao remover uma atividade, até ocorrências já vencidas do dia devem ser canceladas, sem deixar cópias antigas visíveis.');
 assert.doesNotMatch(routineSource,/function refreshPending\(m\)\{[^}]*Core\.state\(o\)!=='pending'/,'A reconciliação não pode ignorar ocorrências vencidas ao editar o modelo.');
 assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceCurrentOn\(o,D\.assignments,D\.models,day\(\)\)/,'A lista diária deve validar atribuição, modelo e atividade atual antes de exibir uma ocorrência.');
+assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,3200}e\(who\(pid\)\?\.n\|\|who\(pid\)\?\.name\|\|'Pessoa não identificada'\)/,'A lista da equipe deve identificar cada grupo pelo nome do executor da ocorrência, não pelo nome do líder.');
+assert.match(routineSource,/tab==='team'\?'Progresso da equipe':'Progresso da minha rotina'/,'O resumo diário deve deixar explícito quando o total se refere à equipe e não à rotina própria.');
 assert.ok(saveModelSource.includes('generateDay(day(),false)'),'Salvar uma atividade individual deve gerar a ocorrência do dia sem disparar uma gravação intermediária.');
 const assignStart=routineSource.indexOf('function assign(pid)');
 const assignEnd=routineSource.indexOf('function extra(pid)',assignStart);
