@@ -29,6 +29,33 @@ const requireCheck = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
+requireCheck(
+  html.includes('const annualRoutineIndex=perfRoutineOccurrenceIndex(months[0].start,months[months.length-1].end);') &&
+  html.includes('const monthlyRoutineIndexes=new Map(months.map(month=>[month.key,new Map()]));') &&
+  html.includes('monthlyRoutineIndexes.get(month.key)') &&
+  html.includes('perfActivityAggregate(people,month.start,month.end,monthlyRoutineIndexes.get(month.key))'),
+  'Annual activity report must scan routine occurrences once and distribute them into month-specific indexes.'
+);
+
+requireCheck(
+  html.includes('function perfActivityAggregate(people,startDate,endDate,sharedRoutineIndex,sharedPerformanceIndex)') &&
+  html.includes('const routineIndex=sharedRoutineIndex||perfRoutineOccurrenceIndex(startDate,endDate);') &&
+  html.includes('const performanceIndex=sharedPerformanceIndex||perfPerformanceIndex(people,startDate,endDate);') &&
+  html.includes('sharedCurrentRoutineIndex=perfRoutineOccurrenceIndex') &&
+  html.includes('sharedPreviousRoutineIndex=perfRoutineOccurrenceIndex') &&
+  html.includes("perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex)") &&
+  html.includes('perfManagementSectorAlertsHTML(_0x38852e)') &&
+  html.includes('currentRoutineIndex=perfRoutineOccurrenceIndex') &&
+  html.includes('previousPerformanceIndex=perfPerformanceIndex') &&
+  html.includes('currentPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
+  html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
+  html.includes('currentPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
+  html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
+  html.includes("perfActivityForPerson(_0x561aa1,_0xd34515['start'],_0xd34515['end'],currentRoutineIndex,currentPerformanceIndex)") &&
+  html.includes("perfActivityForPerson(_0x561aa1,_0xd34515['prevStart'],_0xd34515[_0x26c294(0x2b4)],previousRoutineIndex,previousPerformanceIndex)"),
+  'Performance views must reuse period indexes across sectors, management alerts, and leader-team comparisons.'
+);
+
 requireCheck(/^\d+\.\d+\.\d+$/.test(String(pkg.version || '')), 'package.json must contain a semantic application version.');
 requireCheck(html.includes("'trf':{'n':'Transformação'") && !html.includes("'trf'!==_0x24d848") && html.includes('Restauração de Transformação de produtos'), 'Transformação must remain available in Registro > Lançamentos with its preserved form and release note.');
 requireCheck(html.includes("'trf':'<path d=\"M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3\"/>'"), 'Transformação must have a registered vector icon in the shared launch icon map.');
