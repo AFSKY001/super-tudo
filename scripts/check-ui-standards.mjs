@@ -105,8 +105,10 @@ const authRestoreMatch = html.match(/function watchCloudAuth\(\)[\s\S]*?watchClo
 requireCheck(html.includes("'authChecking':!0x0,'authRestoring':!0x0"), 'Initial authentication restoration must have an explicit state flag.');
 requireCheck(!!authRestoreMatch && /const restoring=V\.authRestoring/.test(authRestoreMatch?.[0] || '') && /if\(!restoring\)R\(\)/.test(authRestoreMatch?.[0] || ''), 'A SIGNED_OUT event emitted while restoring an old session must not trigger a duplicate login render.');
 requireCheck(/if\(meOf\(V\['wel'\]\)\)\{V\.authRestoring=false;return void enterApp\(\);\}/.test(html) && /V\.authRestoring=false,R\(\);/.test(html), 'Authentication restoration must release its guard on both success and login fallback.');
+requireCheck(!html.includes('function rWelcome()') && html.includes("(V['authChecking']||V['wel']||V['lgL'])?"), 'Authenticated users must never be stopped at an intermediate welcome screen while the account is being activated.');
+requireCheck(html.includes('const user=V.me||meOf(V.wel)') && html.includes("V.sh=['master','admin','gerente'].includes(V.me.role)||V.hoff?0:'help'"), 'App entry must be idempotent during the login handoff and administrator accounts must bypass employee onboarding.');
 
-const logoutMatch = html.match(/async function logout\(\)\{[\s\S]*?\}function rWelcome\(/);
+const logoutMatch = html.match(/async function logout\(\)\{[\s\S]*?\}function enterApp\(/);
 requireCheck(!!logoutMatch && /await window\.stConfirm\('Deseja realmente sair da sua conta\?'/.test(logoutMatch?.[0] || '') && /confirmText:'Sair da conta',cancelText:'Cancelar',intent:'danger'/.test(logoutMatch?.[0] || '') && logoutMatch[0].indexOf('await window.stConfirm') < logoutMatch[0].indexOf('pushStop()'), 'Account logout must require an explicit confirmation before stopping sync or clearing the session.');
 requireCheck(!/'✕'/.test(html.slice(html.indexOf('const dw='), html.indexOf('function pdcStatusSymbol'))), 'Inline delete controls must use Excluir instead of the X glyph.');
 const temperatureDeleteMatch = html.match(/async function delL\([^)]*\)\{[\s\S]*?\}const ckRuns=/);
