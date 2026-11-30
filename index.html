@@ -3444,9 +3444,10 @@ function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](
   );
   session=authResult?.data?.session||null;
   const saved=JSON.parse(localStorage.getItem('st_auth_state')||'null');
+  const _0x4892f1=saved;
   const identity=saved?.identity;
   const validSavedState=!!(
-   session&&saved&&(saved.version===APP_VERSION||saved.version==='3.75.29'||acceptedVersions.has(saved.version))&&saved.wel&&identity&&
+   session&&saved&&(saved.version===APP_VERSION||_0x4892f1['version']==='3.75.29'||acceptedVersions.has(saved.version))&&saved.wel&&identity&&
    ['master','admin','gerente','encarregado'].includes(identity.role)&&
    Array.isArray(identity.perm)
   );
