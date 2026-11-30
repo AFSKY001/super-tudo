@@ -244,6 +244,24 @@ assert.equal(Core.dateValue('data-inválida'),'','Data inválida não pode gerar
 assert.equal(Core.state(first.created[0],new Date(2026,10,24,0,1)),'overdue','Ocorrência do dia anterior fica atrasada após a virada local.');
 assert.equal(Core.state(first.created[0],new Date(2026,10,22,23,59)),'pending','Ocorrência futura não fica atrasada antes do dia.');
 
+
+const individualAssignmentDb={models:[{id:'model-individual',name:'Rotina individual',activities:[{id:'activity-individual',title:'Conferir setor',recurrence:{type:'date',date:'2026-11-30'},time:'08:00'}]}],assignments:[],occurrences:{}};
+assert.equal(Core.generate(individualAssignmentDb,'2026-11-30').created.length,0,'Sem atribuição, a atividade individual não pode ser gerada para nenhum funcionário.');
+individualAssignmentDb.assignments.push({id:'assignment-individual',modelId:'model-individual',executorId:'employee-1',from:'2026-11-30',until:null,active:true});
+const individualOccurrences=Core.generate(individualAssignmentDb,'2026-11-30').created;
+assert.equal(individualOccurrences.length,1,'Após atribuir o modelo, a atividade individual deve ser gerada imediatamente.');
+assert.equal(individualOccurrences[0].executorId,'employee-1','A ocorrência deve pertencer exclusivamente ao funcionário selecionado.');
+const saveModelStart=routineSource.indexOf('function saveModel()');
+const saveModelEnd=routineSource.indexOf('function archiveModel(',saveModelStart);
+const saveModelSource=routineSource.slice(saveModelStart,saveModelEnd);
+assert.ok(saveModelSource.indexOf('db().assignments.push')<saveModelSource.indexOf('refreshPending(m)'),'A atribuição individual deve existir antes da atualização das ocorrências pendentes.');
+assert.ok(saveModelSource.indexOf('refreshPending(m)')<saveModelSource.indexOf('generateDay(day(),false)'),'Salvar atividade individual deve atualizar pendências e gerar ocorrências antes da persistência.');
+assert.ok(saveModelSource.includes('generateDay(day(),false)'),'Salvar uma atividade individual deve gerar a ocorrência do dia sem disparar uma gravação intermediária.');
+const assignStart=routineSource.indexOf('function assign(pid)');
+const assignEnd=routineSource.indexOf('function extra(pid)',assignStart);
+const assignSource=routineSource.slice(assignStart,assignEnd);
+assert.ok(assignSource.indexOf('db().assignments.push')<assignSource.indexOf('generateDay(day(),false)')&&assignSource.indexOf('generateDay(day(),false)')<assignSource.indexOf('save()'),'A atribuição de modelo no cadastro deve gerar as atividades antes de salvar a alteração.');
+
 console.log('PASS - verificações do núcleo de Rotina, datas locais, migração de dias e imutabilidade.');
 
 const employeeRoutineSection=routineSource.slice(routineSource.indexOf('function personSection(p)'),routineSource.indexOf('function assign(pid)'));
