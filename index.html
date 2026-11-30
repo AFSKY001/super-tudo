@@ -2958,6 +2958,71 @@ function perfEvaluationStatsFromIndex(stats){
  const value=stats||{count:0,sum:0};
  return{count:value.count,avg:value.count?value.sum/value.count*2.5:null};
 }
+function perfPerformanceIndexesByMonth(people,months){
+ const indexes=new Map();
+ const byName=new Map();
+ months.forEach(month=>{
+  const checklists=new Map(),evaluations=new Map();
+  people.forEach(person=>{
+   const id=String(person.id);
+   checklists.set(id,perfChecklistEmptyStats());
+   evaluations.set(id,{count:0,sum:0});
+  });
+  indexes.set(month.key,{checklists,evaluations});
+ });
+ people.forEach(person=>{
+  const name=nomeChave(person.n||'');
+  if(name){let ids=byName.get(name);if(!ids){ids=[];byName.set(name,ids);}ids.push(String(person.id));}
+ });
+ Object.entries(S.runs||{}).forEach(([key,run])=>{
+  if(!run)return;
+  const [checklistId,runDate]=key.split('|');
+  const index=indexes.get(String(runDate||'').slice(0,7));
+  if(!index||!perfInRange(runDate,months.find(month=>month.key===String(runDate).slice(0,7)).start,months.find(month=>month.key===String(runDate).slice(0,7)).end))return;
+  const model=CK[checklistId];
+  const snapshot=run.perfSnapshot&&typeof run.perfSnapshot==='object'?run.perfSnapshot:null;
+  if(!model&&!snapshot)return;
+  const assignedId=String(snapshot?snapshot.assignedPersonId:(model&&model.p)||'');
+  const evaluatedId=String(snapshot?snapshot.evaluatedPersonId:run.av||'');
+  const assigned=index.checklists.get(assignedId);
+  const evaluated=index.checklists.get(evaluatedId);
+  if(!assigned&&!evaluated)return;
+  const modelItems=model?(Array.isArray(model.l)&&model.l.length?model.l:String(model.i||'').split('|')):[];
+  const snapshotItems=snapshot&&Array.isArray(snapshot.items)?snapshot.items:null;
+  const itemIndexes=snapshotItems
+   ?(Array.isArray(snapshot.itemIndexes)&&snapshot.itemIndexes.length===snapshotItems.length?snapshot.itemIndexes:snapshotItems.map((_,itemIndex)=>itemIndex))
+   :modelItems.map((item,itemIndex)=>item&&String(item)[0]!=='#'?itemIndex:null).filter(itemIndex=>itemIndex!==null);
+  const photoFlag=model&&model.ph;
+  const photoRequired=snapshot?!!snapshot.photoRequired:(photoFlag===true||photoFlag===1||['true','1','sim','required','obrigatoria'].includes(String(photoFlag||'').trim().toLowerCase()));
+  const answers=run.a||{};
+  const answeredCount=itemIndexes.filter(itemIndex=>Object.prototype.hasOwnProperty.call(answers,itemIndex)&&answers[itemIndex]!==undefined&&answers[itemIndex]!==null&&answers[itemIndex]!=='').length;
+  if(assigned){
+   assigned.total++;
+   assigned.answered+=answeredCount;
+   assigned.possible+=itemIndexes.length;
+   if(itemIndexes.length&&answeredCount>=itemIndexes.length&&(!photoRequired||!!run.photo))assigned.complete++;
+  }
+  if(evaluated&&typeof sc==='function'){
+   const score=snapshot?(snapshot.score===null||snapshot.score===undefined?null:Number(snapshot.score)):(model?sc(model,run):null);
+   if(score!==null&&score!==undefined&&Number.isFinite(score)){evaluated.qualityTotal+=score;evaluated.qualityN++;}
+  }
+ });
+ (S.ev||[]).forEach(item=>{
+  if(!item)return;
+  const monthKey=String(item.d||'').slice(0,7);
+  const index=indexes.get(monthKey);
+  const month=months.find(candidate=>candidate.key===monthKey);
+  if(!index||!month||!perfInRange(item.d,month.start,month.end))return;
+  if(!item.t||item.t==='ind'){
+   const stats=index.evaluations.get(String(item.p||''));
+   if(stats){stats.count++;stats.sum+=avg(item.r);}
+  }else if(item.t==='resp'){
+   const ids=byName.get(nomeChave(item.n||''))||[];
+   ids.forEach(id=>{const stats=index.evaluations.get(id);if(stats){stats.count++;stats.sum+=avg(item.r);}});
+  }
+ });
+ return indexes;
+}
 function perfPerformanceIndex(people,startDate,endDate){
  const checklists=new Map(),evaluations=new Map(),byName=new Map();
  people.forEach(person=>{
@@ -3174,9 +3239,10 @@ function perfActivityHTML(people,period,includeIndicators,context){
    monthRows.push(row);
   });
  });
+ const performanceIndexes=perfPerformanceIndexesByMonth(people,months);
  const results=months.map(month=>({
   key:month.key,
-  aggregate:perfActivityAggregate(people,month.start,month.end,monthlyRoutineIndexes.get(month.key))
+  aggregate:perfActivityAggregate(people,month.start,month.end,monthlyRoutineIndexes.get(month.key),performanceIndexes.get(month.key))
  }));
  const rows=results.map(item=>{
   const aggregate=item.aggregate;
@@ -3212,10 +3278,7 @@ function perfActivityHTML(people,period,includeIndicators,context){
    monthRows.push(row);
   });
  });
- const performanceIndexes=new Map();
- months.forEach(month=>{
-  performanceIndexes.set(month.key,perfPerformanceIndex(people,month.start,month.end));
- });
+ const performanceIndexes=perfPerformanceIndexesByMonth(people,months);
  return people.map(person=>{
   const monthly=months.map(month=>({
    month:month.key,
