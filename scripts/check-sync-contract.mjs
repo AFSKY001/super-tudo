@@ -562,6 +562,10 @@ for (const [label, pattern] of employeeRoutineModelChecks) {
 }
 
 checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=/]);
+checks.push([
+  'tombstone remoto não apaga modelo/atribuição que ainda existe localmente; gera restauração pela revisão remota',
+  /if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)[\s\S]{0,700}syncMeta\['revisions'\]\[_0x5cf6a9\]=_0x2267aa[\s\S]{0,160}return;/
+]);
 
 if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='routineOccurrences'&&op.status==='blocked-local')")) {
   console.error('FAIL - a troca de perfil não pode apagar operações locais bloqueadas da Rotina.');
