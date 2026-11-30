@@ -383,6 +383,8 @@ for (const [label, passed] of routineKindCleanupChecks) {
 
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
+  ['agregação cria um índice único de ocorrências por executor antes de percorrer a equipe', /function perfActivityAggregate[\s\S]*?perfRoutineOccurrenceIndex\(startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex\)/.test(source)],
+  ['índice de ocorrências mantém a validação da atribuição na data registrada', /function perfRoutineOccurrenceIndex[\s\S]*?assignmentValid\(occurrence\)[\s\S]*?byExecutor\.get\(executor\)/.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor, data e validade histórica da atribuição', /function perfRoutineStats[\s\S]*?const assignmentValid=occurrence=>[\s\S]*?core\.assignmentValidOn\(occurrence,assignments\)[\s\S]*?const rows=Object\.values\(S\.routineOccurrences[\s\S]*?occurrence\.executorId[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignmentValid\(occurrence\)/i.test(source)],
   ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate\)/.test(source) && /function perfIndex[\s\S]{0,1000}'routines'[\s\S]{0,300}'checks'[\s\S]{0,300}'evals'/.test(source)],
   ['índice síntese informa que inclui Rotina, checklists e avaliações', /Índice síntese \/100 agora inclui a Rotina, os checklists completos e as avaliações/.test(source)],
