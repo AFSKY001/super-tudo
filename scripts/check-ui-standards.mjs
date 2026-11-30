@@ -25,14 +25,15 @@ const localDateStart = html.indexOf('iso=_0x2dac08=>String(_0x2dac08.getFullYear
 const localDateEnd = html.indexOf(',today=()=>iso(new Date())', localDateStart);
 const localDateHelper = localDateStart >= 0 && localDateEnd > localDateStart ? html.slice(localDateStart, localDateEnd) : '';
 
+const requireCheck = (condition, message) => {
+  if (!condition) failures.push(message);
+};
+
 requireCheck(
   /function bar\(value\)[\s\S]*?return '<div class=\"bar\" role=\"progressbar\"[\s\S]*?width:'\+percentage\+'%'/m.test(html) && html.includes('.bar i{'),
   'The shared progress-bar renderer must be declared before login can transition into the application.'
 );
 
-const requireCheck = (condition, message) => {
-  if (!condition) failures.push(message);
-};
 
 requireCheck(
   html.includes('const annualRoutineIndex=perfRoutineOccurrenceIndex(months[0].start,months[months.length-1].end);') &&
