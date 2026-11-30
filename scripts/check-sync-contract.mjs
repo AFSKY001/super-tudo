@@ -339,7 +339,7 @@ const routineMigrationChecks = [
   ['conversor de checklists atribuídos ao formato antigo foi removido', !routineSource.includes('routine-assigned-checklists-v2') && !routineSource.includes('legacySignature') && !routineSource.includes('expandChecklistItems') && !routineSource.includes('grantRoutinePermission')],
   ['checklists legados continuam lendo itens separados por pipe', routineSource.includes("typeof c?.i==='string'?c.i.split('|')")],
   ['atribuição manual habilita a permissão da Rotina pelo fluxo atual', routineSource.includes('function assign(pid)') && routineSource.includes('ensureRoutinePermission(pid)')],
-  ['atividades removidas somem da lista diária sem apagar o histórico', routineSource.includes('function list(ids)') && routineSource.includes("o.status==='dismissed'") && routineSource.includes('Core.activeOn(assignment,day())')],
+  ['atividades removidas somem da lista diária sem apagar o histórico', routineSource.includes('function list(ids)') && routineSource.includes("o.status==='dismissed'") && routineSource.includes('Core.occurrenceCurrentOn(o,D.assignments,D.models,day())')],
 ];
 const performanceFormatChecks = [
   ['núcleo da Rotina aceita itens de checklist no campo i legado', routineSource.includes("typeof c?.i==='string'?c.i.split('|'):[]")],
