@@ -30,6 +30,12 @@ const requireCheck = (condition, message) => {
 };
 
 requireCheck(
+  html.includes('function bar(value){') && html.includes('role="progressbar"') && html.includes('<svg viewBox="0 0 100 6"') && html.includes('width=') && html.includes('.bar svg{display:block;width:100%;height:100%}') && html.includes('.bar rect{fill:var(--ok)}'),
+  'The shared progress-bar renderer must be declared before login can transition into the application and must not require inline styles.'
+);
+
+
+requireCheck(
   html.includes('const annualRoutineIndex=perfRoutineOccurrenceIndex(months[0].start,months[months.length-1].end);') &&
   html.includes('const monthlyRoutineIndexes=new Map(months.map(month=>[month.key,new Map()]));') &&
   html.includes('monthlyRoutineIndexes.get(month.key)') &&
