@@ -2961,6 +2961,7 @@ function perfEvaluationStatsFromIndex(stats){
 function perfPerformanceIndexesByMonth(people,months){
  const indexes=new Map();
  const byName=new Map();
+ const monthByKey=new Map(months.map(month=>[month.key,month]));
  months.forEach(month=>{
   const checklists=new Map(),evaluations=new Map();
   people.forEach(person=>{
@@ -2977,8 +2978,9 @@ function perfPerformanceIndexesByMonth(people,months){
  Object.entries(S.runs||{}).forEach(([key,run])=>{
   if(!run)return;
   const [checklistId,runDate]=key.split('|');
-  const index=indexes.get(String(runDate||'').slice(0,7));
-  if(!index||!perfInRange(runDate,months.find(month=>month.key===String(runDate).slice(0,7)).start,months.find(month=>month.key===String(runDate).slice(0,7)).end))return;
+  const month=monthByKey.get(String(runDate||'').slice(0,7));
+  const index=month&&indexes.get(month.key);
+  if(!index||!perfInRange(runDate,month.start,month.end))return;
   const model=CK[checklistId];
   const snapshot=run.perfSnapshot&&typeof run.perfSnapshot==='object'?run.perfSnapshot:null;
   if(!model&&!snapshot)return;
@@ -3009,10 +3011,9 @@ function perfPerformanceIndexesByMonth(people,months){
  });
  (S.ev||[]).forEach(item=>{
   if(!item)return;
-  const monthKey=String(item.d||'').slice(0,7);
-  const index=indexes.get(monthKey);
-  const month=months.find(candidate=>candidate.key===monthKey);
-  if(!index||!month||!perfInRange(item.d,month.start,month.end))return;
+  const month=monthByKey.get(String(item.d||'').slice(0,7));
+  const index=month&&indexes.get(month.key);
+  if(!index||!perfInRange(item.d,month.start,month.end))return;
   if(!item.t||item.t==='ind'){
    const stats=index.evaluations.get(String(item.p||''));
    if(stats){stats.count++;stats.sum+=avg(item.r);}
