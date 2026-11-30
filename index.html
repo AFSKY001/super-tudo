@@ -2731,16 +2731,24 @@ function stockBuildCatalog(){
   if(!sources[module]||!Array.isArray(records))return;
   records.forEach(record=>add(record,sources[module]));
  });
- (S.semvB||[]).forEach(record=>add(record,'Produtos sem venda'));
- (S.movB||[]).forEach(record=>add(record,'Movimentação de produtos'));
- (S.impPerd||[]).forEach(record=>add(record,'Importação de perdas'));
+ (S.semvB||[]).forEach(batch=>{
+  const source='Produtos sem venda'+(batch&&batch.arq?' · '+batch.arq:'');
+  (batch&&Array.isArray(batch.itens)?batch.itens:[]).forEach(record=>add({...record,d:record.d||batch.data||'',id:record.id||''},source));
+ });
+ (S.movB||[]).forEach(batch=>{
+  const source='Movimentação de produtos'+(batch&&batch.arq?' · '+batch.arq:'');
+  (batch&&Array.isArray(batch.items)?batch.items:[]).forEach(record=>add({...record,d:record.d||batch.data||'',id:record.id||''},source));
+ });
  (S.conf||[]).forEach(batch=>{
   const source=batch&&batch.nome?String(batch.nome):'Conferência';
-  (batch&&Array.isArray(batch.items)?batch.items:[]).forEach(record=>add(record,source));
+  (batch&&Array.isArray(batch.items)?batch.items:[]).forEach(record=>{
+   const productRecord=record&&record.iid?{...record,c:''}:record;
+   add({...productRecord,d:productRecord.d||batch.d||batch.data||''},source);
+  });
  });
  (S.pdc||[]).forEach(order=>{
   const source='Pedido para Compras'+(order&&order.n?' #'+order.n:'');
-  (order&&Array.isArray(order.items)?order.items:[]).forEach(record=>add(record,source));
+  (order&&Array.isArray(order.items)?order.items:[]).forEach(record=>add({...record,c:'' ,d:record.d||order.d||''},source));
  });
  catalog.forEach(product=>product.history.sort((a,b)=>String(b.date).localeCompare(String(a.date))));
  return catalog.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
