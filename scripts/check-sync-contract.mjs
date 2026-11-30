@@ -362,7 +362,7 @@ const routineKindCleanupChecks = [
   ['fila local descarta operações antigas de Cronograma e atividades pessoais', source.includes("!['pt','tasks','tmod','taskRuns','taskEdits','done'].includes(op.module)")],
   ['migração local limpa somente os campos do módulo antigo', routineSource.includes('routine-legacy-task-cleanup-v1') && routineSource.includes('S.tasks=[]') && routineSource.includes('S.pt=[]') && routineSource.includes('S.routineOccurrences')],
   ['painel usa ocorrências atuais da Rotina em vez de marcações antigas', source.includes('window.stRoutineTodaySummary?window.stRoutineTodaySummary().items:[]') && routineSource.includes('root.stRoutineTodaySummary=todaySummary')],
-  ['visão Master da Rotina inclui todos os funcionários ativos', routineSource.includes("filter(x=>!x.adm&&x.active!==false&&!x.archivedAt)")],
+  ['visão de acesso total da Rotina inclui todos os funcionários ativos, inclusive administrador com rotina própria', routineSource.includes("filter(x=>x.active!==false&&!x.archivedAt)")],
   ['painel do funcionário calcula progresso com ocorrências atuais da Rotina', source.slice(source.indexOf('function pStat('),source.indexOf('const mn=')).includes('window.stRoutineSummaryForPeople') && routineSource.includes('root.stRoutineSummaryForPeople=summaryForPeople')],
   ['indicador mensal de Rotina usa ocorrências históricas e não tarefas antigas', source.includes('window.stRoutinePeriodSummaryForPeople?window.stRoutinePeriodSummaryForPeople') && routineSource.includes('Core.performance(items)') && routineSource.includes('root.stRoutinePeriodSummaryForPeople=periodSummaryForPeople')],
   ['resumo de atividades pessoais não consulta mais dayTasks nem marcações antigas', !source.slice(source.indexOf('function pStat('),source.indexOf('const mn=')).includes('dayTasks(') && !source.slice(source.indexOf('function pStat('),source.indexOf('const mn=')).includes('myT(')],
@@ -491,7 +491,7 @@ const routineRoleScopeMigrationChecks = [
   ['Gerência mantém autorização para administrar modelos e atribuições', routineRoleScopeMigration.includes("me.role in ('admin','gerente')")],
   ['migração preserva SECURITY DEFINER com search_path restrito', (routineRoleScopeMigration.match(/SECURITY DEFINER[\s\S]{0,40}SET search_path TO ''/g)||[]).length === 2],
   ['rollback restaura a regra anterior de escrita pessoal', (routineRoleScopeRollback.match(/me\.role not in \('master', 'admin'\)/g)||[]).length === 3],
-  ['interface já trata Gerência como acesso total e bloqueia marcação pessoal', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||typeof isFullAccess==='function'&&isFullAccess())return false;")],
+  ['interface permite que perfis de acesso total marquem rotinas e preserva bloqueio de atividades automáticas', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||o.status==='dismissed'||o.viaSystem)return false;if(typeof isFullAccess==='function'&&isFullAccess())return true;")],
 ];
 for (const [label, passed] of routineRoleScopeMigrationChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
@@ -510,7 +510,7 @@ const personalRoutineAssignmentChecks = [
   ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
-  ['cliente mantém a autorização de r:rot sem abrir exceção para o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return!['master','admin'].includes(role)&&permissions.includes('r:rot');") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("server.kind==='r:rot'")],
+  ['cliente permite marcações modernas de Rotina para gestão e usuários autorizados sem liberar o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return['master','admin','gerente'].includes(role)||permissions.includes('r:rot');") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("server.kind==='r:rot'")],
   ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
 ];
 for (const [label, passed] of personalRoutineAssignmentChecks) {
