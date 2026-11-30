@@ -953,3 +953,10 @@ O teste `npm run check:ui` verifica a presença do contrato CSS e dos estados de
 - Janelas cujo conteúdo é menor que o limite compacto podem ser puxadas para cima sem deslocar a borda inferior: a superfície cresce até o limite expandido, oferece resistência elástica além dele e retorna à altura natural ao soltar.
 - A altura temporária é removida ao concluir, cancelar ou fechar a janela; o conteúdo e a rolagem interna permanecem preservados.
 - O comportamento vale para janelas compartilhadas, inclusive Aparência e acessibilidade e diálogos curtos como senha, sem listeners específicos por tela.
+
+
+## Gestão — área Estoque
+
+- A área **Estoque** fica dentro de Gestão e reúne os quatro históricos de produtos: vencidos com troca, vencidos sem troca, avariados com troca e avariados sem troca.
+- Os atalhos de histórico deixam de aparecer nas telas individuais de Vencidos e Avariados; os registros e seus dados permanecem nos mesmos históricos existentes.
+- A nova área reutiliza os cartões e o padrão visual das demais telas de Gestão, sem duplicar ou migrar registros.
