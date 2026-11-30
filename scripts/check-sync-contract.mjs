@@ -615,7 +615,7 @@ const evolutionSource = evolutionStart >= 0
   : '';
 const monthlyEvolutionChecks = [
   ['evolução mensal indexa ocorrências da Rotina uma vez para todo o intervalo', /const routineRows=perfRoutineOccurrenceIndex\(months\[0\]\.start,months\[months\.length-1\]\.end\)/.test(evolutionSource)],
-  ['evolução mensal prepara os índices de checklist e avaliação antes de percorrer funcionários', /const performanceIndexes=new Map\(\);[\s\S]{0,180}months\.forEach\(month=>\{[\s\S]{0,160}perfPerformanceIndex\(people,month\.start,month\.end\)/.test(evolutionSource)],
+  ['evolução mensal prepara os índices de checklist e avaliação em uma única passagem por todos os meses', /const performanceIndexes=perfPerformanceIndexesByMonth\(people,months\)/.test(evolutionSource)],
   ['cada funcionário reutiliza os índices específicos do mês', /perfActivityForPerson\([\s\S]{0,180}routineIndexes\.get\(month\.key\)[\s\S]{0,100}performanceIndexes\.get\(month\.key\)/.test(evolutionSource)],
   ['evolução mensal não recalcula índices globais dentro do loop de funcionários', !/people\.map\(person=>\{[\s\S]{0,500}perfRoutineOccurrenceIndex\(|people\.map\(person=>\{[\s\S]{0,500}perfPerformanceIndex\(/.test(evolutionSource)],
 ];
