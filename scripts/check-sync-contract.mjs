@@ -385,7 +385,7 @@ const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
   ['checklists e avaliações são indexados em uma passagem por período', /function perfPerformanceIndex[\s\S]*?Object\.entries\(S\.runs\|\|\{\}\)[\s\S]*?\(S\.ev\|\|\[\]\)\.forEach/.test(source)],
   ['agregação reutiliza o índice de checklists e avaliações por funcionário', /function perfActivityAggregate[\s\S]*?perfPerformanceIndex\(people,startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex,performanceIndex\)/.test(source)],
-  ['métricas complementares reutilizam o índice compartilhado', /function perfExtraMetricsHTML[\s\S]*?perfPerformanceIndex\(people,period\.start,period\.end\)[\s\S]*?perfChecklistStats\(person,period\.start,period\.end,performanceIndex\)/.test(source)],
+  ['métricas complementares reutilizam os resultados já agregados no painel', /function perfExtraMetricsHTML\(people,period,context\)[\s\S]*?context\.current\.data\.map\(item=>\(\{person:item\.p,checks:item\.checks,routines:item\.routines\}\)\)/.test(source)],
   ['avaliações individuais preservam tipo padrão e avaliações de responsável por nome', /item\.t==='ind'[\s\S]*?item\.t==='resp'[\s\S]*?nomeChave\(item\.n\|\|'\'\)/.test(source)],
   ['agregação cria um índice único de ocorrências por executor antes de percorrer a equipe', /function perfActivityAggregate[\s\S]*?perfRoutineOccurrenceIndex\(startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex,performanceIndex\)/.test(source)],
   ['índice de ocorrências mantém a validação da atribuição na data registrada', /function perfRoutineOccurrenceIndex[\s\S]*?assignmentValid\(occurrence\)[\s\S]*?byExecutor\.get\(executor\)/.test(source)],
@@ -620,6 +620,18 @@ const monthlyEvolutionChecks = [
   ['evolução mensal não recalcula índices globais dentro do loop de funcionários', !/people\.map\(person=>\{[\s\S]{0,500}perfRoutineOccurrenceIndex\(|people\.map\(person=>\{[\s\S]{0,500}perfPerformanceIndex\(/.test(evolutionSource)],
 ];
 for (const [label, passed] of monthlyEvolutionChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+
+
+const sharedActivityContextChecks = [
+  ['painel prepara agregações atual e anterior uma única vez para compartilhar entre os dois blocos', /function perfBuildActivityContext\(people,period\)[\s\S]{0,220}current:perfActivityAggregate\(people,period\.start,period\.end\)[\s\S]{0,160}previous:perfActivityAggregate\(people,period\.prevStart,period\.prevEnd\)/.test(source)],
+  ['bloco de execução reutiliza o contexto compartilhado quando disponível', /function perfActivityHTML\(people,period,includeIndicators,context\)[\s\S]{0,220}context\?context\.current[\s\S]{0,160}context\?context\.previous/.test(source)],
+  ['bloco complementar deriva qualidade e Rotina dos mesmos resultados já calculados', /function perfExtraMetricsHTML\(people,period,context\)[\s\S]{0,260}context\.current\.data\.map\(item=>\(\{person:item\.p,checks:item\.checks,routines:item\.routines\}\)\)/.test(source)],
+  ['renderização do painel compartilha a mesma agregação entre execução e métricas extras', /const activityContext=perfBuildActivityContext\(_0x2b0b79,_0x3d389d\)[\s\S]{0,260}perfActivityHTML\(_0x2b0b79,_0x3d389d,[\s\S]{0,180}activityContext\)[\s\S]{0,140}perfExtraMetricsHTML\(_0x2b0b79,_0x3d389d,activityContext\)/.test(source)],
+];
+for (const [label, passed] of sharedActivityContextChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
