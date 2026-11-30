@@ -257,7 +257,7 @@ Aplicar o mesmo contrato em etapas específicas a: conclusão de rotinas e check
 ### Barra inferior (mobile)
 
 - Manter os sete destinos acessíveis e sempre identificáveis.
-- Usar rótulos compactos: Painel, Rotina, Avaliar, Progresso, Equipe, Registro e Ajustes.
+- Usar rótulos compactos alinhados aos nomes atuais: Painel, Rotina, Avaliações, Desempenho, Equipe, Gestão e Ajustes.
 - A opção ativa recebe fundo de destaque e ícone com preenchimento em gradiente; não depender somente de sublinhado.
 - Barra flutuante com superfície translúcida, desfoque moderado, borda discreta, cantos arredondados e sombra suave.
 - Reservar espaço inferior no conteúdo e respeitar a área segura do dispositivo.
