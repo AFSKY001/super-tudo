@@ -6,7 +6,7 @@
   "scripts": {
     "build:protected": "node scripts/build-protected.mjs",
     "check:ui": "node scripts/check-ui-standards.mjs",
-    "build:deploy": "npm run check:performance && npm run npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:notes && npm run check:imports && npm run build:protected",
+    "build:deploy": "npm run check:performance && npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:notes && npm run check:imports && npm run build:protected",
     "deploy": "npm run build:deploy && wrangler deploy",
     "check:sync": "node scripts/check-sync-contract.mjs",
     "check:routine": "node scripts/check-routine.mjs",
@@ -29,4 +29,4 @@
   "overrides": {
     "zod": "^4.6.7"
   }
-}\n
+}
