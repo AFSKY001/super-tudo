@@ -273,6 +273,7 @@ assert.match(activityEditorSource,/<details class="c rt-activity-accordion"/,'As
 assert.match(activityEditorSource,/Salvar atividade/,'Cada atividade deve ter uma ação própria para concluir sua edição.');
 assert.match(editorSource,/Toque em uma atividade para editar/,'O editor deve explicar o fluxo de edição individual e salvamento final.');
 assert.match(routineSource,/function activityToggle\(el\)[\s\S]{0,450}querySelectorAll\('\.rt-activity-accordion\[open\]'\)/,'Abrir uma atividade deve fechar automaticamente as outras.');
+assert.match(routineSource,/function activityToggle\(el\)[\s\S]{0,220}if\(!el\.open\)[\s\S]{0,140}V\.rtExpandedActivity=-1/,'Fechar uma atividade manualmente deve limpar o estado expandido.');
 assert.match(routineSource,/function renderEditorPreservingScroll\(\)[\s\S]{0,450}scrollTop=top[\s\S]{0,250}requestAnimationFrame/,'Atualizar o editor deve restaurar a posição da rolagem antes e depois do próximo frame.');
 assert.match(routineSource,/function chooseChecklist\(id\)[\s\S]{0,120}renderEditorPreservingScroll\(\)/,'Selecionar um modelo de checklist não deve reiniciar a posição da janela.');
 assert.match(routineSource,/function importChecklist\(\)[\s\S]{0,900}V\.rtChecklist='';renderEditorPreservingScroll\(\)/,'Copiar os itens deve limpar a seleção do checklist e manter a posição da janela.');
