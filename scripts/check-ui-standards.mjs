@@ -41,6 +41,8 @@ requireCheck(
   html.includes('perfManagementSectorAlertsHTML(_0x38852e)') &&
   html.includes('currentRoutineIndex=perfRoutineOccurrenceIndex') &&
   html.includes('previousPerformanceIndex=perfPerformanceIndex') &&
+  html.includes('currentPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
+  html.includes('previousPerformanceIndex=perfPerformanceIndex(_0x904eca') &&
   html.includes('currentRoutineIndex,currentPerformanceIndex') &&
   html.includes('previousRoutineIndex,previousPerformanceIndex') &&
   html.includes('currentPerformanceIndex,previousPerformanceIndex'),
