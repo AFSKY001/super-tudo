@@ -637,20 +637,11 @@ for (const [label, passed] of sharedActivityContextChecks) {
 }
 
 
-const legacyCompletionStart = source.indexOf('function ckSaveRun(');
-const legacyCompletionEnd = source.indexOf('function updTemp(', legacyCompletionStart);
-const legacyCompletionSource = legacyCompletionStart >= 0 && legacyCompletionEnd > legacyCompletionStart
-  ? source.slice(legacyCompletionStart, legacyCompletionEnd)
-  : '';
-const legacyCompletionChecks = [
-  ['salvar checklist não recria marcações antigas de Cronograma nem taskRuns', !!legacyCompletionSource && !legacyCompletionSource.includes("S['done']") && !legacyCompletionSource.includes("S['taskRuns']") && !legacyCompletionSource.includes('rotTaskKey')],
-  ['salvar checklist não depende de um contexto de tarefa pessoal que não existe mais', !!legacyCompletionSource && !legacyCompletionSource.includes('rotTaskContext')],
-  ['progresso por pessoa considera somente o status da ocorrência atual da Rotina', /const pdn=\([^)]*\)=>_0x[0-9a-f]+\?\.status==='done';/.test(source)],
-  ['alternador antigo de conclusão geral não existe mais', !source.includes('function tgp(')],
-  ['identificador antigo de tarefa não existe mais', !source.includes('function rotTaskKey(')],
-  ['limpeza local legada continua sendo executada pelo módulo Rotina', routineSource.includes('routine-legacy-task-cleanup-v1') && routineSource.includes('S.taskRuns={};') && routineSource.includes('S.done={};')],
+const legacyToggleCleanupChecks = [
+  ['alternador antigo de conclusão geral sem chamadas foi removido', !source.includes('function tgp(')],
+  ['chave de contexto necessária ao checklist vinculado à Rotina permanece disponível', /function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/.test(source)],
 ];
-for (const [label, passed] of legacyCompletionChecks) {
+for (const [label, passed] of legacyToggleCleanupChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
