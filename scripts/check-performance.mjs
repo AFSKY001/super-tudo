@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const start=source.indexOf('function perfManagementStoreTrendHTML(');
+const sectorStart=source.indexOf('function perfSectorComparisonHTML(');\nconst sectorEnd=source.indexOf('function perfRateDelta(',sectorStart);\nassert.ok(sectorStart>=0&&sectorEnd>sectorStart,'Comparação por setor do Progresso deve existir.');\nconst sectorFn=source.slice(sectorStart,sectorEnd);\nassert.match(sectorFn,/Number\\.isFinite\\(value\\)[\\s\\S]*?value\\.toFixed\\(1\\)/,'A comparação deve formatar somente números finitos.');\nassert.match(sectorFn,/filter\\(isFiniteNumber\\)/,'Índices ausentes não podem entrar na média do setor.');\nassert.doesNotMatch(sectorFn,/_0x[0-9a-f]+|\\[[^\\]]*0x[0-9a-f]+\\]/,'A comparação não pode depender de propriedades ofuscadas.');\nconst deltaStart=source.indexOf('function perfRateDelta(');\nconst deltaEnd=source.indexOf('function perfBuildActivityContext(',deltaStart);\nconst deltaFn=source.slice(deltaStart,deltaEnd);\nassert.match(deltaFn,/!Number\\.isFinite\\(_0xfb00e6\\)\\|\\|!Number\\.isFinite\\(_0x21f098\\)/,'Variações devem aceitar valores ausentes com segurança.');\nconst start=source.indexOf('function perfManagementStoreTrendHTML(');
 const end=source.indexOf('function perfManagementSectorAlertsHTML(',start);
 assert.ok(start>=0&&end>start,'Resumo gerencial da loja deve existir.');
 const fn=source.slice(start,end);
@@ -14,4 +14,4 @@ assert.match(fn,/routines\.done\s*\+\s*'\//,'Conclusões da Rotina devem vir do 
 assert.match(fn,/checks\.complete/,'Conclusões dos checklists devem vir do resumo validado.');
 assert.doesNotMatch(fn,/_0x2c2823|_0x[0-9a-f]+\(0x[0-9a-f]+\)/,'O resumo não pode depender de índices opacos para ler dados.');
 assert.match(source,/function perfActivityAggregate\([\s\S]{0,1800}return\{data,routines,checks,evalN,evalAvg/,'O contrato do agregador deve continuar compatível com o painel.');
-console.log('PASS - resumo do Progresso usa propriedades explícitas e fallback seguro.');
+console.log('PASS - comparação por setor e variações do Progresso aceitam dados nulos ou ausentes.');\nconsole.log('PASS - resumo do Progresso usa propriedades explícitas e fallback seguro.');
