@@ -345,10 +345,10 @@ const performanceFormatChecks = [
   ['núcleo da Rotina aceita itens de checklist no campo i legado', routineSource.includes("typeof c?.i==='string'?c.i.split('|'):[]")],
   ['desempenho é calculado pelas ocorrências nativas da Rotina', routineSource.includes('const performance= (items,now=new Date())=>') && routineSource.includes('const total=done+overdue+pending')],
   ['percentual não inclui atividades dispensadas no denominador', routineSource.includes('scheduled:total+dismissed,pct:total?Math.round(done/total*100):null')],
-  ['conclusão do checklist é atribuída apenas ao responsável', /if \(assignedToPerson\) \{\s*total\+\+/.test(source)],
-  ['qualidade do checklist é atribuída separadamente ao avaliado', /if \(evaluatedPerson && typeof sc === 'function'\)/.test(source)],
+  ['conclusão do checklist é atribuída apenas ao responsável', /function perfPerformanceIndex[\s\S]*?if\(assigned\)\{[\s\S]*?assigned\.total\+\+/.test(source)],
+  ['qualidade do checklist é atribuída separadamente ao avaliado', /function perfPerformanceIndex[\s\S]*?if\(evaluated&&typeof sc==='function'\)/.test(source)],
   ['flag de foto false é normalizada ao carregar checklist da nuvem', /function normalizeCkPhoto\([\s\S]*?String\(raw\)\.trim\(\)\.toLowerCase\(\)/.test(source)],
-  ['checklist legado false não exige foto na pontuação', /photoFlag === true \|\| photoFlag === 1 \|\| \['true','1','sim','required','obrigatoria'\]/.test(source)],
+  ['checklist legado false não exige foto na pontuação', /photoFlag===true\|\|photoFlag===1\|\|\['true','1','sim','required','obrigatoria'\]/.test(source)],
   ['evolução mensal usa classe CSS compartilhada', source.includes('perf-month-detail') && source.includes('.perf-month-detail>div:first-child,.perf-management-person>div:first-child{flex:1}')],
   ['cartões de acompanhamento da gerência usam classe CSS compartilhada', source.includes('perf-management-person') && source.includes('.perf-month-detail>div:first-child,.perf-management-person>div:first-child{flex:1}')],
 ];
@@ -383,7 +383,11 @@ for (const [label, passed] of routineKindCleanupChecks) {
 
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
-  ['agregação cria um índice único de ocorrências por executor antes de percorrer a equipe', /function perfActivityAggregate[\s\S]*?perfRoutineOccurrenceIndex\(startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex\)/.test(source)],
+  ['checklists e avaliações são indexados em uma passagem por período', /function perfPerformanceIndex[\s\S]*?Object\.entries\(S\.runs\|\|\{\}\)[\s\S]*?\(S\.ev\|\|\[\]\)\.forEach/.test(source)],
+  ['agregação reutiliza o índice de checklists e avaliações por funcionário', /function perfActivityAggregate[\s\S]*?perfPerformanceIndex\(people,startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex,performanceIndex\)/.test(source)],
+  ['métricas complementares reutilizam o índice compartilhado', /function perfExtraMetricsHTML[\s\S]*?perfPerformanceIndex\(people,period\.start,period\.end\)[\s\S]*?perfChecklistStats\(person,period\.start,period\.end,performanceIndex\)/.test(source)],
+  ['avaliações individuais preservam tipo padrão e avaliações de responsável por nome', /item\.t==='ind'[\s\S]*?item\.t==='resp'[\s\S]*?nomeChave\(item\.n\|\|'\'\)/.test(source)],
+  ['agregação cria um índice único de ocorrências por executor antes de percorrer a equipe', /function perfActivityAggregate[\s\S]*?perfRoutineOccurrenceIndex\(startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex,performanceIndex\)/.test(source)],
   ['índice de ocorrências mantém a validação da atribuição na data registrada', /function perfRoutineOccurrenceIndex[\s\S]*?assignmentValid\(occurrence\)[\s\S]*?byExecutor\.get\(executor\)/.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor, data e validade histórica da atribuição', /function perfRoutineOccurrenceIndex[\s\S]*?const assignmentValid=occurrence=>[\s\S]*?core\.assignmentValidOn\(occurrence,assignments\)[\s\S]*?Object\.values\(occurrences\)[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignmentValid\(occurrence\)/i.test(source)],
   ['ocorrências da Rotina alimentam a dimensão principal do índice', /function perfActivityForPerson[\s\S]*?perfRoutineStats\(person,startDate,endDate(?:,routineIndex)?\)/.test(source) && /function perfIndex[\s\S]{0,1000}'routines'[\s\S]{0,300}'checks'[\s\S]{0,300}'evals'/.test(source)],
