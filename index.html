@@ -50,7 +50,7 @@ input,select,textarea{width:100%;margin-top:3px;padding:9px;border-radius:8px;ba
 .it{display:flex;gap:8px;align-items:center;padding:9px 0}.it>div{flex:1}
 .sn{display:flex;gap:4px}.sn button{width:38px;height:36px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);border-radius:8px;font-weight:700}
 .sn .s.on{background:var(--ok);color:var(--texto-inverso);border-color:var(--ok)}.sn .n.on{background:var(--no);color:var(--texto-inverso);border-color:var(--no)}.sn .a.on{background:var(--mu);color:var(--cd)}
-.bar{border-radius:9px;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
+.bar svg{display:block;width:100%;height:100%}.bar rect{fill:var(--ok)}.bar{border-radius:9px;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
 .day{flex:1;min-width:44px;text-align:center;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;padding:6px 0;font:12px system-ui}.day b{display:block;font-size:16px}
 .rt{display:flex;gap:4px;margin:4px 0 8px}.rt button{flex:1;padding:8px 0;background:var(--bg);color:var(--tx);border-radius:8px;font:12px system-ui}.rt button.on{background:var(--ac);color:var(--texto-inverso);border-color:var(--ac);font-weight:700}
 details{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0}summary{font-weight:700}
@@ -2909,7 +2909,7 @@ function rRegLancMain(){const _0x18d4ce=_0x2c2823;if('ck'===V['reg'])return rRot
  const numeric=Number(value);
  const percentage=Number.isFinite(numeric)?Math.max(0,Math.min(100,numeric)):0;
  const rounded=Math.round(percentage);
- return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+rounded+'"><i style="width:'+percentage+'%"></i></div>';
+ return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+rounded+'"><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="'+percentage+'" height="6" rx="3"></rect></svg></div>';
 }
 async function doLogin(){
  const company=String($('lg_c')?.value||'').trim().toLowerCase();
