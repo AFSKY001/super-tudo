@@ -3346,8 +3346,6 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  return '<h3>Comparação por setor</h3>'+rows.map(row=>{
   const routines=row.now.routines||{done:0,planned:0};
   const checks=row.now.checks||{complete:0,total:0};
-  const previousRoutines=row.previous.routines||{done:0,planned:0};
-  const previousChecks=row.previous.checks||{complete:0,total:0};
   const evalCount=isFiniteNumber(row.now.evalN)?row.now.evalN:0;
   const evalAverage=isFiniteNumber(row.now.evalAvg)?format(row.now.evalAvg)+'/10':'—';
   const indexText=format(row.index);

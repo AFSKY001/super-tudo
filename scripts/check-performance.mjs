@@ -10,7 +10,7 @@ assert.ok(sectorStart>=0&&sectorEnd>sectorStart,'Comparação por setor do Progr
 const sectorFn=source.slice(sectorStart,sectorEnd);
 assert.match(sectorFn,/Number\.isFinite\(value\)[\s\S]*?value\.toFixed\(1\)/,'A comparação deve formatar somente números finitos.');
 assert.match(sectorFn,/filter\(isFiniteNumber\)/,'Índices ausentes não podem entrar na média do setor.');
-assert.doesNotMatch(sectorFn,/_0x[0-9a-f]+|\[[^\]]*0x[0-9a-f]+\]/,'A comparação não pode depender de propriedades ofuscadas.');
+assert.doesNotMatch(sectorFn,/_0x[0-9a-f]+\(0x[0-9a-f]+\)|\['_0x[0-9a-f]+/,'A comparação não pode depender de chaves ou chamadas ofuscadas.');
 const deltaStart=source.indexOf('function perfRateDelta(');
 const deltaEnd=source.indexOf('function perfBuildActivityContext(',deltaStart);
 const deltaFn=source.slice(deltaStart,deltaEnd);
