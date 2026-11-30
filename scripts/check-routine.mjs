@@ -318,7 +318,7 @@ assert.ok(!indexSource.includes('pExtra(_0x34c024)+ptHTML(_0x34c024)'),'O cadast
 
 assert.match(routineSource,/await root\.stPersistRoutineAssignment\(a\)/,'Remover uma atribuição deve aguardar a confirmação da sincronização antes de informar sucesso.');
 assert.match(indexSource,/window\.stPersistRoutineAssignment=async function\(assignment\)[\s\S]{0,1800}await syncFlush\(\)[\s\S]{0,500}syncMeta\.queue\.some/,'A remoção deve aguardar o envio e verificar se a operação saiu da fila.');
-assert.match(routineSource,/function list\(ids\)[\s\S]{0,700}Core\.activeOn\(assignment,day\(\)\)/,'A tela do funcionário não deve exibir ocorrências pendentes de uma atribuição encerrada.');
+assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceCurrentOn\(o,D\.assignments,D\.models,day\(\)\)/,'A tela do funcionário não deve exibir ocorrências sem atribuição ativa, modelo atual ou atividade existente.');
 
 
 
