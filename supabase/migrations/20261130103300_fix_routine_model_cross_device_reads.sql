@@ -21,8 +21,11 @@ BEGIN
   );
 
   IF v_definition = v_previous
-     OR position('p_kind = ''r:rot''' in v_definition) = 0
-     OR position('p_kind = ''r:cro''' in v_definition) > 0 THEN
+     OR position(
+       'when p_module in (''routineModels'', ''routineAssignments'') then
+    p_kind = ''r:rot'''
+       in v_definition
+     ) = 0 THEN
     RAISE EXCEPTION 'Não foi possível alinhar a leitura dos modelos e atribuições da Rotina ao kind r:rot.';
   END IF;
 
