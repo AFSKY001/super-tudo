@@ -30,8 +30,8 @@ const requireCheck = (condition, message) => {
 };
 
 requireCheck(
-  /function bar\(value\)[\s\S]*?return '<div class=\"bar\" role=\"progressbar\"[\s\S]*?width:'\+percentage\+'%'/m.test(html) && html.includes('.bar i{'),
-  'The shared progress-bar renderer must be declared before login can transition into the application.'
+  /function bar\(value\)[\s\S]*?return '<div class=\"bar\" role=\"progressbar\"[\s\S]*?<svg viewBox=\"0 0 100 6\"[\s\S]*?width:\"\+percentage\+/m.test(html) && html.includes('.bar svg{display:block;width:100%;height:100%}') && html.includes('.bar rect{fill:var(--ok)}'),
+  'The shared progress-bar renderer must be declared before login can transition into the application and must not require inline styles.'
 );
 
 
