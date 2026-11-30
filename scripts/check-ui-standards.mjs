@@ -29,6 +29,16 @@ const requireCheck = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
+requireCheck(
+  html.includes('function perfActivityAggregate(people,startDate,endDate,sharedRoutineIndex)') &&
+  html.includes('const routineIndex=sharedRoutineIndex||perfRoutineOccurrenceIndex(startDate,endDate);') &&
+  html.includes('sharedCurrentRoutineIndex=perfRoutineOccurrenceIndex') &&
+  html.includes('sharedPreviousRoutineIndex=perfRoutineOccurrenceIndex') &&
+  html.includes("perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex)") &&
+  html.includes('sharedPreviousRoutineIndex)'),
+  'Sector comparison must reuse one routine occurrence index per current/previous period instead of rebuilding it for every sector.'
+);
+
 requireCheck(/^\d+\.\d+\.\d+$/.test(String(pkg.version || '')), 'package.json must contain a semantic application version.');
 requireCheck(html.includes("'trf':{'n':'Transformação'") && !html.includes("'trf'!==_0x24d848") && html.includes('Restauração de Transformação de produtos'), 'Transformação must remain available in Registro > Lançamentos with its preserved form and release note.');
 requireCheck(html.includes("'trf':'<path d=\"M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3\"/>'"), 'Transformação must have a registered vector icon in the shared launch icon map.');
