@@ -383,6 +383,10 @@ for (const [label, passed] of routineKindCleanupChecks) {
 
 const performanceIndexChecks = [
   ['qualidade dos checklists é apresentada separadamente', /function perfExtraMetricsHTML[\s\S]*?Qualidade dos checklists[\s\S]*?Rotinas atribuídas/i.test(source)],
+  ['checklists e avaliações são indexados em uma passagem por período', /function perfPerformanceIndex[\s\S]*?Object\.entries\(S\.runs\|\|\{\}\)\)[\s\S]*?\(S\.ev\|\|\[\]\)\.forEach/.test(source)],
+  ['agregação reutiliza o índice de checklists e avaliações por funcionário', /function perfActivityAggregate[\s\S]*?perfPerformanceIndex\(people,startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex,performanceIndex\)/.test(source)],
+  ['métricas complementares reutilizam o índice compartilhado', /function perfExtraMetricsHTML[\s\S]*?perfPerformanceIndex\(people,period\.start,period\.end\)[\s\S]*?perfChecklistStats\(person,period\.start,period\.end,performanceIndex\)/.test(source)],
+  ['avaliações individuais preservam tipo padrão e avaliações de responsável por nome', /item\.t==='ind'[\s\S]*?item\.t==='resp'[\s\S]*?nomeChave\(item\.n\|\|'\'\)/.test(source)],
   ['agregação cria um índice único de ocorrências por executor antes de percorrer a equipe', /function perfActivityAggregate[\s\S]*?perfRoutineOccurrenceIndex\(startDate,endDate\)[\s\S]*?perfActivityForPerson\(person,startDate,endDate,routineIndex\)/.test(source)],
   ['índice de ocorrências mantém a validação da atribuição na data registrada', /function perfRoutineOccurrenceIndex[\s\S]*?assignmentValid\(occurrence\)[\s\S]*?byExecutor\.get\(executor\)/.test(source)],
   ['ocorrências obrigatórias da Rotina são medidas por executor, data e validade histórica da atribuição', /function perfRoutineOccurrenceIndex[\s\S]*?const assignmentValid=occurrence=>[\s\S]*?core\.assignmentValidOn\(occurrence,assignments\)[\s\S]*?Object\.values\(occurrences\)[\s\S]*?occurrence\.date[\s\S]*?mandatory===false[\s\S]*?assignmentValid\(occurrence\)/i.test(source)],
