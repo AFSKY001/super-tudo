@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const start=source.indexOf('function perfManagementStoreTrendHTML(');
+const end=source.indexOf('function perfManagementSectorAlertsHTML(',start);
+assert.ok(start>=0&&end>start,'Resumo gerencial da loja deve existir.');
+const fn=source.slice(start,end);
+assert.match(fn,/current\.routines\s*\|\|\s*\{done:0,planned:0\}/,'Rotina deve ser lida pela propriedade explícita com fallback.');
+assert.match(fn,/current\.checks\s*\|\|\s*\{complete:0,total:0\}/,'Checklists devem ser lidos pela propriedade explícita com fallback.');
+assert.match(fn,/routines\.done\s*\+\s*'\//,'Conclusões da Rotina devem vir do resumo validado.');
+assert.match(fn,/checks\.complete/,'Conclusões dos checklists devem vir do resumo validado.');
+assert.doesNotMatch(fn,/_0x2c2823|_0x[0-9a-f]+\(0x[0-9a-f]+\)/,'O resumo não pode depender de índices opacos para ler dados.');
+assert.match(source,/function perfActivityAggregate\([\s\S]{0,1800}return\{data,routines,checks,evalN,evalAvg/,'O contrato do agregador deve continuar compatível com o painel.');
+console.log('PASS - resumo do Progresso usa propriedades explícitas e fallback seguro.');
