@@ -3317,7 +3317,7 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  const evalN=data.reduce((total,row)=>total+row.evals.count,0);
  const evalSum=data.reduce((total,row)=>total+(row.evals.avg===null?0:row.evals.avg*row.evals.count),0);
  return{data,routines,checks,evalN,evalAvg:evalN?evalSum/evalN:null,routinePct:routines.planned?routines.done/routines.planned*100:null,checkPct:checks.total?checks.complete/checks.total*100:null};
-}function perfSectorComparisonHTML(period){
+}function perfSectorComparisonHTML(_0x1ecadf){
  const isFiniteNumber=value=>typeof value==='number'&&Number.isFinite(value);
  const format=value=>isFiniteNumber(value)?value.toFixed(1):'—';
  const formatPercent=value=>isFiniteNumber(value)?format(value)+'%':'—';
@@ -3325,22 +3325,22 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
   ...(Array.isArray(S.sectors)?S.sectors:[]),
   ...(Array.isArray(S.team)?S.team.map(person=>person&&person.s).filter(Boolean):[])
  ])].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
- let currentRoutineIndex=null,previousRoutineIndex=null;
+ let sharedCurrentRoutineIndex,sharedPreviousRoutineIndex;
  const rows=sectors.map(name=>{
-  const people=(Array.isArray(S.team)?S.team:[]).filter(person=>
+  const _0x240169=(Array.isArray(S.team)?S.team:[]).filter(person=>
    person&&!person.adm&&perfNormSector(person.s)===perfNormSector(name)
   );
-  if(!people.length)return null;
-  currentRoutineIndex=currentRoutineIndex||perfRoutineOccurrenceIndex(period.start,period.end);
-  previousRoutineIndex=previousRoutineIndex||perfRoutineOccurrenceIndex(period.prevStart,period.prevEnd);
-  const now=perfActivityAggregate(people,period.start,period.end,currentRoutineIndex);
-  const previous=perfActivityAggregate(people,period.prevStart,period.prevEnd,previousRoutineIndex);
+  if(!_0x240169.length)return null;
+  if(!sharedCurrentRoutineIndex)sharedCurrentRoutineIndex=perfRoutineOccurrenceIndex(_0x1ecadf.start,_0x1ecadf.end);
+  if(!sharedPreviousRoutineIndex)sharedPreviousRoutineIndex=perfRoutineOccurrenceIndex(_0x1ecadf.prevStart,_0x1ecadf.prevEnd);
+  const now=perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex);
+  const previous=perfActivityAggregate(_0x240169,_0x1ecadf.prevStart,_0x1ecadf.prevEnd,sharedPreviousRoutineIndex);
   const averageIndex=aggregate=>{
    const values=(Array.isArray(aggregate.data)?aggregate.data:[])
     .map(perfIndex).filter(isFiniteNumber);
    return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
   };
-  return{name,people,now,previous,index:averageIndex(now),previousIndex:averageIndex(previous)};
+  return{name,people:_0x240169,now,previous,index:averageIndex(now),previousIndex:averageIndex(previous)};
  }).filter(Boolean);
  if(!rows.length)return '';
  return '<h3>Comparação por setor</h3>'+rows.map(row=>{
