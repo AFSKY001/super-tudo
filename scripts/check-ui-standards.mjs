@@ -30,13 +30,19 @@ const requireCheck = (condition, message) => {
 };
 
 requireCheck(
-  html.includes('function perfActivityAggregate(people,startDate,endDate,sharedRoutineIndex)') &&
+  html.includes('function perfActivityAggregate(people,startDate,endDate,sharedRoutineIndex,sharedPerformanceIndex)') &&
   html.includes('const routineIndex=sharedRoutineIndex||perfRoutineOccurrenceIndex(startDate,endDate);') &&
+  html.includes('const performanceIndex=sharedPerformanceIndex||perfPerformanceIndex(people,startDate,endDate);') &&
   html.includes('sharedCurrentRoutineIndex=perfRoutineOccurrenceIndex') &&
   html.includes('sharedPreviousRoutineIndex=perfRoutineOccurrenceIndex') &&
-  html.includes("perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex)") &&
-  html.includes('sharedPreviousRoutineIndex)'),
-  'Sector comparison must reuse one routine occurrence index per current/previous period instead of rebuilding it for every sector.'
+  html.includes('sharedCurrentPerformanceIndex=perfPerformanceIndex') &&
+  html.includes('sharedPreviousPerformanceIndex=perfPerformanceIndex') &&
+  html.includes("perfActivityAggregate(_0x240169,_0x1ecadf['start'],_0x1ecadf['end'],sharedCurrentRoutineIndex,sharedCurrentPerformanceIndex)") &&
+  html.includes('perfManagementSectorAlertsHTML(_0x38852e)') &&
+  html.includes('currentRoutineIndex=perfRoutineOccurrenceIndex') &&
+  html.includes('previousPerformanceIndex=perfPerformanceIndex') &&
+  html.includes('currentPerformanceIndex,previousPerformanceIndex'),
+  'Performance views must reuse period indexes across sectors, management alerts, and leader-team comparisons.'
 );
 
 requireCheck(/^\d+\.\d+\.\d+$/.test(String(pkg.version || '')), 'package.json must contain a semantic application version.');
