@@ -25,4 +25,5 @@ assert.match(fn,/routines\.done\s*\+\s*'\//,'Conclusões da Rotina devem vir do 
 assert.match(fn,/checks\.complete/,'Conclusões dos checklists devem vir do resumo validado.');
 assert.doesNotMatch(fn,/_0x2c2823|_0x[0-9a-f]+\(0x[0-9a-f]+\)/,'O resumo não pode depender de índices opacos para ler dados.');
 assert.match(source,/function perfActivityAggregate\([\s\S]{0,1800}return\{data,routines,checks,evalN,evalAvg/,'O contrato do agregador deve continuar compatível com o painel.');
-console.log('PASS - comparação por setor e variações do Progresso aceitam dados nulos ou ausentes.');\nconsole.log('PASS - resumo do Progresso usa propriedades explícitas e fallback seguro.');
+console.log('PASS - comparação por setor e variações do Progresso aceitam dados nulos ou ausentes.');
+console.log('PASS - resumo do Progresso usa propriedades explícitas e fallback seguro.');
