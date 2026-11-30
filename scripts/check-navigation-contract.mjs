@@ -37,6 +37,7 @@ const checks = [
   ['cliente Supabase monitora chamadas simultâneas das RPCs de sincronização', includes("'global':{'fetch':supaSyncFetch}") && includes('syncHttpInFlight>0')],
   ['ação de revisão de sincronização continua disponível', includes('async function runSyncStatusAction()') && includes('onclick="runSyncStatusAction()"')],
   ['atualização manual redesenha a tela atual após sincronização confirmada', syncAction.includes('    R();') && syncAction.indexOf('    R();') < syncAction.indexOf('Atualização concluída.')],
+  ['edições em andamento bloqueiam redesenho automático até sair do campo', includes("_editSelector='input,textarea,select,[contenteditable=\"true\"],[contenteditable=\"\"]'") && includes('window.__stDeferredRenderListener') && includes("document.addEventListener('focusout',window.__stDeferredRenderListener)") && includes('setTimeout(()=>R(),350)')],
   ['indicador anuncia os estados por aria-live', includes('sync-status-live') && includes('aria-live="polite"') && includes('aria-atomic="true"')]
 ];
 let failed = 0;
