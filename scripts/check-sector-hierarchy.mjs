@@ -13,6 +13,16 @@ const sectors = [
 ];
 
 assert.deepEqual(validateSectorHierarchy(sectors), []);
+
+import fs from 'node:fs';
+import path from 'node:path';
+const appSource=fs.readFileSync(path.resolve('index.html'),'utf8');
+assert.match(appSource,/function sectorHierarchyHTML\(\)[\s\S]{0,1600}sectorHierarchyAdd\(\)/,'A Gestão deve exibir a interface para criar setores e subsetores.');
+assert.match(appSource,/function sectorHierarchyAdd\(\)[\s\S]{0,900}parentId:parentId\|\|null/,'A criação deve vincular subsetores a um setor principal.');
+assert.match(appSource,/function sectorHierarchyDelete\(id\)[\s\S]{0,650}entry\.parentId===id/,'Não deve permitir excluir um setor principal enquanto ainda houver subsetores.');
+assert.match(appSource,/function personSectorPicker\(personItem\)[\s\S]{0,900}name="tsector"/,'O cadastro de pessoas deve permitir múltiplas responsabilidades setoriais.');
+assert.match(appSource,/'sectorIds':_0x45c7e4\('tsector'\)/,'As responsabilidades selecionadas devem ser salvas no cadastro, independentemente do cargo.');
+
 const migratedLegacy = migrateLegacySectorCatalog(['Mercearia', 'Frente Loja', 'Perecíveis', 'Perecíveis']);
 assert.equal(migratedLegacy.sectors.length, 3, 'A migração legada deve evitar criar setores repetidos.');
 assert.equal(migratedLegacy.sectors[0].id, 'legacy-sector-mercearia');
