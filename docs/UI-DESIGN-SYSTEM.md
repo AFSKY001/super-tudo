@@ -967,7 +967,7 @@ O teste `npm run check:ui` verifica a presença do contrato CSS e dos estados de
 Esta revisão aplica somente ajustes de tipografia que não alteram o contrato funcional dos componentes:
 
 - Títulos dos cabeçalhos dos menus de Registro passam a 18px; a descrição passa a 13px com linha de 1,4.
-- Rótulos de campos de formulário passam a 12px, peso 600 e linha de 1,3 para melhorar leitura em telas móveis.
+- Rótulos de formulário preservam as regras base existentes e seus estilos específicos; não é aplicado um novo override global que possa alterar checklists, filtros ou controles compactos.
 - Os títulos dos cartões de menu usam peso 700. As variações compactas de Registro e Ajustes e a cor destrutiva de Sair permanecem específicas.
 - Os contratos existentes de botões `.bt`, chips `.ch`, cartões `.c`, raios e espaçamento são preservados.
 
