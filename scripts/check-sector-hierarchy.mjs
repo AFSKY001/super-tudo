@@ -122,6 +122,8 @@ assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0
 
 
 assert.ok(appSource.includes('person.sectorIds.map(String).includes(String(targetEntry.parentId))'),'Quem responde pelo setor principal deve aparecer também nos recortes dos subsetores.');
+assert.match(appSource,/function perfPersonSectorLabel\(person\)[\s\S]{0,1200}item\.legacyNames/,'Rótulos devem reconhecer pessoas antigas ainda vinculadas pelo nome anterior do setor.');
+assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,1500}if\(person\.s\)[\s\S]{0,600}item\.legacyNames/,'Filtros devem reconhecer responsabilidades legadas após renomear o setor.');
 assert.match(appSource,/const knownName=name=>catalog\.some\(item=>nomeChave\(item\.name\)[\s\S]{0,400}legacyPeopleS/,'Nomes antigos de setores renomeados não devem criar uma segunda linha no comparativo.');
 assert.match(appSource,/function personSectorIds\(personItem\)[\s\S]{0,500}item\.legacyNames/,'Responsabilidades legadas devem continuar resolvendo para o ID estável após renomear.');
 
