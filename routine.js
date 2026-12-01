@@ -508,8 +508,22 @@ bridge.rRot=todayScreen;bridge.rRotReg=modelPage;bridge.rRotEmp=todayScreen;brid
 root.rtNew=newModel;root.rtEdit=editModel;root.rtCopy=duplicateModel;root.rtArchive=archiveModel;root.rtAdd=addActivity;root.rtRemove=removeActivity;root.rtChooseChecklist=chooseChecklist;root.rtImportChecklist=importChecklist;root.rtActivityToggle=activityToggle;root.rtSaveActivity=saveActivity;root.rtCopyActivities=copyActivities;root.rtSave=saveModel;root.rtAssign=assign;root.rtExtra=extra;root.rtEnd=endAssignment;root.rtDone=complete;root.rtToggle=toggleComplete;root.rtDetails=openDetails;root.rtDetailsClose=closeDetails;root.rtDismiss=dismiss;root.rtOpenFn=id=>FUNCOES[id]?.abrir?.();root.rtPhoto=viewPhoto;root.rtPhotoClose=closePhoto;
 root.rtToggleTeamPerson=toggleTeamPerson;root.rtGenerateDay=generateDay;root.rtSyncFunctions=syncFunctions;root.rtMigrate=migrate;root.rtCalendarOpen=calendarOpen;root.rtCalendarClose=calendarClose;root.rtCalendarShift=calendarShift;root.rtCalendarToday=calendarToday;root.rtCalendarToggle=calendarToggle;root.rtCalendarTouchStart=calendarTouchStart;root.rtCalendarTouchEnd=calendarTouchEnd;root.rtCalendarNewActivity=calendarNewActivity;
 migrate();generateDay();syncFunctions();
+const routineSyncSnapshot=()=>{const D=db();return JSON.stringify([D.models,D.assignments,D.occurrences,Array.isArray(S.team)?S.team:[]]);};
+let lastRoutineSyncSnapshot=routineSyncSnapshot();
+function refreshRoutineAfterCloudSync(){
+ migrate();generateDay();syncFunctions();
+ const nextSnapshot=routineSyncSnapshot();
+ const changed=nextSnapshot!==lastRoutineSyncSnapshot;
+ lastRoutineSyncSnapshot=nextSnapshot;
+ const field=root.document.activeElement;
+ const editing=!!V.rtDraft||!!V.ce||!!V.sh||!!(field&&field.matches&&field.matches('input,textarea,select,[contenteditable="true"]'));
+ if(changed&&V.tab==='rot'&&!editing&&typeof R==='function')R();
+}
 const originalRender=R;let rendering=false;if(typeof originalRender==='function'){R=function(){if(!rendering){rendering=true;try{generateDay();syncFunctions();}finally{rendering=false;}}return originalRender.apply(this,arguments);};bridge.R=R;}
-root.addEventListener('focus',()=>{generateDay();syncFunctions();});root.addEventListener('st:cloud-sync-ready',()=>{migrate();generateDay();syncFunctions();if(typeof R==='function')R();});if(root.__ST_CLOUD_SYNC_READY__){migrate();generateDay();syncFunctions();if(typeof R==='function')R();}root.document.addEventListener('visibilitychange',()=>{if(!root.document.hidden){generateDay();syncFunctions();}});
+root.addEventListener('focus',()=>{generateDay();syncFunctions();});
+root.addEventListener('st:cloud-sync-ready',refreshRoutineAfterCloudSync);
+if(root.__ST_CLOUD_SYNC_READY__)refreshRoutineAfterCloudSync();
+root.document.addEventListener('visibilitychange',()=>{if(!root.document.hidden){generateDay();syncFunctions();}});
 function scheduleLocalMidnight(){const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,5);root.setTimeout(()=>{generateDay();syncFunctions();scheduleLocalMidnight();},Math.max(1000,next.getTime()-now.getTime()));}scheduleLocalMidnight();
 
 /* Fichas técnicas de receitas da padaria — extensão de Lançamentos */
