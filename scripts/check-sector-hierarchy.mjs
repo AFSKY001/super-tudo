@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validateSectorHierarchy, resolveOccurrenceSector, calculateSectorProgress, migrateLegacySectorCatalog, migrateLegacyTeamSector } from './sector-hierarchy.mjs';
+import { validateSectorHierarchy, resolveOccurrenceSector, calculateSectorProgress, migrateLegacySectorCatalog, migrateLegacyTeamSector, normalizeTeamSectorIds } from './sector-hierarchy.mjs';
 
 const sectors = [
   { id: 'pereciveis', name: 'Perecíveis' },
@@ -21,6 +21,10 @@ const ambiguousCatalog = [{ id: 'a', name: 'Frios' }, { id: 'b', name: 'Frios' }
 const ambiguousPerson = migrateLegacyTeamSector({ id: 'p2', s: 'Frios' }, ambiguousCatalog);
 assert.equal(ambiguousPerson.sectorIds, undefined, 'Nome duplicado não pode gerar atribuição arbitrária.');
 assert.equal(ambiguousPerson.sectorMigrationIssue, 'ambiguous-legacy-sector');
+const multiSectorPerson = normalizeTeamSectorIds({ id: 'leader', sectorIds: ['frios', 'mercearia', 'frios', 'deleted-sector', ''] }, sectors);
+assert.deepEqual(multiSectorPerson.sectorIds, ['frios', 'mercearia'], 'Responsável pode ter vários setores, sem duplicatas.');
+assert.deepEqual(multiSectorPerson.unknownSectorIds, ['deleted-sector'], 'IDs removidos devem ser sinalizados, não atribuídos.');
+
 
 assert.deepEqual(validateSectorHierarchy([{ id: 'a' }, { id: 'a' }]).map(x => x.code), ['duplicate-id']);
 assert.ok(validateSectorHierarchy([{ id: 'a', parentId: 'missing' }]).some(x => x.code === 'missing-parent'));
