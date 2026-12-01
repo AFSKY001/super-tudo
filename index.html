@@ -3490,7 +3490,7 @@ function perfPersonSectorLabel(person){
  if(labels.length)return labels.join(' · ');
  if(!Array.isArray(person.sectorIds)){
   const legacy=String(person.s||'').trim();
-  if(legacy){const matches=catalog.filter(item=>nomeChave(item.name)===nomeChave(legacy));if(matches.length===1)return legacy;}
+  if(legacy){const matches=catalog.filter(item=>nomeChave(item.name)===nomeChave(legacy)||(Array.isArray(item.legacyNames)&&item.legacyNames.some(name=>nomeChave(name)===nomeChave(legacy))));if(matches.length===1)return String(matches[0].name);}
  }
  return 'Sem setor vinculado';
 }
@@ -3503,9 +3503,9 @@ function perfPersonHasSector(person,sector){
  const targetName=targetEntry?targetEntry.name:target;
  const byId=new Map(catalog.map(item=>[String(item.id),item]));
  if(Array.isArray(person.sectorIds))return person.sectorIds.map(String).includes(targetId)||(!!targetEntry?.parentId&&person.sectorIds.map(String).includes(String(targetEntry.parentId)))||(!targetEntry?.parentId&&person.sectorIds.some(id=>String(byId.get(String(id))?.parentId||'')===targetId));
- if(person.s&&nomeChave(person.s)===nomeChave(targetName)){
-  const matches=catalog.filter(item=>nomeChave(item.name)===nomeChave(person.s)||(Array.isArray(item.legacyNames)&&item.legacyNames.some(name=>nomeChave(name)===nomeChave(person.s))));
-  if(matches.length<=1)return true;
+ if(person.s){
+  const legacy=nomeChave(person.s),matches=catalog.filter(item=>nomeChave(item.name)===legacy||(Array.isArray(item.legacyNames)&&item.legacyNames.some(name=>nomeChave(name)===legacy)));
+  if(matches.length===1&&(String(matches[0].id)===targetId||(!targetEntry?.parentId&&String(matches[0].parentId||'')===targetId)|| (!!targetEntry?.parentId&&String(matches[0].id)===String(targetEntry.parentId))))return true;
  }
  return false;
 }
