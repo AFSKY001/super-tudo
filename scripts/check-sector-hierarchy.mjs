@@ -129,4 +129,6 @@ assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,15
 assert.match(appSource,/const knownName=name=>catalog\.some\(item=>nomeChave\(item\.name\)[\s\S]{0,400}legacyPeopleS/,'Nomes antigos de setores renomeados não devem criar uma segunda linha no comparativo.');
 assert.match(appSource,/function personSectorIds\(personItem\)[\s\S]{0,500}item\.legacyNames/,'Responsabilidades legadas devem continuar resolvendo para o ID estável após renomear.');
 
+assert.match(fs.readFileSync(path.resolve('scripts/sector-hierarchy.mjs'),'utf8'),/const uniqueOccurrences = new Map\\(\\)[\\s\\S]{0,500}Number\\(occurrence\\.updatedAt \\|\\| 0\\) >= Number\\(current\\.updatedAt \\|\\| 0\\)/,'O cálculo de referência deve usar a versão mais recente de cada ocorrência, como o relatório real.');
+
 console.log('Hierarquia de setores: todos os testes passaram.');
