@@ -16,6 +16,7 @@
 - Um repositor pode responder por Bazar e Bebidas, ambos subsetores de Mercearia.
 - Uma pessoa pode ter atribuições em mais de um setor principal e em subsetores de outros setores, se necessário.
 - A tela de cadastro deve permitir selecionar vários setores/subsetores para qualquer função; não deve exibir essa capacidade apenas para encarregados.
+- Um setor principal pode ter várias subsetores irmãos; por exemplo, Mercearia pode conter Bazar, Bebidas, Mercearia seca e outros subsetores, sem que um limite artificial de um único subsetor seja aplicado.
 - A função do funcionário é um dado separado das suas responsabilidades setoriais.
 
 ## Exemplo de cálculo
@@ -41,6 +42,8 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 
 ## Critérios de aceite
 
+- Pessoas de qualquer função (encarregado, repositor, operador de caixa, auxiliar, comprador etc.) conseguem responder por vários setores principais e/ou subsetores.
+- Um repositor responsável por Bazar e Bebidas, subsetores de Mercearia, vê as duas responsabilidades no cadastro sem precisar ter função de encarregado.
 - Uma pessoa responsável por Mercearia e Frente de Loja consegue ter atividades distintas atribuídas a cada setor.
 - Uma atividade atribuída a Frios aparece em Frios e no total de Perecíveis, não em outros subsetores.
 - O total de Perecíveis corresponde à soma das ocorrências únicas de seus subsetores.
