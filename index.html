@@ -3497,7 +3497,8 @@ function perfPersonHasSector(person,sector){
  const targetEntry=catalog.find(item=>String(item.id)===target)||catalog.find(item=>nomeChave(item.name)===nomeChave(target));
  const targetId=targetEntry?String(targetEntry.id):target;
  const targetName=targetEntry?targetEntry.name:target;
- if(Array.isArray(person.sectorIds))return person.sectorIds.map(String).includes(targetId);
+ const byId=new Map(catalog.map(item=>[String(item.id),item]));
+ if(Array.isArray(person.sectorIds))return person.sectorIds.map(String).includes(targetId)||(!targetEntry?.parentId&&person.sectorIds.some(id=>String(byId.get(String(id))?.parentId||'')===targetId));
  if(person.s&&nomeChave(person.s)===nomeChave(targetName)){
   const matches=catalog.filter(item=>nomeChave(item.name)===nomeChave(person.s));
   if(matches.length<=1)return true;
