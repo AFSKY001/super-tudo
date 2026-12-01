@@ -112,18 +112,23 @@ export function calculateSectorProgress(sectors, occurrences) {
     if (parentId) children.get(parentId).push(cleanId(sector.id));
   }
 
-  const seen = new Set();
+  const uniqueOccurrences = new Map();
+  let duplicates = 0;
+  for (const occurrence of items) {
+    if (!occurrence) continue;
+    const id = cleanId(occurrence.id);
+    if (!id) continue;
+    const current = uniqueOccurrences.get(id);
+    if (current) duplicates++;
+    if (!current || Number(occurrence.updatedAt || 0) >= Number(current.updatedAt || 0)) {
+      uniqueOccurrences.set(id, occurrence);
+    }
+  }
+
   const direct = new Map(list.map(sector => [cleanId(sector.id), emptyProgress()]));
   let unassigned = 0;
-  let duplicates = 0;
-
-  for (const occurrence of items) {
-    if (!occurrence || occurrence.snapshot?.mandatory === false || occurrence.status === 'dismissed') continue;
-    const id = cleanId(occurrence.id);
-    if (!id) { unassigned++; continue; }
-    if (seen.has(id)) { duplicates++; continue; }
-    seen.add(id);
-
+  for (const occurrence of uniqueOccurrences.values()) {
+    if (occurrence.snapshot?.mandatory === false || occurrence.status === 'dismissed') continue;
     const resolved = resolveOccurrenceSector(occurrence, list);
     if (resolved.status !== 'assigned') { unassigned++; continue; }
     const bucket = direct.get(resolved.sectorId);
