@@ -19,6 +19,14 @@
 - Um setor principal pode ter várias subsetores irmãos; por exemplo, Mercearia pode conter Bazar, Bebidas, Mercearia seca e outros subsetores, sem que um limite artificial de um único subsetor seja aplicado.
 - A função do funcionário é um dado separado das suas responsabilidades setoriais.
 
+## Integração da Gestão e cadastro da equipe
+
+- A tela de Gestão de setores permite criar setores principais e subsetores, renomear e excluir registros sem apagar ocorrências históricas.
+- Um setor principal não pode ser excluído enquanto possuir subsetores.
+- O cadastro de qualquer pessoa permite selecionar múltiplas responsabilidades setoriais, incluindo setores principais e subsetores.
+- As responsabilidades são salvas em `team[].sectorIds`; o campo antigo `team[].s` permanece preservado para compatibilidade e não deve ser usado como substituto da atribuição das atividades.
+- A interface deixa explícito que as responsabilidades da pessoa não alteram o setor de cada atividade.
+
 ## Integração inicial com atividades de Rotina
 
 - O editor de atividades agora exibe um campo para selecionar o setor/subsetor responsável.
