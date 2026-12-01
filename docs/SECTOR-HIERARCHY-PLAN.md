@@ -43,4 +43,4 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 
 ## Estado
 
-Este documento registra as regras aprovadas e orienta a implementação. Ainda não representa uma alteração funcional no aplicativo.
+Este documento registra as regras aprovadas e orienta a implementação. O núcleo puro já valida hierarquia, resolve a atribuição de ocorrências e calcula os totais. Os snapshots de novas ocorrências preservam o ID explícito do setor. Também existem helpers testáveis para preparar o catálogo legado e mapear o setor único antigo do funcionário sem apagar o campo antigo. Esses helpers ainda não são executados automaticamente pelo aplicativo: a integração de telas, persistência e sincronização permanece pendente.
