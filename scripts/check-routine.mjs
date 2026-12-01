@@ -418,3 +418,15 @@ assert.match(routineSource,/function canMark\(o\)\{if\(!o\|\|o\.status==='dismis
 assert.match(routineSource,/permissions\.has\('r:eqp'\)&&visibleTeam\(\)\.some\(member=>String\(member\.id\)===String\(o\.executorId\)\)/,'Líderes com permissão de equipe podem marcar atividades dos subordinados visíveis.');
 assert.match(indexSource,/if\(kind==='r:rot'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|permissions\.includes\('r:rot'\)\|\|\(Array\.isArray\(profile\.perm\)&&profile\.perm\.includes\('r:rot'\)\)/,'A fila de sincronização deve aceitar marcações de Rotina para administradores, gerentes e usuários com r:rot.');
 assert.doesNotMatch(routineSource,/!x\.adm&&x\.active!==false&&!x\.archivedAt/,'O painel de acesso total deve permitir exibir uma rotina atribuída ao próprio administrador.');
+
+const completionSource=routineSource.slice(routineSource.indexOf('async function complete('),routineSource.indexOf('async function undoComplete('));
+const undoCompletionSource=routineSource.slice(routineSource.indexOf('async function undoComplete('),routineSource.indexOf('async function toggleComplete('));
+const dismissSource=routineSource.slice(routineSource.indexOf('async function dismiss('),routineSource.indexOf('function restoreOccurrence('));
+assert.match(routineSource,/function restoreOccurrence\(occurrence,previous\)[\s\S]{0,350}Object\.assign\(occurrence,previous\)/,'Falhas ao salvar uma ocorrência devem restaurar todos os campos anteriores e remover campos parciais.');
+assert.match(completionSource,/const previous=\{\.\.\.o\};let savedPhoto=null/,'A conclusão deve guardar o estado anterior antes de alterar a ocorrência.');
+assert.ok(completionSource.indexOf('if(!save())')<completionSource.indexOf("refreshTaskRow(id,'is-completing')"),'A interface só pode mostrar a conclusão depois da confirmação de gravação local.');
+assert.match(completionSource,/if\(!save\(\)\)\{[\s\S]{0,180}restoreOccurrence\(o,previous\)/,'Se a gravação local falhar, a conclusão deve voltar ao estado anterior.');
+assert.match(completionSource,/if\(savedPhoto\)try\{await deletePhoto\(savedPhoto\.id,savedPhoto\.path\)/,'A foto enviada deve ser limpa se a conclusão não puder ser salva localmente.');
+assert.ok(undoCompletionSource.indexOf('if(!save())')<undoCompletionSource.indexOf('await deletePhoto(photoId,photoPath)'), 'Ao desmarcar, a foto só pode ser removida depois da gravação local confirmada.');
+assert.match(undoCompletionSource,/if\(!save\(\)\)\{restoreOccurrence\(o,previous\);return;\}/,'Se a desmarcação não puder ser salva, a conclusão e a foto devem permanecer associadas.');
+assert.match(dismissSource,/if\(!save\(\)\)\{restoreOccurrence\(o,previous\);return;\}/,'Dispensar uma atividade também deve restaurar o estado anterior se a gravação local falhar.');
