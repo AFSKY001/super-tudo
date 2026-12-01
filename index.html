@@ -3500,8 +3500,9 @@ function perfSectorComparisonHTML(_0x1ecadf){
   };
   return{name,people:_0x240169,now,previous,index:averageIndex(now),previousIndex:averageIndex(previous)};
  }).filter(Boolean);
- if(!rows.length)return '';
- return perfRoutineSectorProgressHTML(_0x1ecadf)+'<h3>Comparação por setor das pessoas</h3>'+rows.map(row=>{
+ const routineSectorHTML=perfRoutineSectorProgressHTML(_0x1ecadf);
+ if(!rows.length)return routineSectorHTML;
+ return routineSectorHTML+'<h3>Comparação por setor das pessoas</h3>'+rows.map(row=>{
   const routines=row.now.routines||{done:0,planned:0};
   const checks=row.now.checks||{complete:0,total:0};
   const evalCount=isFiniteNumber(row.now.evalN)?row.now.evalN:0;
