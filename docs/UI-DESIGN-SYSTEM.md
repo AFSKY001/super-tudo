@@ -960,3 +960,15 @@ O teste `npm run check:ui` verifica a presença do contrato CSS e dos estados de
 - A área **Estoque** fica dentro de Gestão e reúne os quatro históricos de produtos: vencidos com troca, vencidos sem troca, avariados com troca e avariados sem troca.
 - Os atalhos de histórico deixam de aparecer nas telas individuais de Vencidos e Avariados; os registros e seus dados permanecem nos mesmos históricos existentes.
 - A nova área reutiliza os cartões e o padrão visual das demais telas de Gestão, sem duplicar ou migrar registros.
+
+
+## Refinamento tipográfico em teste — 2026-12-01
+
+Esta revisão aplica somente ajustes de tipografia que não alteram o contrato funcional dos componentes:
+
+- Títulos dos cabeçalhos dos menus de Registro passam a 18px; a descrição passa a 13px com linha de 1,4.
+- Rótulos de formulário preservam as regras base existentes e seus estilos específicos; não é aplicado um novo override global que possa alterar checklists, filtros ou controles compactos.
+- Os títulos dos cartões de menu usam peso 700. O menu compacto mantém 12px e Ajustes mantém 12,5px; a cor destrutiva de Sair permanece específica. A regra tardia redundante que anulava o tamanho compacto foi removida.
+- Os contratos existentes de botões `.bt`, chips `.ch`, cartões `.c`, raios e espaçamento são preservados.
+
+Não aplicar seletores universais para todos os elementos `button`, `section` ou filhos diretos de contêineres. Ícones, controles compactos, navegação, checklists, calendários e painéis inferiores mantêm seus tamanhos e formatos próprios. Esta etapa não altera JavaScript, dados, permissões, autenticação, sincronização ou regras de negócio.

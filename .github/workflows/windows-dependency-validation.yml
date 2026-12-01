@@ -1,0 +1,43 @@
+name: Validate dependency remediation on Windows
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows-dependency-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-dependency-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows dependency and command-spawn check
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Read official npm integrity metadata for cross-spawn
+        run: npm view cross-spawn@7.1.2 dist.integrity
+
+      - name: Install exact locked dependencies
+        run: npm ci --include=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Audit locked dependencies
+        run: npm audit --audit-level=high
+
+      - name: Verify cross-spawn can execute the Windows npm command shim
+        run: >-
+          node -e "const crossSpawn = require('cross-spawn'); const result = crossSpawn.sync('npm', ['--version'], { encoding: 'utf8' }); if (result.error) throw result.error; if (result.status !== 0) { process.stderr.write(result.stderr || 'npm command failed\\n'); process.exit(result.status || 1); } process.stdout.write(result.stdout);"
