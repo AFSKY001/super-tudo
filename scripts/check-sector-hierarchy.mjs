@@ -121,7 +121,7 @@ assert.match(appSource,/function sectorHierarchyRename\(id\)[\s\S]{0,1800}sector
 assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,1100}seenOccurrences\.has\(occurrenceId\)/,'O relatório visual deve contar cada ocorrência uma única vez, mesmo se houver duplicatas no índice.');
 
 
-assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,1000}targetEntry\.parentId[\s\S]{0,300}includes\(String\(targetEntry\.parentId\)\)/,'Quem responde pelo setor principal deve aparecer também nos recortes dos subsetores.');
+assert.ok(appSource.includes('person.sectorIds.map(String).includes(String(targetEntry.parentId))'),'Quem responde pelo setor principal deve aparecer também nos recortes dos subsetores.');
 assert.match(appSource,/const knownName=name=>catalog\.some\(item=>nomeChave\(item\.name\)[\s\S]{0,400}legacyPeopleS/,'Nomes antigos de setores renomeados não devem criar uma segunda linha no comparativo.');
 assert.match(appSource,/function personSectorIds\(personItem\)[\s\S]{0,500}item\.legacyNames/,'Responsabilidades legadas devem continuar resolvendo para o ID estável após renomear.');
 
