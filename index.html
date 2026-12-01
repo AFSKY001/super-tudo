@@ -3428,7 +3428,54 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  const evalN=data.reduce((total,row)=>total+row.evals.count,0);
  const evalSum=data.reduce((total,row)=>total+(row.evals.avg===null?0:row.evals.avg*row.evals.count),0);
  return{data,routines,checks,evalN,evalAvg:evalN?evalSum/evalN:null,routinePct:routines.planned?routines.done/routines.planned*100:null,checkPct:checks.total?checks.complete/checks.total*100:null};
-}function perfSectorComparisonHTML(_0x1ecadf){
+}function perfRoutineSectorProgressHTML(period){
+ const catalog=typeof sectorHierarchyCatalog==='function'?sectorHierarchyCatalog():[];
+ if(!catalog.length)return '';
+ const sectors=catalog.filter(item=>item&&item.id&&item.name);
+ const byId=new Map(sectors.map(item=>[String(item.id),item]));
+ const direct=new Map(sectors.map(item=>[String(item.id),{done:0,total:0}]));
+ const routineIndex=perfRoutineOccurrenceIndex(period.start,period.end);
+ let unassigned=0;
+ routineIndex.forEach(rows=>rows.forEach(occurrence=>{
+  if(!occurrence||occurrence.status==='dismissed'||(occurrence.snapshot&&occurrence.snapshot.mandatory===false))return;
+  const explicit=String(occurrence.sectorId||occurrence.snapshot&&occurrence.snapshot.sectorId||occurrence.value&&occurrence.value.sectorId||occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.sectorId||'').trim();
+  let sector=explicit?byId.get(explicit):null;
+  if(!sector&&explicit){unassigned++;return;}
+  if(!sector){
+   const legacy=String(occurrence.sector||occurrence.sectorName||'').trim();
+   if(legacy){
+    const key=nomeChave(legacy);
+    const matches=sectors.filter(item=>nomeChave(item.name)===key);
+    if(matches.length===1)sector=matches[0];
+   }
+  }
+  if(!sector){unassigned++;return;}
+  const bucket=direct.get(String(sector.id));
+  if(!bucket)return;
+  bucket.total++;
+  if(occurrence.status==='done')bucket.done++;
+ }));
+ const children=new Map(sectors.map(item=>[String(item.id),[]]));
+ sectors.forEach(item=>{if(item.parentId&&children.has(String(item.parentId)))children.get(String(item.parentId)).push(String(item.id));});
+ const progress=id=>{
+  const own=direct.get(id)||{done:0,total:0};
+  const nested=children.get(id)||[];
+  const done=own.done+nested.reduce((sum,child)=>sum+(direct.get(child)||{done:0}).done,0);
+  const total=own.total+nested.reduce((sum,child)=>sum+(direct.get(child)||{total:0}).total,0);
+  return{done,total,pct:total?done/total*100:null};
+ };
+ const pct=value=>value.pct===null?'—':value.pct.toFixed(1)+'%';
+ const row=(item,value,child=false)=>'<div class="it"><span>'+ (child?'↳ ':'')+esc(item.name)+'</span><b>'+(value.done+'/'+value.total)+' · '+pct(value)+'</b></div>';
+ const html=sectors.filter(item=>!item.parentId).map(parent=>{
+  const value=progress(String(parent.id));
+  const nested=(children.get(String(parent.id))||[]).map(id=>row(byId.get(id),progress(id),true)).join('');
+  return '<div class="c"><div class="row sp"><b>'+esc(parent.name)+'</b><span class="b">'+value.done+'/'+value.total+' · '+pct(value)+'</span></div>'+nested+'</div>';
+ }).join('');
+ const total=[...direct.values()].reduce((sum,item)=>({done:sum.done+item.done,total:sum.total+item.total}),{done:0,total:0});
+ const totalPct=total.total?((total.done/total.total)*100).toFixed(1)+'%':'—';
+ return '<h3>Rotina por setor de atribuição</h3><p class="mu">Cada atividade entra no setor definido nela própria. Os subsetores aparecem separadamente; o setor principal soma as atividades diretas e as dos subsetores, sem duplicar o total geral.</p><div class="c"><div class="row sp"><b>Total geral</b><b>'+total.done+'/'+total.total+' · '+totalPct+'</b></div></div>'+html+(unassigned?'<p class="mu">'+unassigned+' atividade(s) sem setor identificável não entraram na divisão por setor.</p>':'');
+}
+function perfSectorComparisonHTML(_0x1ecadf){
  const isFiniteNumber=value=>typeof value==='number'&&Number.isFinite(value);
  const format=value=>isFiniteNumber(value)?value.toFixed(1):'—';
  const formatPercent=value=>isFiniteNumber(value)?format(value)+'%':'—';
@@ -3454,7 +3501,7 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
   return{name,people:_0x240169,now,previous,index:averageIndex(now),previousIndex:averageIndex(previous)};
  }).filter(Boolean);
  if(!rows.length)return '';
- return '<h3>Comparação por setor</h3>'+rows.map(row=>{
+ return perfRoutineSectorProgressHTML(_0x1ecadf)+'<h3>Comparação por setor das pessoas</h3>'+rows.map(row=>{
   const routines=row.now.routines||{done:0,planned:0};
   const checks=row.now.checks||{complete:0,total:0};
   const evalCount=isFiniteNumber(row.now.evalN)?row.now.evalN:0;
