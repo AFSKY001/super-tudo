@@ -297,14 +297,18 @@ function extra(pid){V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extr
 async function endAssignment(id){
  const a=db().assignments.find(x=>x.id===id);if(!a||!Core.activeOn(a,day()))return;
  if(typeof root.stConfirm==='function'){const confirmed=await root.stConfirm('Remover este modelo do cadastro da pessoa? As atividades já concluídas e o histórico serão preservados.',{title:'Remover rotina'});if(!confirmed)return;}
- const today=day();
+ const today=day(),previous={...a};
  a.until=addDays(today,-1);a.active=false;touch(a);
   try{
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
-  else save();
+  else if(!save()){const error=new Error('Não foi possível salvar a alteração neste aparelho.');error.localPersistFailed=true;throw error;}
  }catch(error){
+  if(error?.localPersistFailed)Object.assign(a,previous);
   console.error('Falha ao confirmar remoção da Rotina na nuvem:',error);
-  root.stAlert('A rotina foi removida neste aparelho, mas a nuvem ainda não confirmou a alteração. Ela ficará pendente de sincronização. Motivo: '+String(error?.message||error||'falha desconhecida'));
+  const message=error?.localPersistFailed
+   ?'Não foi possível salvar a remoção neste aparelho. A atribuição foi restaurada e continua ativa.'
+   :'A remoção foi salva neste aparelho, mas a nuvem ainda não confirmou a alteração. Ela ficará pendente de sincronização.';
+  root.stAlert(message+' Motivo: '+String(error?.message||error||'falha desconhecida'));
   R();return;
  }
  R();
