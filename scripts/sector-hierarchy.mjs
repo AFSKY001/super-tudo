@@ -81,7 +81,7 @@ export function validateSectorHierarchy(sectors) {
 
 export function resolveOccurrenceSector(occurrence, sectors) {
   const list = Array.isArray(sectors) ? sectors : [];
-  const explicitId = cleanId(occurrence?.sectorId ?? occurrence?.snapshot?.sectorId ?? occurrence?.value?.sectorId ?? occurrence?.value?.snapshot?.sectorId);
+  const explicitId = cleanId(occurrence?.sectorId || occurrence?.snapshot?.sectorId || occurrence?.value?.sectorId || occurrence?.value?.snapshot?.sectorId);
   if (explicitId) {
     const sector = list.find(item => cleanId(item?.id) === explicitId);
     return sector ? { status: 'assigned', sectorId: explicitId, source: 'explicit' }

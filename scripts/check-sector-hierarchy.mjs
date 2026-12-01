@@ -21,6 +21,8 @@ assert.match(appSource,/function sectorHierarchyHTML\(\)[\s\S]{0,4000}sectorHier
 assert.match(appSource,/function sectorHierarchyAdd\(\)[\s\S]{0,900}parentId:parentId\|\|null/,'A criação deve vincular subsetores a um setor principal.');
 assert.match(appSource,/function sectorHierarchyDelete\(id\)[\s\S]{0,650}entry\.parentId===id/,'Não deve permitir excluir um setor principal enquanto ainda houver subsetores.');
 assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,3000}occurrence\.sectorId/,'O progresso setorial deve consultar o setor gravado na própria ocorrência.');
+assert.match(appSource,/function perfRoutineOccurrenceIndex\(startDate,endDate\)[\s\S]{0,900}occurrence\.value&&occurrence\.value\.snapshot&&occurrence\.value\.snapshot\.mandatory===false/,'O índice da Rotina deve excluir ocorrências opcionais também quando o snapshot estiver aninhado.');
+assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,1800}occurrence\.value&&occurrence\.value\.snapshot&&occurrence\.value\.snapshot\.mandatory===false/,'O relatório setorial deve aplicar a mesma regra para snapshots aninhados.');
 assert.match(appSource,/occurrence\.status==='done'/,'O progresso setorial deve contar como concluídas somente ocorrências marcadas como done.');
 assert.match(appSource,/Rotina por setor de atribuição[\s\S]{0,500}subsetores aparecem separadamente/,'O relatório deve explicar a consolidação dos subsetores sem duplicar o total geral.');
 assert.match(appSource,/Comparação por setor das pessoas/,'A comparação antiga por cadastro deve ser identificada como comparação de pessoas, não como classificação das atividades.');
@@ -111,6 +113,7 @@ assert.equal(report.duplicates, 1, 'A mesma ocorrência não pode contar duas ve
 
 assert.deepEqual(resolveOccurrenceSector({ snapshot: { sectorId: 'frios' } }, sectors), { status: 'assigned', sectorId: 'frios', source: 'explicit' });
 assert.deepEqual(resolveOccurrenceSector({ value: { snapshot: { sectorId: 'laticinios' } } }, sectors), { status: 'assigned', sectorId: 'laticinios', source: 'explicit' });
+assert.deepEqual(resolveOccurrenceSector({ sectorId: '', snapshot: { sectorId: 'frios' } }, sectors), { status: 'assigned', sectorId: 'frios', source: 'explicit' }, 'Setor vazio no nível externo não pode bloquear o ID válido do snapshot.');
 assert.deepEqual(resolveOccurrenceSector({ sector: 'Frios' }, sectors), { status: 'assigned', sectorId: 'frios', source: 'legacy-name' });
 assert.equal(resolveOccurrenceSector({ sector: 'Setor desconhecido' }, sectors).reason, 'unknown-legacy-name');
 assert.equal(resolveOccurrenceSector({ sectorId: 'inexistente' }, sectors).reason, 'unknown-sector-id');
