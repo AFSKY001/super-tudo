@@ -33,6 +33,10 @@ assert.match(appSource,/function rClima\(\)[\s\S]{0,1800}evaluationSectorEntries
 assert.match(appSource,/function perfLeaderPeople[\s\S]{0,1800}perfPersonHasAnySector/,'A equipe do responsável deve considerar a interseção de múltiplos setores.');
 assert.match(appSource,/function perfGetPeople[\s\S]{0,500}perfPersonHasSector/,'O recorte de desempenho por setor deve considerar responsabilidades múltiplas.');
 assert.match(appSource,/function perfScopeMatch[\s\S]{0,1400}perfPersonHasSector/,'Os registros operacionais sem setor explícito devem usar a pessoa somente como fallback de responsabilidade, não para classificar a Rotina.');
+assert.match(appSource,/function personSectorIds\(personItem\)[\s\S]{0,300}if\(Array\.isArray\(personItem\?\.sectorIds\)\)return/,'Uma lista sectorIds vazia deve significar nenhuma responsabilidade, sem reativar o setor legado.');
+assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,700}if\(Array\.isArray\(person\.sectorIds\)\)return person\.sectorIds\.map\(String\)\.includes\(targetId\)/,'Filtros de pessoas devem respeitar uma lista sectorIds vazia e não recorrer ao setor legado.');
+assert.match(appSource,/function perfPersonSectorLabel\(person\)[\s\S]{0,1000}if\(!Array\.isArray\(person\.sectorIds\)\)/,'Rótulos individuais só devem usar o campo legado quando sectorIds ainda não existe.');
+assert.match(appSource,/async function sectorHierarchyDelete\(id\)[\s\S]{0,900}S\.sectors=\(Array\.isArray\(S\.sectors\)\?S\.sectors:\[\]\)\.filter/,'Excluir setor também deve removê-lo do catálogo legado para não reaparecer após recarregar.');
 assert.match(appSource,/function personSectorPicker\(personItem\)[\s\S]{0,900}name="tsector"/,'O cadastro de pessoas deve permitir múltiplas responsabilidades setoriais.');
 assert.match(appSource,/'sectorIds':_0x45c7e4\('tsector'\)/,'As responsabilidades selecionadas devem ser salvas no cadastro, independentemente do cargo.');
 
