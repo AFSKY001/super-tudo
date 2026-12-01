@@ -113,4 +113,11 @@ assert.equal(resolveOccurrenceSector({ sectorId: 'inexistente' }, sectors).reaso
 
 const invalid = calculateSectorProgress([{ id: 'a', parentId: 'missing' }], []);
 assert.equal(invalid.valid, false);
+
+const renamedSector = [{ id: 'mercearia', name: 'Abastecimento', legacyNames: ['Mercearia'] }];
+assert.deepEqual(resolveOccurrenceSector({ id: 'old-sector-occurrence', sector: 'Mercearia' }, renamedSector), { status: 'assigned', sectorId: 'mercearia', source: 'legacy-name' }, 'Registros históricos devem continuar vinculados ao setor após renomear.');
+assert.match(appSource,/function sectorHierarchyRename\(id\)[\s\S]{0,1600}legacyNames/,'Renomear setor deve preservar o nome anterior como alias histórico.');
+assert.match(appSource,/function sectorHierarchyRename\(id\)[\s\S]{0,1800}sectorIds:\[id\]/,'Renomear setor legado deve migrar responsabilidades antigas sem sobrescrever listas já existentes.');
+assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,1100}seenOccurrences\.has\(occurrenceId\)/,'O relatório visual deve contar cada ocorrência uma única vez, mesmo se houver duplicatas no índice.');
+
 console.log('Hierarquia de setores: todos os testes passaram.');
