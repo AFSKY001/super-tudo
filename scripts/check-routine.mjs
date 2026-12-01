@@ -45,6 +45,15 @@ const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migr
 const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
 const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105800_fix_routine_app_record_write_guard.sql'),'utf8');
 const routineAssignmentShapeFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261201170000_fix_flat_routine_assignment_end_dismissal.sql'),'utf8');
+
+const routineHybridRepairSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261201180000_repair_legacy_hybrid_routine_occurrences.sql'),'utf8');
+assert.match(routineHybridRepairSource,/lock table public\\.app_records in access exclusive mode/i,'A recuperação deve bloquear escritas concorrentes durante o reparo.');
+assert.match(routineHybridRepairSource,/o\\.data->>'status' = 'pending'[\\s\\S]{0,180}o\\.data->'value'->>'status' = 'dismissed'/,'A recuperação deve atingir somente o formato híbrido conhecido.');
+assert.match(routineHybridRepairSource,/jsonb_object_length\\(o\\.data->'value'\\) = 3/,'A recuperação deve exigir exatamente os três campos criados pela migração anterior.');
+assert.match(routineHybridRepairSource,/a\\.record_id = coalesce\\(o\\.data->'value'->>'assignmentId', o\\.data->>'assignmentId'\\)[\\s\\S]{0,500}coalesce\\(a\\.data->'value'->>'active', a\\.data->>'active', 'true'\\) = 'false'/,'A recuperação deve confirmar que a ocorrência pertence a uma atribuição encerrada.');
+assert.match(routineHybridRepairSource,/\\(o\\.data - 'value'\\) \\|\\| jsonb_build_object\\([\\s\\S]{0,220}'status',[\\s\\S]{0,120}'updatedAt',[\\s\\S]{0,120}'note'/,'A recuperação deve devolver os campos gerados à raiz e preservar o restante do registro.');
+assert.match(routineHybridRepairSource,/exception when others then[\\s\\S]{0,650}enable trigger app_records_guard_routine_occurrence_history[\\s\\S]{0,180}raise;/,'Se o reparo falhar, os guards devem ser reativados antes de propagar o erro.');
+
 const teamLeadSyncSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129111830_sync_team_lead_members_from_team_data.sql'),'utf8');
 const teamLeadSyncRollback=fs.readFileSync(path.join(rootDir,'supabase/rollback/20261129111830_undo_sync_team_lead_members_from_team_data.sql'),'utf8');
 assert.ok(teamLeadSyncSource.includes("leader.module = 'team'")&&teamLeadSyncSource.includes("leader.kind = 'cfg:team'"),'A relação de liderança deve partir do mesmo cadastro de equipe consumido pela interface.');
