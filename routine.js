@@ -515,7 +515,9 @@ function refreshRoutineAfterCloudSync(){
  const nextSnapshot=routineSyncSnapshot();
  const changed=nextSnapshot!==lastRoutineSyncSnapshot;
  lastRoutineSyncSnapshot=nextSnapshot;
- if(changed&&V.tab==='rot'&&typeof R==='function')R();
+ const field=root.document.activeElement;
+ const editing=!!V.rtDraft||!!V.ce||!!V.sh||!!(field&&field.matches&&field.matches('input,textarea,select,[contenteditable="true"]'));
+ if(changed&&V.tab==='rot'&&!editing&&typeof R==='function')R();
 }
 const originalRender=R;let rendering=false;if(typeof originalRender==='function'){R=function(){if(!rendering){rendering=true;try{generateDay();syncFunctions();}finally{rendering=false;}}return originalRender.apply(this,arguments);};bridge.R=R;}
 root.addEventListener('focus',()=>{generateDay();syncFunctions();});
