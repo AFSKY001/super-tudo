@@ -7,8 +7,16 @@
 3. O indicador do setor principal é a soma consolidada dos subsetores vinculados a ele.
 4. Cada atividade/ocorrência pertence a exatamente um setor ou subsetor.
 5. O total geral soma os setores principais uma única vez; não soma novamente os subsetores.
-6. Um encarregado pode ser responsável por mais de um setor principal e/ou subsetor. A responsabilidade não muda a atribuição da atividade.
+6. Qualquer funcionário, independentemente da função (encarregado, repositor, operador de caixa, auxiliar etc.), pode ser responsável por vários setores principais e/ou subsetores. A função profissional não limita a quantidade nem o tipo de setor atribuído. A responsabilidade não muda a atribuição da atividade.
 7. Atividades antigas sem setor explícito precisam de compatibilidade/migração conservadora; não atribuir silenciosamente a todos os setores do responsável.
+
+## Exemplo de atribuição de pessoas
+
+- Um encarregado pode responder por Mercearia e Frente de Loja ao mesmo tempo.
+- Um repositor pode responder por Bazar e Bebidas, ambos subsetores de Mercearia.
+- Uma pessoa pode ter atribuições em mais de um setor principal e em subsetores de outros setores, se necessário.
+- A tela de cadastro deve permitir selecionar vários setores/subsetores para qualquer função; não deve exibir essa capacidade apenas para encarregados.
+- A função do funcionário é um dado separado das suas responsabilidades setoriais.
 
 ## Exemplo de cálculo
 
