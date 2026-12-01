@@ -3502,7 +3502,7 @@ function perfPersonHasSector(person,sector){
  const targetId=targetEntry?String(targetEntry.id):target;
  const targetName=targetEntry?targetEntry.name:target;
  const byId=new Map(catalog.map(item=>[String(item.id),item]));
- if(Array.isArray(person.sectorIds))return person.sectorIds.map(String).includes(targetId)||(!targetEntry?.parentId&&person.sectorIds.some(id=>String(byId.get(String(id))?.parentId||'')===targetId));
+ if(Array.isArray(person.sectorIds))return person.sectorIds.map(String).includes(targetId)||(!!targetEntry?.parentId&&person.sectorIds.map(String).includes(String(targetEntry.parentId)))||(!targetEntry?.parentId&&person.sectorIds.some(id=>String(byId.get(String(id))?.parentId||'')===targetId));
  if(person.s&&nomeChave(person.s)===nomeChave(targetName)){
   const matches=catalog.filter(item=>nomeChave(item.name)===nomeChave(person.s)||(Array.isArray(item.legacyNames)&&item.legacyNames.some(name=>nomeChave(name)===nomeChave(person.s))));
   if(matches.length<=1)return true;
@@ -3514,10 +3514,10 @@ function perfSectorComparisonHTML(_0x1ecadf){
  const isFiniteNumber=value=>typeof value==='number'&&Number.isFinite(value);
  const format=value=>isFiniteNumber(value)?value.toFixed(1):'—';
  const formatPercent=value=>isFiniteNumber(value)?format(value)+'%':'—';
- const sectors=[...new Set([
-  ...(Array.isArray(S.sectors)?S.sectors:[]),
-  ...(Array.isArray(S.team)?S.team.map(person=>person&&person.s).filter(Boolean):[]),...(typeof sectorHierarchyCatalog==='function'?sectorHierarchyCatalog().map(item=>item&&item.name).filter(Boolean):[])
- ])].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
+ const catalog=typeof sectorHierarchyCatalog==='function'?sectorHierarchyCatalog():[];
+ const knownName=name=>catalog.some(item=>nomeChave(item.name)===nomeChave(name)||(Array.isArray(item.legacyNames)&&item.legacyNames.some(alias=>nomeChave(alias)===nomeChave(name))));
+ const legacyPeopleS=(Array.isArray(S.team)?S.team.map(person=>person&&person.s).filter(Boolean):[]).filter(name=>!knownName(name));
+ const sectors=[...new Set([...catalog.map(item=>item&&item.name).filter(Boolean),...legacyPeopleS])].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
  let sharedCurrentRoutineIndex,sharedPreviousRoutineIndex;
  const rows=sectors.map(name=>{
   const _0x240169=(Array.isArray(S.team)?S.team:[]).filter(person=>
