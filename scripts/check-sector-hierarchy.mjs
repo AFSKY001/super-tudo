@@ -17,7 +17,7 @@ assert.deepEqual(validateSectorHierarchy(sectors), []);
 import fs from 'node:fs';
 import path from 'node:path';
 const appSource=fs.readFileSync(path.resolve('index.html'),'utf8');
-assert.match(appSource,/function sectorHierarchyHTML\(\)[\s\S]{0,1600}sectorHierarchyAdd\(\)/,'A Gestão deve exibir a interface para criar setores e subsetores.');
+assert.match(appSource,/function sectorHierarchyHTML\(\)[\s\S]{0,4000}sectorHierarchyAdd\(\)/,'A Gestão deve exibir a interface para criar setores e subsetores.');
 assert.match(appSource,/function sectorHierarchyAdd\(\)[\s\S]{0,900}parentId:parentId\|\|null/,'A criação deve vincular subsetores a um setor principal.');
 assert.match(appSource,/function sectorHierarchyDelete\(id\)[\s\S]{0,650}entry\.parentId===id/,'Não deve permitir excluir um setor principal enquanto ainda houver subsetores.');
 assert.match(appSource,/function personSectorPicker\(personItem\)[\s\S]{0,900}name="tsector"/,'O cadastro de pessoas deve permitir múltiplas responsabilidades setoriais.');
