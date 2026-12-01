@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validateSectorHierarchy, resolveOccurrenceSector, calculateSectorProgress } from './sector-hierarchy.mjs';
+import { validateSectorHierarchy, resolveOccurrenceSector, calculateSectorProgress, migrateLegacySectorCatalog, migrateLegacyTeamSector } from './sector-hierarchy.mjs';
 
 const sectors = [
   { id: 'pereciveis', name: 'Perecíveis' },
