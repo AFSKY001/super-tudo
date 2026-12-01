@@ -25,6 +25,7 @@ assert.match(appSource,/occurrence\.status==='done'/,'O progresso setorial deve 
 assert.match(appSource,/Rotina por setor de atribuição[\s\S]{0,500}subsetores aparecem separadamente/,'O relatório deve explicar a consolidação dos subsetores sem duplicar o total geral.');
 assert.match(appSource,/Comparação por setor das pessoas/,'A comparação antiga por cadastro deve ser identificada como comparação de pessoas, não como classificação das atividades.');
 assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,900}person\.sectorIds/,'Os filtros de desempenho devem reconhecer todas as responsabilidades setoriais da pessoa.');
+assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,900}person\.sectorIds\.some\(id=>String\(byId\.get\(String\(id\)\)\?\.parentId\|\|''\)===targetId\)/,'Pessoas responsáveis por subsetores devem aparecer também no filtro do setor principal correspondente.');
 assert.match(appSource,/function perfPersonSectorLabel\(person\)[\s\S]{0,900}person\.sectorIds[\s\S]{0,500}parent\.name/,'O cartão individual deve mostrar todas as responsabilidades com o caminho do subsetor.');
 assert.match(appSource,/Comparação por setor das pessoas responsáveis[\s\S]{0,450}médias das pessoas vinculadas/,'O comparativo deve esclarecer que a pessoa pode aparecer em mais de um setor e não representa soma exclusiva de atividades.');
 assert.match(appSource,/function evaluationSectorEntries\(\)[\s\S]{0,900}parent\.name.*item\.name/,'A seleção de avaliações deve listar subsetores com seu caminho hierárquico.');
