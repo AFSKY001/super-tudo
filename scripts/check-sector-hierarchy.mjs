@@ -25,6 +25,8 @@ assert.match(appSource,/occurrence\.status==='done'/,'O progresso setorial deve 
 assert.match(appSource,/Rotina por setor de atribuição[\s\S]{0,500}subsetores aparecem separadamente/,'O relatório deve explicar a consolidação dos subsetores sem duplicar o total geral.');
 assert.match(appSource,/Comparação por setor das pessoas/,'A comparação antiga por cadastro deve ser identificada como comparação de pessoas, não como classificação das atividades.');
 assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,900}person\.sectorIds/,'Os filtros de desempenho devem reconhecer todas as responsabilidades setoriais da pessoa.');
+assert.match(appSource,/function evaluationSectorEntries\(\)[\s\S]{0,900}parent\.name.*item\.name/,'A seleção de avaliações deve listar subsetores com seu caminho hierárquico.');
+assert.match(appSource,/function evalPublicTargetFields\(type\)[\s\S]{0,900}evaluationSectorSelect/,'Links externos de avaliação devem usar o catálogo hierárquico de setores.');
 assert.match(appSource,/function perfLeaderPeople[\s\S]{0,1800}perfPersonHasAnySector/,'A equipe do responsável deve considerar a interseção de múltiplos setores.');
 assert.match(appSource,/function perfGetPeople[\s\S]{0,500}perfPersonHasSector/,'O recorte de desempenho por setor deve considerar responsabilidades múltiplas.');
 assert.match(appSource,/function perfScopeMatch[\s\S]{0,1400}perfPersonHasSector/,'Os registros operacionais sem setor explícito devem usar a pessoa somente como fallback de responsabilidade, não para classificar a Rotina.');
