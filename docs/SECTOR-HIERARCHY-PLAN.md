@@ -23,6 +23,8 @@
 
 - A tela de Gestão de setores permite criar setores principais e subsetores, renomear e excluir registros sem apagar ocorrências históricas.
 - Um setor principal não pode ser excluído enquanto possuir subsetores.
+- Um setor não pode ser excluído enquanto estiver vinculado a responsabilidades de pessoas ou atividades de modelos ativos; primeiro é necessário remover/revincular essas referências.
+- Renomeações preservam nomes anteriores como aliases para resolver atividades históricas e migram responsabilidades legadas para o ID estável, sem sobrescrever listas `sectorIds` já existentes.
 - O cadastro de qualquer pessoa permite selecionar múltiplas responsabilidades setoriais, incluindo setores principais e subsetores.
 - As responsabilidades são salvas em `team[].sectorIds`; o campo antigo `team[].s` permanece preservado para compatibilidade e não deve ser usado como substituto da atribuição das atividades.
 - A interface deixa explícito que as responsabilidades da pessoa não alteram o setor de cada atividade.
@@ -54,7 +56,8 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - Calcular totais a partir de ocorrências únicas, não somar agregados de pessoas que possam compartilhar atribuições.
 - Cobrir criação/edição/exclusão, atribuição individual, progresso por subsetor, consolidação do pai, total geral sem duplicidade, registros legados e sincronização.
 - Alterar cadastro, Gestão, avaliações e relatórios como um conjunto coerente.
-- Nenhuma migração remota ou alteração no Supabase nesta etapa sem revisão específica.
+- A hierarquia é sincronizada pelo módulo `sectorHierarchy`/`r:set`; o cadastro de responsabilidades usa o módulo existente da equipe. A escrita respeita `syncCanWrite` e a permissão `r:set`.
+- Nenhuma migração remota de schema ou alteração em funções Supabase nesta etapa sem revisão específica.
 
 ## Critérios de aceite
 
@@ -63,7 +66,7 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - Uma pessoa responsável por Mercearia e Frente de Loja consegue ter atividades distintas atribuídas a cada setor.
 - Uma atividade atribuída a Frios aparece em Frios e no total de Perecíveis, não em outros subsetores.
 - O total de Perecíveis corresponde à soma das ocorrências únicas de seus subsetores.
-- O total geral não duplica ocorrências ao consolidar setores.
+- O total geral não duplica ocorrências ao consolidar setores; em caso de duplicatas do mesmo ID, o relatório visual usa a versão com `updatedAt` mais recente.
 - Renomear um setor não perde vínculos, pois a referência usa ID estável.
 - Remover/realocar setor não deixa atividades órfãs nem ressuscita atribuições antigas após recarregar.
 - Registros legados continuam legíveis e são tratados de forma explícita até sua classificação.
@@ -78,6 +81,15 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - A opção apresenta o caminho completo (por exemplo, `Mercearia › Bazar`) para distinguir o subsetor do setor principal.
 - O valor gravado continua textual no campo legado da avaliação; registros antigos permanecem legíveis. Uma futura migração para IDs estáveis deve ser planejada separadamente antes de alterar o contrato dos links e das respostas já armazenadas.
 
-## Estado
+## Estado atual da implementação
 
-Este documento registra as regras aprovadas e orienta a implementação. O núcleo puro já valida hierarquia, resolve a atribuição de ocorrências e calcula os totais. Os snapshots de novas ocorrências preservam o ID explícito do setor. Também existem helpers testáveis para preparar o catálogo legado, mapear o setor único antigo do funcionário sem apagar o campo antigo e normalizar múltiplos setores de responsabilidade (removendo duplicatas e sinalizando IDs desconhecidos). Esses helpers ainda não são executados automaticamente pelo aplicativo: a integração de telas, persistência e sincronização permanece pendente.
+- A hierarquia de setores e subsetores está integrada à Gestão e sincronizada como catálogo separado, mantendo o catálogo plano legado compatível.
+- O cadastro da equipe permite múltiplas responsabilidades para qualquer função e preserva `team[].s` durante a transição.
+- Renomeações preservam aliases históricos; responsabilidades antigas sem `sectorIds` são convertidas para o ID estável, enquanto arrays existentes (inclusive vazios) são respeitados.
+- A exclusão é bloqueada quando há subsetores, pessoas vinculadas ou atividades em modelos ativos. Registros históricos permanecem preservados.
+- O editor de Rotina grava `activity.sectorId` e o snapshot da ocorrência. Ocorrências sem setor explícito permanecem sem classificação automática.
+- O relatório de Rotina mostra subsetores separadamente, consolida atividades diretas e dos filhos no pai e conta cada ID de ocorrência uma única vez no total geral. Duplicatas usam a versão com `updatedAt` mais recente.
+- A comparação de pessoas é separada da atribuição das atividades: uma pessoa pode aparecer no setor principal e nos subsetores correspondentes conforme suas responsabilidades; isso não reclassifica ocorrências.
+- Avaliações externas e pesquisa de clima usam o catálogo hierárquico, exibindo o caminho completo. O campo persistido de avaliação continua textual por compatibilidade; migração para IDs permanece como etapa futura separada.
+- Os testes automatizados cobrem hierarquia, atribuições múltiplas, renomeação, exclusão segura, progresso, duplicatas e contrato de sincronização. A aprovação final depende dos checks da última revisão e de teste real de sincronização entre dispositivos.
+- Não houve deploy, merge nem alteração de schema ou funções remotas do Supabase nesta etapa.
