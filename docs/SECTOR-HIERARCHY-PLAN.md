@@ -1,0 +1,46 @@
+# Hierarquia de setores e atribuição de atividades
+
+## Regras funcionais confirmadas
+
+1. Um setor pode conter subsetores.
+2. Cada subsetor mantém seu próprio indicador de progresso, sem misturar os demais subsetores.
+3. O indicador do setor principal é a soma consolidada dos subsetores vinculados a ele.
+4. Cada atividade/ocorrência pertence a exatamente um setor ou subsetor.
+5. O total geral soma os setores principais uma única vez; não soma novamente os subsetores.
+6. Um encarregado pode ser responsável por mais de um setor principal e/ou subsetor. A responsabilidade não muda a atribuição da atividade.
+7. Atividades antigas sem setor explícito precisam de compatibilidade/migração conservadora; não atribuir silenciosamente a todos os setores do responsável.
+
+## Exemplo de cálculo
+
+Perecíveis
+- Frios: 3/4 concluídas
+- Laticínios: 2/3 concluídas
+- Hortifruti: 5/5 concluídas
+- Total Perecíveis: 10/12 concluídas
+
+A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis, mas não entra em Laticínios ou Hortifruti. No total geral, cada ocorrência conta uma única vez.
+
+## Regras técnicas e de segurança
+
+- Usar IDs estáveis para setores e subsetores; nomes são rótulos editáveis, não chaves.
+- Preservar o campo legado de setor durante a transição e oferecer fallback explícito para registros antigos.
+- Impedir ciclos, auto-parentesco, hierarquia além do nível suportado e exclusão de setor que ainda tenha subsetores/atividades sem uma ação explícita de realocação.
+- Não inferir setor pela pessoa responsável quando houver mais de uma possibilidade.
+- Calcular totais a partir de ocorrências únicas, não somar agregados de pessoas que possam compartilhar atribuições.
+- Cobrir criação/edição/exclusão, atribuição individual, progresso por subsetor, consolidação do pai, total geral sem duplicidade, registros legados e sincronização.
+- Alterar cadastro, Gestão, avaliações e relatórios como um conjunto coerente.
+- Nenhuma migração remota ou alteração no Supabase nesta etapa sem revisão específica.
+
+## Critérios de aceite
+
+- Uma pessoa responsável por Mercearia e Frente de Loja consegue ter atividades distintas atribuídas a cada setor.
+- Uma atividade atribuída a Frios aparece em Frios e no total de Perecíveis, não em outros subsetores.
+- O total de Perecíveis corresponde à soma das ocorrências únicas de seus subsetores.
+- O total geral não duplica ocorrências ao consolidar setores.
+- Renomear um setor não perde vínculos, pois a referência usa ID estável.
+- Remover/realocar setor não deixa atividades órfãs nem ressuscita atribuições antigas após recarregar.
+- Registros legados continuam legíveis e são tratados de forma explícita até sua classificação.
+
+## Estado
+
+Este documento registra as regras aprovadas e orienta a implementação. Ainda não representa uma alteração funcional no aplicativo.
