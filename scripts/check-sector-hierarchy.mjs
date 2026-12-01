@@ -20,6 +20,9 @@ const appSource=fs.readFileSync(path.resolve('index.html'),'utf8');
 assert.match(appSource,/function sectorHierarchyHTML\(\)[\s\S]{0,4000}sectorHierarchyAdd\(\)/,'A Gestão deve exibir a interface para criar setores e subsetores.');
 assert.match(appSource,/function sectorHierarchyAdd\(\)[\s\S]{0,900}parentId:parentId\|\|null/,'A criação deve vincular subsetores a um setor principal.');
 assert.match(appSource,/function sectorHierarchyDelete\(id\)[\s\S]{0,650}entry\.parentId===id/,'Não deve permitir excluir um setor principal enquanto ainda houver subsetores.');
+assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,1800}occurrence\.sectorId[\s\S]{0,600}occurrence\.status==='done'/,'O progresso setorial da Rotina deve usar o setor da própria ocorrência, nunca a responsabilidade da pessoa.');
+assert.match(appSource,/Rotina por setor de atribuição[\s\S]{0,500}subsetores aparecem separadamente/,'O relatório deve explicar a consolidação dos subsetores sem duplicar o total geral.');
+assert.match(appSource,/Comparação por setor das pessoas/,'A comparação antiga por cadastro deve ser identificada como comparação de pessoas, não como classificação das atividades.');
 assert.match(appSource,/function personSectorPicker\(personItem\)[\s\S]{0,900}name="tsector"/,'O cadastro de pessoas deve permitir múltiplas responsabilidades setoriais.');
 assert.match(appSource,/'sectorIds':_0x45c7e4\('tsector'\)/,'As responsabilidades selecionadas devem ser salvas no cadastro, independentemente do cargo.');
 
