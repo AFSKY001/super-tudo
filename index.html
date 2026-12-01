@@ -3463,7 +3463,7 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
   if(!bucket)return;
   bucket.total++;
   if(occurrence.status==='done')bucket.done++;
- }));
+ });
  const children=new Map(sectors.map(item=>[String(item.id),[]]));
  sectors.forEach(item=>{if(item.parentId&&children.has(String(item.parentId)))children.get(String(item.parentId)).push(String(item.id));});
  const progress=id=>{
