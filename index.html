@@ -3437,8 +3437,12 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  const byId=new Map(sectors.map(item=>[String(item.id),item]));
  const direct=new Map(sectors.map(item=>[String(item.id),{done:0,total:0}]));
  const routineIndex=perfRoutineOccurrenceIndex(period.start,period.end);
+ const seenOccurrences=new Set();
  let unassigned=0;
  routineIndex.forEach(rows=>rows.forEach(occurrence=>{
+  const occurrenceId=String(occurrence&&occurrence.id||'').trim();
+  if(!occurrenceId||seenOccurrences.has(occurrenceId))return;
+  seenOccurrences.add(occurrenceId);
   if(!occurrence||occurrence.status==='dismissed'||(occurrence.snapshot&&occurrence.snapshot.mandatory===false))return;
   const explicit=String(occurrence.sectorId||occurrence.snapshot&&occurrence.snapshot.sectorId||occurrence.value&&occurrence.value.sectorId||occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.sectorId||'').trim();
   let sector=explicit?byId.get(explicit):null;
