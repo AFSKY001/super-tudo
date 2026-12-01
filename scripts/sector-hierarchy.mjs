@@ -6,6 +6,45 @@ const cleanId = value => String(value ?? '').trim();
 const cleanName = value => String(value ?? '').trim();
 const nameKey = value => cleanName(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 
+const slug = value => nameKey(value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'setor';
+
+export function migrateLegacySectorCatalog(legacyNames, existingSectors = []) {
+  const sectors = (Array.isArray(existingSectors) ? existingSectors : []).map(item => ({ ...item }));
+  const unresolved = [];
+  const byName = name => sectors.filter(item => nameKey(item?.name) === nameKey(name));
+  const seenLegacy = new Set();
+  for (const raw of Array.isArray(legacyNames) ? legacyNames : []) {
+    const name = cleanName(raw), key = nameKey(name);
+    if (!key || seenLegacy.has(key)) continue;
+    seenLegacy.add(key);
+    const matches = byName(name);
+    if (matches.length === 1) continue;
+    if (matches.length > 1) { unresolved.push({ name, reason: 'ambiguous-existing-name' }); continue; }
+    const base = 'legacy-sector-' + slug(name);
+    let id = base, suffix = 2;
+    while (sectors.some(item => cleanId(item?.id) === id)) id = base + '-' + suffix++;
+    sectors.push({ id, name, parentId: null, legacy: true });
+  }
+  return { sectors, unresolved };
+}
+
+export function migrateLegacyTeamSector(person, sectors) {
+  const source = person && typeof person === 'object' ? person : {};
+  const next = { ...source };
+  const current = Array.isArray(source.sectorIds) ? source.sectorIds.map(cleanId).filter(Boolean) : [];
+  const legacyName = cleanName(source.s);
+  const matches = legacyName ? (Array.isArray(sectors) ? sectors : []).filter(item => nameKey(item?.name) === nameKey(legacyName)) : [];
+  if (matches.length === 1) {
+    const id = cleanId(matches[0].id);
+    next.sectorIds = [...new Set([...current, id])];
+    delete next.sectorMigrationIssue;
+  } else if (legacyName) {
+    next.sectorMigrationIssue = matches.length ? 'ambiguous-legacy-sector' : 'unknown-legacy-sector';
+  }
+  // Preserve the legacy s field for older app versions during the transition.
+  return next;
+}
+
 export function validateSectorHierarchy(sectors) {
   const list = Array.isArray(sectors) ? sectors : [];
   const errors = [];
