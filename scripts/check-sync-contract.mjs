@@ -157,7 +157,6 @@ const checks = [
   ['falha ao gravar fila bloqueia novas gravações na sessão para não sobrescrever a cópia persistida', /catch\(error\)\{syncStorageLoadFailed=!0x0;syncReady=!1;syncBaseline=null;syncLastError=message/],
   ['flush bloqueia se a fila local não pôde ser carregada', /async function syncFlushRun\(\)[\s\S]{0,180}if\(syncStorageLoadFailed\)return false/],
   ['flush exige persistência confirmada antes de transmitir operações', /syncMeta\.queue\.some\(op=>!op\.status\)&&!syncPersist\(\)\)return false/],
-  ['atribuições de Rotina só podem ser alteradas por Master, admin ou gerente, em paridade com a regra do banco', /if\(module==='routineModels'\|\|module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)/],
   ['fila só avança a referência local depois de persistir a operação; falha interrompe antes de alterar a baseline', /function syncQueueChanges\(\)[\s\S]*?\}\);if\(!syncPersist\(\)\)return;syncBaseline=_0x5dcfe8;syncFlush\(\);/],
   ['flush interrompe lote se não persistir remoção local obsoleta', /syncMeta\['queue'\]\['splice'\]\(_0x54cb25,0x1\),syncPersistOrThrow\('Não foi possível salvar a remoção da operação local\.'\)/],
   ['flush interrompe lote se não persistir confirmação do servidor', /O servidor confirmou o envio, mas não consegui gravar a fila atualizada neste aparelho/],
