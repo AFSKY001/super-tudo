@@ -51,22 +51,22 @@ label{display:block;color:var(--muted);font-size:12px;margin:11px 0 0}
     <div class="child"><div class="row"><strong>Hortifruti</strong><span class="pill">5/5 · 100%</span></div><div class="progress"><i style="width:100%"></i></div></div>
    </div>
   </div>
-  <div class="sector"><div class="row"><div><strong>🛒 Mercearia</strong><div class="muted">Setor principal</div></div><div style="text-align:right"><strong>6/9</strong><div class="muted">67%</div></div></div><div class="progress"><i style="width:67%"></i></div></div>
+  <div class="sector"><div class="row"><div><strong>🛒 Mercearia</strong><div class="muted">Setor principal · consolidado</div></div><div style="text-align:right"><strong>6/9</strong><div class="muted">67%</div></div></div><div class="progress"><i style="width:67%"></i></div><div class="child"><div class="row"><strong>Bazar</strong><span class="pill">3/5 · 60%</span></div><div class="progress"><i style="width:60%"></i></div></div><div class="child"><div class="row"><strong>Bebidas</strong><span class="pill">3/4 · 75%</span></div><div class="progress"><i style="width:75%"></i></div></div></div>
   <div class="sector"><div class="row"><div><strong>🏪 Frente Loja</strong><div class="muted">Setor principal</div></div><div style="text-align:right"><strong>4/6</strong><div class="muted">67%</div></div></div><div class="progress"><i style="width:67%"></i></div></div>
  </div>
 </section>
 <section class="panel">
  <h2>Adicionar setor ou subsetor</h2>
  <label for="newName">Nome</label><input id="newName" placeholder="Ex.: Açougue">
- <label for="parent">Onde será criado?</label><select id="parent"><option value="">Setor principal (sem setor pai)</option><option value="Perecíveis">Dentro de Perecíveis</option></select>
+ <label for="parent">Onde será criado?</label><select id="parent"><option value="">Setor principal (sem setor pai)</option><option value="Perecíveis">Dentro de Perecíveis</option><option value="Mercearia">Dentro de Mercearia</option></select>
  <div class="row" style="margin-top:12px"><span class="muted">A hierarquia desta prévia aceita um nível de subsetores.</span><button onclick="addSector()">Adicionar</button></div>
  <div id="added" class="muted" style="margin-top:10px"></div>
 </section>
 <section class="panel">
  <h2>Responsáveis por setor</h2>
- <p class="muted">Uma pessoa pode responder por vários setores. Isso não transfere nem duplica atividades: cada atividade continua vinculada a um único setor.</p>
- <label for="person">Encarregado</label><select id="person"><option>Marcos</option><option>Juliana</option><option>Rafael</option></select>
- <label for="sectorChoice">Adicionar responsabilidade</label><div class="formrow"><select id="sectorChoice"><option>Perecíveis</option><option>Frios</option><option>Laticínios</option><option>Hortifruti</option><option>Mercearia</option><option>Frente Loja</option></select><button onclick="addResponsibility()">Vincular</button></div>
+ <p class="muted">Qualquer função pode responder por vários setores principais e subsetores. Isso não transfere nem duplica atividades: cada atividade continua vinculada a um único setor.</p>
+ <label for="person">Pessoa</label><select id="person"><option>Marcos</option><option>Juliana</option><option>Rafael</option></select><label for="role">Função (não limita as responsabilidades)</label><select id="role"><option>Encarregado</option><option>Repositor</option><option>Operador de caixa</option><option>Auxiliar</option><option>Comprador</option></select>
+ <label for="sectorChoice">Adicionar responsabilidade</label><div class="formrow"><select id="sectorChoice"><option>Perecíveis</option><option>Frios</option><option>Laticínios</option><option>Hortifruti</option><option>Mercearia</option><option>Bazar</option><option>Bebidas</option><option>Frente Loja</option></select><button onclick="addResponsibility()">Vincular</button></div>
  <div class="chips" id="responsibilities"><span class="chip">Perecíveis <button aria-label="Remover" onclick="this.parentElement.remove()">×</button></span><span class="chip">Frente Loja <button aria-label="Remover" onclick="this.parentElement.remove()">×</button></span></div>
  <div class="note">Importante: o responsável acompanha os setores vinculados. A atividade só entra no progresso do setor escolhido nela — nunca em todos os setores do encarregado.</div>
 </section>
