@@ -114,6 +114,8 @@ assert.equal(report.duplicates, 1, 'A mesma ocorrência não pode contar duas ve
 assert.deepEqual(resolveOccurrenceSector({ snapshot: { sectorId: 'frios' } }, sectors), { status: 'assigned', sectorId: 'frios', source: 'explicit' });
 assert.deepEqual(resolveOccurrenceSector({ value: { snapshot: { sectorId: 'laticinios' } } }, sectors), { status: 'assigned', sectorId: 'laticinios', source: 'explicit' });
 assert.deepEqual(resolveOccurrenceSector({ sectorId: '', snapshot: { sectorId: 'frios' } }, sectors), { status: 'assigned', sectorId: 'frios', source: 'explicit' }, 'Setor vazio no nível externo não pode bloquear o ID válido do snapshot.');
+assert.deepEqual(resolveOccurrenceSector({ sectorId: '   ', snapshot: { sectorId: 'frios' } }, sectors), { status: 'assigned', sectorId: 'frios', source: 'explicit' }, 'Setor composto apenas por espaços não pode bloquear o ID válido do snapshot.');
+assert.deepEqual(resolveOccurrenceSector({ sector: '   ', sectorName: 'Frios' }, sectors), { status: 'assigned', sectorId: 'frios', source: 'legacy-name' }, 'Nome legado vazio após normalização não pode bloquear o nome alternativo.');
 assert.deepEqual(resolveOccurrenceSector({ sector: 'Frios' }, sectors), { status: 'assigned', sectorId: 'frios', source: 'legacy-name' });
 assert.equal(resolveOccurrenceSector({ sector: 'Setor desconhecido' }, sectors).reason, 'unknown-legacy-name');
 assert.equal(resolveOccurrenceSector({ sectorId: 'inexistente' }, sectors).reason, 'unknown-sector-id');

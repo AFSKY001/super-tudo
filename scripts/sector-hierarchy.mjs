@@ -81,7 +81,7 @@ export function validateSectorHierarchy(sectors) {
 
 export function resolveOccurrenceSector(occurrence, sectors) {
   const list = Array.isArray(sectors) ? sectors : [];
-  const explicitId = cleanId(occurrence?.sectorId || occurrence?.snapshot?.sectorId || occurrence?.value?.sectorId || occurrence?.value?.snapshot?.sectorId);
+  const explicitId = [occurrence?.sectorId, occurrence?.snapshot?.sectorId, occurrence?.value?.sectorId, occurrence?.value?.snapshot?.sectorId].map(cleanId).find(Boolean) || '';
   if (explicitId) {
     const sector = list.find(item => cleanId(item?.id) === explicitId);
     return sector ? { status: 'assigned', sectorId: explicitId, source: 'explicit' }
@@ -90,7 +90,7 @@ export function resolveOccurrenceSector(occurrence, sectors) {
 
   // Compatibilidade conservadora: só aceita nome legado quando há uma única
   // correspondência. Nunca usa o setor/responsável da pessoa para inferir.
-  const legacyName = cleanName(occurrence?.sector ?? occurrence?.sectorName);
+  const legacyName = [occurrence?.sector, occurrence?.sectorName].map(cleanName).find(Boolean) || '';
   if (!legacyName) return { status: 'unassigned', reason: 'missing-sector' };
   const matches = list.filter(item => nameKey(item?.name) === nameKey(legacyName) || (Array.isArray(item?.legacyNames) && item.legacyNames.some(name => nameKey(name) === nameKey(legacyName))));
   if (matches.length === 1) return { status: 'assigned', sectorId: cleanId(matches[0].id), source: 'legacy-name' };
