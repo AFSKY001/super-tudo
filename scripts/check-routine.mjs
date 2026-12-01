@@ -44,6 +44,7 @@ const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/m
 const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104700_fix_routine_occurrence_sync_guard.sql'),'utf8');
 const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
 const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105800_fix_routine_app_record_write_guard.sql'),'utf8');
+const routineAssignmentShapeFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261201170000_fix_flat_routine_assignment_end_dismissal.sql'),'utf8');
 const teamLeadSyncSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129111830_sync_team_lead_members_from_team_data.sql'),'utf8');
 const teamLeadSyncRollback=fs.readFileSync(path.join(rootDir,'supabase/rollback/20261129111830_undo_sync_team_lead_members_from_team_data.sql'),'utf8');
 assert.ok(teamLeadSyncSource.includes("leader.module = 'team'")&&teamLeadSyncSource.includes("leader.kind = 'cfg:team'"),'A relação de liderança deve partir do mesmo cadastro de equipe consumido pela interface.');
@@ -74,6 +75,13 @@ assert.doesNotMatch(routineHistoryGuardFixSource,/new\.data->'value'\s*-\s*'stat
 assert.match(routineAppRecordGuardFixSource,/coalesce\(new\.data->'value',\s*new\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve tratar payload plano e envelopado no caminho de dispensa automática.');
 assert.match(routineAppRecordGuardFixSource,/coalesce\(old\.data->'value',\s*old\.data\)\s*-\s*'status'\s*-\s*'updatedAt'\s*-\s*'note'/,'A proteção de escrita deve normalizar também o payload anterior.');
 assert.doesNotMatch(routineAppRecordGuardFixSource,/new\.data->'value'\s*-\s*'status'/,'A proteção de escrita não pode subtrair chaves de value nulo.');
+assert.ok(
+  routineAssignmentShapeFixSource.includes("when jsonb_typeof(o.data->'value') = 'object'")
+  && routineAssignmentShapeFixSource.includes("jsonb_set(o.data, '{status}'")
+  && routineAssignmentShapeFixSource.includes("jsonb_set(o.data, '{value,status}'"),
+  'A dispensa automática deve preservar o formato plano ou envelopado de cada ocorrência.'
+);
+
 assert.doesNotMatch(routineSource,/migrateCronogramaModelsToChecklists|bridge\.migrateCronogramaModelsToChecklists|legacyActivities|legacyWeekdays|expandChecklistItems/,'A inicialização da Rotina não deve carregar conversores de dados do Cronograma ou de checklists antigos.');
 assert.doesNotMatch(indexSource,/function moveMonth\(|function ensureAssignedChecklistsInRotinas\(|function rRotLegacy\(|function rRotLegacyEmp\(|function rRotLegacyReg\(|function rRotLegacyRegMain\(/,'O cliente não deve manter auxiliares obsoletos do Cronograma nem telas/wrappers de Rotina sem uso.');
 assert.doesNotMatch(indexSource,/function dayTasks\(|function captureTaskHistory\(|function myT\(|function openRotTask\(|function rTaskDetail\(|function completeRotTask\(|function addRotTaskPhoto\(|function delRotTaskPhoto\(/,'O cliente não deve manter o fluxo antigo de tarefas diárias e histórico pessoal, substituído pelas ocorrências nativas da Rotina.');
