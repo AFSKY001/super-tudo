@@ -105,7 +105,6 @@ export function calculateSectorProgress(sectors, occurrences) {
     return { valid: false, errors: hierarchyErrors, sectors: {}, total: emptyProgress(), unassigned: 0, duplicates: 0 };
   }
 
-  const byId = new Map(list.map(sector => [cleanId(sector.id), sector]));
   const children = new Map(list.map(sector => [cleanId(sector.id), []]));
   for (const sector of list) {
     const parentId = cleanId(sector.parentId);
