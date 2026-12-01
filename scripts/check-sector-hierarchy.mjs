@@ -33,6 +33,12 @@ assert.deepEqual(repositor.sectorIds, ['bazar', 'bebidas'], 'Repositor pode resp
 assert.equal(sectors.find(item => item.id === 'bazar').parentId, 'mercearia');
 assert.equal(sectors.find(item => item.id === 'bebidas').parentId, 'mercearia');
 
+for (const role of ['encarregado', 'repositor', 'operador de caixa', 'auxiliar', 'comprador']) {
+  const person = normalizeTeamSectorIds({ id: 'role-' + role, role, sectorIds: ['mercearia', 'bazar', 'bebidas', 'frente-loja'] }, sectors);
+  assert.deepEqual(person.sectorIds, ['mercearia', 'bazar', 'bebidas', 'frente-loja'], 'A função ' + role + ' não pode limitar múltiplas responsabilidades setoriais.');
+}
+
+
 
 assert.deepEqual(validateSectorHierarchy([{ id: 'a' }, { id: 'a' }]).map(x => x.code), ['duplicate-id']);
 assert.ok(validateSectorHierarchy([{ id: 'a', parentId: 'missing' }]).some(x => x.code === 'missing-parent'));
