@@ -102,7 +102,7 @@ export function calculateSectorProgress(sectors, occurrences) {
   const items = Array.isArray(occurrences) ? occurrences : [];
   const hierarchyErrors = validateSectorHierarchy(list);
   if (hierarchyErrors.length) {
-    return { valid: false, errors: hierarchyErrors, sectors: {}, total: emptyProgress(), unassigned: 0, duplicates: 0 };
+    return { valid: false, errors: hierarchyErrors, sectors: {}, total: emptyProgress(), unassigned: 0, unidentified: 0, duplicates: 0 };
   }
 
   const children = new Map(list.map(sector => [cleanId(sector.id), []]));
@@ -125,7 +125,7 @@ export function calculateSectorProgress(sectors, occurrences) {
   }
 
   const direct = new Map(list.map(sector => [cleanId(sector.id), emptyProgress()]));
-  let unassigned = 0;
+  let unassigned = 0, unidentified = items.filter(occurrence => occurrence && !cleanId(occurrence.id)).length;
   for (const occurrence of uniqueOccurrences.values()) {
     if (occurrence.snapshot?.mandatory === false || occurrence.status === 'dismissed') continue;
     const resolved = resolveOccurrenceSector(occurrence, list);
@@ -157,6 +157,7 @@ export function calculateSectorProgress(sectors, occurrences) {
     sectors: result,
     total: { ...overall, pending: overall.total - overall.done, pct: overall.total ? Math.round(overall.done / overall.total * 100) : null },
     unassigned,
+    unidentified,
     duplicates
   };
 }

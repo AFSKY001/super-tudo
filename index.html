@@ -3438,9 +3438,10 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  const direct=new Map(sectors.map(item=>[String(item.id),{done:0,total:0}]));
  const routineIndex=perfRoutineOccurrenceIndex(period.start,period.end);
  const uniqueOccurrences=new Map();
+ let unidentified=0;
  routineIndex.forEach(rows=>rows.forEach(occurrence=>{
   const occurrenceId=String(occurrence&&occurrence.id||'').trim();
-  if(!occurrenceId)return;
+  if(!occurrenceId){unidentified++;return;}
   const current=uniqueOccurrences.get(occurrenceId);
   if(!current||Number(occurrence.updatedAt||0)>=Number(current.updatedAt||0))uniqueOccurrences.set(occurrenceId,occurrence);
  }));
@@ -3482,7 +3483,7 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  }).join('');
  const total=[...direct.values()].reduce((sum,item)=>({done:sum.done+item.done,total:sum.total+item.total}),{done:0,total:0});
  const totalPct=total.total?((total.done/total.total)*100).toFixed(1)+'%':'—';
- return '<h3>Rotina por setor de atribuição</h3><p class="mu">Cada atividade entra no setor definido nela própria. Os subsetores aparecem separadamente; o setor principal soma as atividades diretas e as dos subsetores, sem duplicar o total geral.</p><div class="c"><div class="row sp"><b>Total geral</b><b>'+total.done+'/'+total.total+' · '+totalPct+'</b></div></div>'+html+(unassigned?'<p class="mu">'+unassigned+' atividade(s) sem setor identificável não entraram na divisão por setor.</p>':'');
+ return '<h3>Rotina por setor de atribuição</h3><p class="mu">Cada atividade entra no setor definido nela própria. Os subsetores aparecem separadamente; o setor principal soma as atividades diretas e as dos subsetores, sem duplicar o total geral.</p><div class="c"><div class="row sp"><b>Total geral</b><b>'+total.done+'/'+total.total+' · '+totalPct+'</b></div></div>'+html+(unassigned?'<p class="mu">'+unassigned+' atividade(s) sem setor identificável não entraram na divisão por setor.</p>':'')+(unidentified?'<p class="mu">'+unidentified+' ocorrência(s) sem identificador único foram excluídas do cálculo e precisam ser revisadas.</p>':'');
 }
 function perfPersonSectorLabel(person){
  if(!person)return 'Sem setor vinculado';
