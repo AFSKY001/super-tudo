@@ -315,14 +315,18 @@ function extra(pid){V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extr
 async function endAssignment(id){
  const a=db().assignments.find(x=>x.id===id);if(!a||!Core.activeOn(a,day()))return;
  if(typeof root.stConfirm==='function'){const confirmed=await root.stConfirm('Remover este modelo do cadastro da pessoa? As atividades já concluídas e o histórico serão preservados.',{title:'Remover rotina'});if(!confirmed)return;}
- const today=day();
+ const today=day(),previous={...a};
  a.until=addDays(today,-1);a.active=false;touch(a);
   try{
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
-  else save();
+  else if(!save()){const error=new Error('Não foi possível salvar a alteração neste aparelho.');error.localPersistFailed=true;throw error;}
  }catch(error){
+  if(error?.localPersistFailed)Object.assign(a,previous);
   console.error('Falha ao confirmar remoção da Rotina na nuvem:',error);
-  root.stAlert('A rotina foi removida neste aparelho, mas a nuvem ainda não confirmou a alteração. Ela ficará pendente de sincronização. Motivo: '+String(error?.message||error||'falha desconhecida'));
+  const message=error?.localPersistFailed
+   ?'Não foi possível salvar a remoção neste aparelho. A atribuição foi restaurada e continua ativa.'
+   :'A remoção foi salva neste aparelho, mas a nuvem ainda não confirmou a alteração. Ela ficará pendente de sincronização.';
+  root.stAlert(message+' Motivo: '+String(error?.message||error||'falha desconhecida'));
   R();return;
  }
  R();
@@ -501,19 +505,36 @@ function calendarNewActivity(){
 }
 function toggleTeamPerson(pid){const key=String(pid??'');if(!key)return;V.rtExpandedPerson=String(V.rtExpandedPerson||'')===key?'':key;R();}
 function todayScreen(){if(V.rtHistory&&typeof isFullAccess==='function'&&isFullAccess())return historyScreen();generateDay();syncFunctions();const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess(),teamIds=master?(S.team||[]).filter(x=>x.active!==false&&!x.archivedAt).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id)),mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine',items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),done=overall.done,pct=overall.pct;let html='<div class="row sp"><div><h2 style="margin:0">Rotina de hoje</h2><p class="mu">'+e(day())+'</p></div>'+(master?'<button class="bt g" onclick="V.rtHistory=true;R()">Desempenho</button>':'')+'<button class="bt g" onclick="V.tab=\'reg\';V.rs=\'rot\';R()">Modelos</button></div>';if(canTeam&&!master)html+='<div class="chs"><button class="ch '+(tab==='mine'?'on':'')+'" onclick="V.rtTab=\'mine\';R()">Minha rotina</button><button class="ch '+(tab==='team'?'on':'')+'" onclick="V.rtTab=\'team\';R()">Equipe</button></div>';html+=calendarMarkup(master?(S.team||[]).filter(x=>x.active!==false&&!x.archivedAt).map(x=>String(x.id)):tab==='team'?teamIds:mine,!master&&tab==='mine'&&!!p&&canManage()&&!['master','admin'].includes(String(V.cloudIdentity?.role||V.me?.role||'').toLowerCase())&&(Array.isArray(V.cloudIdentity?.perm)?V.cloudIdentity.perm:Array.isArray(V.me?.perm)?V.me.perm:[]).includes('r:rot'));html+='<div class="c row sp" id="rt-day-progress"><div><div class="mu">'+(tab==='team'?'Progresso da equipe':'Progresso da minha rotina')+'</div><div class="big" id="rt-day-progress-value">'+(pct==null?'—':pct+'%')+'</div><div class="mu" id="rt-day-progress-count">'+done+' de '+overall.total+' obrigatórias concluídas</div></div><div class="st-check-ring" id="rt-day-progress-ring" style="--st-progress:'+(pct||0)+'%"><span id="rt-day-progress-ring-value">'+(pct==null?'—':pct+'%')+'</span></div></div>';if(tab==='team'){const groups=new Map();items.forEach(o=>{const k=String(o.executorId);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);});html+=[...groups].map(([pid,rows])=>{const personProgress=Core.progress(rows),completed=personProgress.done,total=personProgress.total,progress=personProgress.pct??0,expanded=String(V.rtExpandedPerson||'')===pid;return'<section class="c rt-person-card" id="rt-person-card-'+e(pid)+'" data-person-id="'+e(pid)+'"><button type="button" class="rt-person-toggle" onclick="rtToggleTeamPerson(\''+e(pid)+'\')" aria-expanded="'+(expanded?'true':'false')+'"><b>'+e(who(pid)?.n||who(pid)?.name||'Pessoa não identificada')+'</b><span class="row" style="gap:10px"><span class="rt-person-progress">'+completed+'/'+total+'</span><span class="st-check-ring" style="--st-progress:'+progress+'%"><span>'+(personProgress.pct==null?'—':progress+'%')+'</span></span><span class="mu" aria-hidden="true">'+(expanded?'⌃':'⌄')+'</span></span></button>'+(expanded?'<div class="rt-person-activities">'+rows.map(card).join('')+'</div>':'')+'</section>';}).join('')||'<div class="c mu">Nenhuma rotina atribuída à equipe hoje.</div>'; }else html+=items.map(card).join('')||'<div class="c mu">Nenhuma atividade atribuída para hoje.</div>';return html;}
-async function dismiss(id){const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed')return;const confirm=root.stConfirm?root.stConfirm('Dispensar esta atividade? Ela ficará registrada no histórico.'):Promise.resolve(root.confirm('Dispensar esta atividade?'));if(!await Promise.resolve(confirm))return;const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:mid||'unknown',dismissedByName:who(mid)?.n||me.n||me.name||'Usuário atual',updatedAt:Date.now()});save();R();}
+async function dismiss(id){const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed')return;const confirm=root.stConfirm?root.stConfirm('Dispensar esta atividade? Ela ficará registrada no histórico.'):Promise.resolve(root.confirm('Dispensar esta atividade?'));if(!await Promise.resolve(confirm))return;const previous={...o},me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:mid||'unknown',dismissedByName:who(mid)?.n||me.n||me.name||'Usuário atual',updatedAt:Date.now()});if(!save()){restoreOccurrence(o,previous);return;}R();}
+function restoreOccurrence(occurrence,previous){Object.keys(occurrence).forEach(key=>{if(!Object.prototype.hasOwnProperty.call(previous,key))delete occurrence[key];});Object.assign(occurrence,previous);}
 async function complete(id){
  const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed'||o.viaSystem)return;
  const file=$('rt-photo-'+id)?.files?.[0]||null;
  if(o.snapshot.photo==='required'&&!file&&!o.photoId&&!o.photoPath){openDetails(id,true);return;}
- try{if(file){const savedPhoto=await savePhoto(file,id);o.photoId=savedPhoto.id;o.photoPath=savedPhoto.path;}const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:mid||'unknown',madeByName:who(mid)?.n||me.n||me.name||'Usuário atual',viaSystem:false,updatedAt:Date.now()});save();if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}if(!refreshTaskRow(id,'is-completing'))R();}
- catch(err){root.stAlert(err.message||'Não foi possível concluir.');}
+ const previous={...o};let savedPhoto=null;
+ if(file){
+  try{savedPhoto=await savePhoto(file,id);}
+  catch(err){root.stAlert(err.message||'Não foi possível concluir.');return;}
+  o.photoId=savedPhoto.id;o.photoPath=savedPhoto.path;
+ }
+ const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';
+ Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:mid||'unknown',madeByName:who(mid)?.n||me.n||me.name||'Usuário atual',viaSystem:false,updatedAt:Date.now()});
+ if(!save()){
+  restoreOccurrence(o,previous);
+  if(savedPhoto)try{await deletePhoto(savedPhoto.id,savedPhoto.path);}catch(cleanupError){console.warn('Não foi possível limpar a foto após falha ao salvar a conclusão.',cleanupError);}
+  return;
+ }
+ if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}
+ if(!refreshTaskRow(id,'is-completing'))R();
 }
 async function undoComplete(id){
  const o=db().occurrences[id];if(!o||o.status!=='done'||o.viaSystem||!canMark(o))return;
- const photoId=o.photoId,photoPath=o.photoPath;Object.assign(o,{status:'pending',madeAt:null,madeBy:null,madeByName:'',viaSystem:false,photoId:null,photoPath:null,updatedAt:Date.now()});
- try{if(photoId||photoPath)await deletePhoto(photoId,photoPath);}catch(err){console.warn('Não foi possível remover a foto local da marcação desfeita.',err);}
- save();if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}if(!refreshTaskRow(id,'is-unchecking'))R();
+ const previous={...o},photoId=o.photoId,photoPath=o.photoPath;
+ Object.assign(o,{status:'pending',madeAt:null,madeBy:null,madeByName:'',viaSystem:false,photoId:null,photoPath:null,updatedAt:Date.now()});
+ if(!save()){restoreOccurrence(o,previous);return;}
+ if(photoId||photoPath)try{await deletePhoto(photoId,photoPath);}catch(err){console.warn('Não foi possível remover a foto da marcação desfeita.',err);}
+ if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}
+ if(!refreshTaskRow(id,'is-unchecking'))R();
 }
 async function toggleComplete(id){
  const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='dismissed'||o.viaSystem)return;
