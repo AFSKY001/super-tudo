@@ -45,6 +45,16 @@ export function migrateLegacyTeamSector(person, sectors) {
   return next;
 }
 
+
+export function normalizeTeamSectorIds(person, sectors) {
+  const source = person && typeof person === 'object' ? person : {};
+  const validIds = new Set((Array.isArray(sectors) ? sectors : []).map(item => cleanId(item?.id)).filter(Boolean));
+  const requested = Array.isArray(source.sectorIds) ? source.sectorIds : [];
+  const sectorIds = [...new Set(requested.map(cleanId).filter(id => id && validIds.has(id)))];
+  const unknownSectorIds = [...new Set(requested.map(cleanId).filter(id => id && !validIds.has(id)))];
+  return { ...source, sectorIds, unknownSectorIds };
+}
+
 export function validateSectorHierarchy(sectors) {
   const list = Array.isArray(sectors) ? sectors : [];
   const errors = [];
