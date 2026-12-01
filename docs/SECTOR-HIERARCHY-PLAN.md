@@ -68,6 +68,9 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - Remover/realocar setor não deixa atividades órfãs nem ressuscita atribuições antigas após recarregar.
 - Registros legados continuam legíveis e são tratados de forma explícita até sua classificação.
 
+- Comparação por setor de pessoas identifica quem tem responsabilidade naquele setor, podendo a mesma pessoa aparecer em mais de um setor; não deve ser interpretada como soma exclusiva de atividades.
+- Cartões individuais de desempenho exibem todas as responsabilidades setoriais, com caminho hierárquico dos subsetores e função profissional separada.
+
 ## Integração de avaliações
 
 - Os links externos de avaliação agora consultam o catálogo hierárquico, incluindo subsetores.
