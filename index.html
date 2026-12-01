@@ -2521,9 +2521,9 @@ window.stPersistRoutineAssignment=async function(assignment){
  let operation=syncMeta.queue.find(item=>item.key===key);
  if(!operation){
   const row=syncRows(S).get(key);
-  if(!row)throw new Error('A atribuição não foi encontrada na fila de dados.');
+  if(!row){restoreQueue();const error=new Error('A atribuição não foi encontrada na fila de dados. A remoção foi revertida.');error.localPersistFailed=true;throw error;}
   const revision=syncMeta.revisions[key];
-  if(revision==null)throw new Error('A versão da atribuição na nuvem ainda não foi confirmada. Tente novamente com a conexão ativa.');
+  if(revision==null){restoreQueue();const error=new Error('A versão da atribuição na nuvem ainda não foi confirmada. A remoção foi revertida; sincronize e tente novamente.');error.localPersistFailed=true;throw error;}
   operation={key,module:'routineAssignments',record_id:id,kind:'r:rot',deleted:false,client_id:syncUuid(),status:''};
   syncMeta.queue.push(operation);
   if(!syncPersist()){restoreQueue();throw localQueueError();}

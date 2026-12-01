@@ -362,7 +362,8 @@ assert.ok(
  indexSource.includes("if(syncMeta.queue.some(item=>item.key===key))"),
  'Fila bloqueada ou falha de persistência antes do envio restaura atribuição e fila; depois de iniciar o envio não reverte cegamente uma confirmação possivelmente aceita pelo servidor.'
 );
-assert.match(routineSource,/if\(error\?\.localPersistFailed\)\{Object\.assign\(a,previous\);if\(error\?\.queuePersistFailed\)save\(\);\}/,'Falha ao proteger a fila de sincronização deve restaurar também o estado local salvo da atribuição.');
+assert.match(routineSource,/if\(error\?\.localPersistFailed\)\{Object\.assign\(a,previous\);save\(\);\}/,'Qualquer falha local antes da confirmação deve restaurar e persistir o estado anterior da atribuição.');
+assert.ok(indexSource.includes("if(!row){restoreQueue();const error=new Error('A atribuição não foi encontrada na fila de dados. A remoção foi revertida.');error.localPersistFailed=true;throw error;}") && indexSource.includes("if(revision==null){restoreQueue();const error=new Error('A versão da atribuição na nuvem ainda não foi confirmada. A remoção foi revertida; sincronize e tente novamente.');error.localPersistFailed=true;throw error;}"),'Ausência de registro ou revisão confirmada deve restaurar a fila e sinalizar rollback local.');
 assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceCurrentOn\(o,D\.assignments,D\.models,day\(\)\)/,'A tela do funcionário não deve exibir ocorrências sem atribuição ativa, modelo atual ou atividade existente.');
 
 
