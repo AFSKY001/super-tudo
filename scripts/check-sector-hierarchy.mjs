@@ -141,7 +141,6 @@ assert.match(appSource,/function personSectorIds\(personItem\)[\s\S]{0,500}item\
 const helperSource=fs.readFileSync(path.resolve('scripts/sector-hierarchy.mjs'),'utf8');
 assert.ok(helperSource.includes('const uniqueOccurrences = new Map();')&&helperSource.includes('Number(occurrence.updatedAt || 0) >= Number(current.updatedAt || 0)'), 'O cálculo de referência deve usar a versão mais recente de cada ocorrência, como o relatório real.');
 
-console.log('Hierarquia de setores: todos os testes passaram.');
-
 assert.match(appSource,/const explicit=\[occurrence\.sectorId,occurrence\.snapshot&&occurrence\.snapshot\.sectorId[\s\S]{0,350}\.map\(value=>String\(value\|\|' '\)\.trim\(\)\)\.find\(Boolean\)/,'O relatório visual deve ignorar IDs vazios ou compostos por espaços antes de procurar o setor no snapshot.');
 assert.match(appSource,/const legacy=\[occurrence\.sector,occurrence\.sectorName\][\s\S]{0,130}\.find\(Boolean\)/,'O relatório visual deve ignorar nomes legados vazios antes de usar o nome alternativo.');
+console.log('Hierarquia de setores: todos os testes passaram.');
