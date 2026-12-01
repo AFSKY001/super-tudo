@@ -3441,7 +3441,7 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  let unidentified=0;
  routineIndex.forEach(rows=>rows.forEach(occurrence=>{
   const occurrenceId=String(occurrence&&occurrence.id||'').trim();
-  if(!occurrenceId){if(occurrence&&occurrence.status!=='dismissed'&&!(occurrence.snapshot&&occurrence.snapshot.mandatory===false))unidentified++;return;}
+  if(!occurrenceId){if(occurrence&&occurrence.status!=='dismissed'&&!(occurrence.snapshot&&occurrence.snapshot.mandatory===false)&&!(occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.mandatory===false))unidentified++;return;}
   const current=uniqueOccurrences.get(occurrenceId);
   if(!current||Number(occurrence.updatedAt||0)>=Number(current.updatedAt||0))uniqueOccurrences.set(occurrenceId,occurrence);
  }));

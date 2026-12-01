@@ -104,7 +104,7 @@ assert.equal(report.sectors['frente-loja'].done, 1);
 assert.deepEqual(report.total, { done: 9, total: 13, pending: 4, pct: 69 });
 assert.equal(report.unassigned, 1, 'Sem setor explícito/legado inequívoco, ocorrência não deve ser atribuída pelo responsável.');
 assert.equal(report.unidentified, 0, 'Todas as ocorrências identificáveis do cenário devem ter ID.');
-const unidentifiedReport = calculateSectorProgress(sectors, [{ sectorId: 'frios', status: 'done' }, { id: 'known', sectorId: 'frios', status: 'pending' }, { status: 'dismissed' }, { snapshot: { mandatory: false } }]);
+const unidentifiedReport = calculateSectorProgress(sectors, [{ sectorId: 'frios', status: 'done' }, { id: 'known', sectorId: 'frios', status: 'pending' }, { status: 'dismissed' }, { snapshot: { mandatory: false } }, { value: { snapshot: { mandatory: false } } }]);
 assert.equal(unidentifiedReport.unidentified, 1, 'Ocorrências sem ID devem ser contabilizadas como não identificáveis.');
 assert.deepEqual(unidentifiedReport.sectors.frios, { done: 0, total: 1, pending: 1, pct: 0 }, 'Ocorrência sem ID não pode entrar no cálculo.');
 assert.equal(report.duplicates, 1, 'A mesma ocorrência não pode contar duas vezes.');

@@ -125,7 +125,7 @@ export function calculateSectorProgress(sectors, occurrences) {
   }
 
   const direct = new Map(list.map(sector => [cleanId(sector.id), emptyProgress()]));
-  let unassigned = 0, unidentified = items.filter(occurrence => occurrence && !cleanId(occurrence.id) && occurrence.status !== 'dismissed' && !(occurrence.snapshot && occurrence.snapshot.mandatory === false)).length;
+  let unassigned = 0, unidentified = items.filter(occurrence => occurrence && !cleanId(occurrence.id) && occurrence.status !== 'dismissed' && !(occurrence.snapshot && occurrence.snapshot.mandatory === false) && !(occurrence.value && occurrence.value.snapshot && occurrence.value.snapshot.mandatory === false)).length;
   for (const occurrence of uniqueOccurrences.values()) {
     if (occurrence.snapshot?.mandatory === false || occurrence.status === 'dismissed') continue;
     const resolved = resolveOccurrenceSector(occurrence, list);
