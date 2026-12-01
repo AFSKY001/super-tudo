@@ -3355,6 +3355,7 @@ function perfRoutineOccurrenceIndex(startDate,endDate){
    String(occurrence.date||'')<startDate||
    String(occurrence.date||'')>lastDate||
    (occurrence.snapshot&&occurrence.snapshot.mandatory===false)||
+   (occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.mandatory===false)||
    !assignmentValid(occurrence))return;
   const executor=String(occurrence.executorId||'');
   if(!executor)return;
@@ -3447,7 +3448,7 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  }));
  let unassigned=0;
  uniqueOccurrences.forEach(occurrence=>{
-  if(!occurrence||occurrence.status==='dismissed'||(occurrence.snapshot&&occurrence.snapshot.mandatory===false))return;
+  if(!occurrence||occurrence.status==='dismissed'||(occurrence.snapshot&&occurrence.snapshot.mandatory===false)||(occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.mandatory===false))return;
   const explicit=String(occurrence.sectorId||occurrence.snapshot&&occurrence.snapshot.sectorId||occurrence.value&&occurrence.value.sectorId||occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.sectorId||'').trim();
   let sector=explicit?byId.get(explicit):null;
   if(!sector&&explicit){unassigned++;return;}
