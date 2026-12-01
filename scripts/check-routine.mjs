@@ -23,6 +23,13 @@ assert.equal(sectorOccurrence.snapshot.sectorId,'frios','A ocorrência materiali
 const legacySectorModel={id:'model-legacy',name:'Modelo legado',activities:[{id:'activity-legacy',title:'Atividade antiga',recurrence:{type:'daily'}}]};
 assert.equal(Core.snap(legacySectorModel,legacySectorModel.activities[0]).sectorId,null,'Atividades antigas sem setor explícito devem continuar legíveis e ficar sem classificação automática.');
 
+assert.match(routineSource,/function routineSectorCatalog\(\)[\s\S]{0,900}S\.sectorHierarchy[\s\S]{0,700}S\.sectors/,'O seletor deve usar o catálogo hierárquico e manter compatibilidade com a lista antiga de setores.');
+assert.match(routineSource,/function routineSectorPicker\(activity,index\)[\s\S]{0,900}rt-sector-/,'O editor de atividade deve permitir escolher um setor ou subsetor.');
+assert.match(routineSource,/sectorId:g\('sector'\)\?\.value\|\|a\.sectorId\|\|''/,'A seleção do setor deve ser salva no modelo da atividade sem apagar um setor já existente quando o campo não estiver montado.');
+assert.match(routineSource,/S\.sectorHierarchy=routineSectorCatalog\(\)/,'O catálogo compatível deve ser persistido junto ao salvamento do modelo.');
+assert.match(routineSource,/function defaults\(\)\{return\{id:uid\(\),title:'',description:'',steps:\[\],checklistSnapshot:\[\],source:\{type:'manual'\},sectorId:''/,'Novas atividades devem iniciar com o campo de setor explícito.');
+
+
 const currentModel={id:'model-current',activities:[{id:'activity-kept',title:'Atividade válida',recurrence:{type:'daily'}}]};
 const currentAssignment={id:'assignment-current',modelId:'model-current',from:'2026-11-01',until:null,active:true};
 assert.equal(Core.occurrenceCurrentOn({assignmentId:'assignment-current',activityId:'activity-kept',date:'2026-11-30',status:'pending'},[currentAssignment],[currentModel],'2026-11-30'),true,'Atividade existente em atribuição ativa deve aparecer na Rotina.');
