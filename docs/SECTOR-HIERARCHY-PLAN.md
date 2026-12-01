@@ -68,6 +68,12 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - Remover/realocar setor não deixa atividades órfãs nem ressuscita atribuições antigas após recarregar.
 - Registros legados continuam legíveis e são tratados de forma explícita até sua classificação.
 
+## Integração de avaliações
+
+- Os links externos de avaliação agora consultam o catálogo hierárquico, incluindo subsetores.
+- A opção apresenta o caminho completo (por exemplo, `Mercearia › Bazar`) para distinguir o subsetor do setor principal.
+- O valor gravado continua textual no campo legado da avaliação; registros antigos permanecem legíveis. Uma futura migração para IDs estáveis deve ser planejada separadamente antes de alterar o contrato dos links e das respostas já armazenadas.
+
 ## Estado
 
 Este documento registra as regras aprovadas e orienta a implementação. O núcleo puro já valida hierarquia, resolve a atribuição de ocorrências e calcula os totais. Os snapshots de novas ocorrências preservam o ID explícito do setor. Também existem helpers testáveis para preparar o catálogo legado, mapear o setor único antigo do funcionário sem apagar o campo antigo e normalizar múltiplos setores de responsabilidade (removendo duplicatas e sinalizando IDs desconhecidos). Esses helpers ainda não são executados automaticamente pelo aplicativo: a integração de telas, persistência e sincronização permanece pendente.
