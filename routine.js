@@ -490,22 +490,20 @@ async function complete(id){
  const file=$('rt-photo-'+id)?.files?.[0]||null;
  if(o.snapshot.photo==='required'&&!file&&!o.photoId&&!o.photoPath){openDetails(id,true);return;}
  const previous={...o};let savedPhoto=null;
- try{
-  if(file){savedPhoto=await savePhoto(file,id);o.photoId=savedPhoto.id;o.photoPath=savedPhoto.path;}
-  const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';
-  Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:mid||'unknown',madeByName:who(mid)?.n||me.n||me.name||'Usuário atual',viaSystem:false,updatedAt:Date.now()});
-  if(!save()){
-   restoreOccurrence(o,previous);
-   if(savedPhoto)try{await deletePhoto(savedPhoto.id,savedPhoto.path);}catch(cleanupError){console.warn('Não foi possível limpar a foto após falha ao salvar a conclusão.',cleanupError);}
-   return;
-  }
-  if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}
-  if(!refreshTaskRow(id,'is-completing'))R();
- }catch(err){
-  restoreOccurrence(o,previous);
-  if(savedPhoto)try{await deletePhoto(savedPhoto.id,savedPhoto.path);}catch(cleanupError){console.warn('Não foi possível limpar a foto após falha na conclusão.',cleanupError);}
-  root.stAlert(err.message||'Não foi possível concluir.');
+ if(file){
+  try{savedPhoto=await savePhoto(file,id);}
+  catch(err){root.stAlert(err.message||'Não foi possível concluir.');return;}
+  o.photoId=savedPhoto.id;o.photoPath=savedPhoto.path;
  }
+ const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';
+ Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:mid||'unknown',madeByName:who(mid)?.n||me.n||me.name||'Usuário atual',viaSystem:false,updatedAt:Date.now()});
+ if(!save()){
+  restoreOccurrence(o,previous);
+  if(savedPhoto)try{await deletePhoto(savedPhoto.id,savedPhoto.path);}catch(cleanupError){console.warn('Não foi possível limpar a foto após falha ao salvar a conclusão.',cleanupError);}
+  return;
+ }
+ if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}
+ if(!refreshTaskRow(id,'is-completing'))R();
 }
 async function undoComplete(id){
  const o=db().occurrences[id];if(!o||o.status!=='done'||o.viaSystem||!canMark(o))return;
