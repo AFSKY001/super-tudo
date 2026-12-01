@@ -118,7 +118,7 @@ const renamedSector = [{ id: 'mercearia', name: 'Abastecimento', legacyNames: ['
 assert.deepEqual(resolveOccurrenceSector({ id: 'old-sector-occurrence', sector: 'Mercearia' }, renamedSector), { status: 'assigned', sectorId: 'mercearia', source: 'legacy-name' }, 'Registros históricos devem continuar vinculados ao setor após renomear.');
 assert.match(appSource,/function sectorHierarchyRename\(id\)[\s\S]{0,1600}legacyNames/,'Renomear setor deve preservar o nome anterior como alias histórico.');
 assert.match(appSource,/function sectorHierarchyRename\(id\)[\s\S]{0,1800}sectorIds:\[id\]/,'Renomear setor legado deve migrar responsabilidades antigas sem sobrescrever listas já existentes.');
-assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,1100}seenOccurrences\.has\(occurrenceId\)/,'O relatório visual deve contar cada ocorrência uma única vez, mesmo se houver duplicatas no índice.');
+assert.match(appSource,/function perfRoutineSectorProgressHTML\(period\)[\s\S]{0,1300}uniqueOccurrences\.get\(occurrenceId\)[\s\S]{0,300}occurrence\.updatedAt/,'O relatório visual deve contar cada ocorrência uma única vez, escolhendo a versão mais recente quando houver duplicatas no índice.');
 
 
 assert.ok(appSource.includes('person.sectorIds.map(String).includes(String(targetEntry.parentId))'),'Quem responde pelo setor principal deve aparecer também nos recortes dos subsetores.');
