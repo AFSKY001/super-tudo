@@ -74,7 +74,7 @@ assert.ok(validateSectorHierarchy([{ id: 'a', parentId: 'b' }, { id: 'b', parent
 assert.ok(validateSectorHierarchy([{ id: 'a', parentId: 'a' }]).some(x => x.code === 'self-parent'));
 
 const occurrences = [
-  { id: 'o1', sectorId: 'frios', status: 'done' },
+  { id: 'o1', sectorId: 'frios', status: 'done', updatedAt: 1 },
   { id: 'o2', sectorId: 'frios', status: 'pending' },
   { id: 'o3', sectorId: 'frios', status: 'done' },
   { id: 'o4', sectorId: 'laticinios', status: 'done' },
@@ -90,13 +90,13 @@ const occurrences = [
   { id: 'legacy-2', status: 'done', responsibleId: 'p1', responsibleSectors: ['frios', 'mercearia'] },
   { id: 'optional', sectorId: 'frios', status: 'done', snapshot: { mandatory: false } },
   { id: 'dismissed', sectorId: 'frios', status: 'dismissed' },
-  { id: 'o1', sectorId: 'laticinios', status: 'done' }
+  { id: 'o1', sectorId: 'laticinios', status: 'done', updatedAt: 2 }
 ];
 
 const report = calculateSectorProgress(sectors, occurrences);
 assert.equal(report.valid, true);
-assert.deepEqual(report.sectors.frios, { done: 2, total: 3, pending: 1, pct: 67 });
-assert.deepEqual(report.sectors.laticinios, { done: 1, total: 3, pending: 2, pct: 33 });
+assert.deepEqual(report.sectors.frios, { done: 1, total: 2, pending: 1, pct: 50 });
+assert.deepEqual(report.sectors.laticinios, { done: 2, total: 4, pending: 2, pct: 50 });
 assert.deepEqual(report.sectors.hortifruti, { done: 5, total: 5, pending: 0, pct: 100 });
 assert.deepEqual(report.sectors.pereciveis, { done: 8, total: 11, pending: 3, pct: 73 });
 assert.equal(report.sectors.mercearia.total, 1);
