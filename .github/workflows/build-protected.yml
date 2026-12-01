@@ -93,6 +93,17 @@ jobs:
             exit 1
           fi
           npx wrangler deploy --config wrangler.jsonc
+      - name: Deploy isolated preview for PR 337
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 337 && github.event.pull_request.head.ref == 'fix/segment-word-wrapping' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: d5c42f7e3b18d14a12db0610b88eb8c9
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing Cloudflare token for isolated PR preview."
+            exit 1
+          fi
+          npx wrangler deploy --config wrangler.jsonc --name super-tudo-pr337
       - name: Upload protected distribution
         uses: actions/upload-artifact@v7
         with:
