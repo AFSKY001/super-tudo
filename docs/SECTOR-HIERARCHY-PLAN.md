@@ -19,6 +19,14 @@
 - Um setor principal pode ter várias subsetores irmãos; por exemplo, Mercearia pode conter Bazar, Bebidas, Mercearia seca e outros subsetores, sem que um limite artificial de um único subsetor seja aplicado.
 - A função do funcionário é um dado separado das suas responsabilidades setoriais.
 
+## Integração inicial com atividades de Rotina
+
+- O editor de atividades agora exibe um campo para selecionar o setor/subsetor responsável.
+- A escolha é gravada em `activity.sectorId` e segue para o snapshot de cada ocorrência.
+- O catálogo hierárquico é mantido em `S.sectorHierarchy`; nomes da lista antiga `S.sectors` são apresentados com IDs legados estáveis para compatibilidade.
+- Atividades antigas sem setor continuam sem classificação automática; o cadastro não é inferido pelo cargo ou pelo responsável.
+- Limite deste checkpoint: a tela de Gestão ainda precisa permitir criar/editar setores principais e subsetores, e o cadastro de pessoas ainda precisa oferecer seleção múltipla de responsabilidades. A integração dos relatórios também permanece pendente.
+
 ## Exemplo de cálculo
 
 Perecíveis
