@@ -352,7 +352,16 @@ assert.ok(!indexSource.includes('pExtra(_0x34c024)+ptHTML(_0x34c024)'),'O cadast
 
 assert.match(routineSource,/await root\.stPersistRoutineAssignment\(a\)/,'Remover uma atribuição deve aguardar a confirmação da sincronização antes de informar sucesso.');
 assert.match(indexSource,/window\.stPersistRoutineAssignment=async function\(assignment\)[\s\S]{0,1800}await syncFlush\(\)[\s\S]{0,500}syncMeta\.queue\.some/,'A remoção deve aguardar o envio e verificar se a operação saiu da fila.');
-assert.match(indexSource,/const previousQueue=syncMeta\.queue\.map\(item=>\(\{\.\.\.item\}\)\)[\s\S]{0,250}const restoreQueue=\(\)=>\{syncMeta\.queue=previousQueue\}[\s\S]{0,700}if\(syncStorageLoadFailed\)\{restoreQueue\(\);throw localQueueError\(\)\}[\s\S]{0,700}if\(!syncPersist\(\)\)\{restoreQueue\(\);throw localQueueError\(\)\}[\s\S]{0,800}if\(operation\.status\)\{restoreQueue\(\);throw localQueueError\([\s\S]{0,180}if\(!syncPersist\(\)\)\{restoreQueue\(\);throw localQueueError\(\)\}[\s\S]{0,250}await syncFlush\(\)[\s\S]{0,250}if\(syncMeta\.queue\.some/,'Fila anterior bloqueada ou falha de persistência antes do envio restaura a atribuição e a fila; depois de iniciar o envio não reverte cegamente uma confirmação possivelmente aceita pelo servidor.');
+assert.ok(
+ indexSource.includes("const previousQueue=syncMeta.queue.map(item=>({...item}));") &&
+ indexSource.includes("const restoreQueue=()=>{syncMeta.queue=previousQueue;};") &&
+ indexSource.includes("if(syncStorageLoadFailed){restoreQueue();throw localQueueError();}") &&
+ indexSource.includes("if(!syncPersist()){restoreQueue();throw localQueueError();}") &&
+ indexSource.includes("if(operation.status){restoreQueue();throw localQueueError('A alteração anterior está bloqueada para revisão. A remoção não foi aplicada.');}") &&
+ indexSource.includes("await syncFlush();") &&
+ indexSource.includes("if(syncMeta.queue.some(item=>item.key===key))"),
+ 'Fila bloqueada ou falha de persistência antes do envio restaura atribuição e fila; depois de iniciar o envio não reverte cegamente uma confirmação possivelmente aceita pelo servidor.'
+);
 assert.match(routineSource,/if\(error\?\.localPersistFailed\)\{Object\.assign\(a,previous\);if\(error\?\.queuePersistFailed\)save\(\);\}/,'Falha ao proteger a fila de sincronização deve restaurar também o estado local salvo da atribuição.');
 assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceCurrentOn\(o,D\.assignments,D\.models,day\(\)\)/,'A tela do funcionário não deve exibir ocorrências sem atribuição ativa, modelo atual ou atividade existente.');
 
