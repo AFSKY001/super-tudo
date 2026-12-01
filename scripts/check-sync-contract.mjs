@@ -179,7 +179,7 @@ const checks = [
   ['falha ao atualizar a nuvem atualiza o indicador para erro', /async function runSyncStatusAction\(\)[\s\S]*?catch\(error\)\{[\s\S]{0,180}syncLastError=String\(error\?\.message/],
   ['diálogo de sincronização fica acima das camadas globais', /zIndex:'2147483001'/],
   ['revisão só confirma após fila pendente zerar', /const pending=\(syncMeta\.queue\|\|\[\]\)\.filter\(op=>!op\.status\)[\s\S]{0,700}não serão apresentadas como sincronizadas/],
-  ['hierarquia de setores entra no fluxo de sincronização e é aplicada como catálogo', /\['sectorHierarchy','r:set'\]/.test(source) && /if\(_0x3419a0==='sectorHierarchy'\)[\s\S]{0,220}S\.sectorHierarchy=Array\.isArray\(_0x4e7edc\.value\)/.test(source)],
+  ['hierarquia de setores entra no fluxo de sincronização e é aplicada como catálogo', /\['sectorHierarchy','r:set'\]/.test(source) && /if\(_0x3419a0==='sectorHierarchy'\)\{S\.sectorHierarchy=_0xc1e544\?\[\]:\(Array\.isArray\(_0x4e7edc\.value\)\?_0x4e7edc\.value:\[\]\);return;\}/.test(source)],
   ['cliente não envia nem aplica módulos antigos de tarefas', /^(?=[\s\S]*function syncRows[\s\S]{0,3000}routineAssignments','r:rot'[\s\S]{0,1000}routineOccurrences','r:rot')(?=[\s\S]*\['tasks','tmod','taskRuns','taskEdits','done','pt'\]\.includes\(_0x3419a0\))/],
   ['migração antiga do Cronograma foi removida do HTML', !source.includes('migrateCronogramaModelsToChecklists') && !source.includes('cronogramas-para-checklists-v11')],
   ['módulo Rotina não depende mais de nomes antigos do Cronograma', !routineSource.includes('rCro')],
