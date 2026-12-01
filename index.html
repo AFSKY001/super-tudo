@@ -3449,11 +3449,11 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  let unassigned=0;
  uniqueOccurrences.forEach(occurrence=>{
   if(!occurrence||occurrence.status==='dismissed'||(occurrence.snapshot&&occurrence.snapshot.mandatory===false)||(occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.mandatory===false))return;
-  const explicit=String(occurrence.sectorId||occurrence.snapshot&&occurrence.snapshot.sectorId||occurrence.value&&occurrence.value.sectorId||occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.sectorId||'').trim();
+  const explicit=[occurrence.sectorId,occurrence.snapshot&&occurrence.snapshot.sectorId,occurrence.value&&occurrence.value.sectorId,occurrence.value&&occurrence.value.snapshot&&occurrence.value.snapshot.sectorId].map(value=>String(value||'').trim()).find(Boolean)||'';
   let sector=explicit?byId.get(explicit):null;
   if(!sector&&explicit){unassigned++;return;}
   if(!sector){
-   const legacy=String(occurrence.sector||occurrence.sectorName||'').trim();
+   const legacy=[occurrence.sector,occurrence.sectorName].map(value=>String(value||'').trim()).find(Boolean)||'';
    if(legacy){
     const key=nomeChave(legacy);
     const matches=sectors.filter(item=>nomeChave(item.name)===key||(Array.isArray(item.legacyNames)&&item.legacyNames.some(name=>nomeChave(name)===key)));
