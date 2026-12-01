@@ -48,6 +48,8 @@ assert.deepEqual(report.total, { done: 9, total: 13, pending: 4, pct: 69 });
 assert.equal(report.unassigned, 1, 'Sem setor explícito/legado inequívoco, ocorrência não deve ser atribuída pelo responsável.');
 assert.equal(report.duplicates, 1, 'A mesma ocorrência não pode contar duas vezes.');
 
+assert.deepEqual(resolveOccurrenceSector({ snapshot: { sectorId: 'frios' } }, sectors), { status: 'assigned', sectorId: 'frios', source: 'explicit' });
+assert.deepEqual(resolveOccurrenceSector({ value: { snapshot: { sectorId: 'laticinios' } } }, sectors), { status: 'assigned', sectorId: 'laticinios', source: 'explicit' });
 assert.deepEqual(resolveOccurrenceSector({ sector: 'Frios' }, sectors), { status: 'assigned', sectorId: 'frios', source: 'legacy-name' });
 assert.equal(resolveOccurrenceSector({ sector: 'Setor desconhecido' }, sectors).reason, 'unknown-legacy-name');
 assert.equal(resolveOccurrenceSector({ sectorId: 'inexistente' }, sectors).reason, 'unknown-sector-id');
