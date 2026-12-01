@@ -71,6 +71,7 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 ## Integração de avaliações
 
 - Os links externos de avaliação agora consultam o catálogo hierárquico, incluindo subsetores.
+- A pesquisa interna de clima também lista setores e subsetores pelo mesmo catálogo.
 - A opção apresenta o caminho completo (por exemplo, `Mercearia › Bazar`) para distinguir o subsetor do setor principal.
 - O valor gravado continua textual no campo legado da avaliação; registros antigos permanecem legíveis. Uma futura migração para IDs estáveis deve ser planejada separadamente antes de alterar o contrato dos links e das respostas já armazenadas.
 
