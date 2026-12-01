@@ -3477,6 +3477,17 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  const totalPct=total.total?((total.done/total.total)*100).toFixed(1)+'%':'—';
  return '<h3>Rotina por setor de atribuição</h3><p class="mu">Cada atividade entra no setor definido nela própria. Os subsetores aparecem separadamente; o setor principal soma as atividades diretas e as dos subsetores, sem duplicar o total geral.</p><div class="c"><div class="row sp"><b>Total geral</b><b>'+total.done+'/'+total.total+' · '+totalPct+'</b></div></div>'+html+(unassigned?'<p class="mu">'+unassigned+' atividade(s) sem setor identificável não entraram na divisão por setor.</p>':'');
 }
+function perfPersonSectorLabel(person){
+ if(!person)return 'Sem setor vinculado';
+ const catalog=typeof sectorHierarchyCatalog==='function'?sectorHierarchyCatalog():[];
+ const byId=new Map(catalog.map(item=>[String(item.id),item]));
+ const ids=Array.isArray(person.sectorIds)?[...new Set(person.sectorIds.map(String))]:[];
+ const labels=ids.map(id=>{const item=byId.get(id);if(!item)return '';const parent=item.parentId?byId.get(String(item.parentId)):null;return parent?String(parent.name)+' › '+String(item.name):String(item.name);}).filter(Boolean);
+ if(labels.length)return labels.join(' · ');
+ const legacy=String(person.s||'').trim();
+ if(legacy){const matches=catalog.filter(item=>nomeChave(item.name)===nomeChave(legacy));if(matches.length===1)return legacy;}
+ return 'Sem setor vinculado';
+}
 function perfPersonHasSector(person,sector){
  if(!person||!sector)return false;
  const catalog=typeof sectorHierarchyCatalog==='function'?sectorHierarchyCatalog():[];
@@ -3520,7 +3531,7 @@ function perfSectorComparisonHTML(_0x1ecadf){
  }).filter(Boolean);
  const routineSectorHTML=perfRoutineSectorProgressHTML(_0x1ecadf);
  if(!rows.length)return routineSectorHTML;
- return routineSectorHTML+'<h3>Comparação por setor das pessoas</h3>'+rows.map(row=>{
+ return routineSectorHTML+'<h3>Comparação por setor das pessoas responsáveis</h3><p class="mu">Cada pessoa pode aparecer em mais de um setor conforme suas responsabilidades. Estes indicadores são médias das pessoas vinculadas, não uma soma exclusiva de atividades; o progresso da Rotina por atribuição é calculado separadamente acima.</p>'+rows.map(row=>{
   const routines=row.now.routines||{done:0,planned:0};
   const checks=row.now.checks||{complete:0,total:0};
   const evalCount=isFiniteNumber(row.now.evalN)?row.now.evalN:0;
@@ -3554,7 +3565,7 @@ function perfActivityHTML(people,period,includeIndicators,context){
  html+=ordered.map(({item,index})=>{
   const old=previousById.get(String(item.p.id));
   const indexText=index===null?'—':index.toFixed(1)+'/100 · '+perfIndexLabel(index);
-  let card='<div class="c"><div class="row sp"><b>'+esc(item.p.n)+'</b><span class="b">'+indexText+'</span></div><div class="mu">'+esc(item.p.s||item.p.f||'Sem setor')+'</div>';
+  let card='<div class="c"><div class="row sp"><b>'+esc(item.p.n)+'</b><span class="b">'+indexText+'</span></div><div class="mu">'+esc(perfPersonSectorLabel(item.p))+' · '+esc(item.p.f||'Função não informada')+'</div>';
   card+='<div class="it"><span>Rotina</span><b>'+(item.routines.percent===null?'—':item.routines.percent.toFixed(1)+'%')+' ('+item.routines.done+'/'+item.routines.planned+')</b></div><div class="mu">Variação: '+perfRateDelta(item.routines.percent,old?old.routines.percent:null,'%')+'</div>';
   card+='<div class="it"><span>Checklists completos</span><b>'+(item.checks.percent===null?'—':item.checks.percent.toFixed(1)+'%')+' ('+item.checks.complete+'/'+item.checks.total+')</b></div><div class="mu">Variação: '+perfRateDelta(item.checks.percent,old?old.checks.percent:null,'%')+'</div>';
   card+='<div class="it"><span>Avaliações</span><b>'+(item.evals.avg===null?'—':item.evals.avg.toFixed(1)+'/10')+'</b></div><div class="mu">Variação: '+perfRateDelta(item.evals.avg,old?old.evals.avg:null,'pt')+'</div>';
