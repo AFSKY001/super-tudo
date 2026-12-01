@@ -968,7 +968,7 @@ Esta revisão aplica somente ajustes de tipografia que não alteram o contrato f
 
 - Títulos dos cabeçalhos dos menus de Registro passam a 18px; a descrição passa a 13px com linha de 1,4.
 - Rótulos de formulário preservam as regras base existentes e seus estilos específicos; não é aplicado um novo override global que possa alterar checklists, filtros ou controles compactos.
-- Os títulos dos cartões de menu usam peso 700. As variações compactas de Registro e Ajustes e a cor destrutiva de Sair permanecem específicas.
+- Os títulos dos cartões de menu usam peso 700. O menu compacto mantém 12px e Ajustes mantém 12,5px; a cor destrutiva de Sair permanece específica. A regra tardia redundante que anulava o tamanho compacto foi removida.
 - Os contratos existentes de botões `.bt`, chips `.ch`, cartões `.c`, raios e espaçamento são preservados.
 
 Não aplicar seletores universais para todos os elementos `button`, `section` ou filhos diretos de contêineres. Ícones, controles compactos, navegação, checklists, calendários e painéis inferiores mantêm seus tamanhos e formatos próprios. Esta etapa não altera JavaScript, dados, permissões, autenticação, sincronização ou regras de negócio.
