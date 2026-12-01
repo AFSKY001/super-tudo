@@ -15,6 +15,14 @@ assert.equal(Core.assignmentValidOn({assignmentId:'assignment-ended',date:'2026-
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Relatórios históricos devem preservar ocorrências sem atribuição recuperável.');
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'done'},assignmentFixture),true,'Conclusão deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
 assert.equal(Core.assignmentValidOn({assignmentId:'missing-assignment',date:'2026-11-27',status:'dismissed'},assignmentFixture),true,'Dispensa deve permanecer no histórico mesmo se a atribuição não estiver mais disponível.');
+const sectorSnapshotModel={id:'model-sector',name:'Modelo com setor',activities:[{id:'activity-sector',title:'Atividade por setor',sectorId:'frios',recurrence:{type:'daily'}}]};
+const sectorSnapshot=Core.snap(sectorSnapshotModel,sectorSnapshotModel.activities[0]);
+assert.equal(sectorSnapshot.sectorId,'frios','O setor escolhido na atividade deve ser preservado no snapshot da ocorrência.');
+const sectorOccurrence=Core.makeOccurrence({id:'assignment-sector',executorId:'person-1'},sectorSnapshotModel,sectorSnapshotModel.activities[0],'2026-12-01',123);
+assert.equal(sectorOccurrence.snapshot.sectorId,'frios','A ocorrência materializada deve manter o setor da atividade, sem inferi-lo pelo executor.');
+const legacySectorModel={id:'model-legacy',name:'Modelo legado',activities:[{id:'activity-legacy',title:'Atividade antiga',recurrence:{type:'daily'}}]};
+assert.equal(Core.snap(legacySectorModel,legacySectorModel.activities[0]).sectorId,null,'Atividades antigas sem setor explícito devem continuar legíveis e ficar sem classificação automática.');
+
 const currentModel={id:'model-current',activities:[{id:'activity-kept',title:'Atividade válida',recurrence:{type:'daily'}}]};
 const currentAssignment={id:'assignment-current',modelId:'model-current',from:'2026-11-01',until:null,active:true};
 assert.equal(Core.occurrenceCurrentOn({assignmentId:'assignment-current',activityId:'activity-kept',date:'2026-11-30',status:'pending'},[currentAssignment],[currentModel],'2026-11-30'),true,'Atividade existente em atribuição ativa deve aparecer na Rotina.');
