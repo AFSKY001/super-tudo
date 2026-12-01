@@ -35,7 +35,7 @@
 - A escolha é gravada em `activity.sectorId` e segue para o snapshot de cada ocorrência.
 - O catálogo hierárquico é mantido em `S.sectorHierarchy`; nomes da lista antiga `S.sectors` são apresentados com IDs legados estáveis para compatibilidade.
 - Atividades antigas sem setor continuam sem classificação automática; o cadastro não é inferido pelo cargo ou pelo responsável.
-- Limite deste checkpoint: a tela de Gestão ainda precisa permitir criar/editar setores principais e subsetores, e o cadastro de pessoas ainda precisa oferecer seleção múltipla de responsabilidades. A integração dos relatórios também permanece pendente.
+- A Gestão, o cadastro de pessoas e os relatórios já estão integrados; as regras e limites atuais estão descritos na seção Estado atual da implementação.
 
 ## Exemplo de cálculo
 
@@ -68,7 +68,7 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - O total de Perecíveis corresponde à soma das ocorrências únicas de seus subsetores.
 - O total geral não duplica ocorrências ao consolidar setores; em caso de duplicatas do mesmo ID, o relatório visual usa a versão com `updatedAt` mais recente.
 - Renomear um setor não perde vínculos, pois a referência usa ID estável.
-- Remover/realocar setor não deixa atividades órfãs nem ressuscita atribuições antigas após recarregar.
+- A exclusão é bloqueada enquanto houver subsetores, pessoas responsáveis ou atividades em modelos ativos. Ocorrências históricas preservam o ID antigo e, se o setor for removido após a realocação das referências ativas, ficam explicitamente sem classificação; nunca são transferidas automaticamente para outro setor.
 - Registros legados continuam legíveis e são tratados de forma explícita até sua classificação.
 
 - Comparação por setor de pessoas identifica quem tem responsabilidade naquele setor, podendo a mesma pessoa aparecer em mais de um setor; não deve ser interpretada como soma exclusiva de atividades.
