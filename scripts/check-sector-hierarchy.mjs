@@ -11,6 +11,17 @@ const sectors = [
 ];
 
 assert.deepEqual(validateSectorHierarchy(sectors), []);
+const migratedLegacy = migrateLegacySectorCatalog(['Mercearia', 'Frente Loja', 'Perecíveis', 'Perecíveis']);
+assert.equal(migratedLegacy.sectors.length, 3, 'A migração legada deve evitar criar setores repetidos.');
+assert.equal(migratedLegacy.sectors[0].id, 'legacy-sector-mercearia');
+const migratedPerson = migrateLegacyTeamSector({ id: 'p1', s: 'Mercearia' }, migratedLegacy.sectors);
+assert.deepEqual(migratedPerson.sectorIds, ['legacy-sector-mercearia']);
+assert.equal(migratedPerson.s, 'Mercearia', 'O campo antigo deve ser preservado durante a transição.');
+const ambiguousCatalog = [{ id: 'a', name: 'Frios' }, { id: 'b', name: 'Frios' }];
+const ambiguousPerson = migrateLegacyTeamSector({ id: 'p2', s: 'Frios' }, ambiguousCatalog);
+assert.equal(ambiguousPerson.sectorIds, undefined, 'Nome duplicado não pode gerar atribuição arbitrária.');
+assert.equal(ambiguousPerson.sectorMigrationIssue, 'ambiguous-legacy-sector');
+
 assert.deepEqual(validateSectorHierarchy([{ id: 'a' }, { id: 'a' }]).map(x => x.code), ['duplicate-id']);
 assert.ok(validateSectorHierarchy([{ id: 'a', parentId: 'missing' }]).some(x => x.code === 'missing-parent'));
 assert.ok(validateSectorHierarchy([{ id: 'a', parentId: 'b' }, { id: 'b', parentId: 'a' }]).some(x => x.code === 'unsupported-depth'));
