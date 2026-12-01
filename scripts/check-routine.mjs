@@ -25,7 +25,7 @@ assert.equal(Core.snap(legacySectorModel,legacySectorModel.activities[0]).sector
 
 assert.match(routineSource,/function routineSectorCatalog\(\)[\s\S]{0,900}S\.sectorHierarchy[\s\S]{0,700}S\.sectors/,'O seletor deve usar o catálogo hierárquico e manter compatibilidade com a lista antiga de setores.');
 assert.match(routineSource,/function routineSectorPicker\(activity,index\)[\s\S]{0,900}rt-sector-/,'O editor de atividade deve permitir escolher um setor ou subsetor.');
-assert.match(routineSource,/sectorId:g\('sector'\)\?\.value\|\|a\.sectorId\|\|''/,'A seleção do setor deve ser salva no modelo da atividade sem apagar um setor já existente quando o campo não estiver montado.');
+assert.match(routineSource,/sectorId:g\('sector'\)\?g\('sector'\)\.value:\(a\.sectorId\|\|''\)/,'A seleção do setor deve ser salva e o usuário deve conseguir limpar uma atribuição existente.');
 assert.match(routineSource,/S\.sectorHierarchy=routineSectorCatalog\(\)/,'O catálogo compatível deve ser persistido junto ao salvamento do modelo.');
 assert.match(routineSource,/function defaults\(\)\{return\{id:uid\(\),title:'',description:'',steps:\[\],checklistSnapshot:\[\],source:\{type:'manual'\},sectorId:''/,'Novas atividades devem iniciar com o campo de setor explícito.');
 
