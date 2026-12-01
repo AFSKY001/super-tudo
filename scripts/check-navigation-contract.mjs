@@ -39,6 +39,7 @@ const checks = [
   ['atualização manual redesenha a tela atual após sincronização confirmada', syncAction.includes('    R();') && syncAction.indexOf('    R();') < syncAction.indexOf('Atualização concluída.')],
   ['sincronização automática não redesenha a tela inteira', !includes('window.__stDeferredRenderListener') && !includes("syncBaseline=syncRows(S),V['me']&&R();") && !includes("syncApplying=!0x0,save(),syncApplying=!1,V['me']&&R());if(!syncPersist()") && !includes("syncBootstrapTeam(),syncFlush();V['me']&&R();})")],
   ['sincronização em tempo real e periódica continua ativa sem renderização global', includes('function requestRealtimeRefresh()') && includes('function pullCloudTeamRun()') && includes('setInterval(function(){') && includes("localStorage['setItem'](K,JSON['stringify'](S)),syncApplying||syncQueueChanges()")],
+  ['sincronização em segundo plano não redesenha telas fora da Rotina', routine.includes('const routineSyncSnapshot=()=>') && routine.includes('lastRoutineSyncSnapshot') && routine.includes("changed&&V.tab==='rot'&&typeof R==='function')R()") && !routine.includes("root.addEventListener('st:cloud-sync-ready',()=>{migrate();generateDay();syncFunctions();if(typeof R==='function')R();})")],
   ['indicador anuncia os estados por aria-live', includes('sync-status-live') && includes('aria-live="polite"') && includes('aria-atomic="true"')]
 ];
 let failed = 0;
