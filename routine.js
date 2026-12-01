@@ -321,7 +321,7 @@ async function endAssignment(id){
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
   else if(!save()){const error=new Error('Não foi possível salvar a alteração neste aparelho.');error.localPersistFailed=true;throw error;}
  }catch(error){
-  if(error?.localPersistFailed)Object.assign(a,previous);
+  if(error?.localPersistFailed){Object.assign(a,previous);if(error?.queuePersistFailed)save();}
   console.error('Falha ao confirmar remoção da Rotina na nuvem:',error);
   const message=error?.localPersistFailed
    ?'Não foi possível salvar a remoção neste aparelho. A atribuição foi restaurada e continua ativa.'

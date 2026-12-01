@@ -352,6 +352,8 @@ assert.ok(!indexSource.includes('pExtra(_0x34c024)+ptHTML(_0x34c024)'),'O cadast
 
 assert.match(routineSource,/await root\.stPersistRoutineAssignment\(a\)/,'Remover uma atribuição deve aguardar a confirmação da sincronização antes de informar sucesso.');
 assert.match(indexSource,/window\.stPersistRoutineAssignment=async function\(assignment\)[\s\S]{0,1800}await syncFlush\(\)[\s\S]{0,500}syncMeta\.queue\.some/,'A remoção deve aguardar o envio e verificar se a operação saiu da fila.');
+assert.match(indexSource,/const localQueueError=\(\)=>\{[\s\S]{0,300}error\.localPersistFailed=true;error\.queuePersistFailed=true[\s\S]{0,500}if\(syncStorageLoadFailed\)throw localQueueError\(\)[\s\S]{0,700}if\(!syncPersist\(\)\)throw localQueueError\(\)[\s\S]{0,500}if\(syncStorageLoadFailed\)throw localQueueError\(\)/,'Falha ao persistir a fila local deve impedir a remoção definitiva e acionar rollback.');
+assert.match(routineSource,/if\(error\?\.localPersistFailed\)\{Object\.assign\(a,previous\);if\(error\?\.queuePersistFailed\)save\(\);\}/,'Falha ao proteger a fila de sincronização deve restaurar também o estado local salvo da atribuição.');
 assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceCurrentOn\(o,D\.assignments,D\.models,day\(\)\)/,'A tela do funcionário não deve exibir ocorrências sem atribuição ativa, modelo atual ou atividade existente.');
 
 
