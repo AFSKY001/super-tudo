@@ -7,7 +7,9 @@ const sectors = [
   { id: 'laticinios', name: 'Laticínios', parentId: 'pereciveis' },
   { id: 'hortifruti', name: 'Hortifruti', parentId: 'pereciveis' },
   { id: 'mercearia', name: 'Mercearia' },
-  { id: 'frente-loja', name: 'Frente Loja' }
+  { id: 'frente-loja', name: 'Frente Loja' },
+  { id: 'bazar', name: 'Bazar', parentId: 'mercearia' },
+  { id: 'bebidas', name: 'Bebidas', parentId: 'mercearia' }
 ];
 
 assert.deepEqual(validateSectorHierarchy(sectors), []);
@@ -24,6 +26,12 @@ assert.equal(ambiguousPerson.sectorMigrationIssue, 'ambiguous-legacy-sector');
 const multiSectorPerson = normalizeTeamSectorIds({ id: 'leader', sectorIds: ['frios', 'mercearia', 'frios', 'deleted-sector', ''] }, sectors);
 assert.deepEqual(multiSectorPerson.sectorIds, ['frios', 'mercearia'], 'Responsável pode ter vários setores, sem duplicatas.');
 assert.deepEqual(multiSectorPerson.unknownSectorIds, ['deleted-sector'], 'IDs removidos devem ser sinalizados, não atribuídos.');
+const encarregado = normalizeTeamSectorIds({ id: 'e1', role: 'encarregado', sectorIds: ['mercearia', 'frente-loja'] }, sectors);
+assert.deepEqual(encarregado.sectorIds, ['mercearia', 'frente-loja'], 'Encarregado pode responder por vários setores principais.');
+const repositor = normalizeTeamSectorIds({ id: 'r1', role: 'repositor', sectorIds: ['bazar', 'bebidas'] }, sectors);
+assert.deepEqual(repositor.sectorIds, ['bazar', 'bebidas'], 'Repositor pode responder por vários subsetores sem precisar ser encarregado.');
+assert.equal(sectors.find(item => item.id === 'bazar').parentId, 'mercearia');
+assert.equal(sectors.find(item => item.id === 'bebidas').parentId, 'mercearia');
 
 
 assert.deepEqual(validateSectorHierarchy([{ id: 'a' }, { id: 'a' }]).map(x => x.code), ['duplicate-id']);
