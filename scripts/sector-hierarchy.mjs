@@ -92,7 +92,7 @@ export function resolveOccurrenceSector(occurrence, sectors) {
   // correspondência. Nunca usa o setor/responsável da pessoa para inferir.
   const legacyName = cleanName(occurrence?.sector ?? occurrence?.sectorName);
   if (!legacyName) return { status: 'unassigned', reason: 'missing-sector' };
-  const matches = list.filter(item => nameKey(item?.name) === nameKey(legacyName));
+  const matches = list.filter(item => nameKey(item?.name) === nameKey(legacyName) || (Array.isArray(item?.legacyNames) && item.legacyNames.some(name => nameKey(name) === nameKey(legacyName))));
   if (matches.length === 1) return { status: 'assigned', sectorId: cleanId(matches[0].id), source: 'legacy-name' };
   return { status: 'unassigned', reason: matches.length ? 'ambiguous-legacy-name' : 'unknown-legacy-name' };
 }
