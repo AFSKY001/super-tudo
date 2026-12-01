@@ -2513,9 +2513,11 @@ window.stPersistRoutineAssignment=async function(assignment){
  const id=String(assignment&&assignment.id||'');
  if(!id)throw new Error('Identificador da atribuição ausente.');
  const key='routineAssignments|'+id;
+ const previousQueue=syncMeta.queue.map(item=>({...item}));
+ const restoreQueue=()=>{syncMeta.queue=previousQueue;};
  const localQueueError=()=>{const error=new Error(syncLastError||'Não foi possível proteger a fila de sincronização neste aparelho. A remoção foi revertida.');error.localPersistFailed=true;error.queuePersistFailed=true;return error;};
- if(!save()){const error=new Error('Não foi possível salvar a alteração neste aparelho.');error.localPersistFailed=true;throw error;}
- if(syncStorageLoadFailed)throw localQueueError();
+ if(!save()){restoreQueue();const error=new Error('Não foi possível salvar a alteração neste aparelho.');error.localPersistFailed=true;throw error;}
+ if(syncStorageLoadFailed){restoreQueue();throw localQueueError();}
  let operation=syncMeta.queue.find(item=>item.key===key);
  if(!operation){
   const row=syncRows(S).get(key);
@@ -2524,11 +2526,10 @@ window.stPersistRoutineAssignment=async function(assignment){
   if(revision==null)throw new Error('A versão da atribuição na nuvem ainda não foi confirmada. Tente novamente com a conexão ativa.');
   operation={key,module:'routineAssignments',record_id:id,kind:'r:rot',deleted:false,client_id:syncUuid(),status:''};
   syncMeta.queue.push(operation);
-  if(!syncPersist())throw localQueueError();
+  if(!syncPersist()){restoreQueue();throw localQueueError();}
  }
  if(operation.status)throw new Error('A alteração está bloqueada para revisão: '+operation.status);
  await syncFlush();
- if(syncStorageLoadFailed)throw localQueueError();
  if(syncMeta.queue.some(item=>item.key===key))throw new Error('A nuvem ainda não confirmou a remoção. Verifique o indicador de sincronização e tente novamente.');
  return true;
 };function activateOrgStorage(orgId,companySlug){
