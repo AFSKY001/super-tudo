@@ -506,3 +506,5 @@ assert.match(routineSource,/function archiveModel\(id\)\{\s*if\(!canManageModels
 assert.match(routineSource,/async function endAssignment\(id\)[\s\S]{0,250}!canAssignModels\(a\.executorId\)/,'O encerramento de atribuições deve validar o acesso à pessoa responsável.');
 assert.match(routineSource,/if\(!model\)\{\s*if\(!canManageModels\(\)\)/,'Encarregados só podem atribuir checklists que já tenham um modelo criado pela gestão.');
 
+
+assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,900}forgetLocalPhoto\(photoId\)[\s\S]{0,250}if\(!refreshTaskRow/,'Desfazer uma conclusão deve remover apenas a cópia local da foto, preservando o arquivo remoto até a atualização ser confirmada.');
