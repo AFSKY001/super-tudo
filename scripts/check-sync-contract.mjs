@@ -610,6 +610,11 @@ checks.push([
   routineSource.split('function assign(pid)')[1]?.slice(0,1100).includes('persistRoutineAssignmentChange(pid,D=>')
 ]);
 
+checks.push([
+  'resolução de conflito revalida a fila e os dados locais após a janela de escolha, evitando descartar edições feitas durante o diálogo',
+  /const choice=await syncConflictDialog\(key,server,'',local,pending\);[\s\S]{0,700}const currentPending=\(syncMeta\.queue\|\|\[\]\)\.find\(op=>op\.key===key&&op\.status==='conflict'\)[\s\S]{0,500}currentPending===pending[\s\S]{0,300}syncCanon\(currentLocal\?\.data\?\?null\)===syncCanon\(local\?\.data\?\?null\)/.test(source)
+]);
+
 const failed = [];
 for (const [label, pattern] of checks) {
   const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
