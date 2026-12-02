@@ -2484,7 +2484,7 @@ async function pullCloudTeam(){
     const stale=syncPullPromise;
     return stale.catch(()=>{}).then(()=>pullCloudTeam());
   }
-  const task=enqueueSyncOperation(()=>generation===syncIdentityGeneration?pullCloudTeamRun():[]);
+  const task=enqueueSyncOperation(()=>pullCloudTeamRun());
   const wrapped=task.finally(()=>{
     if(syncPullPromise===wrapped){
       syncPullPromise=null;
