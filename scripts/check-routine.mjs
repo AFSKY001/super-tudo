@@ -167,7 +167,7 @@ assert.doesNotMatch(routineSource,/d\.profile=|d\.sector=|tolerance:/,'Novos mod
 
 assert.match(routineSource,/const supervisor=id=>\(S\.team\|\|\[\]\)\.find\(p=>\(p\.lead\|\|\[\]\)\.map\(String\)\.includes\(String\(id\)\)\)/,'A liderança responsável pela rotina deve vir exclusivamente da relação líder/subordinado cadastrada em Dados.');
 assert.match(routineSource,/const supervisors=id=>\(S\.team\|\|\[\]\)\.filter\(p=>\(Array\.isArray\(p\.lead\)\?p\.lead:\[\]\)\.map\(String\)\.includes\(String\(id\)\)\)/,'Uma pessoa pode ter mais de um responsável direto, mantendo a relação líder/subordinado cadastrada em Dados.');
-assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}Responsável definido em Dados/,'O cadastro de Rotinas deve apenas informar o líder definido em Dados, sem permitir escolher outro.');
+assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1800}Responsável\(is\) direto\(s\) definido\(s\) em Dados/,'O cadastro de Rotinas deve informar todos os responsáveis diretos definidos em Dados, sem permitir escolher outro.');
 assert.doesNotMatch(routineSource,/rt-leader-|Encarregado<select|verifierId/,'Rotinas não deve manter um segundo campo de encarregado/verificador.');
 assert.match(routineSource,/function canSee\(id\)\{[^}]*visibleTeam\(\)/,'A liderança deve acessar as rotinas dos subordinados pela equipe cadastrada em Dados.');
 assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,500}teamIds=master\?[\s\S]{0,160}:visibleTeam\(\)\.map/,'A aba Equipe da Rotina deve listar os subordinados da liderança cadastrada em Dados.');
@@ -470,6 +470,8 @@ const undoCompletionSource=routineSource.slice(routineSource.indexOf('async func
 const dismissSource=routineSource.slice(routineSource.indexOf('async function dismiss('),routineSource.indexOf('function restoreOccurrence('));
 assert.match(routineSource,/function restoreOccurrence\(occurrence,previous\)[\s\S]{0,350}Object\.assign\(occurrence,previous\)/,'Falhas ao salvar uma ocorrência devem restaurar todos os campos anteriores e remover campos parciais.');
 assert.match(completionSource,/const previous=\{\.\.\.o\};let savedPhoto=null/,'A conclusão deve guardar o estado anterior antes de alterar a ocorrência.');
+assert.match(completionSource,/Object\.assign\(o,\{status:'done',madeAt:Date\.now\(\),madeBy:mid\|\|'unknown',madeByName:/,'A conclusão em nome de um repositor deve registrar quem marcou sem trocar o executor original da ocorrência.');
+assert.doesNotMatch(completionSource,/executorId\s*:/,'A conclusão por um superior não pode transferir a atividade para o usuário que marcou; ela continua pertencendo ao executor atribuído.');
 assert.ok(completionSource.indexOf('if(!save())')<completionSource.indexOf("refreshTaskRow(id,'is-completing')"),'A interface só pode mostrar a conclusão depois da confirmação de gravação local.');
 assert.match(completionSource,/if\(!save\(\)\)\{[\s\S]{0,180}restoreOccurrence\(o,previous\)/,'Se a gravação local falhar, a conclusão deve voltar ao estado anterior.');
 assert.match(completionSource,/if\(savedPhoto\)try\{await deletePhoto\(savedPhoto\.id,savedPhoto\.path\)/,'A foto enviada deve ser limpa se a conclusão não puder ser salva localmente.');
