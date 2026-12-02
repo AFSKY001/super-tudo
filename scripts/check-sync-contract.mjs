@@ -493,7 +493,7 @@ const routineRoleScopeMigrationChecks = [
   ['Gerência mantém autorização para administrar modelos e atribuições', routineRoleScopeMigration.includes("me.role in ('admin','gerente')")],
   ['migração preserva SECURITY DEFINER com search_path restrito', (routineRoleScopeMigration.match(/SECURITY DEFINER[\s\S]{0,40}SET search_path TO ''/g)||[]).length === 2],
   ['rollback restaura a regra anterior de escrita pessoal', (routineRoleScopeRollback.match(/me\.role not in \('master', 'admin'\)/g)||[]).length === 3],
-  ['interface permite que perfis de acesso total marquem rotinas e preserva bloqueio de atividades automáticas', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||o.status==='dismissed'||o.viaSystem)return false;if(typeof isFullAccess==='function'&&isFullAccess())return true;")],
+  ['perfis de acesso total visualizam a Rotina, mas não marcam ocorrências pessoais; ações automáticas seguem bloqueadas', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||o.status==='dismissed'||o.viaSystem)return false;const identity=V.cloudIdentity||{},profile=V.me||{},role=identity.role||profile.role;if(['master','admin','gerente'].includes(role))return false;")],
 ];
 for (const [label, passed] of routineRoleScopeMigrationChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
