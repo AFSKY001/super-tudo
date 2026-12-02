@@ -1,0 +1,36 @@
+{
+  "name": "super-tudo",
+  "private": true,
+  "version": "3.75.36",
+  "description": "Protected build tooling for the proprietary Super Tudo application",
+  "scripts": {
+    "build:protected": "node scripts/build-protected.mjs",
+    "check:ui": "node scripts/check-ui-standards.mjs",
+    "build:deploy": "npm run check:performance && npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:sector-hierarchy && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:notes && npm run check:imports && npm run build:protected",
+    "deploy": "npm run build:deploy && wrangler deploy",
+    "check:sync": "node scripts/check-sync-contract.mjs",
+    "check:sector-hierarchy": "node scripts/check-sector-hierarchy.mjs",
+    "check:routine": "node scripts/check-routine.mjs",
+    "check:service-worker": "node scripts/check-service-worker.mjs",
+    "check:pickers": "node scripts/check-pickers.mjs",
+    "check:recipes": "node scripts/check-recipes.mjs",
+    "check:notes": "node scripts/check-notes.mjs",
+    "check:notification-sounds": "node scripts/check-notification-sounds.mjs",
+    "check:notification-reliability": "node scripts/check-notification-reliability.mjs",
+    "check:navigation": "node scripts/check-navigation-contract.mjs",
+    "check:imports": "node scripts/check-imports.mjs",
+    "check:performance": "node scripts/check-performance.mjs"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "5.10.1",
+    "terser": "5.51.4",
+    "wrangler": "4.167.0",
+    "acorn": "8.19.0"
+  },
+  "overrides": {
+    "zod": "^4.6.7",
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.8",
+    "ws": "8.23.1"
+  }
+}
