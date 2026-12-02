@@ -145,7 +145,7 @@ const routineOccurrenceUndoRollback = fs.readFileSync(
 
 
 const checks = [
-  ['primeira leitura completa estabelece uma referência silenciosa antes de processar registros históricos', /_0x2e3b27=!!syncMeta['comparação de versões locais e nuvem é exibida', /O que mudou em cada versão[\['valores de conflito são renderizados como texto seguro', /textContent=syncConflictDisplayValue\(/],\\S]{0,1800}Neste aparelho[\\s\\S]{0,500}Na nuvem/],tificationBaseline'\]/],
+  ['primeira leitura completa estabelece uma referência silenciosa antes de processar registros históricos', /_0x2e3b27=!!syncMeta\['notificationBaseline'\]/],
   ['referência de notificações fica persistida após a leitura completa', /syncMeta\['notificationBaseline'\]=true,syncMeta\['lastSync'\]=new Date\(\)\['toISOString'\]\(\)/],
   ['registros legados de notificações não são reaplicados pela sincronização geral', /if\(_0x3419a0==='log:nt'\)return;/],
   ['fila antiga de notificações legadas é descartada ao iniciar a identidade', source.includes("syncMeta.queue=syncMeta.queue.filter(op=>op&&op.module!=='log:nt'&&!['pt','tasks','tmod','taskRuns','taskEdits','done'].includes(op.module));")],
@@ -238,8 +238,8 @@ const checks = [
   ['diálogo de conflito usa interface do aplicativo', /function syncConflictDialog\(/],
   ['diálogo de conflito dinâmico nasce visível e interativo', /function syncConflictDialog\([\s\S]{0,300}overlay\.className='ov dim open'/],
   ['progresso de sincronização dinâmico nasce visível', /function syncConflictProgress\([\s\S]{0,300}overlay\.className='ov dim open'/],
-  ['comparação de versões locais e nuvem é exibida', /Comparação dos dados[\s\S]{0,1800}Neste aparelho[\s\S]{0,500}Na nuvem/],
-  ['valores de conflito são renderizados como texto seguro', /textContent=syncConflictValue\(/],
+  ['comparação de versões locais e nuvem é exibida', /O que mudou em cada versão[\s\S]{0,1800}Neste aparelho[\s\S]{0,500}Na nuvem/],
+  ['valores de conflito são renderizados como texto seguro', /textContent=syncConflictDisplayValue\(/],
   ['campos comparados são limitados para proteger a interface', /fields\.slice\(0,12\)/],
   ['manter local gera novo identificador idempotente', /pending\.client_id=syncUuid\(\)/],
   ['usar nuvem aplica a versão remota', /syncApplyRecord\(server\)/],
