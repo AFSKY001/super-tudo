@@ -595,6 +595,15 @@ checks.push([
   /const archivedLegacyQueue=blocked\.filter\(op=>op\.module==='pt'&&op\.kind==='r:cro'\)/.test(source) && /if\(!server\?\.deleted_at\|\|server\.kind!=='r:rot'\|\|!Number\.isFinite\(Number\(server\.revision\)\)\|\|Number\(server\.revision\)<baseRevision\)continue/.test(source)
 ]);
 
+checks.push([
+  'falha ao salvar atribuição restaura modelos, atribuições, ocorrências e permissões locais',
+  /function persistRoutineAssignmentChange\\(pid,mutate\\)[\\s\\S]{0,1100}S\\.routineModels=before\\.models;S\\.routineAssignments=before\\.assignments;S\\.routineOccurrences=before\\.occurrences;[\\s\\S]{0,220}person\\.perm=before\\.permissions/
+]);
+checks.push([
+  'atribuição de modelo e checklist usam a mesma gravação com rollback',
+  /function assignChecklistModel\\([\\s\\S]{0,2600}persistRoutineAssignmentChange\\(pid,D=>/ .test(routineSource) && /function assign\\(pid\\)[\\s\\S]{0,1100}persistRoutineAssignmentChange\\(pid,D=>/.test(routineSource)
+]);
+
 const failed = [];
 for (const [label, pattern] of checks) {
   const passed = pattern instanceof RegExp ? pattern.test(source) : Boolean(pattern);
