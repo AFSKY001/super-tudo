@@ -226,7 +226,7 @@ async function viewPhoto(id){const o=db().occurrences[id];if(!o?.photoId&&!o?.ph
 function routineRole(){const identity=V.cloudIdentity||{},profile=V.me||{};return String(identity.role||profile.role||'').toLowerCase();}
 function routinePermissions(){const identity=V.cloudIdentity||{};return new Set(Array.isArray(identity.perm)?identity.perm:[]);}
 function canManageModels(){return['master','admin','gerente'].includes(routineRole());}
-function canAssignModels(pid){const role=routineRole(),permissions=routinePermissions(),allowed=canManageModels()||(role==='encarregado'&&permissions.has('r:rot')&&permissions.has('r:eqp'));return allowed&&(pid==null||canSee(pid));}
+function canAssignModels(pid){const role=routineRole(),permissions=routinePermissions(),admin=canManageModels(),leader=role==='encarregado'&&permissions.has('r:rot')&&permissions.has('r:eqp');if(!admin&&!leader)return false;if(pid==null)return true;if(admin)return canSee(pid);const person=currentPerson();return!!person&&team().some(member=>String(member.id)===String(pid));}
 function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'');}
 function team(){const p=currentPerson();return p&&typeof teamOf==='function'?teamOf(p):[];}
 function modelPage(){
