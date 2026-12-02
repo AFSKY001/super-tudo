@@ -111,7 +111,7 @@ assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePerm
 
 assert.match(routineSource,/function card\(o\)[\s\S]{0,1800}role="checkbox"[\s\S]{0,700}rtDetails/,'A lista de Rotina deve usar um checkbox individual e abrir detalhes ao tocar na atividade.');
 assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,6000}data-sheet[\s\S]{0,2500}Horário limite[\s\S]{0,1200}Foto na conclusão/,'Os detalhes devem abrir em uma janela inferior arrastável com horário e regra de foto.');
-assert.match(routineSource,/async function undoComplete[\s\S]{0,800}status:'pending'[\s\S]{0,500}deletePhoto/,'Desmarcar uma conclusão manual deve voltar para pendente e limpar a comprovação associada.');
+assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,800}status:'pending'[\s\S]{0,500}forgetLocalPhoto\(photoId\)/,'Desmarcar uma conclusão deve voltar para pendente e remover somente a cópia local da comprovação.');
 assert.match(routineSource,/async function savePhoto\(file,occurrenceId\)[\s\S]{0,1500}stRoutinePhotoUpload\(path,blob\)[\s\S]{0,300}return\{id,path\}/,'A comprovação deve ser comprimida, enviada ao Storage e associada à ocorrência.');
 assert.match(routineSource,/photoId:null,photoPath:null/,'Novas ocorrências devem iniciar sem caminho de foto na nuvem.');
 assert.match(routineSource,/async function viewPhoto\(id\)[\s\S]{0,900}stRoutinePhotoUrl\(o\.photoPath\)/,'A foto deve poder ser aberta pela nuvem em outro aparelho quando não houver cache local.');
@@ -477,7 +477,7 @@ assert.doesNotMatch(completionSource,/executorId\s*:/,'A conclusão por um super
 assert.ok(completionSource.indexOf('if(!save())')<completionSource.indexOf("refreshTaskRow(id,'is-completing')"),'A interface só pode mostrar a conclusão depois da confirmação de gravação local.');
 assert.match(completionSource,/if\(!save\(\)\)\{[\s\S]{0,180}restoreOccurrence\(o,previous\)/,'Se a gravação local falhar, a conclusão deve voltar ao estado anterior.');
 assert.match(completionSource,/if\(savedPhoto\)try\{await deletePhoto\(savedPhoto\.id,savedPhoto\.path\)/,'A foto enviada deve ser limpa se a conclusão não puder ser salva localmente.');
-assert.ok(undoCompletionSource.indexOf('if(!save())')<undoCompletionSource.indexOf('await deletePhoto(photoId,photoPath)'), 'Ao desmarcar, a foto só pode ser removida depois da gravação local confirmada.');
+assert.ok(undoCompletionSource.indexOf('if(!save())')<undoCompletionSource.indexOf('await forgetLocalPhoto(photoId)')&&!undoCompletionSource.includes('deletePhoto('), 'Ao desmarcar, a cópia local só pode ser removida depois da gravação e o arquivo remoto deve ser preservado.');
 assert.match(undoCompletionSource,/if\(!save\(\)\)\{restoreOccurrence\(o,previous\);return;\}/,'Se a desmarcação não puder ser salva, a conclusão e a foto devem permanecer associadas.');
 assert.match(dismissSource,/if\(!save\(\)\)\{restoreOccurrence\(o,previous\);return;\}/,'Dispensar uma atividade também deve restaurar o estado anterior se a gravação local falhar.');
 assert.match(routineSource,/async function endAssignment\(id\)[\s\S]{0,450}previous=\{\.\.\.a\}[\s\S]{0,900}if\(error\?\.localPersistFailed\)\{Object\.assign\(a,previous\);save\(\);\}/,'Qualquer falha local antes da confirmação deve restaurar e persistir o estado anterior da atribuição.');
