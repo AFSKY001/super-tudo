@@ -4134,6 +4134,16 @@ async function syncResolveConflictsUI(){
     }
     const local=syncRows(S).get(key)||null;
     const choice=await syncConflictDialog(key,server,'',local,pending);
+    if(choice==='local'||choice==='cloud'){
+      const currentPending=(syncMeta.queue||[]).find(op=>op.key===key&&op.status==='conflict');
+      const currentLocal=syncRows(S).get(key)||null;
+      const unchanged=currentPending===pending
+        &&syncCanon(currentLocal?.data??null)===syncCanon(local?.data??null);
+      if(!unchanged){
+        await syncConflictDialog(key,null,'Este registro mudou enquanto a janela de conflito estava aberta. Não apliquei a escolha para evitar descartar uma alteração mais recente. Atualize e revise o conflito novamente.');
+        continue;
+      }
+    }
     if(choice==='later')break;
     if(choice==='local'){
       pending.client_id=syncUuid();
