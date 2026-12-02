@@ -493,6 +493,6 @@ assert.ok(saveModelSource.indexOf('if(!save())')<saveModelSource.indexOf('V.rtDr
 
 assert.match(routineSource,/function canSee\(id\)\{if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis de acesso total devem continuar visualizando a equipe mesmo sem permissão para marcar ocorrências pessoais.');
 
+
 const canManageSource=routineSource.slice(routineSource.indexOf('function canManage()'),routineSource.indexOf('function currentPerson()'));
-assert.match(canManageSource,/\['admin','gerente'\]\.includes\(role\)/,'Somente Master por acesso total, Admin e Gerência podem administrar modelos e atribuições da Rotina.');
-assert.doesNotMatch(canManageSource,/encarregado|profile\.perm/,'Permissões individuais de marcação não podem liberar administração de modelos ou atribuições.');
+assert.match(canManageSource,/\['master','admin','gerente','encarregado'\]\.includes\(V\.me\.role\)/,'Encarregados devem manter acesso às ações de equipe previstas no fluxo de Rotina.');
