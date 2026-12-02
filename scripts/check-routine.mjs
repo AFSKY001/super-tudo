@@ -484,3 +484,9 @@ assert.match(undoCompletionSource,/if\(!save\(\)\)\{restoreOccurrence\(o,previou
 assert.match(dismissSource,/if\(!save\(\)\)\{restoreOccurrence\(o,previous\);return;\}/,'Dispensar uma atividade também deve restaurar o estado anterior se a gravação local falhar.');
 assert.match(routineSource,/async function endAssignment\(id\)[\s\S]{0,450}previous=\{\.\.\.a\}[\s\S]{0,900}if\(error\?\.localPersistFailed\)\{Object\.assign\(a,previous\);save\(\);\}/,'Qualquer falha local antes da confirmação deve restaurar e persistir o estado anterior da atribuição.');
 assert.match(indexSource,/if\(!save\(\)\)\{restoreQueue\(\);const error=new Error\('Não foi possível salvar a alteração neste aparelho\.'\);error\.localPersistFailed=true;throw error;\}/,'A persistência deve restaurar a fila anterior e identificar falha local para permitir rollback seguro da atribuição.');
+
+const saveModelSource=routineSource.slice(routineSource.indexOf('function saveModel('),routineSource.indexOf('function archiveModel('));
+assert.match(saveModelSource,/const before=\{models:clone\(D\.models\),assignments:clone\(D\.assignments\),occurrences:clone\(D\.occurrences\),sectorHierarchy:/,'Salvar uma atividade individual deve guardar o estado anterior de modelos, atribuições, ocorrências e setores.');
+assert.match(saveModelSource,/if\(!save\(\)\)throw new Error/,'A tela de atividade individual só pode fechar depois de confirmar a gravação local.');
+assert.match(saveModelSource,/S\.routineModels=before\.models;[\s\S]{0,220}S\.routineAssignments=before\.assignments;[\s\S]{0,220}S\.routineOccurrences=before\.occurrences/,'Falha ao salvar uma atividade individual deve restaurar modelos, atribuições e ocorrências.');
+assert.ok(saveModelSource.indexOf('if(!save())')<saveModelSource.indexOf('V.rtDraft=null'),'O rascunho individual deve permanecer aberto até o salvamento local ser confirmado.');
