@@ -39,12 +39,12 @@ assert.equal(Core.occurrenceCurrentOn({assignmentId:'missing-assignment',activit
 assert.equal(Core.occurrenceCurrentOn({assignmentId:'missing-assignment',activityId:'activity-deleted',date:'2026-11-27',status:'done'},[],[],'2026-11-30'),true,'Conclusão antiga deve continuar preservada no histórico.');
 assert.match(routineSource,/function periodSummaryForPeople\(ids,start,end\)[\s\S]{0,450}Core\.assignmentValidOn\(o,assignments\)/,'O resumo de desempenho deve aplicar a mesma regra de validade usada pela lista e pelo calendário.');
 
-const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129230000_move_routine_photo_helper_private.sql'),'utf8');
-const routinePhotoPathValidationSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202123000_validate_routine_photo_path_shape.sql'),'utf8');
-const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126170000_dismiss_routine_occurrences_on_assignment_end.sql'),'utf8');
-const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104700_fix_routine_occurrence_sync_guard.sql'),'utf8');
-const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
-const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105800_fix_routine_app_record_write_guard.sql'),'utf8');
+const routinePhotoPolicySource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261129215842_move_routine_photo_helper_private.sql'),'utf8');
+const routinePhotoPathValidationSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202184902_validate_routine_photo_path_shape.sql'),'utf8');
+const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261126162730_dismiss_routine_occurrences_on_assignment_end.sql'),'utf8');
+const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104531_fix_routine_occurrence_sync_guard.sql'),'utf8');
+const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104552_fix_routine_occurrence_history_json_shape.sql'),'utf8');
+const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104611_fix_routine_app_record_write_guard.sql'),'utf8');
 const routineAssignmentShapeFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095201_fix_flat_routine_assignment_end_dismissal.sql'),'utf8');
 
 const routineHybridRepairSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095419_repair_legacy_hybrid_routine_occurrences.sql'),'utf8');
