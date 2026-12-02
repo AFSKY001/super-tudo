@@ -1,6 +1,6 @@
--- Tighten the Storage object path to the exact occurrence key format:
--- <org_id>/rotina/<assignment_id>|<activity_id>|<YYYY-MM-DD>/<photo_id>.jpg
--- This keeps malformed or ambiguous paths from passing the write policy.
+-- Validate routine evidence paths against the occurrence key and the actual calendar date.
+-- New uploads are JPEG files with a generated, path-safe filename.
+-- Existing read/delete access remains compatible with any legacy image extension.
 
 create or replace function private.can_write_routine_photo_path(
   p_org_id uuid,
@@ -26,9 +26,14 @@ as $function$
       and me.active = true
       and profile.active = true
       and public.has_perm_for_org('r:rot', p_org_id)
-      and cardinality(string_to_array(p_record_id, '|')) = 3
-      and split_part(p_record_id, '|', 2) <> ''
-      and split_part(p_record_id, '|', 3) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      and p_record_id ~ '^[A-Za-z0-9._-]+\\|[A-Za-z0-9._-]+\\|[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      and case
+        when split_part(p_record_id, '|', 3) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        then make_date(
+          split_part(p_record_id, '|', 3)::date::text::date
+        ) is not null
+        else false
+      end
       and (
         coalesce(assignment.data->'value'->>'executorId', assignment.data->>'executorId') = me.team_member_id
         or (
@@ -49,3 +54,48 @@ $function$;
 
 revoke all on function private.can_write_routine_photo_path(uuid, text) from public, anon;
 grant execute on function private.can_write_routine_photo_path(uuid, text) to authenticated, service_role;
+
+drop policy if exists rotinas_evidencias_insert_routine_access on storage.objects;
+create policy rotinas_evidencias_insert_routine_access
+on storage.objects
+for insert
+to authenticated
+with check (
+  bucket_id = 'rotinas-evidencias'
+  and (storage.foldername(name))[2] = 'rotina'
+  and cardinality(storage.foldername(name)) = 3
+  and storage.extension(name) = 'jpg'
+  and storage.filename(name) ~ '^[A-Za-z0-9_-]+[.]jpg$'
+  and private.can_write_routine_photo_path(
+    ((storage.foldername(name))[1])::uuid,
+    split_part(name, '/', 3)
+  )
+);
+
+drop policy if exists rotinas_evidencias_update_routine_access on storage.objects;
+create policy rotinas_evidencias_update_routine_access
+on storage.objects
+for update
+to authenticated
+using (
+  bucket_id = 'rotinas-evidencias'
+  and (storage.foldername(name))[2] = 'rotina'
+  and cardinality(storage.foldername(name)) = 3
+  and storage.extension(name) = 'jpg'
+  and storage.filename(name) ~ '^[A-Za-z0-9_-]+[.]jpg$'
+  and private.can_write_routine_photo_path(
+    ((storage.foldername(name))[1])::uuid,
+    split_part(name, '/', 3)
+  )
+)
+with check (
+  bucket_id = 'rotinas-evidencias'
+  and (storage.foldername(name))[2] = 'rotina'
+  and cardinality(storage.foldername(name)) = 3
+  and storage.extension(name) = 'jpg'
+  and storage.filename(name) ~ '^[A-Za-z0-9_-]+[.]jpg$'
+  and private.can_write_routine_photo_path(
+    ((storage.foldername(name))[1])::uuid,
+    split_part(name, '/', 3)
+  )
+);
