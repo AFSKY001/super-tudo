@@ -4,7 +4,7 @@
 
 1. Um setor pode conter subsetores.
 2. Cada subsetor mantém seu próprio indicador de progresso, sem misturar os demais subsetores.
-3. O indicador do setor principal é a soma consolidada dos subsetores vinculados a ele.
+3. O indicador do setor principal é exclusivamente a soma consolidada dos subsetores vinculados a ele. Atividades vinculadas diretamente ao setor principal são exibidas separadamente e não alteram o total dos subsetores.
 4. Cada atividade/ocorrência pertence a exatamente um setor ou subsetor.
 5. O total geral soma os setores principais uma única vez; não soma novamente os subsetores.
 6. Qualquer funcionário, independentemente da função (encarregado, repositor, operador de caixa, auxiliar etc.), pode ser responsável por vários setores principais e/ou subsetores. A função profissional não limita a quantidade nem o tipo de setor atribuído. A responsabilidade não muda a atribuição da atividade.
@@ -45,7 +45,7 @@ Perecíveis
 - Hortifruti: 5/5 concluídas
 - Total Perecíveis: 10/12 concluídas
 
-A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis, mas não entra em Laticínios ou Hortifruti. No total geral, cada ocorrência conta uma única vez.
+A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis, mas não entra em Laticínios ou Hortifruti. Atividades atribuídas diretamente a Perecíveis, se existirem, aparecem em uma linha separada e não alteram o consolidado dos subsetores. No total geral, cada ocorrência conta uma única vez.
 
 ## Regras técnicas e de segurança
 
@@ -88,7 +88,7 @@ A atividade de Frios entra no indicador de Frios e no consolidado de Perecíveis
 - Renomeações preservam aliases históricos; responsabilidades antigas sem `sectorIds` são convertidas para o ID estável, enquanto arrays existentes (inclusive vazios) são respeitados.
 - A exclusão é bloqueada quando há subsetores, pessoas vinculadas ou atividades em modelos ativos. Registros históricos permanecem preservados.
 - O editor de Rotina grava `activity.sectorId` e o snapshot da ocorrência. Ocorrências sem setor explícito permanecem sem classificação automática.
-- O relatório de Rotina mostra subsetores separadamente, consolida atividades diretas e dos filhos no pai e conta cada ID de ocorrência uma única vez no total geral. Duplicatas usam a versão com `updatedAt` mais recente.
+- O relatório de Rotina mostra subsetores separadamente; o total do setor principal é a soma exclusiva dos subsetores. Atividades diretas do setor principal aparecem separadas e entram apenas no total geral, que conta cada ID de ocorrência uma única vez. Duplicatas usam a versão com `updatedAt` mais recente.
 - A comparação de pessoas é separada da atribuição das atividades: uma pessoa pode aparecer no setor principal e nos subsetores correspondentes conforme suas responsabilidades; isso não reclassifica ocorrências.
 - Avaliações externas e pesquisa de clima usam o catálogo hierárquico, exibindo o caminho completo. O campo persistido de avaliação continua textual por compatibilidade; migração para IDs permanece como etapa futura separada.
 - Os testes automatizados cobrem hierarquia, atribuições múltiplas, renomeação, exclusão segura, progresso, duplicatas e contrato de sincronização. A aprovação final depende dos checks da última revisão e de teste real de sincronização entre dispositivos.
