@@ -171,7 +171,7 @@ const day=()=>typeof today==='function'?today():localDate(),dayValue=v=>Core.dat
 const db=()=>{S.routineModels=Array.isArray(S.routineModels)?S.routineModels:[];S.routineAssignments=Array.isArray(S.routineAssignments)?S.routineAssignments:[];S.routineOccurrences=S.routineOccurrences&&typeof S.routineOccurrences==='object'?S.routineOccurrences:{};S.migrations=Array.isArray(S.migrations)?S.migrations:[];return{models:S.routineModels,assignments:S.routineAssignments,occurrences:S.routineOccurrences};};
 const who=id=>typeof person==='function'?person(id):(S.team||[]).find(p=>String(p.id)===String(id));
 const whoName=id=>who(id)?.n||'Pessoa não encontrada';
-const supervisors=id=>(S.team||[]).filter(p=>(Array.isArray(p.lead)?p.lead:[]).map(String).includes(String(id)));
+const supervisor=id=>(S.team||[]).find(p=>(p.lead||[]).map(String).includes(String(id)));const supervisors=id=>(S.team||[]).filter(p=>(Array.isArray(p.lead)?p.lead:[]).map(String).includes(String(id)));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const checklistItems=c=>{const raw=Array.isArray(c?.l)&&c.l.length?c.l:Array.isArray(c?.i)?c.i:typeof c?.i==='string'?c.i.split('|'):[];return raw.filter(x=>x&&String(x)[0]!=='#').map(String);};
 function recordDay(r){const v=r&&(r.data||r.d||r.date||r.createdAt);return Core.dateValue(v);}

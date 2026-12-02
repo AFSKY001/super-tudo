@@ -166,6 +166,7 @@ assert.match(routineSource,/Pickers\.campoEscolha/,'Função deve usar seletor c
 assert.doesNotMatch(routineSource,/d\.profile=|d\.sector=|tolerance:/,'Novos modelos e atividades não devem salvar perfil, setor ou tolerância.');
 
 assert.match(routineSource,/const supervisor=id=>\(S\.team\|\|\[\]\)\.find\(p=>\(p\.lead\|\|\[\]\)\.map\(String\)\.includes\(String\(id\)\)\)/,'A liderança responsável pela rotina deve vir exclusivamente da relação líder/subordinado cadastrada em Dados.');
+assert.match(routineSource,/const supervisors=id=>\(S\.team\|\|\[\]\)\.filter\(p=>\(Array\.isArray\(p\.lead\)\?p\.lead:\[\]\)\.map\(String\)\.includes\(String\(id\)\)\)/,'Uma pessoa pode ter mais de um responsável direto, mantendo a relação líder/subordinado cadastrada em Dados.');
 assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}Responsável definido em Dados/,'O cadastro de Rotinas deve apenas informar o líder definido em Dados, sem permitir escolher outro.');
 assert.doesNotMatch(routineSource,/rt-leader-|Encarregado<select|verifierId/,'Rotinas não deve manter um segundo campo de encarregado/verificador.');
 assert.match(routineSource,/function canSee\(id\)\{[^}]*visibleTeam\(\)/,'A liderança deve acessar as rotinas dos subordinados pela equipe cadastrada em Dados.');
