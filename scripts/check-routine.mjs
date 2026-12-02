@@ -489,7 +489,7 @@ assert.match(saveModelSource,/if\(!save\(\)\)throw new Error/,'A tela de ativida
 assert.match(saveModelSource,/S\.routineModels=before\.models;[\s\S]{0,220}S\.routineAssignments=before\.assignments;[\s\S]{0,220}S\.routineOccurrences=before\.occurrences/,'Falha ao salvar uma atividade individual deve restaurar modelos, atribuições e ocorrências.');
 assert.ok(saveModelSource.indexOf('if(!save())')<saveModelSource.indexOf('V.rtDraft=null'),'O rascunho individual deve permanecer aberto até o salvamento local ser confirmado.');
 
-assert.match(routineSource,/function canSee\(id\)\{if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis de acesso total devem continuar visualizando a equipe mesmo sem permissão para marcar ocorrências pessoais.');
+assert.match(routineSource,/function canSee\(id\)\{if\(canManageModels\(\)\)return true;if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis de acesso total devem continuar visualizando a equipe mesmo sem permissão para marcar ocorrências pessoais.');
 
 
 const routineRoleSource=routineSource.slice(routineSource.indexOf('function routineRole()'),routineSource.indexOf('function currentPerson()'));
