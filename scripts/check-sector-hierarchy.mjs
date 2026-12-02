@@ -48,7 +48,13 @@ assert.equal(migratedLegacy.sectors.length, 3, 'A migração legada deve evitar 
 assert.equal(migratedLegacy.sectors[0].id, 'legacy-sector-mercearia');
 const migratedPerson = migrateLegacyTeamSector({ id: 'p1', s: 'Mercearia' }, migratedLegacy.sectors);
 assert.deepEqual(migratedPerson.sectorIds, ['legacy-sector-mercearia']);
+
 assert.equal(migratedPerson.s, 'Mercearia', 'O campo antigo deve ser preservado durante a transição.');
+const explicitlyUnassigned = migrateLegacyTeamSector({ id: 'p-empty', s: 'Mercearia', sectorIds: [] }, migratedLegacy.sectors);
+assert.deepEqual(explicitlyUnassigned.sectorIds, [], 'Uma lista sectorIds vazia explícita deve prevalecer sobre o setor legado.');
+const explicitlyAssigned = migrateLegacyTeamSector({ id: 'p-current', s: 'Frente Loja', sectorIds: ['legacy-sector-mercearia'] }, migratedLegacy.sectors);
+assert.deepEqual(explicitlyAssigned.sectorIds, ['legacy-sector-mercearia'], 'Uma lista sectorIds existente não deve receber atribuições adicionais do campo legado.');
+
 const ambiguousCatalog = [{ id: 'a', name: 'Frios' }, { id: 'b', name: 'Frios' }];
 const ambiguousPerson = migrateLegacyTeamSector({ id: 'p2', s: 'Frios' }, ambiguousCatalog);
 assert.equal(ambiguousPerson.sectorIds, undefined, 'Nome duplicado não pode gerar atribuição arbitrária.');
