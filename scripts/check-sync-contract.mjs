@@ -28,11 +28,11 @@ const routinePermissionMigration = fs.readFileSync(
   'utf8',
 );
 const routineAssignmentDateWindowMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261202200000_enforce_routine_assignment_date_window.sql'),
+  path.join(root, 'supabase/migrations/20261202194524_enforce_routine_assignment_date_window.sql'),
   'utf8',
 );
 const routineAssignmentDateWindowRollback = fs.readFileSync(
-  path.join(root, 'supabase/rollback/20261202200000_undo_enforce_routine_assignment_date_window.sql'),
+  path.join(root, 'supabase/rollback/20261202194524_undo_enforce_routine_assignment_date_window.sql'),
   'utf8',
 );
 const legacyTombstoneReadMigration = fs.readFileSync(
