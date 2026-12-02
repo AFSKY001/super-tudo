@@ -307,7 +307,7 @@ assert.ok(saveModelSource.includes('generateDay(day(),false)'),'Salvar uma ativi
 const assignStart=routineSource.indexOf('function assign(pid)');
 const assignEnd=routineSource.indexOf('function extra(pid)',assignStart);
 const assignSource=routineSource.slice(assignStart,assignEnd);
-assert.ok(assignSource.indexOf('db().assignments.push')<assignSource.indexOf('generateDay(day(),false)')&&assignSource.indexOf('generateDay(day(),false)')<assignSource.indexOf('save()'),'A atribuição de modelo no cadastro deve gerar as atividades antes de salvar a alteração.');
+assert.ok(assignSource.includes('persistRoutineAssignmentChange(pid,D=>{D.assignments.push')&&assignSource.indexOf('D.assignments.push')<assignSource.indexOf('generateDay(day(),false)'),'A atribuição de modelo no cadastro deve gerar as atividades antes de confirmar a persistência com rollback.');
 
 
 const editorStart=routineSource.indexOf('function editorSheet()');
