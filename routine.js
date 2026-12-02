@@ -311,18 +311,26 @@ function saveModel(){
  rMenu();
  R();
 }
-function archiveModel(id){
+async function archiveModel(id){
  if(!canManageModels())return root.stAlert('Somente Master, Admin e Gerência podem arquivar modelos de Rotina.');
- const m=db().models.find(x=>x.id===id);if(!m)return;
- Promise.resolve(root.stConfirm('Arquivar o modelo? O histórico será preservado.')).then(ok=>{
-  if(!ok)return;
-  const today=day(),cutoff=addDays(today,-1);
-  m.archivedAt=today;touch(m);
-  db().assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
-   a.until=cutoff;a.active=false;touch(a);
-  });
-  save();R();
+ const D=db(),m=D.models.find(x=>x.id===id);if(!m)return;
+ let confirmed=false;
+ try{confirmed=typeof root.stConfirm==='function'?await root.stConfirm('Arquivar o modelo? O histórico será preservado.'):true;}
+ catch(error){console.error('Falha ao confirmar arquivamento da Rotina:',error);return;}
+ if(!confirmed)return;
+ const before={models:clone(D.models),assignments:clone(D.assignments)};
+ const today=day(),cutoff=addDays(today,-1);
+ m.archivedAt=today;touch(m);
+ D.assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
+  a.until=cutoff;a.active=false;touch(a);
  });
+ if(!save()){
+  S.routineModels=before.models;
+  S.routineAssignments=before.assignments;
+  root.stAlert('Não foi possível salvar o arquivamento neste aparelho. O modelo e suas atribuições foram restaurados.');
+  R();return;
+ }
+ R();
 }
 function personSection(p){
  const pid=String(p.id),leaders=supervisors(pid),canAssign=canAssignModels(pid);
