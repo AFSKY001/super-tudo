@@ -102,7 +102,7 @@ assert.match(routineLegacyCleanup,/routine-legacy-task-cleanup-v1[\s\S]{0,250}S\
 assert.equal((routineSource.match(/S\.pt/g)||[]).length,1,'O núcleo atual não deve ler nem gravar atribuições no módulo legado pt fora da limpeza única.');
 assert.equal((routineSource.match(/S\.tasks/g)||[]).length,1,'O núcleo atual não deve consultar tarefas antigas fora da limpeza única.');
 assert.match(routineSource,/bridge\.rRot=todayScreen;bridge\.rRotReg=modelPage;bridge\.rRotEmp=todayScreen;bridge\.ptHTML=personSection/,'As telas antigas devem ser substituídas pelas telas nativas da Rotina em todos os pontos de entrada.');
-assert.match(routineSource,/function assign\(pid\)[\s\S]{0,700}db\(\)\.assignments\.push/,'A atribuição individual deve ser gravada no modelo nativo routineAssignments.');
+assert.match(routineSource,/function assign\(pid\)[\s\S]{0,1200}persistRoutineAssignmentChange\(pid,D=>\{D\.assignments\.push/,'A atribuição individual deve ser gravada no modelo nativo routineAssignments com persistência confirmada e rollback.');
 assert.match(routineSource,/function generateDay\([\s\S]{0,900}D\.occurrences\[occurrence\.id\]=occurrence/,'As atividades do dia devem ser materializadas no modelo nativo routineOccurrences.');
 
 
