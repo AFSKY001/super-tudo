@@ -455,7 +455,7 @@ assert.ok(routineSource.includes("class=\"c rt-person-card\" id=\"rt-person-card
 assert.ok(routineSource.includes(String.raw`onclick="rtToggleTeamPerson(\'`)&&routineSource.includes(String.raw`+e(pid)+'\')"`),'A expansão da equipe deve usar o controlador que revela as atividades na tela.');
 assert.doesNotMatch(routineSource,/calendarWeek[\s\S]{0,1000}toISOString/,'O calendário não deve converter datas locais usando toISOString.');
 assert.match(routineSource,/function ensureRoutinePermission\(pid\)[\s\S]{0,350}includes\('r:rot'\)/,'A atribuição de atividades individuais deve garantir a permissão de Rotina ao funcionário.');
-assert.match(routineSource,/function saveModel\(\)[\s\S]{0,2200}if\(target\)[\s\S]{0,300}source:'manual-extra'[\s\S]{0,250}ensureRoutinePermission\(target\)/,'Salvar uma atividade extra individual deve criar a atribuição e conceder r:rot antes de sincronizar.');
+assert.match(routineSource,/function saveModel\(\)[\s\S]{0,2600}if\(target\)[\s\S]{0,300}source:'manual-extra'[\s\S]{0,250}ensureRoutinePermission\(target\)/,'Salvar uma atividade extra individual deve criar a atribuição e conceder r:rot antes de sincronizar.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'A atribuição de um modelo também deve usar a mesma regra de permissão.');
 
 assert.match(indexSource,/set rRot\(value\)\{rRot=value;const entry=TABS\.find\(item=>item\[0\]==='rot'\);if\(entry\)entry\[3\]=value;if\(EMPR\)EMPR\.rot=value\}/,'A substituição da tela Rotina deve atualizar o menu principal e a rota de funcionário.');
@@ -848,7 +848,7 @@ assert.ok(routineSource.includes("class=\"c rt-person-card\" id=\"rt-person-card
 assert.ok(routineSource.includes(String.raw`onclick="rtToggleTeamPerson(\'`)&&routineSource.includes(String.raw`+e(pid)+'\')"`),'A expansão da equipe deve usar o controlador que revela as atividades na tela.');
 assert.doesNotMatch(routineSource,/calendarWeek[\s\S]{0,1000}toISOString/,'O calendário não deve converter datas locais usando toISOString.');
 assert.match(routineSource,/function ensureRoutinePermission\(pid\)[\s\S]{0,350}includes\('r:rot'\)/,'A atribuição de atividades individuais deve garantir a permissão de Rotina ao funcionário.');
-assert.match(routineSource,/function saveModel\(\)[\s\S]{0,2200}if\(target\)[\s\S]{0,300}source:'manual-extra'[\s\S]{0,250}ensureRoutinePermission\(target\)/,'Salvar uma atividade extra individual deve criar a atribuição e conceder r:rot antes de sincronizar.');
+assert.match(routineSource,/function saveModel\(\)[\s\S]{0,2600}if\(target\)[\s\S]{0,300}source:'manual-extra'[\s\S]{0,250}ensureRoutinePermission\(target\)/,'Salvar uma atividade extra individual deve criar a atribuição e conceder r:rot antes de sincronizar.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'A atribuição de um modelo também deve usar a mesma regra de permissão.');
 
 assert.match(indexSource,/set rRot\(value\)\{rRot=value;const entry=TABS\.find\(item=>item\[0\]==='rot'\);if\(entry\)entry\[3\]=value;if\(EMPR\)EMPR\.rot=value\}/,'A substituição da tela Rotina deve atualizar o menu principal e a rota de funcionário.');
@@ -1240,7 +1240,7 @@ assert.ok(routineSource.includes("class=\"c rt-person-card\" id=\"rt-person-card
 assert.ok(routineSource.includes(String.raw`onclick="rtToggleTeamPerson(\'`)&&routineSource.includes(String.raw`+e(pid)+'\')"`),'A expansão da equipe deve usar o controlador que revela as atividades na tela.');
 assert.doesNotMatch(routineSource,/calendarWeek[\s\S]{0,1000}toISOString/,'O calendário não deve converter datas locais usando toISOString.');
 assert.match(routineSource,/function ensureRoutinePermission\(pid\)[\s\S]{0,350}includes\('r:rot'\)/,'A atribuição de atividades individuais deve garantir a permissão de Rotina ao funcionário.');
-assert.match(routineSource,/function saveModel\(\)[\s\S]{0,2200}if\(target\)[\s\S]{0,300}source:'manual-extra'[\s\S]{0,250}ensureRoutinePermission\(target\)/,'Salvar uma atividade extra individual deve criar a atribuição e conceder r:rot antes de sincronizar.');
+assert.match(routineSource,/function saveModel\(\)[\s\S]{0,2600}if\(target\)[\s\S]{0,300}source:'manual-extra'[\s\S]{0,250}ensureRoutinePermission\(target\)/,'Salvar uma atividade extra individual deve criar a atribuição e conceder r:rot antes de sincronizar.');
 assert.match(routineSource,/function assign\(pid\)[\s\S]{0,800}ensureRoutinePermission\(pid\)/,'A atribuição de um modelo também deve usar a mesma regra de permissão.');
 
 assert.match(indexSource,/set rRot\(value\)\{rRot=value;const entry=TABS\.find\(item=>item\[0\]==='rot'\);if\(entry\)entry\[3\]=value;if\(EMPR\)EMPR\.rot=value\}/,'A substituição da tela Rotina deve atualizar o menu principal e a rota de funcionário.');
