@@ -919,7 +919,12 @@ assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,900}forget
 
 const undoCompleteSource=routineSource.slice(routineSource.indexOf('async function undoComplete'),routineSource.indexOf('async function toggleComplete'));
 assert.ok(undoCompleteSource.includes('forgetLocalPhoto(photoId)')&&!undoCompleteSource.includes('deletePhoto('),'Desfazer uma conclusão não pode excluir a foto remota antes da confirmação da sincronização.');
-assert.ok(routinePhotoPathValidationSource.includes("cardinality(string_to_array(p_record_id, '|')) = 3") && routinePhotoPathValidationSource.includes("split_part(p_record_id, '|', 2) <> ''") && routinePhotoPathValidationSource.includes("split_part(p_record_id, '|', 3) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'"),'O caminho de cada foto deve corresponder exatamente a uma ocorrência assignment|activity|date, sem segmentos vazios ou formato ambíguo.');
+assert.ok(
+  routinePhotoPathValidationSource.includes("p_record_id ~ '^[A-Za-z0-9._-]+[|][A-Za-z0-9._-]+[|][0-9]{4}-[0-9]{2}-[0-9]{2}$'")
+  && routinePhotoPathValidationSource.includes("split_part(p_record_id, '|', 3)")
+  && routinePhotoPathValidationSource.includes("substring(split_part(p_record_id, '|', 3), 9, 2)::int"),
+  'O caminho de cada foto deve corresponder exatamente a uma ocorrência assignment|activity|date, sem segmentos vazios e com data válida.'
+);
 assert.ok(routinePhotoPolicySource.includes('drop policy if exists rotinas_evidencias_select_routine_access on storage.objects;') && routinePhotoPolicySource.includes('create policy rotinas_evidencias_select_routine_access'),'As políticas antigas devem ser substituídas por políticas restritas à Rotina.');
 assert.match(indexSource,/const baseMax=maxHeightFor\(sheet,false\),expandedMax=maxHeightFor\(sheet,true\)/,'Puxar a alça para cima deve expandir a janela até perto do topo.');
 assert.match(indexSource,/sheet\.classList\.toggle\('st-sheet-expanded',to>\(baseMax\+expandedMax\)\/2\)/,'A janela deve manter o ponto de parada expandido ou parcial após a mola.');
