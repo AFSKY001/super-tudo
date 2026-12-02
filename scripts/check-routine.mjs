@@ -462,6 +462,10 @@ assert.match(routineSource,/function visibleTeam\(\)\{const rootPerson=currentPe
 assert.match(routineSource,/function canMark\(o\)\{if\(!o\|\|o\.status==='dismissed'\|\|o\.viaSystem\)return false;if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis com acesso total devem conseguir marcar atividades, sem liberar atividades automáticas ou dispensadas.');
 assert.match(routineSource,/permissions\.has\('r:eqp'\)&&visibleTeam\(\)\.some\(member=>String\(member\.id\)===String\(o\.executorId\)\)/,'Líderes com permissão de equipe podem marcar atividades dos subordinados visíveis.');
 assert.match(indexSource,/if\(kind==='r:rot'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|permissions\.includes\('r:rot'\)\|\|\(Array\.isArray\(profile\.perm\)&&profile\.perm\.includes\('r:rot'\)\)/,'A fila de sincronização deve aceitar marcações de Rotina para administradores, gerentes e usuários com r:rot.');
+const syncRoutinePermissionSource=indexSource.slice(indexSource.indexOf('function syncCanWrite('),indexSource.indexOf('function syncQueueChanges('));
+assert.match(syncRoutinePermissionSource,/module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\)/,'Somente perfis administrativos podem sincronizar modelos de Rotina.');
+assert.match(syncRoutinePermissionSource,/module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/,'Atribuições de Rotina exigem acesso administrativo ou perfil de liderança com as duas permissões necessárias.');
+assert.match(syncRoutinePermissionSource,/if\(kind==='r:rot'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|permissions\.includes\('r:rot'\)\|\|\(Array\.isArray\(profile\.perm\)&&profile\.perm\.includes\('r:rot'\)\)/,'Marcações individuais devem aceitar r:rot sem exigir permissão de gestão de equipe.');
 assert.doesNotMatch(routineSource,/!x\.adm&&x\.active!==false&&!x\.archivedAt/,'O painel de acesso total deve permitir exibir uma rotina atribuída ao próprio administrador.');
 
 
