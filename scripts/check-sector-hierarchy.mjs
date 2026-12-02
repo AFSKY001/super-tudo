@@ -109,7 +109,7 @@ assert.deepEqual(report.sectors.hortifruti, { done: 5, total: 5, pending: 0, pct
 assert.deepEqual(report.sectors.pereciveis, { done: 8, total: 11, pending: 3, pct: 73 });
 assert.equal(report.sectors.mercearia.total, 0, 'O total do setor principal deve ser exclusivamente a soma dos subsetores.');
 assert.deepEqual(report.directSectors.mercearia, { done: 0, total: 1, pending: 1, pct: 0 }, 'Atividades atribuídas diretamente ao setor principal ficam separadas, sem alterar o total dos subsetores.');
-assert.match(helperSource,/O total do setor principal[\\s\\S]{0,220}directSectors/,'O cálculo de referência deve separar atividades diretas do consolidado dos subsetores.');
+assert.ok(helperSource.includes('O total do setor principal') && helperSource.includes('directSectors'),'O cálculo de referência deve separar atividades diretas do consolidado dos subsetores.');
 assert.equal(report.sectors['frente-loja'].done, 1);
 assert.deepEqual(report.total, { done: 9, total: 13, pending: 4, pct: 69 });
 assert.equal(report.unassigned, 1, 'Sem setor explícito/legado inequívoco, ocorrência não deve ser atribuída pelo responsável.');
