@@ -41,7 +41,7 @@ assert.match(appSource,/function perfPersonHasSector\(person,sector\)[\s\S]{0,70
 assert.match(appSource,/function perfPersonSectorLabel\(person\)[\s\S]{0,1000}if\(!Array\.isArray\(person\.sectorIds\)\)/,'Rótulos individuais só devem usar o campo legado quando sectorIds ainda não existe.');
 assert.match(appSource,/async function sectorHierarchyDelete\(id\)[\s\S]{0,2400}S\.sectors=\(Array\.isArray\(S\.sectors\)\?S\.sectors:\[\]\)\.filter/,'Excluir setor também deve removê-lo do catálogo legado para não reaparecer após recarregar.');
 assert.match(appSource,/function personSectorPicker\(personItem\)[\s\S]{0,900}name="tsector"/,'O cadastro de pessoas deve permitir múltiplas responsabilidades setoriais.');
-assert.match(appSource,/'sectorIds':_0x45c7e4\('tsector'\)/,'As responsabilidades selecionadas devem ser salvas no cadastro, independentemente do cargo.');
+assert.match(appSource,/_0xselectedSectorIds=_0x45c7e4\('tsector'\)[\s\S]{0,500}'sectorIds':_0xselectedSectorIds/,'As responsabilidades selecionadas devem ser coletadas uma vez e salvas no cadastro, independentemente do cargo.');
 assert.match(appSource,/_0xselectedPrimarySector=sectorHierarchyCatalog\(\)\.find\(item=>String\(item\.id\)===String\(_0xselectedSectorIds\[0\]\|\|''\)\)[\s\S]{0,260}'s':_0xselectedPrimarySector\?_0xselectedPrimarySector\.name/,'O primeiro setor selecionado deve atualizar também o campo legado usado por telas antigas.');
 assert.match(appSource,/esc\(perfPersonSectorLabel\(_0x34c024\)\)/,'A ficha de consulta deve exibir as responsabilidades hierárquicas, não apenas o campo legado.');
 assert.match(appSource,/esc\(perfPersonSectorLabel\(_0x5d9131\)\)/,'A lista de pessoas lideradas deve exibir o setor resolvido do cadastro atual.');
