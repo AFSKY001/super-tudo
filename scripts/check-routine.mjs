@@ -504,6 +504,7 @@ assert.match(routineSource,/function newModel\(\)\{if\(!canManageModels\(\)\)/,'
 assert.match(routineSource,/function editModel\(id\)\{if\(!canManageModels\(\)\)/,'A edição de modelos deve validar a permissão também na função interna.');
 assert.match(routineSource,/function duplicateModel\(id\)\{if\(!canManageModels\(\)\)/,'A duplicação de modelos deve validar a permissão também na função interna.');
 assert.match(routineSource,/function saveModel\(\)\{\s*if\(!canManageModels\(\)\)/,'O salvamento de modelos deve validar a permissão também na função interna.');
+assert.match(routineSource,/async function archiveModel\(id\)[\s\S]{0,1200}const before=\{models:clone\(D\.models\),assignments:clone\(D\.assignments\)\}[\s\S]{0,700}if\(!save\(\)\)\{[\s\S]{0,220}S\.routineModels=before\.models;[\s\S]{0,160}S\.routineAssignments=before\.assignments/,'Arquivar um modelo deve restaurar modelo e atribuições se a gravação local falhar.');
 assert.match(routineSource,/function archiveModel\(id\)\{\s*if\(!canManageModels\(\)\)/,'O arquivamento de modelos deve validar a permissão também na função interna.');
 assert.match(routineSource,/async function endAssignment\(id\)[\s\S]{0,250}!canAssignModels\(a\.executorId\)/,'O encerramento de atribuições deve validar o acesso à pessoa responsável.');
 assert.match(routineSource,/if\(!model\)\{\s*if\(!canManageModels\(\)\)/,'Encarregados só podem atribuir checklists que já tenham um modelo criado pela gestão.');
