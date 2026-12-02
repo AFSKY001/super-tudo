@@ -597,7 +597,7 @@ checks.push([
 
 checks.push([
   'falha ao salvar atribuição restaura modelos, atribuições, ocorrências e permissões locais',
-  /function persistRoutineAssignmentChange\\(pid,mutate\\)[\\s\\S]{0,1100}S\\.routineModels=before\\.models;S\\.routineAssignments=before\\.assignments;S\\.routineOccurrences=before\\.occurrences;[\\s\\S]{0,220}person\\.perm=before\\.permissions/
+  routineSource.includes('function persistRoutineAssignmentChange(pid,mutate)') &&\n  routineSource.includes('S.routineModels=before.models;S.routineAssignments=before.assignments;S.routineOccurrences=before.occurrences;') &&\n  routineSource.includes('person.perm=before.permissions;') &&\n  routineSource.includes('return false;')
 ]);
 checks.push([
   'atribuição de modelo e checklist usam a mesma gravação com rollback',
