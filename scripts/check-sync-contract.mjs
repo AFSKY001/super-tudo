@@ -72,15 +72,15 @@ const routineRoleScopeRollback = fs.readFileSync(
   'utf8',
 );
 const routineAssignmentRoleMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129220000_align_routine_assignment_roles.sql'),
+  path.join(root, 'supabase/migrations/20261129215426_align_routine_assignment_roles.sql'),
   'utf8',
 );
 const routineAssignmentPermissionFixMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129223000_fix_routine_assignment_full_access_permissions.sql'),
+  path.join(root, 'supabase/migrations/20261129215511_fix_routine_assignment_full_access_permissions.sql'),
   'utf8',
 );
 const routineLeaderModelReadMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129234000_allow_team_leads_to_read_routine_models.sql'),
+  path.join(root, 'supabase/migrations/20261129220244_allow_team_leads_to_read_routine_models.sql'),
   'utf8',
 );
 
@@ -89,7 +89,7 @@ const routineLeaderModelReadMigration = fs.readFileSync(
 
 
 const personalRoutineClassificationMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261126180000_reclassify_personal_routine_sync_kinds.sql'),
+  path.join(root, 'supabase/migrations/20261127141253_reclassify_personal_routine_sync_kinds.sql'),
   'utf8',
 );
 const personalRoutineClassificationRollback = fs.readFileSync(
@@ -97,7 +97,7 @@ const personalRoutineClassificationRollback = fs.readFileSync(
   'utf8',
 );
 const personalRoutineWriteScopeMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261126193000_enforce_personal_routine_write_scope.sql'),
+  path.join(root, 'supabase/migrations/20261127141353_enforce_personal_routine_write_scope.sql'),
   'utf8',
 );
 const personalRoutineWriteScopeRollback = fs.readFileSync(
@@ -125,7 +125,7 @@ const personalRoutineLegacyKindRollback = fs.readFileSync(
   'utf8',
 );
 const internalDefinerRpcMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261127110000_restrict_internal_security_definer_rpc.sql'),
+  path.join(root, 'supabase/migrations/20261127141358_restrict_internal_security_definer_rpc.sql'),
   'utf8',
 );
 const internalDefinerRpcRollback = fs.readFileSync(
@@ -134,7 +134,7 @@ const internalDefinerRpcRollback = fs.readFileSync(
 );
 
 const routineOccurrenceHistoryMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261127150000_guard_routine_occurrence_history.sql'),
+  path.join(root, 'supabase/migrations/20261127144139_guard_routine_occurrence_history.sql'),
   'utf8',
 );
 const routineOccurrenceHistoryRollback = fs.readFileSync(
