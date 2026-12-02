@@ -601,7 +601,10 @@ checks.push([
 ]);
 checks.push([
   'atribuição de modelo e checklist usam a mesma gravação com rollback',
-  /function assignChecklistModel\\([\\s\\S]{0,2600}persistRoutineAssignmentChange\\(pid,D=>/ .test(routineSource) && /function assign\\(pid\\)[\\s\\S]{0,1100}persistRoutineAssignmentChange\\(pid,D=>/.test(routineSource)
+  routineSource.includes('function assignChecklistModel') &&
+  routineSource.includes('function assign(pid)') &&
+  routineSource.split('function assignChecklistModel')[1]?.slice(0,2600).includes('persistRoutineAssignmentChange(pid,D=>') &&
+  routineSource.split('function assign(pid)')[1]?.slice(0,1100).includes('persistRoutineAssignmentChange(pid,D=>')
 ]);
 
 const failed = [];
