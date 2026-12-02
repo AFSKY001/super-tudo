@@ -30,8 +30,10 @@ as $function$
       and case
         when split_part(p_record_id, '|', 3) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
         then make_date(
-          split_part(p_record_id, '|', 3)::date::text::date
-        ) is not null
+          substring(split_part(p_record_id, '|', 3), 1, 4)::int,
+          substring(split_part(p_record_id, '|', 3), 6, 2)::int,
+          substring(split_part(p_record_id, '|', 3), 9, 2)::int
+        ) = split_part(p_record_id, '|', 3)::date
         else false
       end
       and (
