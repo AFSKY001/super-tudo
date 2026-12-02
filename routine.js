@@ -171,7 +171,7 @@ const day=()=>typeof today==='function'?today():localDate(),dayValue=v=>Core.dat
 const db=()=>{S.routineModels=Array.isArray(S.routineModels)?S.routineModels:[];S.routineAssignments=Array.isArray(S.routineAssignments)?S.routineAssignments:[];S.routineOccurrences=S.routineOccurrences&&typeof S.routineOccurrences==='object'?S.routineOccurrences:{};S.migrations=Array.isArray(S.migrations)?S.migrations:[];return{models:S.routineModels,assignments:S.routineAssignments,occurrences:S.routineOccurrences};};
 const who=id=>typeof person==='function'?person(id):(S.team||[]).find(p=>String(p.id)===String(id));
 const whoName=id=>who(id)?.n||'Pessoa não encontrada';
-const supervisor=id=>(S.team||[]).find(p=>(p.lead||[]).map(String).includes(String(id)));
+const supervisors=id=>(S.team||[]).filter(p=>(Array.isArray(p.lead)?p.lead:[]).map(String).includes(String(id)));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const checklistItems=c=>{const raw=Array.isArray(c?.l)&&c.l.length?c.l:Array.isArray(c?.i)?c.i:typeof c?.i==='string'?c.i.split('|'):[];return raw.filter(x=>x&&String(x)[0]!=='#').map(String);};
 function recordDay(r){const v=r&&(r.data||r.d||r.date||r.createdAt);return Core.dateValue(v);}
@@ -268,18 +268,18 @@ function archiveModel(id){
  });
 }
 function personSection(p){
- const pid=String(p.id),leader=supervisor(pid);
+ const pid=String(p.id),leaders=supervisors(pid);
  const assignments=db().assignments.filter(a=>String(a.executorId)===pid&&Core.activeOn(a,day()));
  const rows=assignments.map(a=>{
   const model=db().models.find(m=>String(m.id)===String(a.modelId));
-  return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leader?.n||'Liderança não definida em Dados')+'</div></div><button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button></div>';
+  return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leaders.length?leaders.map(item=>item.n||item.name||'Liderança').join(', '):'Liderança não definida em Dados')+'</div></div><button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button></div>';
  }).join('');
  const models=db().models.filter(m=>!m.archivedAt);
  return '<div class="c"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
  (rows||'<p class="mu">Nenhum modelo atribuído. Escolha um modelo abaixo para adicionar.</p>')+
  '<div class="u-mt8"><label>Modelo de rotina<select id="rt-assign-'+e(pid)+'"><option value="">Selecione um modelo</option>'+models.map(m=>'<option value="'+e(m.id)+'">'+e(m.name)+'</option>').join('')+'</select></label>'+
  '<button type="button" class="bt u-mt6" onclick="rtAssign(\''+e(pid)+'\')">+ Adicionar modelo</button></div>'+
- (leader?'<p class="mu u-mt8">👑 Responsável definido em Dados: '+e(leader.n)+'</p>':'<p class="mu u-mt8">Defina o líder e os subordinados em Dados para compartilhar a responsabilidade.</p>')+
+ (leaders.length?'<p class="mu u-mt8">👑 Responsável(is) direto(s) definido(s) em Dados: '+e(leaders.map(item=>item.n||item.name||'Liderança').join(', '))+'</p>':'<p class="mu u-mt8">Defina um ou mais responsáveis diretos em Dados para compartilhar a responsabilidade.</p>')+
  '</div>';
 }
 function assignChecklistModel(checklistId,pid){
