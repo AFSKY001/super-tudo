@@ -3480,20 +3480,25 @@ function perfRoutineStats(person,startDate,endDate,routineIndex){
  const progress=id=>{
   const own=direct.get(id)||{done:0,total:0};
   const nested=children.get(id)||[];
-  const done=own.done+nested.reduce((sum,child)=>sum+(direct.get(child)||{done:0}).done,0);
-  const total=own.total+nested.reduce((sum,child)=>sum+(direct.get(child)||{total:0}).total,0);
+  const done=nested.length?nested.reduce((sum,child)=>sum+(direct.get(child)||{done:0}).done,0):own.done;
+  const total=nested.length?nested.reduce((sum,child)=>sum+(direct.get(child)||{total:0}).total,0):own.total;
   return{done,total,pct:total?done/total*100:null};
  };
  const pct=value=>value.pct===null?'—':value.pct.toFixed(1)+'%';
  const row=(item,value,child=false)=>'<div class="it"><span>'+ (child?'↳ ':'')+esc(item.name)+'</span><b>'+(value.done+'/'+value.total)+' · '+pct(value)+'</b></div>';
  const html=sectors.filter(item=>!item.parentId).map(parent=>{
   const value=progress(String(parent.id));
-  const nested=(children.get(String(parent.id))||[]).map(id=>row(byId.get(id),progress(id),true)).join('');
-  return '<div class="c"><div class="row sp"><b>'+esc(parent.name)+'</b><span class="b">'+value.done+'/'+value.total+' · '+pct(value)+'</span></div>'+nested+'</div>';
+  const childIds=children.get(String(parent.id))||[];
+  const nested=childIds.map(id=>row(byId.get(id),progress(id),true)).join('');
+  const directValue=direct.get(String(parent.id))||{done:0,total:0};
+  const directRow=childIds.length&&directValue.total
+   ?'<div class="it"><span>↳ Atividades diretas do setor (separadas)</span><b>'+directValue.done+'/'+directValue.total+' · '+pct({done:directValue.done,total:directValue.total,pct:directValue.total?directValue.done/directValue.total*100:null})+'</b></div>'
+   :'';
+  return '<div class="c"><div class="row sp"><b>'+esc(parent.name)+'</b><span class="b">'+value.done+'/'+value.total+' · '+pct(value)+'</span></div>'+nested+directRow+'</div>';
  }).join('');
  const total=[...direct.values()].reduce((sum,item)=>({done:sum.done+item.done,total:sum.total+item.total}),{done:0,total:0});
  const totalPct=total.total?((total.done/total.total)*100).toFixed(1)+'%':'—';
- return '<h3>Rotina por setor de atribuição</h3><p class="mu">Cada atividade entra no setor definido nela própria. Os subsetores aparecem separadamente; o setor principal soma as atividades diretas e as dos subsetores, sem duplicar o total geral.</p><div class="c"><div class="row sp"><b>Total geral</b><b>'+total.done+'/'+total.total+' · '+totalPct+'</b></div></div>'+html+(unassigned?'<p class="mu">'+unassigned+' atividade(s) sem setor identificável não entraram na divisão por setor.</p>':'')+(unidentified?'<p class="mu">'+unidentified+' ocorrência(s) sem identificador único foram excluídas do cálculo e precisam ser revisadas.</p>':'');
+ return '<h3>Rotina por setor de atribuição</h3><p class="mu">Cada atividade entra no setor definido nela própria. Os subsetores aparecem separadamente e formam o total do setor principal. Atividades vinculadas diretamente ao setor principal são exibidas à parte; o total geral conta todas as ocorrências uma única vez.</p><div class="c"><div class="row sp"><b>Total geral</b><b>'+total.done+'/'+total.total+' · '+totalPct+'</b></div></div>'+html+(unassigned?'<p class="mu">'+unassigned+' atividade(s) sem setor identificável não entraram na divisão por setor.</p>':'')+(unidentified?'<p class="mu">'+unidentified+' ocorrência(s) sem identificador único foram excluídas do cálculo e precisam ser revisadas.</p>':'');
 }
 function perfPersonSectorLabel(person){
  if(!person)return 'Sem setor vinculado';
