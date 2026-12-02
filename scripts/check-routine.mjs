@@ -423,7 +423,7 @@ assert.equal(JSON.stringify(historicalPreviewDb),historicalPreviewBefore,'Gerar 
 assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,3000}aria-pressed/,'Os dias do calendário devem ter estado selecionado acessível.');
 assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,2800}card\(o\)[\s\S]{0,1000}Programada/,'O painel inferior deve exibir registros existentes e prévias de atividades futuras.');
 assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1800}snapshot\?\.modelName\|\|'Rotina'/,'O painel do dia deve identificar o modelo de Rotina de cada atividade.');
-assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine,[\s\S]{0,400}includes\('r:rot'\)/,'A criação rápida deve exigir permissão r:rot e o calendário de acesso total deve incluir rotinas próprias de administradores.');
+assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine,[\s\S]{0,400}canManageModels\(\)&&routineRole\(\)==='gerente'/,'A criação rápida no calendário deve ficar restrita à Gerência, que pode administrar modelos.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,1500}recurrence:\{type:'date',date,startDate:date\}/,'Nova atividade deve começar como pontual na data escolhida e permitir alterar a recorrência no editor.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,1800}source==='manual-extra'[\s\S]{0,700}V\.rtDraft\.activities\.push/,'Novas atividades devem reutilizar o modelo extra individual existente, evitando duplicar atribuições.');
 assert.match(routineSource,/function calendarNewActivity\(\)[\s\S]{0,900}Core\.activeOn\(a,date\)/,'A criação no calendário deve reutilizar a atribuição válida na data selecionada, não apenas na data de hoje.');
@@ -459,13 +459,11 @@ assert.match(routineSource,/bridge\.rRot=todayScreen;bridge\.rRotReg=modelPage;b
 assert.match(indexSource,/function perfRoutineStats\([\s\S]{0,800}window\.SuperTudoRoutineCore[\s\S]{0,300}core\.performance\(rows\)/,'O painel de desempenho deve consumir o núcleo nativo da Rotina para calcular os resultados.');
 
 assert.match(routineSource,/function visibleTeam\(\)\{const rootPerson=currentPerson\(\);if\(!rootPerson\|\|typeof teamOf!=='function'\)return\[\];const result=\[\],seen=new Set\(\[String\(rootPerson\.id\)\]\),queue=\[rootPerson\];while\(queue\.length\)/,'A equipe visível deve incluir os subordinados em todos os níveis, sem repetir pessoas nem entrar em ciclos.');
-assert.match(routineSource,/function canMark\(o\)\{if\(!o\|\|o\.status==='dismissed'\|\|o\.viaSystem\)return false;if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis com acesso total devem conseguir marcar atividades, sem liberar atividades automáticas ou dispensadas.');
 assert.match(routineSource,/permissions\.has\('r:eqp'\)&&visibleTeam\(\)\.some\(member=>String\(member\.id\)===String\(o\.executorId\)\)/,'Líderes com permissão de equipe podem marcar atividades dos subordinados visíveis.');
-assert.match(indexSource,/if\(kind==='r:rot'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|permissions\.includes\('r:rot'\)\|\|\(Array\.isArray\(profile\.perm\)&&profile\.perm\.includes\('r:rot'\)\)/,'A fila de sincronização deve aceitar marcações de Rotina para administradores, gerentes e usuários com r:rot.');
 const syncRoutinePermissionSource=indexSource.slice(indexSource.indexOf('function syncCanWrite('),indexSource.indexOf('function syncQueueChanges('));
 assert.match(syncRoutinePermissionSource,/module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\)/,'Somente perfis administrativos podem sincronizar modelos de Rotina.');
 assert.match(syncRoutinePermissionSource,/module==='routineAssignments'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|\(role==='encarregado'&&permissions\.includes\('r:rot'\)&&permissions\.includes\('r:eqp'\)\)/,'Atribuições de Rotina exigem acesso administrativo ou perfil de liderança com as duas permissões necessárias.');
-assert.match(syncRoutinePermissionSource,/if\(kind==='r:rot'\)return\['master','admin','gerente'\]\.includes\(role\)\|\|permissions\.includes\('r:rot'\)\|\|\(Array\.isArray\(profile\.perm\)&&profile\.perm\.includes\('r:rot'\)\)/,'Marcações individuais devem aceitar r:rot sem exigir permissão de gestão de equipe.');
+assert.match(syncRoutinePermissionSource,/if\(kind==='r:rot'\)return!\['master','admin','gerente'\]\.includes\(role\)&&\(permissions\.includes\('r:rot'\)\|\|\(Array\.isArray\(profile\.perm\)&&profile\.perm\.includes\('r:rot'\)\)\)/,'A fila deve manter Master, Admin e Gerência em leitura para ocorrências pessoais e aceitar funcionários/líderes autorizados.');
 assert.doesNotMatch(routineSource,/!x\.adm&&x\.active!==false&&!x\.archivedAt/,'O painel de acesso total deve permitir exibir uma rotina atribuída ao próprio administrador.');
 
 
@@ -494,5 +492,16 @@ assert.ok(saveModelSource.indexOf('if(!save())')<saveModelSource.indexOf('V.rtDr
 assert.match(routineSource,/function canSee\(id\)\{if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis de acesso total devem continuar visualizando a equipe mesmo sem permissão para marcar ocorrências pessoais.');
 
 
-const canManageSource=routineSource.slice(routineSource.indexOf('function canManage()'),routineSource.indexOf('function currentPerson()'));
-assert.match(canManageSource,/\['master','admin','gerente','encarregado'\]\.includes\(V\.me\.role\)/,'Encarregados devem manter acesso às ações de equipe previstas no fluxo de Rotina.');
+const routineRoleSource=routineSource.slice(routineSource.indexOf('function routineRole()'),routineSource.indexOf('function currentPerson()'));
+assert.match(routineRoleSource,/function canManageModels\(\)\{return\['master','admin','gerente'\]\.includes\(routineRole\(\)\)\}/,'Somente Master, Admin e Gerência podem criar ou editar modelos.');
+assert.match(routineRoleSource,/role==='encarregado'&&permissions\.has\('r:rot'\)&&permissions\.has\('r:eqp'\)/,'Encarregados precisam de r:rot e r:eqp para atribuir modelos à própria equipe.');
+assert.match(routineSource,/function modelPage\(\)[\s\S]{0,1600}canEdit\?'<div class="row"><button class="bt g" onclick="V\.rotChecklistHub=true;R\(\)">/,'A tela de modelos só deve exibir ações administrativas para quem pode editar modelos.');
+assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1700}canAssign\?'<div class="u-mt8"><label>Modelo de rotina/,'A atribuição e remoção devem aparecer no cadastro somente para quem pode atribuir àquela pessoa.');
+assert.match(routineSource,/function newModel\(\)\{if\(!canManageModels\(\)\)/,'A criação de modelos deve validar a permissão também na função interna.');
+assert.match(routineSource,/function editModel\(id\)\{if\(!canManageModels\(\)\)/,'A edição de modelos deve validar a permissão também na função interna.');
+assert.match(routineSource,/function duplicateModel\(id\)\{if\(!canManageModels\(\)\)/,'A duplicação de modelos deve validar a permissão também na função interna.');
+assert.match(routineSource,/function saveModel\(\)\{\s*if\(!canManageModels\(\)\)/,'O salvamento de modelos deve validar a permissão também na função interna.');
+assert.match(routineSource,/function archiveModel\(id\)\{\s*if\(!canManageModels\(\)\)/,'O arquivamento de modelos deve validar a permissão também na função interna.');
+assert.match(routineSource,/async function endAssignment\(id\)[\s\S]{0,250}!canAssignModels\(a\.executorId\)/,'O encerramento de atribuições deve validar o acesso à pessoa responsável.');
+assert.match(routineSource,/if\(!model\)\{\s*if\(!canManageModels\(\)\)/,'Encarregados só podem atribuir checklists que já tenham um modelo criado pela gestão.');
+
