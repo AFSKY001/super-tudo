@@ -95,7 +95,7 @@ jobs:
           ! grep -R -E 'sourceMappingURL=|SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+' dist
 
       - name: Deploy isolated test preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/setores-rotina-segura-20261201'
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/setores-rotina-segura-20261201') || (github.event_name == 'push' && github.ref == 'refs/heads/integration/setores-rotina-segura-20261201')
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: d5c42f7e3b18d14a12db0610b88eb8c9
