@@ -31,12 +31,16 @@ export function migrateLegacySectorCatalog(legacyNames, existingSectors = []) {
 export function migrateLegacyTeamSector(person, sectors) {
   const source = person && typeof person === 'object' ? person : {};
   const next = { ...source };
-  const current = Array.isArray(source.sectorIds) ? source.sectorIds.map(cleanId).filter(Boolean) : [];
+  // An explicit sectorIds array (including []) is authoritative. Only
+  // migrate the legacy name when the newer field does not exist yet.
+  if (Array.isArray(source.sectorIds)) {
+    next.sectorIds = [...new Set(source.sectorIds.map(cleanId).filter(Boolean))];
+    return next;
+  }
   const legacyName = cleanName(source.s);
   const matches = legacyName ? (Array.isArray(sectors) ? sectors : []).filter(item => nameKey(item?.name) === nameKey(legacyName)) : [];
   if (matches.length === 1) {
-    const id = cleanId(matches[0].id);
-    next.sectorIds = [...new Set([...current, id])];
+    next.sectorIds = [cleanId(matches[0].id)];
     delete next.sectorMigrationIssue;
   } else if (legacyName) {
     next.sectorMigrationIssue = matches.length ? 'ambiguous-legacy-sector' : 'unknown-legacy-sector';
