@@ -682,8 +682,8 @@ const routineAssignmentDateWindowChecks = [
   ['ocorrência exige data ISO válida antes de ser autorizada',
     routineAssignmentDateWindowMigration.includes("raw_dates.occurrence_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}],
   ['marcação respeita início e fim da atribuição',
-    routineAssignmentDateWindowMigration.includes('dates.assignment_from_day <= dates.occurrence_day')
-    && routineAssignmentDateWindowMigration.includes('dates.assignment_until_day >= dates.occurrence_day')],
+    routineAssignmentDateWindowMigration.includes('dates.assignment_from <= dates.occurrence_date')
+    && routineAssignmentDateWindowMigration.includes('dates.assignment_until >= dates.occurrence_date')],
   ['atribuição encerrada só aceita ocorrência histórica até o campo until',
     routineAssignmentDateWindowMigration.includes("dates.assignment_active = 'false'")
     && routineAssignmentDateWindowMigration.includes('dates.assignment_until is not null')],
