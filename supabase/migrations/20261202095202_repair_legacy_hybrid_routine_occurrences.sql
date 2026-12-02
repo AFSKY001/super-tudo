@@ -37,7 +37,7 @@ begin
         'Atribuição encerrada; ocorrência futura dispensada automaticamente.'
       and case
         when jsonb_typeof(o.data->'value') = 'object'
-          then jsonb_object_length(o.data->'value') = 3
+          then (select count(*) from jsonb_each(o.data->'value')) = 3
         else false
       end
       and (
