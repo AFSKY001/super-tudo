@@ -140,14 +140,23 @@ export function calculateSectorProgress(sectors, occurrences) {
   }
 
   const result = {};
-  // Filhos mostram apenas as próprias ocorrências. Pais consolidam as suas
-  // ocorrências diretas e as dos filhos, sem reutilizar totais agregados.
+  // Subsetores mantêm seus próprios números. O total do setor principal
+  // é exclusivamente a soma dos subsetores; atividades diretas do pai ficam
+  // disponíveis em directSectors e entram uma única vez no total geral.
+  const directSectors = Object.fromEntries([...direct].map(([id, value]) => [id, {
+    ...value, pending: value.total - value.done,
+    pct: value.total ? Math.round(value.done / value.total * 100) : null
+  }]));
   for (const sector of list) {
     const id = cleanId(sector.id);
     const own = direct.get(id);
     const childIds = children.get(id);
-    const done = own.done + childIds.reduce((sum, childId) => sum + direct.get(childId).done, 0);
-    const total = own.total + childIds.reduce((sum, childId) => sum + direct.get(childId).total, 0);
+    const done = childIds.length
+      ? childIds.reduce((sum, childId) => sum + direct.get(childId).done, 0)
+      : own.done;
+    const total = childIds.length
+      ? childIds.reduce((sum, childId) => sum + direct.get(childId).total, 0)
+      : own.total;
     result[id] = { done, total, pending: total - done, pct: total ? Math.round(done / total * 100) : null };
   }
 
@@ -159,6 +168,7 @@ export function calculateSectorProgress(sectors, occurrences) {
     valid: true,
     errors: [],
     sectors: result,
+    directSectors,
     total: { ...overall, pending: overall.total - overall.done, pct: overall.total ? Math.round(overall.done / overall.total * 100) : null },
     unassigned,
     unidentified,
