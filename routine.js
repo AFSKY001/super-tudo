@@ -224,10 +224,9 @@ function photoSheet(){return'<div class="ov dim" data-sheet-overlay onclick="rtP
 function closePhoto(){const url=V.rtPhotoUrl;V.rtPhotoUrl='';V.sh=0;if(url)root.URL.revokeObjectURL(url);rMenu();}
 async function viewPhoto(id){const o=db().occurrences[id];if(!o?.photoId&&!o?.photoPath)return;try{let blob=o.photoId?await readPhoto(o.photoId):null;if(!blob&&o.photoPath){if(typeof root.stRoutinePhotoUrl!=='function')throw new Error('A visualização segura da foto não está disponível.');const url=await root.stRoutinePhotoUrl(o.photoPath),response=await fetch(url);if(!response.ok)throw new Error('Não foi possível baixar a foto da nuvem.');blob=await response.blob();}if(!blob)return root.stAlert('A foto não está disponível neste aparelho nem na nuvem.');if(V.rtPhotoUrl)root.URL.revokeObjectURL(V.rtPhotoUrl);V.rtPhotoUrl=root.URL.createObjectURL(blob);V.sh='routine-photo';rMenu();}catch(err){root.stAlert(err.message||'Não foi possível abrir a foto.');}}
 function routineRole(){const identity=V.cloudIdentity||{},profile=V.me||{};return String(identity.role||profile.role||'').toLowerCase();}
-function routinePermissions(){const identity=V.cloudIdentity||{},profile=V.me||{};return new Set([...(Array.isArray(identity.perm)?identity.perm:[]),...(Array.isArray(profile.perm)?profile.perm:[])]);}
+function routinePermissions(){const identity=V.cloudIdentity||{};return new Set(Array.isArray(identity.perm)?identity.perm:[]);}
 function canManageModels(){return['master','admin','gerente'].includes(routineRole());}
 function canAssignModels(pid){const role=routineRole(),permissions=routinePermissions(),allowed=canManageModels()||(role==='encarregado'&&permissions.has('r:rot')&&permissions.has('r:eqp'));return allowed&&(pid==null||canSee(pid));}
-function canManage(){return canAssignModels();}
 function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'');}
 function team(){const p=currentPerson();return p&&typeof teamOf==='function'?teamOf(p):[];}
 function modelPage(){
@@ -237,7 +236,7 @@ function modelPage(){
  generateDay();syncFunctions();
  const header='<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">'+(canEdit?'Modelos reutilizáveis e atribuições por pessoa.':'Modelos disponíveis para atribuição à sua equipe.')+'</p></div>'+(canEdit?'<div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div>':'')+'</div>';
  const notice=canEdit?'':'<div class="c mu">Você pode atribuir modelos existentes às pessoas da sua equipe pelo cadastro delas. Criar, editar, duplicar e arquivar modelos é permitido somente a Master, Admin e Gerência.</div>';
- const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\\''+e(m.id)+'\\')">Editar</button><button class="bt g" onclick="rtCopy(\\''+e(m.id)+'\\')">Duplicar</button><button class="bt d" onclick="rtArchive(\\''+e(m.id)+'\\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';
+ const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';
  return header+notice+rows;
 }
 function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},sectorId:'',functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
@@ -329,13 +328,13 @@ function personSection(p){
  const assignments=db().assignments.filter(a=>String(a.executorId)===pid&&Core.activeOn(a,day()));
  const rows=assignments.map(a=>{
   const model=db().models.find(m=>String(m.id)===String(a.modelId));
-  return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leaders.length?leaders.map(item=>item.n||item.name||'Liderança').join(', '):'Liderança não definida em Dados')+'</div></div>'+(canAssign?'<button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\\''+e(a.id)+'\\')">×</button>':'')+'</div>';
+  return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leaders.length?leaders.map(item=>item.n||item.name||'Liderança').join(', '):'Liderança não definida em Dados')+'</div></div>'+(canAssign?'<button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button>':'')+'</div>';
  }).join('');
  const models=db().models.filter(m=>!m.archivedAt);
  return '<div class="c"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
  (rows||'<p class="mu">Nenhum modelo atribuído.</p>')+
  (canAssign?'<div class="u-mt8"><label>Modelo de rotina<select id="rt-assign-'+e(pid)+'"><option value="">Selecione um modelo</option>'+models.map(m=>'<option value="'+e(m.id)+'">'+e(m.name)+'</option>').join('')+'</select></label>'+
- '<button type="button" class="bt u-mt6" onclick="rtAssign(\\''+e(pid)+'\\')">+ Adicionar modelo</button></div>':'')+
+ '<button type="button" class="bt u-mt6" onclick="rtAssign(\''+e(pid)+'\')">+ Adicionar modelo</button></div>':'')+
  (leaders.length?'<p class="mu u-mt8">👑 Responsável(is) direto(s) definido(s) em Dados: '+e(leaders.map(item=>item.n||item.name||'Liderança').join(', '))+'</p>':'<p class="mu u-mt8">Defina um ou mais responsáveis diretos em Dados para compartilhar a responsabilidade.</p>')+
  '</div>';
 }
