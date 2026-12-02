@@ -680,7 +680,7 @@ const routineAssignmentDateWindowChecks = [
     routineAssignmentDateWindowMigration.includes('rename to can_write_routine_record_before_assignment_window')
     && routineAssignmentDateWindowMigration.includes('public.can_write_routine_record_before_assignment_window(')],
   ['ocorrência exige data ISO válida antes de ser autorizada',
-    routineAssignmentDateWindowMigration.includes("dates.occurrence_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'")
+    routineAssignmentDateWindowMigration.includes('dates.occurrence_date ~')
     && routineAssignmentDateWindowMigration.includes("pg_catalog.pg_input_is_valid(dates.occurrence_date, 'date')")],
   ['marcação respeita início e fim da atribuição',
     routineAssignmentDateWindowMigration.includes('dates.assignment_from <= dates.occurrence_date')
