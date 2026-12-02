@@ -627,7 +627,7 @@ function refreshRoutineAfterCloudSync(){
  const editing=!!V.rtDraft||!!V.ce||!!V.sh||!!(field&&field.matches&&field.matches('input,textarea,select,[contenteditable="true"]'));
  if(changed&&V.tab==='rot'&&!editing&&typeof R==='function')R();
 }
-const originalRender=R;let rendering=false;if(typeof originalRender==='function'){R=function(){if(!rendering){rendering=true;try{generateDay();syncFunctions();}finally{rendering=false;}}return originalRender.apply(this,arguments);};bridge.R=R;}
+const originalRender=R;let rendering=false;if(typeof originalRender==='function'){R=function(){if(V.tab!=='rot')V.rtExpandedPerson='';if(!rendering){rendering=true;try{generateDay();syncFunctions();}finally{rendering=false;}}return originalRender.apply(this,arguments);};bridge.R=R;}
 root.addEventListener('focus',()=>{generateDay();syncFunctions();});
 root.addEventListener('st:cloud-sync-ready',refreshRoutineAfterCloudSync);
 if(root.__ST_CLOUD_SYNC_READY__)refreshRoutineAfterCloudSync();
