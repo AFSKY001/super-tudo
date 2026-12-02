@@ -161,7 +161,7 @@ const checks = [
   ['flush interrompe lote se não persistir remoção local obsoleta', /syncMeta\['queue'\]\['splice'\]\(_0x54cb25,0x1\),syncPersistOrThrow\('Não foi possível salvar a remoção da operação local\.'\)/],
   ['flush interrompe lote se não persistir confirmação do servidor', /O servidor confirmou o envio, mas não consegui gravar a fila atualizada neste aparelho/],
   ['pull exige persistência local antes de consultar a nuvem', /async function pullCloudTeamRun\(\)[\s\S]{0,500}if\(syncStorageLoadFailed\)throw[\s\S]{0,220}if\(!syncPersist\(\)\)throw/],
-  ['pull mantém o rastreamento de alterações locais ativo durante a consulta para não perder edições feitas enquanto a nuvem responde', /async function pullCloudTeamRun\(\)[\s\S]{0,420}if\(syncStorageLoadFailed\)throw[\s\S]{0,220}if\(!syncPersist\(\)\)throw[\s\S]{0,500}await syncRequireSession\(\)/ && !/async function pullCloudTeamRun\(\)[\s\S]{0,500}syncReady=!1;syncBaseline=null/],
+  ['pull mantém o rastreamento de alterações locais ativo durante a consulta para não perder edições feitas enquanto a nuvem responde', (()=>{const start=source.indexOf('async function pullCloudTeamRun()'),end=source.indexOf('function enqueueSyncOperation',start),pull=source.slice(start,end);return /if\(!syncReady\)syncBaseline=syncRows\(S\);if\(!syncPersist\(\)\)throw[\s\S]{0,220}syncPullBusy=!0x0;syncStatusUpdate\(\);try\{await syncRequireSession\(\)/.test(pull)&&!pull.includes('syncReady=!1;syncBaseline=null');})()],
   ['pull inicial captura a baseline local antes da primeira espera de rede', /async function pullCloudTeamRun\(\)[\s\S]{0,420}if\(!syncReady\)syncBaseline=syncRows\(S\);if\(!syncPersist\(\)\)/],
   ['fila aceita alterações locais feitas durante o pull inicial mesmo antes de existir revisão conhecida', /function syncQueueChanges\(\)[\s\S]{0,180}if\(\(!syncReady&&!syncPullBusy\)\|\|syncApplying[\s\S]{0,1500}if\(!_0x5205fb&&!syncMeta\['revisions'\]\[_0x5972b0\]&&!syncPullBusy\)return/],
   ['pull só libera baseline e syncReady depois de persistir snapshot', /Não foi possível persistir os dados recebidos da nuvem\.'\);syncBaseline=syncRows\(S\);syncReady=!0x0/],
@@ -569,8 +569,8 @@ for (const [label, pattern] of employeeRoutineModelChecks) {
 
 checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=/]);
 checks.push([
-  'tombstone remoto não apaga modelo/atribuição que ainda existe localmente; gera restauração pela revisão remota',
-  /if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)[\s\S]{0,700}syncMeta\['revisions'\]\[_0x5cf6a9\]=_0x2267aa[\s\S]{0,160}return;/
+  'tombstone remoto de modelos e atribuições é aplicado sem ressuscitar cópias locais',
+  !/if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)/.test(source) && /function syncApplyRecord\([\s\S]{0,2400}'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0/.test(source) && /async function pullCloudTeamRun\([\s\S]{0,3200}syncApplyRecord\(_0x3e9d29\)/.test(source)
 ]);
 
 if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='routineOccurrences'&&op.status==='blocked-local')")) {
