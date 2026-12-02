@@ -494,7 +494,8 @@ assert.match(routineSource,/function canSee\(id\)\{if\(typeof isFullAccess==='fu
 
 const routineRoleSource=routineSource.slice(routineSource.indexOf('function routineRole()'),routineSource.indexOf('function currentPerson()'));
 assert.match(routineRoleSource,/function canManageModels\(\)\{return\['master','admin','gerente'\]\.includes\(routineRole\(\)\)\}/,'Somente Master, Admin e Gerência podem criar ou editar modelos.');
-assert.match(routineRoleSource,/role==='encarregado'&&permissions\.has\('r:rot'\)&&permissions\.has\('r:eqp'\)/,'Encarregados precisam de r:rot e r:eqp para atribuir modelos à própria equipe.');
+assert.match(routineRoleSource,/role==='encarregado'&&permissions\.has\('r:rot'\)&&permissions\.has\('r:eqp'/,'Encarregados precisam de r:rot e r:eqp para atribuir modelos à própria equipe.');
+assert.match(routineRoleSource,/team\(\)\.some\(member=>String\(member\.id\)===String\(pid\)\)/,'A atribuição de encarregados deve ficar limitada aos subordinados diretos, como exige a política do servidor.');
 assert.match(routineSource,/function modelPage\(\)[\s\S]{0,1600}canEdit\?'<div class="row"><button class="bt g" onclick="V\.rotChecklistHub=true;R\(\)">/,'A tela de modelos só deve exibir ações administrativas para quem pode editar modelos.');
 assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1700}canAssign\?'<div class="u-mt8"><label>Modelo de rotina/,'A atribuição e remoção devem aparecer no cadastro somente para quem pode atribuir àquela pessoa.');
 assert.match(routineSource,/function newModel\(\)\{if\(!canManageModels\(\)\)/,'A criação de modelos deve validar a permissão também na função interna.');
