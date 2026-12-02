@@ -378,7 +378,7 @@ assert.doesNotMatch(indexSource,/function ensureAssignedChecklistsInRotinas\s*\(
 
 
 const canMarkSource=routineSource.slice(routineSource.indexOf('function canMark(o)'),routineSource.indexOf('function list(ids)'));
-assert.ok(canMarkSource.includes("o.status==='dismissed'")&&canMarkSource.includes('o.viaSystem')&&canMarkSource.includes("typeof isFullAccess==='function'&&isFullAccess())return false")&&canMarkSource.includes("permissions.has('r:rot')")&&canMarkSource.includes("String(person.id)===String(o.executorId)")&&canMarkSource.includes("permissions.has('r:eqp')")&&canMarkSource.includes('visibleTeam().some'),'A marcação deve permitir acesso total e a própria equipe hierárquica, preservando o bloqueio de ocorrências automáticas ou dispensadas.');
+assert.ok(canMarkSource.includes("o.status==='dismissed'")&&canMarkSource.includes('o.viaSystem')&&canMarkSource.includes("typeof isFullAccess==='function'&&isFullAccess())return false")&&canMarkSource.includes("permissions.has('r:rot')")&&canMarkSource.includes("String(person.id)===String(o.executorId)")&&canMarkSource.includes("permissions.has('r:eqp')")&&canMarkSource.includes('visibleTeam().some'),'A marcação deve seguir a permissão do servidor: acesso total apenas visualiza; a própria pessoa ou sua equipe autorizada pode marcar, sem liberar ocorrências automáticas ou dispensadas.');
 assert.match(routineSource,/function card\(o\)[\s\S]{0,260}allowed=canMark\(o\)/,'A interface deve ocultar ações de marcar/dispensar para perfis sem autorização.');
 assert.match(routineSource,/async function dismiss\(id\)[\s\S]{0,140}!canMark\(o\)/,'A dispensa também deve validar autorização antes de alterar a ocorrência.');
 assert.match(routineSource,/async function complete\(id\)[\s\S]{0,140}!canMark\(o\)/,'A conclusão deve validar autorização antes de salvar foto ou alterar a ocorrência.');
@@ -490,3 +490,5 @@ assert.match(saveModelSource,/const before=\{models:clone\(D\.models\),assignmen
 assert.match(saveModelSource,/if\(!save\(\)\)throw new Error/,'A tela de atividade individual só pode fechar depois de confirmar a gravação local.');
 assert.match(saveModelSource,/S\.routineModels=before\.models;[\s\S]{0,220}S\.routineAssignments=before\.assignments;[\s\S]{0,220}S\.routineOccurrences=before\.occurrences/,'Falha ao salvar uma atividade individual deve restaurar modelos, atribuições e ocorrências.');
 assert.ok(saveModelSource.indexOf('if(!save())')<saveModelSource.indexOf('V.rtDraft=null'),'O rascunho individual deve permanecer aberto até o salvamento local ser confirmado.');
+
+assert.match(routineSource,/function canSee\(id\)\{if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis de acesso total devem continuar visualizando a equipe mesmo sem permissão para marcar ocorrências pessoais.');
