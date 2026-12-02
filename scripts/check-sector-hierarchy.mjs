@@ -109,7 +109,6 @@ assert.deepEqual(report.sectors.hortifruti, { done: 5, total: 5, pending: 0, pct
 assert.deepEqual(report.sectors.pereciveis, { done: 8, total: 11, pending: 3, pct: 73 });
 assert.equal(report.sectors.mercearia.total, 0, 'O total do setor principal deve ser exclusivamente a soma dos subsetores.');
 assert.deepEqual(report.directSectors.mercearia, { done: 0, total: 1, pending: 1, pct: 0 }, 'Atividades atribuídas diretamente ao setor principal ficam separadas, sem alterar o total dos subsetores.');
-assert.ok(helperSource.includes('O total do setor principal') && helperSource.includes('directSectors'),'O cálculo de referência deve separar atividades diretas do consolidado dos subsetores.');
 assert.equal(report.sectors['frente-loja'].done, 1);
 assert.deepEqual(report.total, { done: 9, total: 13, pending: 4, pct: 69 });
 assert.equal(report.unassigned, 1, 'Sem setor explícito/legado inequívoco, ocorrência não deve ser atribuída pelo responsável.');
@@ -148,6 +147,7 @@ assert.match(appSource,/const knownName=name=>catalog\.some\(item=>nomeChave\(it
 assert.match(appSource,/function personSectorIds\(personItem\)[\s\S]{0,500}item\.legacyNames/,'Responsabilidades legadas devem continuar resolvendo para o ID estável após renomear.');
 
 const helperSource=fs.readFileSync(path.resolve('scripts/sector-hierarchy.mjs'),'utf8');
+assert.ok(helperSource.includes('O total do setor principal') && helperSource.includes('directSectors'),'O cálculo de referência deve separar atividades diretas do consolidado dos subsetores.');
 assert.ok(helperSource.includes('const uniqueOccurrences = new Map();')&&helperSource.includes('Number(occurrence.updatedAt || 0) >= Number(current.updatedAt || 0)'), 'O cálculo de referência deve usar a versão mais recente de cada ocorrência, como o relatório real.');
 
 assert.match(appSource,/const explicit=\[occurrence\.sectorId,occurrence\.snapshot&&occurrence\.snapshot\.sectorId[\s\S]{0,350}\.map\(value=>String\(value\|\|''\)\.trim\(\)\)\.find\(Boolean\)/,'O relatório visual deve ignorar IDs vazios ou compostos por espaços antes de procurar o setor no snapshot.');
