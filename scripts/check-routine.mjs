@@ -44,12 +44,12 @@ const routineAssignmentCloseSource=fs.readFileSync(path.join(rootDir,'supabase/m
 const routineSyncGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128104700_fix_routine_occurrence_sync_guard.sql'),'utf8');
 const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105200_fix_routine_occurrence_history_json_shape.sql'),'utf8');
 const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105800_fix_routine_app_record_write_guard.sql'),'utf8');
-const routineAssignmentShapeFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261201170000_fix_flat_routine_assignment_end_dismissal.sql'),'utf8');
+const routineAssignmentShapeFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095201_fix_flat_routine_assignment_end_dismissal.sql'),'utf8');
 
-const routineHybridRepairSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261201180000_repair_legacy_hybrid_routine_occurrences.sql'),'utf8');
+const routineHybridRepairSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095202_repair_legacy_hybrid_routine_occurrences.sql'),'utf8');
 assert.match(routineHybridRepairSource,/lock table public\.app_records in access exclusive mode/i,'A recuperação deve bloquear escritas concorrentes durante o reparo.');
 assert.match(routineHybridRepairSource,/o\.data->>'status' = 'pending'[\s\S]{0,180}o\.data->'value'->>'status' = 'dismissed'/,'A recuperação deve atingir somente o formato híbrido conhecido.');
-assert.match(routineHybridRepairSource,/jsonb_object_length\(o\.data->'value'\) = 3/,'A recuperação deve exigir exatamente os três campos criados pela migração anterior.');
+assert.match(routineHybridRepairSource,/\(select count\(\*\) from jsonb_each\(o\.data->'value'\)\) = 3/,'A recuperação deve exigir exatamente os três campos criados pela migração anterior.');
 assert.ok(routineHybridRepairSource.includes("a.record_id = coalesce(o.data->'value'->>'assignmentId', o.data->>'assignmentId')")&&routineHybridRepairSource.includes("coalesce(a.data->'value'->>'active', a.data->>'active', 'true') = 'false'"),'A recuperação deve confirmar que a ocorrência pertence a uma atribuição encerrada.');
 assert.ok(routineHybridRepairSource.includes("(o.data - 'value') || jsonb_build_object(")&&routineHybridRepairSource.includes("'status', o.data->'value'->'status'")&&routineHybridRepairSource.includes("'updatedAt', o.data->'value'->'updatedAt'")&&routineHybridRepairSource.includes("'note', o.data->'value'->'note'"),'A recuperação deve devolver os campos gerados à raiz e preservar o restante do registro.');
 assert.match(routineHybridRepairSource,/exception when others then[\s\S]{0,650}enable trigger app_records_guard_routine_occurrence_history[\s\S]{0,180}raise;/,'Se o reparo falhar, os guards devem ser reativados antes de propagar o erro.');
