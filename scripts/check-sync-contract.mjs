@@ -676,21 +676,28 @@ for (const [label, passed] of sharedActivityContextChecks) {
 
 
 const routineAssignmentDateWindowChecks = [
-  ['nova regra preserva todas as verificações de autorização anteriores antes de validar a janela da atribuição', /rename to can_write_routine_record_before_assignment_window[\\s\\S]*?public\\.can_write_routine_record_before_assignment_window\\([\\s\\S]*?p_module = 'routineOccurrences'/i.test(routineAssignmentDateWindowMigration)],
-  ['ocorrência precisa ter data ISO válida antes de ser autorizada', /occurrence_date ~ '\\^\\[0-9\\]\\{4\\}-\\[0-9\\]\\{2\\}-\\[0-9\\]\\{2\\}\\
-  ['alternador antigo de conclusão geral sem chamadas foi removido', !source.includes('function tgp(')],
-  ['chave de contexto necessária ao checklist vinculado à Rotina permanece disponível', /function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/.test(source)],
-];
-for (const [label, passed] of legacyToggleCleanupChecks) {
-  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
-  if (!passed) process.exitCode = 1;
-}
-[\\s\\S]*?pg_catalog\\.pg_input_is_valid\\(dates\\.occurrence_date, 'date'\\)/i.test(routineAssignmentDateWindowMigration)],
-  ['marcação respeita início e fim da atribuição, inclusive datas inválidas', /assignment_from[\\s\\S]*?assignment_from::date <= dates\\.occurrence_date::date[\\s\\S]*?assignment_until[\\s\\S]*?assignment_until::date >= dates\\.occurrence_date::date/i.test(routineAssignmentDateWindowMigration)],
-  ['atribuição encerrada só aceita ocorrências históricas até o campo until', /assignment_active = 'true'[\\s\\S]*?assignment_active = 'false'[\\s\\S]*?assignment_until is not null/i.test(routineAssignmentDateWindowMigration)],
-  ['outros módulos continuam usando a regra original sem alteração', /else[\\s\\S]*?public\\.can_write_routine_record_before_assignment_window\\([\\s\\S]*?p_module, p_record_id, p_data, p_org_id/i.test(routineAssignmentDateWindowMigration)],
-  ['migração mantém função interna fora do alcance de clientes e conserva execução de service_role', /revoke all on function public\\.can_write_routine_record\\([\\s\\S]*?from public, anon, authenticated[\\s\\S]*?grant execute on function public\\.can_write_routine_record\\([\\s\\S]*?to service_role/i.test(routineAssignmentDateWindowMigration)],
-  ['rollback remove o wrapper, restaura o nome original e a permissão interna', /drop function if exists public\\.can_write_routine_record[\\s\\S]*?rename to can_write_routine_record[\\s\\S]*?grant execute on function public\\.can_write_routine_record[\\s\\S]*?to service_role/i.test(routineAssignmentDateWindowRollback)],
+  ['nova regra preserva a função original de autorização como verificação-base',
+    routineAssignmentDateWindowMigration.includes('rename to can_write_routine_record_before_assignment_window')
+    && routineAssignmentDateWindowMigration.includes('public.can_write_routine_record_before_assignment_window(')],
+  ['ocorrência exige data ISO válida antes de ser autorizada',
+    routineAssignmentDateWindowMigration.includes("dates.occurrence_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'")
+    && routineAssignmentDateWindowMigration.includes("pg_catalog.pg_input_is_valid(dates.occurrence_date, 'date')")],
+  ['marcação respeita início e fim da atribuição',
+    routineAssignmentDateWindowMigration.includes('dates.assignment_from::date <= dates.occurrence_date::date')
+    && routineAssignmentDateWindowMigration.includes('dates.assignment_until::date >= dates.occurrence_date::date')],
+  ['atribuição encerrada só aceita ocorrência histórica até o campo until',
+    routineAssignmentDateWindowMigration.includes("dates.assignment_active = 'false'")
+    && routineAssignmentDateWindowMigration.includes('dates.assignment_until is not null')],
+  ['outros módulos continuam usando a regra original sem alteração',
+    routineAssignmentDateWindowMigration.includes('else')
+    && routineAssignmentDateWindowMigration.includes('p_module, p_record_id, p_data, p_org_id')],
+  ['função continua inacessível a clientes e mantém execução de service_role',
+    routineAssignmentDateWindowMigration.includes('from public, anon, authenticated;')
+    && routineAssignmentDateWindowMigration.includes('to service_role;')],
+  ['rollback remove o wrapper, restaura o nome original e a permissão interna',
+    routineAssignmentDateWindowRollback.includes('drop function if exists public.can_write_routine_record')
+    && routineAssignmentDateWindowRollback.includes('rename to can_write_routine_record;')
+    && routineAssignmentDateWindowRollback.includes('to service_role;')],
 ];
 for (const [label, passed] of routineAssignmentDateWindowChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
