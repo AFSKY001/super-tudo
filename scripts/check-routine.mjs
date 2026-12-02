@@ -46,7 +46,7 @@ const routineHistoryGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/m
 const routineAppRecordGuardFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261128105800_fix_routine_app_record_write_guard.sql'),'utf8');
 const routineAssignmentShapeFixSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095201_fix_flat_routine_assignment_end_dismissal.sql'),'utf8');
 
-const routineHybridRepairSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095202_repair_legacy_hybrid_routine_occurrences.sql'),'utf8');
+const routineHybridRepairSource=fs.readFileSync(path.join(rootDir,'supabase/migrations/20261202095419_repair_legacy_hybrid_routine_occurrences.sql'),'utf8');
 assert.match(routineHybridRepairSource,/lock table public\.app_records in access exclusive mode/i,'A recuperação deve bloquear escritas concorrentes durante o reparo.');
 assert.match(routineHybridRepairSource,/o\.data->>'status' = 'pending'[\s\S]{0,180}o\.data->'value'->>'status' = 'dismissed'/,'A recuperação deve atingir somente o formato híbrido conhecido.');
 assert.match(routineHybridRepairSource,/\(select count\(\*\) from jsonb_each\(o\.data->'value'\)\) = 3/,'A recuperação deve exigir exatamente os três campos criados pela migração anterior.');
