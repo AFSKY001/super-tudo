@@ -573,8 +573,8 @@ assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,700}ret
 assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário de acesso total deve incluir funcionários ativos e administradores que tenham Rotina própria.');
 assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}generateDay\(date\)/,'A renderização da janela do calendário não deve disparar gravações de ocorrências; deve usar a prévia não mutável de calendarItemsOn.');
 }
-const teamToggleSource=routineSource.slice(routineSource.indexOf('function toggleTeamPerson(pid)'),routineSource.indexOf('function todayScreen()'));
 {
+const teamToggleSource=routineSource.slice(routineSource.indexOf('function toggleTeamPerson(pid)'),routineSource.indexOf('function todayScreen()'));
 assert.ok(teamToggleSource.includes("V.rtExpandedPerson=String(V.rtExpandedPerson||'')===key?'':key")&&teamToggleSource.includes('R();')&&!teamToggleSource.includes('current.appendChild')&&!teamToggleSource.includes('querySelectorAll'),'A expansão deve ser renderizada a partir do estado, manter uma pessoa aberta por vez e sobreviver a novas renderizações.');
 assert.ok(routineSource.includes('class="rt-person-progress">\'+completed+\'/\'+total'),'O resumo compacto deve mostrar atividades concluídas sobre o total previsto.');
 assert.match(routineSource,/\.rt-task-status\.is-done\{color:var\(--tx\)\}/,'O status das atividades concluídas deve usar texto branco/neutro, não verde.');
@@ -965,8 +965,8 @@ assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,700}ret
 assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário de acesso total deve incluir funcionários ativos e administradores que tenham Rotina própria.');
 assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}generateDay\(date\)/,'A renderização da janela do calendário não deve disparar gravações de ocorrências; deve usar a prévia não mutável de calendarItemsOn.');
 }
-const teamToggleSource=routineSource.slice(routineSource.indexOf('function toggleTeamPerson(pid)'),routineSource.indexOf('function todayScreen()'));
 {
+const teamToggleSource=routineSource.slice(routineSource.indexOf('function toggleTeamPerson(pid)'),routineSource.indexOf('function todayScreen()'));
 assert.ok(teamToggleSource.includes("V.rtExpandedPerson=String(V.rtExpandedPerson||'')===key?'':key")&&teamToggleSource.includes('R();')&&!teamToggleSource.includes('current.appendChild')&&!teamToggleSource.includes('querySelectorAll'),'A expansão deve ser renderizada a partir do estado, manter uma pessoa aberta por vez e sobreviver a novas renderizações.');
 assert.ok(routineSource.includes('class="rt-person-progress">\'+completed+\'/\'+total'),'O resumo compacto deve mostrar atividades concluídas sobre o total previsto.');
 assert.match(routineSource,/\.rt-task-status\.is-done\{color:var\(--tx\)\}/,'O status das atividades concluídas deve usar texto branco/neutro, não verde.');
@@ -1301,3 +1301,5 @@ assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,900}forget
 
 const undoCompleteSource=routineSource.slice(routineSource.indexOf('async function undoComplete'),routineSource.indexOf('async function toggleComplete'));
 assert.ok(undoCompleteSource.includes('forgetLocalPhoto(photoId)')&&!undoCompleteSource.includes('deletePhoto('),'Desfazer uma conclusão não pode excluir a foto remota antes da confirmação da sincronização.');
+
+}
