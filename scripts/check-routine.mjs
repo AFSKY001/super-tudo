@@ -492,3 +492,7 @@ assert.match(saveModelSource,/S\.routineModels=before\.models;[\s\S]{0,220}S\.ro
 assert.ok(saveModelSource.indexOf('if(!save())')<saveModelSource.indexOf('V.rtDraft=null'),'O rascunho individual deve permanecer aberto até o salvamento local ser confirmado.');
 
 assert.match(routineSource,/function canSee\(id\)\{if\(typeof isFullAccess==='function'&&isFullAccess\(\)\)return true/,'Perfis de acesso total devem continuar visualizando a equipe mesmo sem permissão para marcar ocorrências pessoais.');
+
+const canManageSource=routineSource.slice(routineSource.indexOf('function canManage()'),routineSource.indexOf('function currentPerson()'));
+assert.match(canManageSource,/\['admin','gerente'\]\.includes\(role\)/,'Somente Master por acesso total, Admin e Gerência podem administrar modelos e atribuições da Rotina.');
+assert.doesNotMatch(canManageSource,/encarregado|profile\.perm/,'Permissões individuais de marcação não podem liberar administração de modelos ou atribuições.');
