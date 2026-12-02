@@ -2363,9 +2363,9 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
   .rot-task-detail-scroll{scroll-behavior:auto}
 }
 .perf-month-detail>div:first-child,.perf-management-person>div:first-child{flex:1}
-.sh-sector-card{padding:10px 12px}.sh-sector-card>summary{display:flex;align-items:center;justify-content:space-between;gap:8px}.sh-sector-card>summary .bt{flex:0 0 auto}.sh-subsector-card{background:var(--sf);margin:8px 0 0;padding:10px}
+.sh-sector-card{padding:10px 12px}.sh-sector-card>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}.sh-sector-card>summary::-webkit-details-marker{display:none}.sh-sector-card>summary::marker{content:''}.sh-sector-card>summary .bt{flex:0 0 auto}.sh-subsector-card{background:var(--sf);margin:8px 0 0;padding:10px}
 .sh-sector-create-row{align-items:end;gap:8px}.sh-sector-add-button{width:44px;height:42px;min-width:44px;padding:0;font-size:24px}.sh-sector-card-actions{gap:10px}
-.sh-sector-edit-actions{display:flex;align-items:center;gap:8px;margin-top:8px}.sh-sector-edit-actions .bt{min-width:88px}
+.sh-sector-edit-actions{display:flex;align-items:center;gap:8px;margin-top:8px}.sh-sector-edit-actions .bt{min-width:88px}.sh-sector-edit-actions .bt.d{min-width:88px}
 </style></head><body>
 <header><div><h1><img class="app-brand-logo" src="/logo.webp" alt="Super Tudo">Atacarejo Super Tudo</h1><p id="hd"></p></div><button type="button" class="dots notification-trigger" id="bl" onclick="V.nb=1;V.nd=null;rNb()" aria-label="Notificações"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bn" class="notification-count"></b></button><button type="button" id="syncStatus" class="sync-status-label" title="Revisar conflitos ou atualizar sincronização" aria-label="Revisar conflitos ou atualizar sincronização" onclick="runSyncStatusAction()"></button><button type="button" class="dots" id="dt" onclick="V.mn=1;rMenu()" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></svg></button><div id="mn"></div><div id="nbx"></div></header>
 <div id="sh"></div>
@@ -3893,6 +3893,24 @@ function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](
 <script>
 const _0x1b945d=_0x54e1;(function(_0x3005eb,_0x419ab5){const _0x372205=_0x54e1,_0x2c1b2d=_0x3005eb();while(!![]){try{const _0x126aba=parseInt(_0x372205(0x1d5))/0x1*(-parseInt(_0x372205(0x1cc))/0x2)+-parseInt(_0x372205(0x1d4))/0x3+-parseInt(_0x372205(0x1d1))/0x4*(-parseInt(_0x372205(0x1d6))/0x5)+parseInt(_0x372205(0x1cb))/0x6*(-parseInt(_0x372205(0x1ce))/0x7)+-parseInt(_0x372205(0x1d2))/0x8+-parseInt(_0x372205(0x1c9))/0x9*(-parseInt(_0x372205(0x1cf))/0xa)+parseInt(_0x372205(0x1d0))/0xb;if(_0x126aba===_0x419ab5)break;else _0x2c1b2d['push'](_0x2c1b2d['shift']());}catch(_0x486cb9){_0x2c1b2d['push'](_0x2c1b2d['shift']());}}}(_0x2900,0xe87a3));function _0x54e1(_0x4686e5,_0x434db5){_0x4686e5=_0x4686e5-0x1c9;const _0x2900ba=_0x2900();let _0x54e102=_0x2900ba[_0x4686e5];if(_0x54e1['dxQkUx']===undefined){var _0xeaa741=function(_0x13bb37){const _0x4dad10='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x239cf7='',_0x2ca70f='';for(let _0x25b066=0x0,_0x5a4e44,_0x1ffd8a,_0x12431b=0x0;_0x1ffd8a=_0x13bb37['charAt'](_0x12431b++);~_0x1ffd8a&&(_0x5a4e44=_0x25b066%0x4?_0x5a4e44*0x40+_0x1ffd8a:_0x1ffd8a,_0x25b066++%0x4)?_0x239cf7+=String['fromCharCode'](0xff&_0x5a4e44>>(-0x2*_0x25b066&0x6)):0x0){_0x1ffd8a=_0x4dad10['indexOf'](_0x1ffd8a);}for(let _0x46bf37=0x0,_0xde4a08=_0x239cf7['length'];_0x46bf37<_0xde4a08;_0x46bf37++){_0x2ca70f+='%'+('00'+_0x239cf7['charCodeAt'](_0x46bf37)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x2ca70f);};_0x54e1['ehHMLw']=_0xeaa741,_0x54e1['BKmVSm']={},_0x54e1['dxQkUx']=!![];}const _0x4f761f=_0x2900ba[0x0];_0x54e1['ZJgAAC']!==_0x4f761f&&(_0x54e1['BKmVSm']={},_0x54e1['ZJgAAC']=_0x4f761f);const _0x54057b=_0x54e1['BKmVSm'][_0x4686e5];return _0x54057b===undefined?(_0x54e102=_0x54e1['ehHMLw'](_0x54e102),_0x54e1['BKmVSm'][_0x4686e5]=_0x54e102):_0x54e102=_0x54057b,_0x54e102;}if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await registration.update();}catch(error){console.warn('Não foi possível verificar atualização do aplicativo offline:',error);}});}function _0x2900(){const _0x17d5e3=['ngzcA3jzBq','otG0mZyXnMLmDNnUvG','C2vYDMLJzvDVCMTLCG','mZuYnJe1nxDUDvferG','mtKWmdfdr0nrDgS','ndyWnte1nw56C3PRyW','mtGXntnAq1DMDLm','Bg9JyxrPB24','nJbLBvPTu3m','nJz5wwDbC3y','ywrKrxzLBNrmAxn0zw5LCG','otq0otmWANPlD1bN','mty0mez2EfLfvq','ndq5mtq5ntHszNjSuKG'];_0x2900=function(){return _0x17d5e3;};return _0x2900();}
 
+/* Rótulos amigáveis usados apenas na apresentação dos conflitos. */
+function syncConflictModuleLabel(key){
+  const module=String(key||'').split('|')[0];
+  return ({routineOccurrences:'atividade da rotina',routineModels:'modelo de rotina',routineAssignments:'atribuição de rotina',notes:'anotação',launches:'lançamento',entries:'lançamento',expenses:'despesa',stock:'estoque',team:'cadastro de pessoa',sectors:'setor'})[module]||'registro do aplicativo';
+}
+function syncConflictFieldLabel(field){
+  return ({value:'Informações alteradas',id:'Identificação',date:'Data',note:'Observação',status:'Situação',madeAt:'Horário da conclusão',madeBy:'Concluído por',madeByName:'Concluído por',photo:'Foto anexada',photos:'Fotos anexadas',activityId:'Atividade',routineId:'Rotina',personId:'Pessoa responsável',executorId:'Responsável pela atividade',createdAt:'Criado em',updatedAt:'Atualizado em',deletedAt:'Exclusão',amount:'Valor',description:'Descrição',title:'Título',name:'Nome',quantity:'Quantidade',sector:'Setor',category:'Categoria'})[field]||String(field||'Informação').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,letter=>letter.toLocaleUpperCase('pt-BR'));
+}
+function syncConflictDisplayValue(field,value){
+  if(value===undefined)return 'Não informado';
+  if(value===null)return 'Não preenchido';
+  if(field==='status')return ({pending:'Pendente',done:'Concluída',completed:'Concluída',cancelled:'Cancelada',dismissed:'Dispensada'})[String(value)]||String(value);
+  if(typeof value==='boolean')return value?'Sim':'Não';
+  if(/At$|At$/.test(field)&&typeof value==='number'&&value>0){try{return new Date(value).toLocaleString('pt-BR');}catch(error){}}
+  if(field==='date'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value))){const [year,month,day]=String(value).split('-');return day+'/'+month+'/'+year;}
+  if(typeof value==='object'){try{return JSON.stringify(value);}catch(error){return 'Informação registrada';}}
+  return String(value);
+}
 /* Resolução explícita de conflitos com diálogo nativo do próprio aplicativo. */
 function syncConflictValue(value){
   if(value===undefined)return '—';
@@ -3915,16 +3933,18 @@ function syncConflictDialog(key,server,notice,local,pending){
     title.textContent=notice?'Sincronização precisa de atenção':'Conflito de sincronização';
     const description=document.createElement('p');
     description.className='mu';
-    description.textContent=notice||('O registro '+key+' foi alterado em outro aparelho. Compare as versões antes de escolher. Revisão da nuvem: '+server.revision+'.');
+    description.textContent=notice||('Esta '+syncConflictModuleLabel(key)+' foi alterada em outro aparelho. Veja abaixo o que mudou em cada versão antes de escolher.');
     panel.append(title,description);
     if(server&&!notice){
       const comparison=document.createElement('div');
       Object.assign(comparison.style,{display:'grid',gap:'10px',marginTop:'16px'});
-      const localData=local&&local.data&&typeof local.data==='object'?local.data:{};
-      const serverData=server.data&&typeof server.data==='object'?server.data:{};
-      const fields=[...new Set([...Object.keys(localData),...Object.keys(serverData)])].filter(field=>syncCanon(localData[field])!==syncCanon(serverData[field])).sort();
+      const localRaw=local&&local.data&&typeof local.data==='object'?local.data:{};
+      const serverRaw=server.data&&typeof server.data==='object'?server.data:{};
+      const localData=localRaw.value&&typeof localRaw.value==='object'?localRaw.value:localRaw;
+      const serverData=serverRaw.value&&typeof serverRaw.value==='object'?serverRaw.value:serverRaw;
+      const fields=[...new Set([...Object.keys(localData),...Object.keys(serverData)])].filter(field=>field!=='id'&&syncCanon(localData[field])!==syncCanon(serverData[field])).sort();
       const heading=document.createElement('div');
-      heading.textContent='Comparação dos dados';
+      heading.textContent='O que mudou em cada versão';
       heading.style.fontWeight='700';
       comparison.append(heading);
       if(pending&&pending.deleted){
@@ -3949,7 +3969,7 @@ function syncConflictDialog(key,server,notice,local,pending){
         const row=document.createElement('div');
         Object.assign(row.style,{border:'1px solid var(--border,color-mix(in srgb,var(--texto-suave) 25%,transparent))',borderRadius:'10px',padding:'10px',display:'grid',gap:'7px'});
         const label=document.createElement('strong');
-        label.textContent=field;
+        label.textContent=syncConflictFieldLabel(field);
         const values=document.createElement('div');
         Object.assign(values.style,{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'8px'});
         const localBox=document.createElement('div');
@@ -3958,7 +3978,7 @@ function syncConflictDialog(key,server,notice,local,pending){
         localLabel.style.display='block';
         localLabel.style.opacity='.7';
         const localValue=document.createElement('div');
-        localValue.textContent=syncConflictValue(localData[field]);
+        localValue.textContent=syncConflictDisplayValue(field,localData[field]);
         localValue.style.overflowWrap='anywhere';
         localBox.append(localLabel,localValue);
         const cloudBox=document.createElement('div');
@@ -3967,7 +3987,7 @@ function syncConflictDialog(key,server,notice,local,pending){
         cloudLabel.style.display='block';
         cloudLabel.style.opacity='.7';
         const cloudValue=document.createElement('div');
-        cloudValue.textContent=syncConflictValue(serverData[field]);
+        cloudValue.textContent=syncConflictDisplayValue(field,serverData[field]);
         cloudValue.style.overflowWrap='anywhere';
         cloudBox.append(cloudLabel,cloudValue);
         values.append(localBox,cloudBox);
