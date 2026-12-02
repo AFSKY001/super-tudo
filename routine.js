@@ -273,7 +273,7 @@ function saveModel(){
  const targetPerson=target?who(target):null;
  if(target&&!targetPerson)return root.stAlert('Não foi possível identificar o funcionário desta atividade.');
  const D=db(),hadSectorHierarchy=Object.prototype.hasOwnProperty.call(S,'sectorHierarchy');
- const before={models:clone(D.models),assignments:clone(D.assignments),occurrences:clone(D.occurrences),sectorHierarchy:hadSectorHierarchy?clone(S.sectorHierarchy):undefined,hadPermissions:!!targetPerson&&Object.prototype.hasOwnProperty.call(targetPerson,'perm'),permissions:targetPerson?clone(targetPerson.perm):undefined};
+ const before={models:clone(D.models),assignments:clone(D.assignments),occurrences:clone(D.occurrences),sectorHierarchy:hadSectorHierarchy&&S.sectorHierarchy!==undefined?clone(S.sectorHierarchy):S.sectorHierarchy,hadPermissions:!!targetPerson&&Object.prototype.hasOwnProperty.call(targetPerson,'perm'),permissions:targetPerson&&targetPerson.perm!==undefined?clone(targetPerson.perm):targetPerson?.perm};
  try{
   S.sectorHierarchy=routineSectorCatalog();
   const validSectorIds=new Set(S.sectorHierarchy.map(item=>String(item.id)));
