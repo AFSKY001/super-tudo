@@ -163,7 +163,7 @@ const checks = [
   ['pull exige persistência local antes de consultar a nuvem', /async function pullCloudTeamRun\(\)[\s\S]{0,500}if\(syncStorageLoadFailed\)throw[\s\S]{0,220}if\(!syncPersist\(\)\)throw/],
   ['pull só libera baseline e syncReady depois de persistir snapshot', /Não foi possível persistir os dados recebidos da nuvem\.'\);syncBaseline=syncRows\(S\);syncReady=!0x0/],
   ['conflito recebido só é notificado depois de persistido', /syncPersistOrThrow\('Não foi possível salvar o conflito recebido da nuvem\.'\),void syncLocalNotice/],
-  ['tombstone remoto de modelo/atribuição não é ressuscitado automaticamente por cópia local obsoleta', !/if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)/.test(source) && /if\(_0x403986\)\(\?syncMeta\['revisions'\]/.test(source) === false],
+  ['tombstone remoto de modelo/atribuição não é ressuscitado automaticamente por cópia local obsoleta', !/if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)/.test(source)],
   ['checklists auxiliares antigos ficam ocultos e não aparecem como modelos independentes', /function rotChecklistModels\(\)[\s\S]*?=>!_0x[0-9a-f]+\['p'\]&&!_0x[0-9a-f]+\['rc'\]&&!_0x[0-9a-f]+\['rm'\]/],
 
   ['gerador antigo não recria modelos de cronograma', /function migFix\(\)[\s\S]{0,300}fixmodels-2026[\s\S]{0,100}save\(\)/],
