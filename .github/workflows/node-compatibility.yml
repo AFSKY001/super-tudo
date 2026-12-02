@@ -8,6 +8,13 @@ on:
       - "package-lock.json"
       - ".github/workflows/**"
       - "scripts/**"
+  push:
+    branches: [integration/setores-rotina-segura-20261201]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/**"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
