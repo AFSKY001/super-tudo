@@ -262,7 +262,45 @@ function persistRoutineAssignmentChange(pid,mutate){
  if(person){if(before.permissions===undefined)delete person.perm;else person.perm=before.permissions;}
  root.stAlert('Não foi possível salvar a atribuição neste aparelho. Nenhuma alteração foi mantida; tente novamente quando o armazenamento estiver disponível.');R();return false;
 }
-function saveModel(){readDraft();const d=V.rtDraft;if(!d)return;S.sectorHierarchy=routineSectorCatalog();const validSectorIds=new Set(S.sectorHierarchy.map(item=>String(item.id)));if(d.activities.some(activity=>activity.sectorId&&!validSectorIds.has(String(activity.sectorId))))return root.stAlert('Uma atividade está vinculada a um setor que não existe mais. Selecione novamente o setor.');if(!d?.name)return root.stAlert('Informe o nome do modelo.');if(!d.activities.length||d.activities.some(a=>!a.title))return root.stAlert('Informe o título de todas as atividades.');if(d.activities.some(a=>a.recurrence.type==='weekly'&&!a.recurrence.days?.length||a.recurrence.type==='monthly'&&!a.recurrence.days?.length||a.recurrence.type==='date'&&!a.recurrence.date||a.recurrence.type==='dates'&&!a.recurrence.dates?.length||['daily','weekly','monthly'].includes(a.recurrence.type)&&(!a.recurrence.startDate||a.recurrence.count!==undefined&&(!Number.isInteger(Number(a.recurrence.count))||Number(a.recurrence.count)<1)||a.recurrence.endDate!==undefined&&!parseDate(a.recurrence.endDate))))return root.stAlert('Complete as regras de recorrência.');const target=String(V.rtExtraTarget||'');if(target&&!who(target))return root.stAlert('Não foi possível identificar o funcionário desta atividade.');const list=db().models,id=d.id==='new'?'rtm-'+uid():d.id,old=list.find(x=>x.id===id),m=touch({...d,id,activities:d.activities.map(a=>({...a,updatedAt:Date.now()})),createdAt:old?.createdAt||Date.now(),archivedAt:null});if(old)Object.assign(old,m);else list.push(m);if(target){db().assignments.push(touch({id:'rta-'+uid(),modelId:id,executorId:target,from:day(),until:null,active:true,source:'manual-extra'}));ensureRoutinePermission(target);}refreshPending(m);generateDay(day(),false);V.rtDraft=null;V.rtExtraTarget='';V.sh=0;save();rMenu();R();}
+function saveModel(){
+ readDraft();
+ const d=V.rtDraft;
+ if(!d)return;
+ if(!d?.name)return root.stAlert('Informe o nome do modelo.');
+ if(!d.activities.length||d.activities.some(a=>!a.title))return root.stAlert('Informe o título de todas as atividades.');
+ if(d.activities.some(a=>a.recurrence.type==='weekly'&&!a.recurrence.days?.length||a.recurrence.type==='monthly'&&!a.recurrence.days?.length||a.recurrence.type==='date'&&!a.recurrence.date||a.recurrence.type==='dates'&&!a.recurrence.dates?.length||['daily','weekly','monthly'].includes(a.recurrence.type)&&(!a.recurrence.startDate||a.recurrence.count!==undefined&&(!Number.isInteger(Number(a.recurrence.count))||Number(a.recurrence.count)<1)||a.recurrence.endDate!==undefined&&!parseDate(a.recurrence.endDate))))return root.stAlert('Complete as regras de recorrência.');
+ const target=String(V.rtExtraTarget||'');
+ const targetPerson=target?who(target):null;
+ if(target&&!targetPerson)return root.stAlert('Não foi possível identificar o funcionário desta atividade.');
+ const D=db(),hadSectorHierarchy=Object.prototype.hasOwnProperty.call(S,'sectorHierarchy');
+ const before={models:clone(D.models),assignments:clone(D.assignments),occurrences:clone(D.occurrences),sectorHierarchy:hadSectorHierarchy?clone(S.sectorHierarchy):undefined,hadPermissions:!!targetPerson&&Object.prototype.hasOwnProperty.call(targetPerson,'perm'),permissions:targetPerson?clone(targetPerson.perm):undefined};
+ try{
+  S.sectorHierarchy=routineSectorCatalog();
+  const validSectorIds=new Set(S.sectorHierarchy.map(item=>String(item.id)));
+  if(d.activities.some(activity=>activity.sectorId&&!validSectorIds.has(String(activity.sectorId))))throw new Error('Uma atividade está vinculada a um setor que não existe mais. Selecione novamente o setor.');
+  const list=D.models,id=d.id==='new'?'rtm-'+uid():d.id,old=list.find(x=>x.id===id),m=touch({...d,id,activities:d.activities.map(a=>({...a,updatedAt:Date.now()})),createdAt:old?.createdAt||Date.now(),archivedAt:null});
+  if(old)Object.assign(old,m);else list.push(m);
+  if(target){D.assignments.push(touch({id:'rta-'+uid(),modelId:id,executorId:target,from:day(),until:null,active:true,source:'manual-extra'}));ensureRoutinePermission(target);}
+  refreshPending(m);
+  generateDay(day(),false);
+  if(!save())throw new Error('Não foi possível salvar a alteração neste aparelho.');
+ }catch(error){
+  S.routineModels=before.models;
+  S.routineAssignments=before.assignments;
+  S.routineOccurrences=before.occurrences;
+  if(hadSectorHierarchy)S.sectorHierarchy=before.sectorHierarchy;else delete S.sectorHierarchy;
+  if(targetPerson){if(before.hadPermissions)targetPerson.perm=before.permissions;else delete targetPerson.perm;}
+  const message=String(error?.message||error||'falha desconhecida');
+  root.stAlert((message.includes('setor que não existe')?message:'Não foi possível salvar a atividade individual. Nenhuma alteração foi mantida; o rascunho continua aberto. Motivo: '+message));
+  R();
+  return;
+ }
+ V.rtDraft=null;
+ V.rtExtraTarget='';
+ V.sh=0;
+ rMenu();
+ R();
+}
 function archiveModel(id){
  const m=db().models.find(x=>x.id===id);if(!m)return;
  Promise.resolve(root.stConfirm('Arquivar o modelo? O histórico será preservado.')).then(ok=>{
