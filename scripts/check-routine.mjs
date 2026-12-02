@@ -508,3 +508,6 @@ assert.match(routineSource,/if\(!model\)\{\s*if\(!canManageModels\(\)\)/,'Encarr
 
 
 assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,900}forgetLocalPhoto\(photoId\)[\s\S]{0,250}if\(!refreshTaskRow/,'Desfazer uma conclusão deve remover apenas a cópia local da foto, preservando o arquivo remoto até a atualização ser confirmada.');
+
+const undoCompleteSource=routineSource.slice(routineSource.indexOf('async function undoComplete'),routineSource.indexOf('async function toggleComplete'));
+assert.ok(undoCompleteSource.includes('forgetLocalPhoto(photoId)')&&!undoCompleteSource.includes('deletePhoto('),'Desfazer uma conclusão não pode excluir a foto remota antes da confirmação da sincronização.');
