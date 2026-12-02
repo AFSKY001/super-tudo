@@ -27,6 +27,14 @@ const routinePermissionMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126000100_routine_scoped_permissions.sql'),
   'utf8',
 );
+const routineAssignmentDateWindowMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261202200000_enforce_routine_assignment_date_window.sql'),
+  'utf8',
+);
+const routineAssignmentDateWindowRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261202200000_undo_enforce_routine_assignment_date_window.sql'),
+  'utf8',
+);
 const legacyTombstoneReadMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126123000_allow_owner_read_legacy_checklist_tombstone.sql'),
   'utf8',
@@ -666,6 +674,28 @@ for (const [label, passed] of sharedActivityContextChecks) {
   if (!passed) process.exitCode = 1;
 }
 
+
+const routineAssignmentDateWindowChecks = [
+  ['nova regra preserva todas as verificações de autorização anteriores antes de validar a janela da atribuição', /rename to can_write_routine_record_before_assignment_window[\\s\\S]*?public\\.can_write_routine_record_before_assignment_window\\([\\s\\S]*?p_module = 'routineOccurrences'/i.test(routineAssignmentDateWindowMigration)],
+  ['ocorrência precisa ter data ISO válida antes de ser autorizada', /occurrence_date ~ '\\^\\[0-9\\]\\{4\\}-\\[0-9\\]\\{2\\}-\\[0-9\\]\\{2\\}\\
+  ['alternador antigo de conclusão geral sem chamadas foi removido', !source.includes('function tgp(')],
+  ['chave de contexto necessária ao checklist vinculado à Rotina permanece disponível', /function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/.test(source)],
+];
+for (const [label, passed] of legacyToggleCleanupChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+[\\s\\S]*?pg_catalog\\.pg_input_is_valid\\(dates\\.occurrence_date, 'date'\\)/i.test(routineAssignmentDateWindowMigration)],
+  ['marcação respeita início e fim da atribuição, inclusive datas inválidas', /assignment_from[\\s\\S]*?assignment_from::date <= dates\\.occurrence_date::date[\\s\\S]*?assignment_until[\\s\\S]*?assignment_until::date >= dates\\.occurrence_date::date/i.test(routineAssignmentDateWindowMigration)],
+  ['atribuição encerrada só aceita ocorrências históricas até o campo until', /assignment_active = 'true'[\\s\\S]*?assignment_active = 'false'[\\s\\S]*?assignment_until is not null/i.test(routineAssignmentDateWindowMigration)],
+  ['outros módulos continuam usando a regra original sem alteração', /else[\\s\\S]*?public\\.can_write_routine_record_before_assignment_window\\([\\s\\S]*?p_module, p_record_id, p_data, p_org_id/i.test(routineAssignmentDateWindowMigration)],
+  ['migração mantém função interna fora do alcance de clientes e conserva execução de service_role', /revoke all on function public\\.can_write_routine_record\\([\\s\\S]*?from public, anon, authenticated[\\s\\S]*?grant execute on function public\\.can_write_routine_record\\([\\s\\S]*?to service_role/i.test(routineAssignmentDateWindowMigration)],
+  ['rollback remove o wrapper, restaura o nome original e a permissão interna', /drop function if exists public\\.can_write_routine_record[\\s\\S]*?rename to can_write_routine_record[\\s\\S]*?grant execute on function public\\.can_write_routine_record[\\s\\S]*?to service_role/i.test(routineAssignmentDateWindowRollback)],
+];
+for (const [label, passed] of routineAssignmentDateWindowChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
 
 const legacyToggleCleanupChecks = [
   ['alternador antigo de conclusão geral sem chamadas foi removido', !source.includes('function tgp(')],
