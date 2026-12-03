@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const html=read('index.html'),notes=read('notes.js'),sql=read('supabase/migrations/20261123190000_create_notes_module.sql'),hardening=read('supabase/migrations/20261124202453_harden_notes_security.sql');
 const build=read('scripts/build-protected.mjs'),sw=read('sw.js'),pkg=JSON.parse(read('package.json')),lock=JSON.parse(read('package-lock.json'));
 const failures=[];
-const check=(ok,message)=>{if(!ok)failures.push(message);};
+let checkCount=0;
+const check=(ok,message)=>{checkCount++;if(!ok)failures.push(message);};
 try{new Function(notes);console.log('PASS - sintaxe do módulo de notas');}catch(error){failures.push('notes.js syntax: '+error.message);}
 check(/<script src="\/notes\.js(?:\?[^" ]*)?"><\/script>/.test(html),'index must load the notes module.');
 check(html.includes('<script src="/notes.js?v='+pkg.version+'"></script>'),'notes module cache key must match the application version.');
@@ -77,5 +79,47 @@ check(notes.includes("root.requestAnimationFrame(()=>{if(V.rs==='notes')render()
 check(notes.includes('query.abortSignal(loadController.signal)')&&notes.includes('15000')&&notes.includes('O carregamento das notas demorou demais'),'the notes board must leave its loading state with a retryable error if the server does not respond.');
 check(notes.includes('async function share(value)')&&notes.includes('const saved=await saveNow()')&&notes.includes("Compartilhada com a equipe ✓"),'sharing changes must be saved immediately and report the confirmed result.');
 check(notes.includes("if(!title&&!textOf(body).trim()&&!n.id)"),'an existing empty note must still persist its sharing flag.');
+
+const fallbackMatch=html.match(/<script data-st-notes-fallback>([\s\S]*?)<\/script>/);
+check(!!fallbackMatch,'notes fallback script must be extractable for isolated runtime tests.');
+if(fallbackMatch){
+ function createFallbackHarness(alreadyReady=false){
+  const alerts=[],scripts=[];
+  let opens=0;
+  const originalOpen=()=>{opens++;};
+  const window={stAlert:message=>alerts.push(message)};
+  if(alreadyReady){window.stNotesOpen=originalOpen;window.__ST_NOTES_MODULE_READY__=true;}
+  const document={createElement:tag=>({tagName:tag,src:'',async:false,onload:null,onerror:null}),head:{appendChild:script=>scripts.push(script)}};
+  vm.runInNewContext(fallbackMatch[1],{window,document,APP_VERSION:pkg.version});
+  return {window,alerts,scripts,originalOpen,open(){opens++;},get opens(){return opens;}};
+ }
+ {
+  const h=createFallbackHarness(true);
+  check(h.window.stNotesOpen===h.originalOpen&&h.scripts.length===0,'an already initialized notes module must not be replaced or reloaded by the fallback.');
+ }
+ {
+  const h=createFallbackHarness();
+  h.window.stNotesOpen();
+  h.window.stNotesOpen();
+  check(h.scripts.length===1&&h.scripts[0].src.includes('/notes.js?v='+encodeURIComponent(pkg.version)),'repeated notes-open requests must share one fallback load using the current app version.');
+  h.window.stNotesOpen=()=>h.open();
+  h.window.__ST_NOTES_MODULE_READY__=true;
+  h.scripts[0].onload();
+  check(h.opens===1&&h.alerts.length===0,'a successful fallback load must open notes once and avoid an error alert.');
+ }
+ {
+  const h=createFallbackHarness();
+  h.window.stNotesOpen();
+  h.scripts[0].onload();
+  check(h.alerts.some(message=>message.includes('não conseguiu iniciar')),'a loaded script that did not initialize the module must report a recoverable initialization error.');
+ }
+ {
+  const h=createFallbackHarness();
+  h.window.stNotesOpen();
+  h.scripts[0].onerror();
+  check(h.alerts.some(message=>message.includes('Não foi possível carregar')),'a failed fallback network load must report a recoverable loading error.');
+ }
+}
+
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
-console.log('PASS - contrato do Bloco de notas ('+62+' verificações)');
+console.log('PASS - contrato do Bloco de notas ('+checkCount+' verificações, incluindo fallback em runtime isolado)');
