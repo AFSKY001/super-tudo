@@ -2295,7 +2295,7 @@ html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
 .nt-readonly{margin:8px 0 0;padding:9px 10px;border-radius:10px;background:#ffffff80;color:#455064;font-size:11px}
 @keyframes nt-fade{from{opacity:0}to{opacity:1}}
 @keyframes nt-spin{to{transform:rotate(360deg)}}
-@media(min-width:720px){.nt-grid{gap:10px}.nt-card{flex-direction:row;align-items:center;gap:14px}.nt-card-main{flex:1 1 auto}.nt-card-actions{flex:0 0 auto;justify-content:flex-end}.nt-page{padding-bottom:30px}.nt-fab{bottom:26px}}
+@media(min-width:720px){.nt-grid{gap:10px}.nt-card{flex-direction:row;align-items:center;gap:14px}.nt-card-main{flex:1 1 auto}.nt-card-actions{flex:0 0 auto;justify-content:flex-end}.nt-page{padding-bottom:30px}.nt-fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:380px){.nt-card{padding:10px}.nt-card-actions button.nt-action{min-height:34px;padding:5px 8px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.nt-page,.nt-card,.nt-pin,.nt-empty,.nt-spinner,.nt-editor,.nt-fab,.nt-color-dot{animation:none;transition:none}.nt-spinner{border-top-color:var(--borda)}}
 
