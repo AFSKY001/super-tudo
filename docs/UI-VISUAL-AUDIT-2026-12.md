@@ -10,17 +10,19 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 
 ### Identidade e cores
 - A logo atual tem predominância vermelha, com branco e detalhes amarelos.
-- A paleta global efetiva está centralizada no bloco `PALETA GLOBAL — tokens únicos Super Tudo`.
-- Tema claro: `--cor-primaria: #0066CC`, fundo `#F5F6F8`, superfície `#FFFFFF`, texto `#17202F`, borda `#D8DEE8`.
-- Tema escuro: `--cor-primaria: #8AB4F8`, fundo `#111827`, superfície `#1B2637`, texto `#F3F6FC`, borda `#35445A`.
-- A cor primária azul atual não deriva da cor predominante da logo. A proposta de nova paleta precisa distinguir cor de marca, ação primária e estados semânticos (erro/destrutivo, sucesso e aviso), sem transformar todo elemento em vermelho.
-- Os tokens legados `--pr`, `--on`, `--ac`, `--bd`, etc. são aliases dos tokens semânticos; devem continuar compatíveis durante qualquer mudança.
+- Antes desta branch, a paleta global usava azul como primário: `#0066CC` no claro e `#8AB4F8` no escuro.
+- A primeira proposta aplicada nesta branch separa identidade e estados: primário de marca `#B42332` no claro e `#EA7881` no escuro; hover `#951B2A` e `#F29AA0`, respectivamente.
+- O azul permanece como token informativo (`--cor-info`: `#0066CC` / `#8AB4F8`), sem continuar como cor primária da marca.
+- Fundo/superfície/texto/borda permanecem `#F5F6F8` / `#FFFFFF` / `#17202F` / `#D8DEE8` no claro e `#111827` / `#1B2637` / `#F3F6FC` / `#35445A` no escuro.
+- Contraste calculado para texto sobre primário: 6,51:1 no tema claro (`#FFFFFF` sobre `#B42332`) e 5,88:1 no escuro (`#102033` sobre `#EA7881`). Hover: 8,51:1 e 7,76:1, respectivamente. Os valores atendem ao mínimo WCAG AA de texto normal para esses pares; ainda falta validar todos os componentes/estados.
+- O token destrutivo permanece separado (`--cor-erro`: `#C62828` / `#FF7B72`). Os tons de marca não devem ser reutilizados como erro, e o vermelho de erro não deve ser usado como decoração.
+- Os tokens legados `--pr`, `--on`, `--ac`, `--bd`, etc. são aliases de compatibilidade; devem continuar alinhados aos tokens semânticos.
 
 ### Tipografia
-- Foram encontradas 3 declarações de `--fn`, com variações entre Inter, Segoe UI Variable, Segoe UI, system-ui, Roboto e ui-sans-serif.
-- Foram encontradas 5 declarações `font-family` explícitas no HTML/CSS.
-- O arquivo contém 120 ocorrências textuais de “Inter”; isso inclui referências e não equivale a 120 famílias efetivamente carregadas.
-- Não foi identificada nesta etapa necessidade de adicionar fonte externa. A direção preferencial é uma pilha nativa consistente, após comparar hierarquia, legibilidade e métricas.
+- Foram encontradas 3 declarações de `--fn`; as três foram alinhadas nesta branch para `system-ui, -apple-system, Segoe UI, Roboto, sans-serif`.
+- Foram encontradas 5 declarações `font-family` explícitas no HTML/CSS; elas ainda precisam ser avaliadas para reduzir divergências residuais.
+- A contagem anterior de 120 ocorrências textuais de “Inter” incluía código e referências; o uso em `--fn` foi removido. Uma nova varredura será feita após a consolidação.
+- Não foi adicionada fonte externa. A pilha nativa prioriza a fonte de sistema de cada plataforma.
 
 ### Ícones e emojis
 - Contagem automatizada de code points Unicode Extended_Pictographic nos arquivos auditados:
@@ -49,12 +51,15 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 
 ## Primeira implementação em andamento
 
-Na branch de teste, o primeiro conjunto do Bloco de Notas já:
+Na branch de teste, a primeira evolução global já:
+- troca a cor primária azul por vermelho de marca com contraste calculado nos dois temas, mantendo azul informativo e tokens destrutivos separados;
+- alinha as três declarações de fonte global a uma pilha nativa de sistema;
 - substitui o mural em grade de post-its por lista de coluna única no celular e linhas horizontais em telas maiores;
 - exibe título, prévia textual curta e metadados de autor/data;
 - identifica as ações com texto visível;
 - reduz os controles do filtro de cores e expõe estado com `aria-pressed`;
-- remove a aparência nativa do campo de título, mantém fundo transparente e acrescenta foco visível.
+- remove a aparência nativa do campo de título, mantém fundo transparente e acrescenta foco visível;
+- troca os símbolos funcionais Selecionar e Desenhar do editor por SVGs de linha.
 
 Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixeira, estrutura de dados ou paleta das notas foi alterada. A validação automatizada e visual ainda está pendente.
 
