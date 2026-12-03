@@ -91,7 +91,7 @@ if(fallbackMatch){
   if(alreadyReady){window.stNotesOpen=originalOpen;window.__ST_NOTES_MODULE_READY__=true;}
   const document={createElement:tag=>({tagName:tag,src:'',async:false,onload:null,onerror:null}),head:{appendChild:script=>scripts.push(script)}};
   vm.runInNewContext(fallbackMatch[1],{window,document,APP_VERSION:pkg.version});
-  return {window,alerts,scripts,originalOpen,get opens(){return opens;}};
+  return {window,alerts,scripts,originalOpen,open(){opens++;},get opens(){return opens;}};
  }
  {
   const h=createFallbackHarness(true);
@@ -102,7 +102,7 @@ if(fallbackMatch){
   h.window.stNotesOpen();
   h.window.stNotesOpen();
   check(h.scripts.length===1&&h.scripts[0].src.includes('/notes.js?v='+encodeURIComponent(pkg.version)),'repeated notes-open requests must share one fallback load using the current app version.');
-  h.window.stNotesOpen=()=>{h.opens++;};
+  h.window.stNotesOpen=()=>h.open();
   h.window.__ST_NOTES_MODULE_READY__=true;
   h.scripts[0].onload();
   check(h.opens===1&&h.alerts.length===0,'a successful fallback load must open notes once and avoid an error alert.');
