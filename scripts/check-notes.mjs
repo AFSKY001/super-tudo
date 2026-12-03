@@ -80,7 +80,7 @@ check(notes.includes('query.abortSignal(loadController.signal)')&&notes.includes
 check(notes.includes('async function share(value)')&&notes.includes('const saved=await saveNow()')&&notes.includes("Compartilhada com a equipe ✓"),'sharing changes must be saved immediately and report the confirmed result.');
 check(notes.includes("if(!title&&!textOf(body).trim()&&!n.id)"),'an existing empty note must still persist its sharing flag.');
 
-const fallbackMatch=html.match(/<script data-st-notes-fallback>([\\s\\S]*?)<\\/script>/);
+const fallbackMatch=html.match(/<script data-st-notes-fallback>([\s\S]*?)<\/script>/);
 check(!!fallbackMatch,'notes fallback script must be extractable for isolated runtime tests.');
 if(fallbackMatch){
  function createFallbackHarness(alreadyReady=false){
