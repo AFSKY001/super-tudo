@@ -769,3 +769,29 @@ for (const [label, passed] of routineManagementMarkingChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
+const blockedRoutineQueueSource = source.slice(
+  source.indexOf('async function syncBlockedQueueUI'),
+  source.indexOf('async function syncWaitForIdle'),
+);
+const blockedRoutineQueueChecks = [
+  ['limpeza automática de marcações locais bloqueadas fica restrita a Master, Admin e Gerência',
+    blockedRoutineQueueSource.includes("const managementRole=['master','admin','gerente']")
+    && blockedRoutineQueueSource.includes('canReconcileLocalRoutine=managementRole')],
+  ['reconciliação consulta a versão atual na nuvem antes de remover a fila local',
+    blockedRoutineQueueSource.includes("supa.rpc('sync_pull'")
+    && blockedRoutineQueueSource.includes("row.module==='routineOccurrences'")],
+  ['marcações bloqueadas são restauradas do servidor ou removidas se nunca existiram na nuvem',
+    blockedRoutineQueueSource.includes('syncApplyRecord(server)')
+    && blockedRoutineQueueSource.includes('delete S.routineOccurrences[op.record_id]')],
+  ['a reconciliação remove somente a operação bloqueada correspondente e limpa seu conflito',
+    blockedRoutineQueueSource.includes('syncMeta.queue=syncMeta.queue.filter(item=>item.key!==op.key)')
+    && blockedRoutineQueueSource.includes('delete syncMeta.conflicts[op.key]')],
+  ['a restauração local é persistida antes de atualizar a referência de sincronização',
+    blockedRoutineQueueSource.includes('localSaved=save()')
+    && blockedRoutineQueueSource.includes('if(!syncPersist())')
+    && blockedRoutineQueueSource.includes('syncBaseline=syncRows(S)')],
+];
+for (const [label, passed] of blockedRoutineQueueChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
