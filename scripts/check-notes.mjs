@@ -19,6 +19,10 @@ check(pkg.version===lock.version&&lock.packages?.['']?.version===pkg.version,'pa
 check(html.includes("const APP_VERSION='"+pkg.version+"'")&&html.includes("'v':'"+pkg.version+"'"),'application version and release history must match.');
 check(html.includes("['Bloco de notas',[['r:notes'")&&html.includes("['l:notes'")&&html.includes("['m:notes'"),'notes permissions must be exposed in the existing permission editor.');
 check(html.includes('nt-page')&&html.includes('nt-card')&&html.includes('nt-editor')&&html.includes('prefers-reduced-motion:reduce){.nt-page'),'notes styles must use the shared design tokens and reduced-motion support.');
+check(notes.includes('class="nt-list"')&&notes.includes('class="nt-card nt-row"')&&!notes.includes('nt-grid'),'the notes board must render compact list rows instead of a post-it grid.');
+check(notes.includes('nt-row-menu-panel')&&notes.includes('Mais ações da nota')&&notes.includes('Fixar nota')&&notes.includes('Arquivar nota')&&notes.includes('Excluir nota'),'note actions must remain clearly labeled in an accessible per-row menu.');
+check(html.includes('.nt-list .nt-row{')&&html.includes('.nt-list .nt-row-menu-panel')&&!html.includes('.nt-grid{'),'responsive note styles must preserve the compact list layout without legacy grid overrides.');
+
 check(html.includes('overflow-x:clip;overscroll-behavior-x:contain')&&html.includes('.nt-editor{display:flex;flex-direction:column;min-height:calc(100dvh - 150px);margin:-4px -2px 0;padding:12px 14px;overflow-x:clip;overscroll-behavior-x:contain'),'notes screens must contain horizontal overscroll and prevent accidental sideways navigation.');
 check(html.includes('html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}'),'the viewport must contain browser edge-swipe navigation while notes are open.');
 check(html.includes("))+(isFullAccess()||can('r:notes')")&&html.includes("</button>':'')+_0x3ac14e(0x59a)+regMenuVersion()")&&html.includes('data-notes-tile')&&html.includes('Bloco de Notas')&&html.includes('stNotesOpen()'),'notes tile must be inside the registry grid and before its closing tag.');
