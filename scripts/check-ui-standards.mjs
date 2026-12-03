@@ -557,6 +557,7 @@ requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-se
 requireCheck(html.includes("_0x2f8b68.closest('button,label.bt,a.bt,.c,.b,.ch,h1,h2,h3,h4,.row')") && html.includes("_0x2f8b68.closest('.nt-card-main,.nt-body,[contenteditable=") &&
   html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()") && html.includes("!_0x5701bb[_0x408965[0x0]]"),
   'Emoji-to-icon enhancement must replace leading functional icons in buttons and app cards while preserving user note content.');
+requireCheck(html.includes("regMenuIcon(item.arq?'archive':'ava')") && html.includes("regMenuIcon('link')") && html.includes("regMenuIcon('settings')") && html.includes("regMenuIcon('ach')") && !html.includes("chip((item.arq?'🗄️ ':item.e+' ')") && !html.includes("id=\\x22ev_e\\x22") && !html.includes("'e':'📝'") && !html.includes("||'📝'"), 'Evaluation type, archive, links, settings and ranking controls must use shared line icons instead of configurable emoji glyphs.');
 requireCheck(html.includes("'camera':'<path") && html.includes("'bread':'<path") &&
   html.includes("'folder':'<path") && html.includes("'link':'<path") &&
   html.includes("'notes':'<rect") && html.includes("'download':'<path") &&
