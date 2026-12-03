@@ -62,8 +62,9 @@ Na branch de teste, a primeira evolução global já:
 - reduz os controles do filtro de cores e expõe estado com `aria-pressed`;
 - remove a aparência nativa do campo de título, mantém fundo transparente e acrescenta foco visível;
 - troca os símbolos funcionais Selecionar e Desenhar do editor por SVGs de linha.
+- remove as animações antigas de entrada de post-it e pino, agora sem uso após a mudança do mural.
 
-Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixeira, estrutura de dados ou paleta das notas foi alterada. A validação automatizada e visual ainda está pendente.
+Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixeira, estrutura de dados ou paleta das notas foi alterada. Os contratos, build protegido e compatibilidade Node.js 22/24 passaram; a prévia isolada foi publicada. A conferência visual manual no Android/Chrome ainda depende do usuário.
 
 ## Restrições
 
