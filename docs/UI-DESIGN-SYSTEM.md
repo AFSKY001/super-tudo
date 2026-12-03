@@ -2,7 +2,7 @@
 
 **Status:** padrão de referência para todas as telas e atualizações futuras.  
 **Escopo:** aplicação inteira, não apenas Dashboard ou uma área específica.  
-**Base visual observada:** versão 3.74.88 da branch `main`.
+**Base visual observada:** versão 3.75.38 da branch de validação, incluindo os refinamentos de Avaliações e Bloco de Notas.
 
 Este documento formaliza a direção visual que já existe no aplicativo e estabelece como evoluí-la sem criar padrões paralelos. As regras de contribuição obrigatórias também estão em `/AGENTS.md`.
 
@@ -18,35 +18,57 @@ O Super Tudo deve parecer um único produto, mesmo quando os módulos forem dese
 
 ## 2. Tokens de referência
 
-A camada mais recente identificada no CSS é o bloco **REDESIGN v4 — identidade visual Super Tudo**. Ele é a referência visual atual para as cores e medidas abaixo. O arquivo ainda contém regras históricas anteriores; não adicionar novas definições concorrentes. Ao fazer uma futura limpeza, consolidar as definições com testes, sem alterar o resultado visual de forma inesperada.
+A fonte de verdade das cores semânticas é o bloco **PALETA GLOBAL — tokens únicos Super Tudo**. O arquivo ainda contém camadas históricas de CSS e aliases de compatibilidade; não adicionar definições concorrentes. Ao fazer uma futura limpeza, consolidar as definições com testes, sem alterar o resultado visual de forma inesperada.
 
 ### Cores — tema claro
 
-| Token | Valor de referência | Uso |
+| Token | Valor efetivo | Uso |
 |---|---|---|
-| `--pr` | `#2457e6` | Ação primária e identidade |
-| `--on` | `#ffffff` | Texto/ícone sobre ação primária |
-| `--vi` | `#6a4bff` | Destaque secundário |
-| `--prs` | `#eaf0ff` | Superfície suave de destaque |
-| `--ac` | `#6a4bff` | Acento |
-| `--bg` | `#f5f6f9` | Fundo da aplicação |
-| `--cd` | `#ffffff` | Superfície/cartão |
-| `--tx` | `#101828` | Texto principal |
-| `--mu` | `#667085` | Texto secundário |
-| `--bd` | `#e4e7ec` | Bordas e divisores |
-| `--sf` | `#eef1f6` | Superfície neutra |
-| `--ok` | `#12805c` | Sucesso |
-| `--no` | `#d92d20` | Erro/ação destrutiva |
-| `--wa` | `#b54708` | Atenção |
-| `--oks` | `#e6f5ee` | Fundo suave de sucesso |
-| `--nos` | `#fdecea` | Fundo suave de erro |
-| `--was` | `#fff3e0` | Fundo suave de atenção |
+| `--cor-primaria` / `--pr` | `#B42332` | Identidade da marca e ação primária |
+| `--cor-primaria-hover` | `#951B2A` | Hover/realce da ação primária |
+| `--on` | `#FFFFFF` | Texto/ícone sobre ação primária |
+| `--vi` | `var(--cor-primaria)` | Destaque de marca |
+| `--prs` | mistura de `--cor-primaria` a 12% | Superfície suave de destaque |
+| `--ac` | `var(--cor-primaria)` | Acento de marca |
+| `--cor-info` | `#0066CC` | Informação; azul não é mais a cor primária da marca |
+| `--bg` | `#F5F6F8` | Fundo da aplicação |
+| `--cd` | `#FFFFFF` | Superfície/cartão |
+| `--tx` | `#17202F` | Texto principal |
+| `--mu` | `#5B6575` | Texto secundário |
+| `--bd` | `#D8DEE8` | Bordas e divisores |
+| `--sf` | `#EEF1F5` | Superfície neutra |
+| `--ok` | `#1B6E2F` | Sucesso |
+| `--no` | `#C62828` | Erro/ação destrutiva |
+| `--wa` | `#995700` | Atenção |
+| `--oks`, `--nos`, `--was` | misturas suaves dos respectivos tokens semânticos | Fundos de estado |
+
+### Cores — tema escuro
+
+| Token | Valor efetivo | Uso |
+|---|---|---|
+| `--cor-primaria` / `--pr` | `#EA7881` | Identidade da marca e ação primária |
+| `--cor-primaria-hover` | `#F29AA0` | Hover/realce da ação primária |
+| `--on` | `#102033` | Texto/ícone escuro sobre ação primária |
+| `--cor-info` | `#8AB4F8` | Informação |
+| `--bg` | `#111827` | Fundo da aplicação |
+| `--cd` | `#1B2637` | Superfície/cartão |
+| `--tx` | `#F3F6FC` | Texto principal |
+| `--mu` | `#B2BDCE` | Texto secundário |
+| `--bd` | `#35445A` | Bordas e divisores |
+| `--sf` | `#253247` | Superfície neutra |
+| `--ok` | `#5BCB8D` | Sucesso |
+| `--no` | `#FF7B72` | Erro/ação destrutiva |
+| `--wa` | `#F0B65A` | Atenção |
+
+**Separação semântica:** a cor primária é um vermelho de marca mais profundo, ajustado para contraste; o token destrutivo continua separado em `--no` / `--cor-erro`. Não usar o vermelho de erro para decoração, seleção ou destaque genérico. O azul permanece disponível em `--cor-info` para informação, não como identidade primária.
+
+**Acento secundário:** a navegação inferior usa violeta `#A99BFF` somente no item ativo, sobre a superfície azul-marinho escura. Esse acento é complementar à marca vermelha e não substitui a cor primária nem os estados semânticos.
 
 ### Tipografia, espaçamento e forma
 
 | Token | Valor | Diretriz |
 |---|---|---|
-| `--fn` | Inter / Segoe UI / system-ui | Fonte global |
+| `--fn` | `system-ui, -apple-system, Segoe UI, Roboto, sans-serif` | Pilha nativa consistente; o sistema escolhe a fonte adequada em cada plataforma |
 | `--s1` | 4px | Microespaçamento |
 | `--s2` | 8px | Espaçamento compacto |
 | `--s3` | 12px | Espaçamento padrão |
