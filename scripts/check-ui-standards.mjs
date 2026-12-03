@@ -550,7 +550,7 @@ requireCheck(html.includes("!_0x2f8b68.closest('button,label.bt,a.bt')") &&
 requireCheck(html.includes("'camera':'<path") && html.includes("'bread':'<path") &&
   html.includes("'folder':'<path") && html.includes("'link':'<path") &&
   html.includes("'notes':'<rect") && html.includes("'download':'<path") &&
-  html.includes("'☑':'ck'") && html.includes("'📷':'camera'") && html.includes("'🥖':'bread'"),
+  html.includes("'☑':'ck'") && html.includes("'📷':'camera'") && html.includes("'🥖':'bread'") && html.includes("'crown':'<path") && html.includes("'👑':'crown'"),
   'Functional checklist, photo, bakery, folder, link, notes and download icons must resolve to line SVGs.');
 
 
