@@ -378,6 +378,9 @@ assert.match(routineSource,/function list\(ids\)\{[\s\S]{0,400}Core\.occurrenceC
 
 
 assert.match(indexSource,/employeeRoutineModelSelect[\s\S]{0,1200}addEmployeeRoutineModel/,'O cadastro de pessoa deve permitir escolher um único modelo e adicioná-lo à lista.');
+assert.match(routineSource,/function syncEmployeeProfileRoutineAssignments\(pid,selectedChecklistIds\)[\s\S]{0,1800}source:'employee-profile-model'[\s\S]{0,1100}assignment\.until=addDays\(day\(\),-1\);assignment\.active=false/,'Salvar o cadastro deve reconciliar atribuições nativas: criar as selecionadas e encerrar as retiradas preservando o histórico.');
+assert.ok(indexSource.includes("window.rtSyncEmployeeProfileRoutineAssignments(_0xroutinePerson['id'],_0x40cc98['ckModels'])")&&indexSource.includes("S['routineAssignments']=_0xroutineBefore"),'A edição do cadastro deve aplicar a seleção de Rotina e restaurar atribuições se o salvamento local falhar.');
+
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1800}function removeEmployeeRoutineModel/,'A seleção de modelos deve permitir adicionar e retirar itens sem recarregar o cadastro.');
 assert.match(indexSource,/function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/,'Retirar um modelo da seleção deve remover também seu valor enviado ao salvamento.');
 assert.match(indexSource,/\['source'\].{0,20}'employee-profile-model'[\s\S]{0,500}archivedAt/,'Excluir uma atribuição criada pelo cadastro deve desmarcar o modelo e arquivar a atribuição, preservando histórico.');
