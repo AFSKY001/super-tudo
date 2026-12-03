@@ -1326,4 +1326,4 @@ assert.ok(undoCompleteSource.includes('forgetLocalPhoto(photoId)')&&!undoComplet
 
 }
 assert.match(indexSource,/function lStat\(personRecord\)[\s\S]{0,900}teamDone=reports\.reduce\(\(sum,row\)=>sum\+row\.dn,0\)[\s\S]{0,300}teamTotal=reports\.reduce\(\(sum,row\)=>sum\+row\.tk\.length,0\)/,'O progresso da equipe deve somar ocorrências concluídas e planejadas, sem tirar média simples dos percentuais individuais.');
-assert.match(source,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
+assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
