@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Validate public company login configuration
         run: |
-          grep -A 1 '^\[functions\.login-empresa\]$' supabase/config.toml | grep -qx 'verify_jwt = false'
+          grep -A 1 '^\\[functions\\.login-empresa\\]$' supabase/config.toml | grep -qx 'verify_jwt = false'
       - name: Set up Deno
         uses: denoland/setup-deno@v2.0.5
         with:
@@ -37,10 +37,11 @@ jobs:
       - name: Type-check deployed Edge Functions
         run: |
           deno check --config supabase/functions/deno.json supabase/functions/login-usuario/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/config-history/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/push-notifications/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/login-empresa/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/criar-usuario-empresa/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/evaluation-links/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/evaluation-public/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/master-organizations/index.ts
+          deno check --config supabase/functions/config-history/index.ts
+          deno check --config supabase/functions/push-notifications/index.ts
+          deno check --config supabase/functions/login-empresa/index.ts
+          deno check --config supabase/functions/criar-usuario-empresa/index.ts
+          deno check --config supabase/functions/evaluation-links/index.ts
+          deno check --config supabase/functions/evaluation-public/index.ts
+          deno check --config supabase/functions/master-organizations/index.ts
+          deno check --config supabase/functions/bug-reports/index.ts
