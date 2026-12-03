@@ -9,6 +9,19 @@ const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
 assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final para preservar histórico anterior.');
 
+
+const calendarWeek=Core.calendarWeek('2026-12-03');
+assert.deepEqual(calendarWeek,['2026-11-29','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05'],'A visualização semanal deve iniciar no domingo e terminar no sábado, incluindo a data selecionada.');
+const calendarMonth=Core.calendarMonthGrid('2026-02-14');
+assert.equal(calendarMonth.length,42,'A grade mensal deve manter seis semanas para não saltar o layout entre meses.');
+assert.ok(calendarMonth.includes('2026-02-01')&&calendarMonth.includes('2026-02-28'),'A grade mensal deve conter todos os dias do mês selecionado.');
+assert.equal(Core.calendarShiftMonth('2026-01-31',1),'2026-02-28','Avançar um mês deve limitar datas inexistentes ao último dia do mês.');
+assert.equal(Core.calendarShiftMonth('2024-01-31',1),'2024-02-29','A navegação mensal deve respeitar anos bissextos.');
+assert.equal(Core.calendarShiftMonth('2026-03-31',-1),'2026-02-28','Voltar um mês deve limitar corretamente datas no fim do mês.');
+assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,1800}Core\.calendarMonthGrid\(selected\)[\s\S]{0,1800}rtCalendarOpen/,'O calendário deve alternar entre semana e mês e abrir o dia selecionado.');
+assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,650}calendarShift\(end<start\?1:-1\)/,'O calendário deve permitir navegar por gesto horizontal no celular.');
+assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,2600}calendarItemsOn\(date,ids\)[\s\S]{0,1400}rtCalendarNewActivity/,'A seleção de um dia deve abrir a folha de atividades e expor criação quando autorizada.');
+
 const assignmentFixture=[{id:'assignment-active',from:'2026-11-01',until:null,active:true},{id:'assignment-ended',from:'2026-11-01',until:'2026-11-28',active:false}];
 assert.equal(Core.assignmentValidOn({assignmentId:'assignment-active',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Ocorrência pendente de atribuição ativa deve continuar válida.');
 assert.equal(Core.assignmentValidOn({assignmentId:'assignment-ended',date:'2026-11-29',status:'pending'},assignmentFixture),false,'Ocorrência pendente após o encerramento da atribuição não pode voltar a aparecer.');
