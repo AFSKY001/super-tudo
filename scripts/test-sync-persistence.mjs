@@ -87,7 +87,7 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
 
 {
   const htmlSource = html;
-  const identityMatch = htmlSource.match(/function syncUseIdentity\\(\\)\\{[\\s\\S]*?\\}async function syncRequireSession\\(/);
+  const identityMatch = htmlSource.match(/function syncUseIdentity\(\)\{[\s\S]*?\}async function syncRequireSession\(/);
   assert.ok(identityMatch, 'syncUseIdentity() must remain extractable from the application source');
   const identitySource = identityMatch[0].slice(0, identityMatch[0].lastIndexOf('async function syncRequireSession'));
   const corruptRaw = '{"owner":';
@@ -123,7 +123,7 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
 }
 
 {
-  const flushMatch = html.match(/async function syncFlushRun\\(\\)\\{[\\s\\S]*?\\}function syncLocalNotice\\(/);
+  const flushMatch = html.match(/async function syncFlushRun\(\)\{[\s\S]*?\}function syncLocalNotice\(/);
   assert.ok(flushMatch, 'syncFlushRun() must remain extractable from the application source');
   const flushSource = flushMatch[0].slice(0, flushMatch[0].lastIndexOf('function syncLocalNotice'));
   let rpcCalls = 0;
