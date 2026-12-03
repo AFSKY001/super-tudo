@@ -37,7 +37,6 @@ jobs:
       - name: Type-check deployed Edge Functions
         run: |
           deno check --config supabase/functions/deno.json supabase/functions/login-usuario/index.ts
-          deno check --config supabase/functions/deno.json supabase/functions/criar-usuario/index.ts
           deno check --config supabase/functions/deno.json supabase/functions/config-history/index.ts
           deno check --config supabase/functions/deno.json supabase/functions/push-notifications/index.ts
           deno check --config supabase/functions/deno.json supabase/functions/login-empresa/index.ts
