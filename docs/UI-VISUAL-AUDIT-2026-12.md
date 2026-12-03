@@ -34,6 +34,7 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 - No `index.html` foram encontrados 71 pictogramas distintos. Essa contagem inclui emojis de conteúdo, exemplos de produtos, categorias, estados e possíveis ícones funcionais; não deve ser interpretada como 288 ícones de interface.
 - A inspeção de contexto identificou usos funcionais em botões, navegação e ações, misturados a conteúdo textual e símbolos com significado próprio. A migração será seletiva e documentada, preservando emojis que sejam conteúdo ou informação.
 - Já existe um sistema de ícones vetoriais de linha: mapa `REG_MENU_ICON_PATHS`, função `regMenuIcon()` e classes compartilhadas `.ic` / `.reg-menu-svg`. A evolução deve reutilizar esse sistema em vez de adicionar uma biblioteca ou segundo padrão.
+- O conversor automático foi limitado a emojis mapeados no início do texto de botões; emojis em parágrafos, títulos, conteúdo de notas e textos comuns são preservados. Emojis sem mapeamento também permanecem como texto, sem receber um ícone genérico incorreto.
 
 ### CSS e consistência
 - O `index.html` tem aproximadamente 1,05 MB e contém camadas históricas de CSS.
