@@ -129,6 +129,7 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
   let rpcCalls = 0;
   const sandbox = {
     syncStorageLoadFailed: true,
+    _0x2c2823() { return ''; },
     syncIdentityGeneration: 1,
     syncMeta: { queue: [{ key: 'routineOccurrences|1', module: 'routineOccurrences', kind: 'r:rot', client_id: 'op-1' }], conflicts: {}, revisions: {} },
     syncBusy: false,
