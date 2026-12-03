@@ -562,6 +562,7 @@ requireCheck(navStyles.includes('background:rgba(17,24,39,.96)') && navStyles.in
 requireCheck(navStyles.includes('#nav button.on,#nav button.on:hover{background:transparent!important') &&
   navStyles.includes('#nav::before') && navStyles.includes('background:linear-gradient(135deg,#2B3A50 0%,#202C3F 100%)'),
   'The active navigation item must use the shared rounded navy pill, never an individual square button background.');
+requireCheck(navStyles.includes('color:#A99BFF') && !navStyles.includes('#A6C7FF'), 'The active bottom-navigation icon and label must use the restrained violet secondary accent, not the former blue accent.');
 requireCheck(navStyles.includes('font-size:11px!important') && navStyles.includes('flex:0 0 13px') &&
   navStyles.includes('white-space:nowrap') && navStyles.includes('text-overflow:clip'),
   'All bottom navigation labels, including Ajustes, must keep the same fixed readable font size without shrinking.');
