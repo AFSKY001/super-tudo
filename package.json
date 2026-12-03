@@ -22,7 +22,7 @@
     "check:performance": "node scripts/check-performance.mjs"
   },
   "devDependencies": {
-    "javascript-obfuscator": "5.10.1",
+    "javascript-obfuscator": "5.11.0",
     "terser": "5.51.4",
     "wrangler": "4.169.1",
     "acorn": "8.19.0"
