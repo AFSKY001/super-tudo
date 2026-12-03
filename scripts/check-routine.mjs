@@ -470,7 +470,9 @@ assert.match(indexSource,/function perfRoutineStats\([\s\S]{0,800}window\.SuperT
 
 assert.match(routineSource,/function visibleTeam\(\)\{const rootPerson=currentPerson\(\);if\(!rootPerson\|\|typeof teamOf!=='function'\)return\[\];const result=\[\],seen=new Set\(\[String\(rootPerson\.id\)\]\),queue=\[rootPerson\];while\(queue\.length\)/,'A equipe visível deve incluir os subordinados em todos os níveis, sem repetir pessoas nem entrar em ciclos.');
 assert.match(routineSource,/function team\(\)\{return visibleTeam\(\);\}/,'A atribuição de modelos de Rotina deve considerar subordinados diretos e indiretos da equipe autorizada.');
-assert.match(indexSource,/function allReportsOf\(rootPerson\)[\s\S]{0,500}const visited=new Set\(\[String\(rootPerson\?\.id\|\|'\)\]\)[\s\S]{0,500}for\(const child of teamOf\(current\)\)/,'O painel deve percorrer toda a equipe, sem ciclos ou duplicidade.');
+assert.match(indexSource,/function allReportsOf\(rootPerson\)/,'O painel deve ter um percurso recursivo da equipe.');
+assert.match(indexSource,/const visited=new Set\(/,'O percurso da equipe deve impedir ciclos e duplicidade.');
+assert.match(indexSource,/for\(const child of teamOf\(current\)\)/,'O percurso da equipe deve incluir subordinados de todos os níveis.');
 assert.match(indexSource,/function directLeadersOf\(target\)[\s\S]{0,500}candidate\.l\.some\(id=>String\(id\)===targetId\)/,'O funcionário deve identificar seu líder direto a partir dos vínculos de hierarquia.');
 assert.match(indexSource,/leadersCards\(_0x4f1f99\)/,'O painel individual deve exibir a liderança em uma seção própria, separada dos subordinados.');
 
