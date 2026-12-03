@@ -29,6 +29,16 @@ const requireCheck = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
+const contrastRatio = (foreground, background) => {
+  const luminance = hex => {
+    const channels = hex.replace('#','').match(/.{2}/g).map(value => parseInt(value,16)/255);
+    const linear = channels.map(value => value <= 0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4);
+    return 0.2126*linear[0] + 0.7152*linear[1] + 0.0722*linear[2];
+  };
+  const values = [luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+  return (values[0]+0.05)/(values[1]+0.05);
+};
+
 requireCheck(
   html.includes('function bar(value){') && html.includes('role="progressbar"') && html.includes('<svg viewBox="0 0 100 6"') && html.includes('width=') && html.includes('.bar svg{display:block;width:100%;height:100%}') && html.includes('.bar rect{fill:var(--ok)}'),
   'The shared progress-bar renderer must be declared before login can transition into the application and must not require inline styles.'
@@ -563,6 +573,10 @@ requireCheck(navStyles.includes('#nav button.on,#nav button.on:hover{background:
   navStyles.includes('#nav::before') && navStyles.includes('background:linear-gradient(135deg,#2B3A50 0%,#202C3F 100%)'),
   'The active navigation item must use the shared rounded navy pill, never an individual square button background.');
 requireCheck(navStyles.includes('color:#A99BFF') && !navStyles.includes('#A6C7FF'), 'The active bottom-navigation icon and label must use the restrained violet secondary accent, not the former blue accent.');
+requireCheck(contrastRatio('#FFFFFF','#B42332')>=4.5 && contrastRatio('#102033','#EA7881')>=4.5, 'Brand primary buttons must retain WCAG AA text contrast in light and dark themes.');
+requireCheck(contrastRatio('#A99BFF','#202C3F')>=4.5, 'The violet active-navigation accent must remain readable on the shared navy navigation surface.');
+requireCheck(contrastRatio('#5B6575','#FFFFFF')>=4.5 && contrastRatio('#B2BDCE','#1B2637')>=4.5, 'Secondary text must retain WCAG AA contrast on light and dark card surfaces.');
+requireCheck(contrastRatio('#1B6E2F','#FFFFFF')>=4.5 && contrastRatio('#5BCB8D','#1B2637')>=4.5 && contrastRatio('#995700','#FFFFFF')>=4.5 && contrastRatio('#F0B65A','#1B2637')>=4.5 && contrastRatio('#C62828','#FFFFFF')>=4.5 && contrastRatio('#FF7B72','#1B2637')>=4.5 && contrastRatio('#0066CC','#FFFFFF')>=4.5 && contrastRatio('#8AB4F8','#1B2637')>=4.5, 'Success, warning, error and information text tokens must retain WCAG AA contrast on their base surfaces.');
 requireCheck(navStyles.includes('font-size:11px!important') && navStyles.includes('flex:0 0 13px') &&
   navStyles.includes('white-space:nowrap') && navStyles.includes('text-overflow:clip'),
   'All bottom navigation labels, including Ajustes, must keep the same fixed readable font size without shrinking.');
