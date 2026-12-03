@@ -71,6 +71,10 @@ Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixe
 - O mural e o editor receberam refinamento CSS; o botão flutuante permanece com posicionamento fixo e afastamento da navegação/safe-area. A regra responsiva antiga de espaçamento inferior foi sobrescrita no final da folha para não cortar o conteúdo.
 - A PR #368 reúne a evolução visual e o redesign de Notas. No head `6b2e66fe143d57b2de6cadb4252cf7d91b8c4b5c`, os seis workflows de CI passaram, incluindo validação de login/restauração de sessão, compatibilidade Node.js 22/24, auditoria de dependências e build de distribuição. A PR permanece aberta em draft e não foi integrada à `main`. A conferência visual real em Android/Chrome continua pendente.
 
+## Atualização de identidade e navegação — PR #368
+
+- O item ativo da navegação inferior passou a usar violeta `#A99BFF` como acento secundário discreto, mantendo a superfície azul-marinho e o vermelho como cor primária da marca. O teste global verifica esse contrato para evitar retorno ao azul antigo.
+
 ## Atualização da conversão de ícones — PR #368
 
 - A proteção anterior excluía a página inteira de Notas, o que também impedia converter ícones funcionais da interface do editor.
