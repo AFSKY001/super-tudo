@@ -173,7 +173,8 @@ requireCheck(html.includes('M10 2.8h4') && html.includes('cy="11.7" r="3.1"'), '
 
 
 const requiredPatterns = [
-  ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
+  ['primary color token', /--cor-primaria\s*:\s*#b42332/i],
+  ['information color token', /--cor-info\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],
   ['dark theme tokens', /:root\[data-theme=["']dark["']\]/i],
   ['reduced-motion support', /prefers-reduced-motion\s*:\s*reduce/i],
