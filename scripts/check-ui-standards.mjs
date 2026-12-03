@@ -534,8 +534,18 @@ requireCheck(globalLabelRules.length === 1 &&
   globalLabelRules[0][0].includes('font:600 12px var(--fn)'),
   'Global form labels must have one consolidated typography rule; scoped component labels may override it intentionally.');
 requireCheck(rules.includes('## 15. Contrato global de campos e foco') &&
-  rules.includes('versão 3.74.88'),
+  rules.includes('versão '+pkg.version),
   'The design-system document must describe the current field contract and current app baseline.');
+requireCheck(html.includes('--cor-primaria:#B42332;--cor-primaria-hover:#951B2A;') &&
+  (html.match(/--cor-primaria:#EA7881;--cor-primaria-hover:#F29AA0;/g)||[]).length===2 &&
+  html.includes('--cor-info:#0066CC') && (html.match(/--cor-info:#8AB4F8/g)||[]).length===2,
+  'Brand primary tokens must use the red identity in light/dark themes while preserving the independent blue information token.');
+requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;/g)||[]).length===3 &&
+  !/--fn:[^;]*Inter/i.test(html),
+  'All global font tokens must use the same native system font stack.');
+requireCheck(html.includes("!_0x2f8b68.closest('button')") &&
+  html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()"),
+  'Emoji-to-icon enhancement must only replace leading functional button icons and preserve emoji in ordinary content.');
 
 
 const navStart = html.indexOf('/* Navegação inferior — vidro do tema');
