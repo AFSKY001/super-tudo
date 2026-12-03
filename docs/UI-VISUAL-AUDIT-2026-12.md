@@ -2,7 +2,7 @@
 
 ## Escopo e método
 
-Auditoria inicial da branch `feat/visual-notes-unified-20261203`, baseada em `AGENTS.md`, `docs/UI-DESIGN-SYSTEM.md`, `index.html`, `notes.js`, `routine.js`, `pickers.js` e no arquivo `logo.webp`.
+Auditoria da branch de integração `integration/finalizacao-bloco1-20261203`, baseada em `AGENTS.md`, `docs/UI-DESIGN-SYSTEM.md`, `index.html`, `notes.js`, `routine.js`, `pickers.js` e no arquivo `logo.webp`.
 
 Esta é uma linha de base para orientar a implementação, não uma aprovação visual final. O `index.html` concentra grande parte da aplicação em CSS e JavaScript minificados/ofuscados; por isso, ocorrências de emoji não devem ser substituídas em lote sem identificar seu papel e contexto.
 
@@ -26,12 +26,11 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 - Não foi adicionada fonte externa. A pilha nativa prioriza a fonte de sistema de cada plataforma.
 
 ### Ícones e emojis
-- Linha de base antes da migração: 288 code points Extended_Pictographic nos arquivos auditados (283 em `index.html`, 1 em `notes.js`, 4 em `routine.js`, 0 em `pickers.js`).
-- Estado atual após a primeira migração: 291 code points no total (288 em `index.html`, 0 em `notes.js`, 3 em `routine.js`, 0 em `pickers.js`). A contagem de code points inclui chaves de mapeamento e não equivale à quantidade de ícones exibidos.
-- O `index.html` contém 71 pictogramas distintos e 68 mapeamentos para SVGs de linha. Os dois pictogramas sem mapeamento são o símbolo de copyright e um caractere de cruz usado em uma expressão regular, não ícones de interface.
+- Na revisão atual, a contagem é de 294 code points Extended_Pictographic nos arquivos auditados: 291 em `index.html`, 0 em `notes.js`, 3 em `routine.js`, 0 em `pickers.js` e 0 em `avaliacao.html`. A contagem inclui chaves de mapeamento, sequências compostas e símbolos de código; não equivale à quantidade de ícones visíveis.
+- O `index.html` contém 72 pictogramas distintos detectados pela varredura Unicode; o conversor tem aproximadamente 69 chaves funcionais distintas (há uma chave repetida no objeto). Copyright e o símbolo `✖` usado em uma expressão regular não são ícones de interface.
 - A migração funcional agora cobre checklist, foto, padaria, pasta, link, notas, download e coroa, reutilizando os SVGs de linha existentes.
 - O indicador decorativo de coroa foi removido do texto de liderança na Rotina; a ação de modelos de checklist e o seletor de foto passam a usar o conversor de ícones mapeados.
-- O conversor atua apenas em pictogramas mapeados no início de controles interativos (`button`, `label.bt` e `a.bt`). Emojis em parágrafos, títulos, conteúdo de notas, nomes, descrições e textos comuns são preservados. Emojis sem mapeamento também permanecem como texto, sem receber um ícone genérico incorreto.
+- O conversor atua em pictogramas mapeados no início de textos de controles e componentes funcionais (`button`, `label.bt`, `a.bt`, cartões, chips, cabeçalhos e linhas). Dentro do Bloco de Notas, a proteção agora é restrita ao conteúdo da anotação (`.nt-card-main`, `.nt-body` e `[contenteditable]`): os controles do editor e da tela podem receber SVGs, mas títulos, prévias e texto digitado pelo usuário permanecem intactos. Emojis sem mapeamento também permanecem como texto, sem receber um ícone genérico incorreto.
 - Já existe um sistema de ícones vetoriais de linha: mapas `ICP` / `REG_MENU_ICON_PATHS`, função `regMenuIcon()` e classes compartilhadas `.ic` / `.reg-menu-svg`. A evolução reutiliza esse sistema, sem adicionar biblioteca ou segundo padrão.
 
 ### CSS e consistência
@@ -70,7 +69,14 @@ Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixe
 - O formulário público `avaliacao.html` foi alinhado à identidade global: pilha tipográfica nativa, primário vermelho de marca, superfícies/bordas semânticas e foco coerente. O vermelho de erro e o verde de sucesso continuam separados da cor de marca.
 - A contagem de pictogramas no código-fonte não caiu com essas alterações porque os valores de emoji ainda permanecem nas tabelas de dados e em textos de ajuda/conteúdo. A contagem de code points não representa, por si só, quantos ícones são renderizados. Não remover essas ocorrências em lote: algumas são texto explicativo ou conteúdo preservado.
 - O mural e o editor receberam refinamento CSS; o botão flutuante permanece com posicionamento fixo e afastamento da navegação/safe-area. A regra responsiva antiga de espaçamento inferior foi sobrescrita no final da folha para não cortar o conteúdo.
-- Ainda não há CI executado para a branch desta PR e o preview isolado existente corresponde à base da PR #366, não ao head atual da #367. A inspeção real em Android/Chrome continua pendente.
+- A PR #368 reúne a evolução visual e o redesign de Notas. No head `6b2e66fe143d57b2de6cadb4252cf7d91b8c4b5c`, os seis workflows de CI passaram, incluindo validação de login/restauração de sessão, compatibilidade Node.js 22/24, auditoria de dependências e build de distribuição. A PR permanece aberta em draft e não foi integrada à `main`. A conferência visual real em Android/Chrome continua pendente.
+
+## Atualização da conversão de ícones — PR #368
+
+- A proteção anterior excluía a página inteira de Notas, o que também impedia converter ícones funcionais da interface do editor.
+- A exclusão foi estreitada para o conteúdo de cartões e corpo da anotação. Os botões de Selecionar/Desenhar e outros controles do editor podem agora usar os SVGs existentes sem tocar no conteúdo digitado.
+- O teste `check-ui-standards` foi atualizado para exigir essa proteção específica. O teste de UI e o build protegido passaram no CI do commit atual.
+- O formulário público `avaliacao.html` e o módulo `notes.js` não têm pictogramas literais; os ícones funcionais são fornecidos pela interface central ou por SVGs próprios.
 
 ## Restrições
 
