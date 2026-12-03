@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "jsr:@supabase/server@^1";
+import { resolveOrganizationBranding } from "../_shared/tenant-branding.ts";
 
 const invalid = () =>
   Response.json({ error: "Empresa, usuário ou senha inválidos." }, { status: 401 });
@@ -34,7 +35,7 @@ export default {
 
       const { data: org, error: orgError } = await ctx.supabaseAdmin
         .from("organizations")
-        .select("id, slug, status")
+        .select("id, slug, name, brand_name, logo_url, primary_color, secondary_color, accent_color, status")
         .eq("slug", slug)
         .maybeSingle();
 
@@ -118,7 +119,10 @@ export default {
 
       return Response.json({
         session: data.session,
-        company: { slug: org.slug },
+        company: {
+          slug: org.slug,
+          branding: resolveOrganizationBranding(org)
+        },
         username,
         platform_admin: isPlatformAdmin,
         profile: {
