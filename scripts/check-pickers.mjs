@@ -21,6 +21,9 @@ assert.equal(Pickers.wheelIndex([0,5,10],17),0,'Valor fora da lista deve usar o 
 assert.deepEqual(Pickers.normalizeDays([1,'2',7,0,1,-1]),[0,1,2]);
 assert.match(Pickers.campoHora('08:00'),/data-picker="time"/);
 assert.match(Pickers.campoHora('08:00'),/data-valor="08:00"/);
+assert.match(pickerSource,/<div class="stp-picker-head">[\s\S]{0,260}class="bt stp-picker-confirm stp-time-save-head" data-picker-action="confirm">Salvar<\/button>/,'O seletor de horário deve exibir Salvar no cabeçalho, visível sem rolar a janela.');
+assert.match(pickerSource,/target\.dataset\.pickerAction==='confirm'\)finish\(pad\(hours\.value\(\)\)\+':'\+pad\(mins\.value\(\)\)\)/,'Salvar deve confirmar exatamente a hora e os minutos selecionados.');
+assert.match(index,/\.stp-time-save-head\{[^}]*min-width:82px;min-height:44px;[^}]*white-space:nowrap/,'O botão Salvar do horário deve manter tamanho mínimo e rótulo sem quebra.');
 assert.match(Pickers.campoData('2026-11-23'),/data-picker="date"/);
 assert.match(Pickers.campoMes('2026-11'),/data-picker="month"/);
 assert.match(Pickers.campoPeriodo('2026-11-01','2026-11-07'),/data-picker="period"/);

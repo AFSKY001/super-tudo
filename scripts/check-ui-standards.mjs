@@ -522,6 +522,17 @@ requireCheck(html.includes(':where(input,select,textarea)[aria-invalid="true"]{'
   'Invalid fields must retain the shared accessible error state.');
 requireCheck(!html.includes('--borda-controle'),
   'Do not reintroduce the obsolete --borda-controle token from the historical branch.');
+
+const mainStyleStart = html.indexOf('<style>');
+const mainStyleEnd = html.indexOf('</style>', mainStyleStart);
+const mainStyles = mainStyleStart >= 0 && mainStyleEnd > mainStyleStart ? html.slice(mainStyleStart, mainStyleEnd) : '';
+const globalLabelRules = [...mainStyles.matchAll(/(?:^|\n)\s*label\s*\{[^}]*\}/g)];
+requireCheck(globalLabelRules.length === 1 &&
+  globalLabelRules[0][0].includes('display:block') &&
+  globalLabelRules[0][0].includes('color:var(--mu)') &&
+  globalLabelRules[0][0].includes('margin:10px 0 0') &&
+  globalLabelRules[0][0].includes('font:600 12px var(--fn)'),
+  'Global form labels must have one consolidated typography rule; scoped component labels may override it intentionally.');
 requireCheck(rules.includes('## 15. Contrato global de campos e foco') &&
   rules.includes('versão 3.74.88'),
   'The design-system document must describe the current field contract and current app baseline.');

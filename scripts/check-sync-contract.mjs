@@ -27,6 +27,30 @@ const routinePermissionMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126000100_routine_scoped_permissions.sql'),
   'utf8',
 );
+const routineAssignmentDateWindowMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261202194524_enforce_routine_assignment_date_window.sql'),
+  'utf8',
+);
+const routineAssignmentDateWindowRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261202194524_undo_enforce_routine_assignment_date_window.sql'),
+  'utf8',
+);
+const directLeaderProfileReadMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261203095747_allow_employee_read_direct_team_leader_profile.sql'),
+  'utf8',
+);
+const directLeaderProfileReadRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261203095747_undo_allow_employee_read_direct_team_leader_profile.sql'),
+  'utf8',
+);
+const routineManagementMarkingMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261203101120_block_management_roles_from_marking_routine_occurrences.sql'),
+  'utf8',
+);
+const routineManagementMarkingRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261203101120_undo_block_management_roles_from_marking_routine_occurrences.sql'),
+  'utf8',
+);
 const legacyTombstoneReadMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126123000_allow_owner_read_legacy_checklist_tombstone.sql'),
   'utf8',
@@ -64,15 +88,15 @@ const routineRoleScopeRollback = fs.readFileSync(
   'utf8',
 );
 const routineAssignmentRoleMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129220000_align_routine_assignment_roles.sql'),
+  path.join(root, 'supabase/migrations/20261129215426_align_routine_assignment_roles.sql'),
   'utf8',
 );
 const routineAssignmentPermissionFixMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129223000_fix_routine_assignment_full_access_permissions.sql'),
+  path.join(root, 'supabase/migrations/20261129215511_fix_routine_assignment_full_access_permissions.sql'),
   'utf8',
 );
 const routineLeaderModelReadMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261129234000_allow_team_leads_to_read_routine_models.sql'),
+  path.join(root, 'supabase/migrations/20261129220244_allow_team_leads_to_read_routine_models.sql'),
   'utf8',
 );
 
@@ -81,7 +105,7 @@ const routineLeaderModelReadMigration = fs.readFileSync(
 
 
 const personalRoutineClassificationMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261126180000_reclassify_personal_routine_sync_kinds.sql'),
+  path.join(root, 'supabase/migrations/20261127141253_reclassify_personal_routine_sync_kinds.sql'),
   'utf8',
 );
 const personalRoutineClassificationRollback = fs.readFileSync(
@@ -89,7 +113,7 @@ const personalRoutineClassificationRollback = fs.readFileSync(
   'utf8',
 );
 const personalRoutineWriteScopeMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261126193000_enforce_personal_routine_write_scope.sql'),
+  path.join(root, 'supabase/migrations/20261127141353_enforce_personal_routine_write_scope.sql'),
   'utf8',
 );
 const personalRoutineWriteScopeRollback = fs.readFileSync(
@@ -117,7 +141,7 @@ const personalRoutineLegacyKindRollback = fs.readFileSync(
   'utf8',
 );
 const internalDefinerRpcMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261127110000_restrict_internal_security_definer_rpc.sql'),
+  path.join(root, 'supabase/migrations/20261127141358_restrict_internal_security_definer_rpc.sql'),
   'utf8',
 );
 const internalDefinerRpcRollback = fs.readFileSync(
@@ -126,7 +150,7 @@ const internalDefinerRpcRollback = fs.readFileSync(
 );
 
 const routineOccurrenceHistoryMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261127150000_guard_routine_occurrence_history.sql'),
+  path.join(root, 'supabase/migrations/20261127144139_guard_routine_occurrence_history.sql'),
   'utf8',
 );
 const routineOccurrenceHistoryRollback = fs.readFileSync(
@@ -157,9 +181,13 @@ const checks = [
   ['falha ao gravar fila bloqueia novas gravações na sessão para não sobrescrever a cópia persistida', /catch\(error\)\{syncStorageLoadFailed=!0x0;syncReady=!1;syncBaseline=null;syncLastError=message/],
   ['flush bloqueia se a fila local não pôde ser carregada', /async function syncFlushRun\(\)[\s\S]{0,180}if\(syncStorageLoadFailed\)return false/],
   ['flush exige persistência confirmada antes de transmitir operações', /syncMeta\.queue\.some\(op=>!op\.status\)&&!syncPersist\(\)\)return false/],
+  ['fila só avança a referência local depois de persistir a operação; falha interrompe antes de alterar a baseline', /function syncQueueChanges\(\)[\s\S]*?\}\);if\(!syncPersist\(\)\)return;syncBaseline=_0x5dcfe8;syncFlush\(\);/],
   ['flush interrompe lote se não persistir remoção local obsoleta', /syncMeta\['queue'\]\['splice'\]\(_0x54cb25,0x1\),syncPersistOrThrow\('Não foi possível salvar a remoção da operação local\.'\)/],
   ['flush interrompe lote se não persistir confirmação do servidor', /O servidor confirmou o envio, mas não consegui gravar a fila atualizada neste aparelho/],
   ['pull exige persistência local antes de consultar a nuvem', /async function pullCloudTeamRun\(\)[\s\S]{0,500}if\(syncStorageLoadFailed\)throw[\s\S]{0,220}if\(!syncPersist\(\)\)throw/],
+  ['pull mantém o rastreamento de alterações locais ativo durante a consulta para não perder edições feitas enquanto a nuvem responde', (()=>{const start=source.indexOf('async function pullCloudTeamRun()'),end=source.indexOf('function enqueueSyncOperation',start),pull=source.slice(start,end);return /if\(!syncReady\)syncBaseline=syncRows\(S\);if\(!syncPersist\(\)\)throw[\s\S]{0,220}syncPullBusy=!0x0;syncStatusUpdate\(\);try\{await syncRequireSession\(\)/.test(pull)&&!pull.includes('syncReady=!1;syncBaseline=null');})()],
+  ['pull inicial captura a baseline local antes da primeira espera de rede', /async function pullCloudTeamRun\(\)[\s\S]{0,420}if\(!syncReady\)syncBaseline=syncRows\(S\);if\(!syncPersist\(\)\)/],
+  ['fila aceita alterações locais feitas durante o pull inicial mesmo antes de existir revisão conhecida', /function syncQueueChanges\(\)[\s\S]{0,180}if\(\(!syncReady&&!syncPullBusy\)\|\|syncApplying[\s\S]{0,1500}if\(!_0x5205fb&&!syncMeta\['revisions'\]\[_0x5972b0\]&&!syncPullBusy\)return/],
   ['pull só libera baseline e syncReady depois de persistir snapshot', /Não foi possível persistir os dados recebidos da nuvem\.'\);syncBaseline=syncRows\(S\);syncReady=!0x0/],
   ['conflito recebido só é notificado depois de persistido', /syncPersistOrThrow\('Não foi possível salvar o conflito recebido da nuvem\.'\),void syncLocalNotice/],
   ['checklists auxiliares antigos ficam ocultos e não aparecem como modelos independentes', /function rotChecklistModels\(\)[\s\S]*?=>!_0x[0-9a-f]+\['p'\]&&!_0x[0-9a-f]+\['rc'\]&&!_0x[0-9a-f]+\['rm'\]/],
@@ -179,6 +207,7 @@ const checks = [
   ['falha ao atualizar a nuvem atualiza o indicador para erro', /async function runSyncStatusAction\(\)[\s\S]*?catch\(error\)\{[\s\S]{0,180}syncLastError=String\(error\?\.message/],
   ['diálogo de sincronização fica acima das camadas globais', /zIndex:'2147483001'/],
   ['revisão só confirma após fila pendente zerar', /const pending=\(syncMeta\.queue\|\|\[\]\)\.filter\(op=>!op\.status\)[\s\S]{0,700}não serão apresentadas como sincronizadas/],
+  ['hierarquia de setores entra no fluxo de sincronização e é aplicada como catálogo', /\['sectorHierarchy','r:set'\]/.test(source) && /if\(_0x3419a0==='sectorHierarchy'\)\{S\.sectorHierarchy=_0xc1e544\?\[\]:\(Array\.isArray\(_0x4e7edc\.value\)\?_0x4e7edc\.value:\[\]\);return;\}/.test(source)],
   ['cliente não envia nem aplica módulos antigos de tarefas', /^(?=[\s\S]*function syncRows[\s\S]{0,3000}routineAssignments','r:rot'[\s\S]{0,1000}routineOccurrences','r:rot')(?=[\s\S]*\['tasks','tmod','taskRuns','taskEdits','done','pt'\]\.includes\(_0x3419a0\))/],
   ['migração antiga do Cronograma foi removida do HTML', !source.includes('migrateCronogramaModelsToChecklists') && !source.includes('cronogramas-para-checklists-v11')],
   ['módulo Rotina não depende mais de nomes antigos do Cronograma', !routineSource.includes('rCro')],
@@ -228,16 +257,17 @@ const checks = [
   ['revisão não reutiliza snapshot antigo quando registro não vem na consulta', /conflict\.server_record=null;[\s\S]{0,180}refresh_error/],
   ['revisão atualiza o snapshot antes de exibir as escolhas', /syncPersist\(\);[\s\S]{0,2200}const server=conflict\?\.server_record/],
   ['leitura e envio compartilham fila serial sem dependência circular', /function enqueueSyncOperation\(operation\)[\s\S]{0,300}syncOperationQueue=run\.catch\(\(\)=>\{\}\)/],
-  ['pull compartilha a promessa ativa e entra na fila serial', /async function pullCloudTeam\(\)[\s\S]{0,220}enqueueSyncOperation\(\(\)=>pullCloudTeamRun\(\)\)/],
-  ['flush compartilha a promessa ativa e reenvia quando solicitado durante execução', /async function syncFlush\(\)[\s\S]{0,400}enqueueSyncOperation\(async\(\)=>[\s\S]{0,260}while\(syncFlushAgain\)/],
+  ['pull compartilha a promessa por identidade e reexecuta após troca de sessão', /async function pullCloudTeam\(\)[\s\S]{0,1000}if\(syncPullGeneration===generation\)return syncPullPromise[\s\S]{0,300}stale\.catch\(\(\)=>\{\}\)\.then\(\(\)=>pullCloudTeam\(\)\)[\s\S]{0,500}enqueueSyncOperation\(\(\)=>pullCloudTeamRun\(\)\)/],
+  ['flush compartilha a promessa por identidade e reenvia sem misturar sessões', /async function syncFlush\(\)[\s\S]{0,1000}if\(syncFlushGeneration===generation\)[\s\S]{0,700}while\(syncFlushAgain&&generation===syncIdentityGeneration\)/],
+  ['logout invalida operações de sincronização iniciadas pela sessão anterior', /function stopCloudSync\(\)[\s\S]{0,250}syncIdentityGeneration\+\+;syncReady=false;syncBaseline=null/],
   ['checklists reconstroem itens da propriedade persistida i', /function ckModelItems\(model\)[\s\S]{0,220}String\(model\?\.i\|\|''\)\.split\('\|'\)/],
   ['lista de modelos não depende de l, removida do snapshot persistido', /ckModelItems\(_0x45a3e8\)\.filter\(_0x10d873=>'#'!==_0x10d873\[0x0\]\)\.length/],
   ['editor de checklist não falha quando l não foi persistida', /ckModelItems\(_0x2f793f\)\.join\('\\x0a'\)/],
   ['diálogo de conflito usa interface do aplicativo', /function syncConflictDialog\(/],
   ['diálogo de conflito dinâmico nasce visível e interativo', /function syncConflictDialog\([\s\S]{0,300}overlay\.className='ov dim open'/],
   ['progresso de sincronização dinâmico nasce visível', /function syncConflictProgress\([\s\S]{0,300}overlay\.className='ov dim open'/],
-  ['comparação de versões locais e nuvem é exibida', /Comparação dos dados[\s\S]{0,1800}Neste aparelho[\s\S]{0,500}Na nuvem/],
-  ['valores de conflito são renderizados como texto seguro', /textContent=syncConflictValue\(/],
+  ['comparação de versões locais e nuvem é exibida', /O que mudou em cada versão[\s\S]{0,1800}Neste aparelho[\s\S]{0,500}Na nuvem/],
+  ['valores de conflito são renderizados como texto seguro', /textContent=syncConflictDisplayValue\(/],
   ['campos comparados são limitados para proteger a interface', /fields\.slice\(0,12\)/],
   ['manter local gera novo identificador idempotente', /pending\.client_id=syncUuid\(\)/],
   ['usar nuvem aplica a versão remota', /syncApplyRecord\(server\)/],
@@ -358,6 +388,7 @@ const routineKindCleanupChecks = [
   ['migração bloqueia a leitura e a gravação com a permissão antiga', /when k='r:cro' then false/i.test(routineKindCleanupMigration) && /new\.kind is distinct from 'r:rot'/i.test(routineKindCleanupMigration)],
   ['migração remove o acesso ao módulo cfg:tasks e bloqueia módulos antigos', !/k='cfg:tasks'/i.test(routineKindCleanupMigration) && /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration)],
   ['migração bloqueia marcações globais antigas sem apagar ocorrências atuais da Rotina', /module in \('tasks','tmod','taskRuns','taskEdits','done'\)/i.test(routineKindCleanupMigration) && /routineOccurrences/i.test(routineKindCleanupMigration) && !/delete from public\.app_records/i.test(routineKindCleanupMigration)],
+  ['tombstones de modelos e atribuições removem cópias locais sem recriar registros excluídos', !/if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)[\s\S]{0,650}deleted':!1/.test(source) && /if\(_0x3e9d29\['deleted_at'\]/.test(source) === false],
   ['módulo pessoal antigo não é enviado nem recebido; exclusões legadas só são conciliadas após tombstone remoto confirmado', !source.includes("['pt',_0x5e9937(0x3f1)]") && source.includes("if(['tasks','tmod','taskRuns','taskEdits','done','pt'].includes(_0x3419a0))return;") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("if(!server?.deleted_at")],
   ['fila local descarta operações antigas de Cronograma e atividades pessoais', source.includes("!['pt','tasks','tmod','taskRuns','taskEdits','done'].includes(op.module)")],
   ['migração local limpa somente os campos do módulo antigo', routineSource.includes('routine-legacy-task-cleanup-v1') && routineSource.includes('S.tasks=[]') && routineSource.includes('S.pt=[]') && routineSource.includes('S.routineOccurrences')],
@@ -491,7 +522,7 @@ const routineRoleScopeMigrationChecks = [
   ['Gerência mantém autorização para administrar modelos e atribuições', routineRoleScopeMigration.includes("me.role in ('admin','gerente')")],
   ['migração preserva SECURITY DEFINER com search_path restrito', (routineRoleScopeMigration.match(/SECURITY DEFINER[\s\S]{0,40}SET search_path TO ''/g)||[]).length === 2],
   ['rollback restaura a regra anterior de escrita pessoal', (routineRoleScopeRollback.match(/me\.role not in \('master', 'admin'\)/g)||[]).length === 3],
-  ['interface permite que perfis de acesso total marquem rotinas e preserva bloqueio de atividades automáticas', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||o.status==='dismissed'||o.viaSystem)return false;if(typeof isFullAccess==='function'&&isFullAccess())return true;")],
+  ['perfis de acesso total visualizam a Rotina, mas não marcam ocorrências pessoais; ações automáticas seguem bloqueadas', source.includes("isFullAccess=()=>!!V['me']&&['master','admin','gerente'].includes(V['me']['role'])") && routineSource.includes("if(!o||o.status==='dismissed'||o.viaSystem)return false;const identity=V.cloudIdentity||{},profile=V.me||{},role=identity.role||profile.role;if(['master','admin','gerente'].includes(role))return false;")],
 ];
 for (const [label, passed] of routineRoleScopeMigrationChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
@@ -510,7 +541,7 @@ const personalRoutineAssignmentChecks = [
   ['rollback remove somente a normalização de kind legado', personalRoutineLegacyKindRollback.includes('legacy-kind normalization') && personalRoutineLegacyKindRollback.includes("new.kind = ''r:cro''")],
   ['marcação pessoal legada em done continua bloqueada para Master, Admin e Gerência', personalRoutineDoneBranch.includes("me.role not in ('master', 'admin', 'gerente')")],
   ['ocorrências modernas continuam usando a autorização específica da Rotina', personalRoutineAssignmentWriteMigration.includes("public.can_write_routine_record(")],
-  ['cliente permite marcações modernas de Rotina para gestão e usuários autorizados sem liberar o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return['master','admin','gerente'].includes(role)||permissions.includes('r:rot')||(Array.isArray(profile.perm)&&profile.perm.includes('r:rot'));") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("server.kind==='r:rot'")],
+  ['cliente permite marcações modernas para funcionários e líderes autorizados, mantendo Master/Admin/Gerência em leitura sem liberar o módulo pessoal antigo', source.includes("function syncCanWrite(kind,module)") && source.includes("if(kind==='r:rot')return!['master','admin','gerente'].includes(role)&&(permissions.includes('r:rot')||(Array.isArray(profile.perm)&&profile.perm.includes('r:rot')));") && source.includes("const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro')") && source.includes("server.kind==='r:rot'")],
   ['rollback restaura a regra anterior sem ampliar a autorização', personalRoutineAssignmentWriteRollback.includes("me.role not in ('master', 'admin', 'gerente')") && !personalRoutineAssignmentWriteRollback.includes("me.role in ('admin', 'gerente')")],
 ];
 for (const [label, passed] of personalRoutineAssignmentChecks) {
@@ -561,10 +592,10 @@ for (const [label, pattern] of employeeRoutineModelChecks) {
   if (!passed) process.exitCode = 1;
 }
 
-checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=/]);
+checks.push(['fila bloqueada é preservada até a reconciliação segura com a nuvem', /let locallyBlocked=/]);
 checks.push([
-  'tombstone remoto não apaga modelo/atribuição que ainda existe localmente; gera restauração pela revisão remota',
-  /if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)[\s\S]{0,700}syncMeta\['revisions'\]\[_0x5cf6a9\]=_0x2267aa[\s\S]{0,160}return;/
+  'tombstone remoto de modelos e atribuições é aplicado sem ressuscitar cópias locais',
+  !/if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)/.test(source) && /function syncApplyRecord\([\s\S]{0,2400}'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0/.test(source) && /async function pullCloudTeamRun\([\s\S]{0,3200}syncApplyRecord\(_0x3e9d29\)/.test(source)
 ]);
 
 if (source.includes("const stale=syncMeta.queue.filter(op=>op&&op.module==='routineOccurrences'&&op.status==='blocked-local')")) {
@@ -591,6 +622,26 @@ checks.push([
 checks.push([
   'operações antigas de pt/r:cro só saem da fila quando sync_pull confirma tombstone r:rot remoto e revisão suficiente',
   /const archivedLegacyQueue=blocked\.filter\(op=>op\.module==='pt'&&op\.kind==='r:cro'\)/.test(source) && /if\(!server\?\.deleted_at\|\|server\.kind!=='r:rot'\|\|!Number\.isFinite\(Number\(server\.revision\)\)\|\|Number\(server\.revision\)<baseRevision\)continue/.test(source)
+]);
+
+checks.push([
+  'falha ao salvar atribuição restaura modelos, atribuições, ocorrências e permissões locais',
+  routineSource.includes('function persistRoutineAssignmentChange(pid,mutate)') &&
+  routineSource.includes('S.routineModels=before.models;S.routineAssignments=before.assignments;S.routineOccurrences=before.occurrences;') &&
+  routineSource.includes('person.perm=before.permissions;') &&
+  routineSource.includes('return false;')
+]);
+checks.push([
+  'atribuição de modelo e checklist usam a mesma gravação com rollback',
+  routineSource.includes('function assignChecklistModel') &&
+  routineSource.includes('function assign(pid)') &&
+  routineSource.split('function assignChecklistModel')[1]?.slice(0,2600).includes('persistRoutineAssignmentChange(pid,D=>') &&
+  routineSource.split('function assign(pid)')[1]?.slice(0,1100).includes('persistRoutineAssignmentChange(pid,D=>')
+]);
+
+checks.push([
+  'resolução de conflito revalida a fila e os dados locais após a janela de escolha, evitando descartar edições feitas durante o diálogo',
+  /const choice=await syncConflictDialog\(key,server,'',local,pending\);[\s\S]{0,700}const currentPending=\(syncMeta\.queue\|\|\[\]\)\.find\(op=>op\.key===key&&op\.status==='conflict'\)[\s\S]{0,500}currentPending===pending[\s\S]{0,300}syncCanon\(currentLocal\?\.data\?\?null\)===syncCanon\(local\?\.data\?\?null\)/.test(source)
 ]);
 
 const failed = [];
@@ -641,11 +692,106 @@ for (const [label, passed] of sharedActivityContextChecks) {
 }
 
 
+const routineAssignmentDateWindowChecks = [
+  ['nova regra preserva a função original de autorização como verificação-base',
+    routineAssignmentDateWindowMigration.includes('rename to can_write_routine_record_before_assignment_window')
+    && routineAssignmentDateWindowMigration.includes('public.can_write_routine_record_before_assignment_window(')],
+  ['ocorrência exige data ISO válida antes de ser autorizada',
+    routineAssignmentDateWindowMigration.includes('dates.occurrence_date ~')
+    && routineAssignmentDateWindowMigration.includes("pg_catalog.pg_input_is_valid(dates.occurrence_date, 'date')")],
+  ['marcação respeita início e fim da atribuição',
+    routineAssignmentDateWindowMigration.includes('dates.assignment_from <= dates.occurrence_date')
+    && routineAssignmentDateWindowMigration.includes('dates.assignment_until >= dates.occurrence_date')],
+  ['atribuição encerrada só aceita ocorrência histórica até o campo until',
+    routineAssignmentDateWindowMigration.includes("dates.assignment_active = 'false'")
+    && routineAssignmentDateWindowMigration.includes('dates.assignment_until is not null')],
+  ['outros módulos continuam usando a regra original sem alteração',
+    routineAssignmentDateWindowMigration.includes('else')
+    && routineAssignmentDateWindowMigration.includes('p_module, p_record_id, p_data, p_org_id')],
+  ['função continua inacessível a clientes e mantém execução de service_role',
+    routineAssignmentDateWindowMigration.includes('from public, anon, authenticated;')
+    && routineAssignmentDateWindowMigration.includes('to service_role;')],
+  ['rollback remove o wrapper, restaura o nome original e a permissão interna',
+    routineAssignmentDateWindowRollback.includes('drop function if exists public.can_write_routine_record')
+    && routineAssignmentDateWindowRollback.includes('rename to can_write_routine_record;')
+    && routineAssignmentDateWindowRollback.includes('to service_role;')],
+];
+for (const [label, passed] of routineAssignmentDateWindowChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+
 const legacyToggleCleanupChecks = [
   ['alternador antigo de conclusão geral sem chamadas foi removido', !source.includes('function tgp(')],
   ['chave de contexto necessária ao checklist vinculado à Rotina permanece disponível', /function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/.test(source)],
 ];
 for (const [label, passed] of legacyToggleCleanupChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+const directLeaderProfileReadChecks = [
+  ['perfil do líder direto só é liberado ao funcionário ativo vinculado diretamente', 
+    directLeaderProfileReadMigration.includes('actor.user_id = (select auth.uid())')
+    && directLeaderProfileReadMigration.includes('actor.active = true')
+    && directLeaderProfileReadMigration.includes('actor_profile.active = true')
+    && directLeaderProfileReadMigration.includes("coalesce(leader.data->>'l', leader.data->'value'->>'l', 'false') = 'true'")
+    && directLeaderProfileReadMigration.includes("? actor.team_member_id")],
+  ['leitura do líder é adicionada somente ao caminho de leitura de perfis da equipe',
+    directLeaderProfileReadMigration.includes('private.can_read_direct_team_leader(p_record_id, p_org_id)')
+    && directLeaderProfileReadMigration.includes('public.can_read_kind_for_org(text,text,uuid)')
+    && directLeaderProfileReadMigration.includes('private.can_access_team_member(p_record_id, p_org_id)')],
+  ['função auxiliar não é exposta diretamente a clientes autenticados',
+    directLeaderProfileReadMigration.includes('from public, anon, authenticated')],
+  ['rollback remove apenas a permissão adicional e exclui a função auxiliar',
+    directLeaderProfileReadRollback.includes('drop function if exists private.can_read_direct_team_leader(text, uuid)')
+    && directLeaderProfileReadRollback.includes('private.can_read_direct_team_leader(p_record_id, p_org_id)')],
+];
+for (const [label, passed] of directLeaderProfileReadChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+const routineManagementMarkingChecks = [
+  ['marcações de ocorrências bloqueiam Master, Admin e Gerência no servidor',
+    routineManagementMarkingMigration.includes("and me.role not in (''master'',''admin'',''gerente'')")
+    && routineManagementMarkingMigration.includes("when p_module=''routineOccurrences'' then exists(")],
+  ['a migração altera somente a função de autorização e começa no bloco de ocorrências',
+    routineManagementMarkingMigration.includes("'public.can_write_routine_record_before_assignment_window(text,text,jsonb,uuid)'::regprocedure")
+    && routineManagementMarkingMigration.includes("v_marker text := 'when p_module=''routineOccurrences'' then exists(';")
+    && routineManagementMarkingMigration.includes('v_tail := substring(v_definition from v_occurrence_pos)')],
+  ['a migração falha com segurança se a estrutura esperada mudar',
+    routineManagementMarkingMigration.includes('v_count <> 1')
+    && routineManagementMarkingMigration.includes('Não foi encontrado o bloco de gravação de ocorrências')],
+  ['rollback remove apenas o bloqueio de marcação para perfis de gestão',
+    routineManagementMarkingRollback.includes("v_clause text := ' and me.role not in (''master'',''admin'',''gerente'')'")
+    && routineManagementMarkingRollback.includes('v_count <> 1')],
+];
+for (const [label, passed] of routineManagementMarkingChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+const blockedRoutineQueueSource = source.slice(
+  source.indexOf('async function syncBlockedQueueUI'),
+  source.indexOf('async function syncWaitForIdle'),
+);
+const blockedRoutineQueueChecks = [
+  ['limpeza automática de marcações locais bloqueadas fica restrita a Master, Admin e Gerência',
+    blockedRoutineQueueSource.includes("const managementRole=['master','admin','gerente']")
+    && blockedRoutineQueueSource.includes('canReconcileLocalRoutine=managementRole')],
+  ['reconciliação consulta a versão atual na nuvem antes de remover a fila local',
+    blockedRoutineQueueSource.includes("supa.rpc('sync_pull'")
+    && blockedRoutineQueueSource.includes("row.module==='routineOccurrences'")],
+  ['marcações bloqueadas são restauradas do servidor ou removidas se nunca existiram na nuvem',
+    blockedRoutineQueueSource.includes('syncApplyRecord(server)')
+    && blockedRoutineQueueSource.includes('delete S.routineOccurrences[op.record_id]')],
+  ['a reconciliação remove somente a operação bloqueada correspondente e limpa seu conflito',
+    blockedRoutineQueueSource.includes('syncMeta.queue=syncMeta.queue.filter(item=>item.key!==op.key)')
+    && blockedRoutineQueueSource.includes('delete syncMeta.conflicts[op.key]')],
+  ['a restauração local é persistida antes de atualizar a referência de sincronização',
+    blockedRoutineQueueSource.includes('localSaved=save()')
+    && blockedRoutineQueueSource.includes('if(!syncPersist())')
+    && blockedRoutineQueueSource.includes('syncBaseline=syncRows(S)')],
+];
+for (const [label, passed] of blockedRoutineQueueChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }

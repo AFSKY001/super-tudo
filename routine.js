@@ -9,7 +9,7 @@ const minutes=d=>d.getHours()*60+d.getMinutes();
 const hm=s=>{const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s||''));return m?+m[1]*60+ +m[2]:480;};
 const idOf=(a,b,d)=>String(a)+'|'+String(b)+'|'+String(d);
 const occurs=(r,day)=>{const d=parseDate(day);if(!d||!r)return false;if(r.type==='date')return r.date===day;if(r.type==='dates')return(r.dates||[]).includes(day);const matches=date=>{if(r.type==='daily')return true;if(r.type==='weekly')return(r.days||[]).map(Number).includes(date.getDay());if(r.type==='monthly')return(r.days||[]).map(Number).includes(date.getDate());return false;};if(!matches(d)||r.startDate&&day<r.startDate||r.endDate&&day>r.endDate)return false;const count=Number(r.count);if(!Number.isInteger(count)||count<1)return true;const start=parseDate(r.startDate);if(!start||start>d)return false;let total=0,cursor=new Date(start.getFullYear(),start.getMonth(),start.getDate(),12);while(cursor<=d){if(matches(cursor))total++;if(total>count)return false;cursor.setDate(cursor.getDate()+1);}return total<=count;};
-const snap=(m,a)=>({modelId:m.id,modelName:m.name,title:String(a.title||''),description:String(a.description||''),steps:[...(a.steps||[])],checklistSnapshot:[...(a.checklistSnapshot||[])],turns:[...(a.turns||[])],legacyChecklistByPerson:{...(a.legacyChecklistByPerson||{})},functionId:a.functionId||'',photo:a.photo||'none',mandatory:a.mandatory!==false,recurrence:JSON.parse(JSON.stringify(a.recurrence||{type:'weekly',days:[0,1,2,3,4,5,6]})),time:a.time||'08:00'});
+const snap=(m,a)=>({modelId:m.id,modelName:m.name,sectorId:String(a.sectorId||'').trim()||null,title:String(a.title||''),description:String(a.description||''),steps:[...(a.steps||[])],checklistSnapshot:[...(a.checklistSnapshot||[])],turns:[...(a.turns||[])],legacyChecklistByPerson:{...(a.legacyChecklistByPerson||{})},functionId:a.functionId||'',photo:a.photo||'none',mandatory:a.mandatory!==false,recurrence:JSON.parse(JSON.stringify(a.recurrence||{type:'weekly',days:[0,1,2,3,4,5,6]})),time:a.time||'08:00'});
 const makeOccurrence=(at,m,a,day,now=Date.now())=>({id:idOf(at.id,a.id,day),assignmentId:at.id,activityId:a.id,executorId:at.executorId,date:day,status:'pending',snapshot:snap(m,a),madeAt:null,madeBy:null,madeByName:'',viaSystem:false,photoId:null,photoPath:null,note:'',createdAt:now,updatedAt:now});
 const state=(o,now=new Date())=>{if(!o)return'pending';if(o.status==='done'||o.status==='dismissed')return o.status;const d=localDate(now);if(o.date<d)return'overdue';if(o.date>d)return'pending';return minutes(now)>hm(o.snapshot.time)?'overdue':'pending';};
 const activeOn=(a,d)=>a&&(!a.from||a.from<=d)&&(!a.until||a.until>=d)&&(a.active!==false||!!a.until&&d<=a.until);
@@ -59,6 +59,24 @@ const bridge=root.__ST_ROUTINE_BRIDGE__;if(!root.document||!bridge)return;
 const S=bridge.S,V=bridge.V,CK=bridge.CK,person=bridge.person,teamOf=bridge.teamOf,isFullAccess=bridge.isFullAccess,save=bridge.save,today=bridge.today,esc=bridge.esc,rConf=bridge.rConf,rMov=bridge.rMov,rPdc=bridge.rPdc,rAvaReg=bridge.rAvaReg,rRegLanc=bridge.rRegLanc,LANC_KEYS=bridge.LANC_KEYS,FS=bridge.FS,RSEC=bridge.RSEC;
 let R=bridge.R,rMenu=bridge.rMenu,rMenuCore=bridge.rMenuCore;
 const $=id=>root.document.getElementById(id),e=v=>esc(String(v??'')),Pickers=root.SuperTudoPickers;
+const sectorSlug=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'setor';
+function routineSectorCatalog(){
+ const stored=Array.isArray(S.sectorHierarchy)?S.sectorHierarchy.filter(item=>item&&item.id&&item.name):[];
+ const names=Array.isArray(S.sectors)?S.sectors:[];
+ const catalog=[...stored],used=new Set(catalog.map(item=>String(item.id)));
+ names.forEach((raw,index)=>{
+  const name=String(raw||'').trim();if(!name||catalog.some(item=>String(item.name).trim().toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')))return;
+  const base='legacy-sector-'+sectorSlug(name);let id=base,suffix=2;while(used.has(id))id=base+'-'+suffix++;
+  used.add(id);catalog.push({id,name,parentId:null,legacy:true});
+ });
+ return catalog;
+}
+function routineSectorPicker(activity,index){
+ const sectors=routineSectorCatalog(),selected=String(activity.sectorId||'');
+ const options=sectors.map(item=>'<option value="'+e(item.id)+'" '+(selected===String(item.id)?'selected':'')+'>'+e(item.parentId?'↳ '+item.name:item.name)+'</option>').join('');
+ return '<label>Setor responsável pela atividade<select id="rt-sector-'+index+'"><option value="">Selecione o setor ou subsetor</option>'+options+'</select></label>';
+}
+
 function installRoutineStyles(){
  if(!root.document||$('st-routine-checkbox-styles'))return;
  const style=root.document.createElement('style');style.id='st-routine-checkbox-styles';
@@ -153,7 +171,7 @@ const day=()=>typeof today==='function'?today():localDate(),dayValue=v=>Core.dat
 const db=()=>{S.routineModels=Array.isArray(S.routineModels)?S.routineModels:[];S.routineAssignments=Array.isArray(S.routineAssignments)?S.routineAssignments:[];S.routineOccurrences=S.routineOccurrences&&typeof S.routineOccurrences==='object'?S.routineOccurrences:{};S.migrations=Array.isArray(S.migrations)?S.migrations:[];return{models:S.routineModels,assignments:S.routineAssignments,occurrences:S.routineOccurrences};};
 const who=id=>typeof person==='function'?person(id):(S.team||[]).find(p=>String(p.id)===String(id));
 const whoName=id=>who(id)?.n||'Pessoa não encontrada';
-const supervisor=id=>(S.team||[]).find(p=>(p.lead||[]).map(String).includes(String(id)));
+const supervisor=id=>(S.team||[]).find(p=>(p.lead||[]).map(String).includes(String(id)));const supervisors=id=>(S.team||[]).filter(p=>(Array.isArray(p.lead)?p.lead:[]).map(String).includes(String(id)));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const checklistItems=c=>{const raw=Array.isArray(c?.l)&&c.l.length?c.l:Array.isArray(c?.i)?c.i:typeof c?.i==='string'?c.i.split('|'):[];return raw.filter(x=>x&&String(x)[0]!=='#').map(String);};
 function recordDay(r){const v=r&&(r.data||r.d||r.date||r.createdAt);return Core.dateValue(v);}
@@ -202,23 +220,32 @@ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no
 async function savePhoto(file,occurrenceId){if(!file)return null;if(!root.createImageBitmap)throw new Error('Não foi possível preparar a foto neste navegador.');const bmp=await root.createImageBitmap(file),scale=Math.min(1,900/Math.max(bmp.width,bmp.height)),canvas=root.document.createElement('canvas');canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));const ctx=canvas.getContext('2d',{alpha:false});if(!ctx){bmp.close?.();throw new Error('Não foi possível preparar a foto neste navegador.');}ctx.drawImage(bmp,0,0,canvas.width,canvas.height);bmp.close?.();const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error('Falha ao comprimir foto.')),'image/jpeg',.7)),id=uid(),org=String(V.cloudIdentity?.org_id||'');if(!org||!occurrenceId)throw new Error('Entre novamente na conta da empresa para enviar a comprovação.');const path=org+'/rotina/'+String(occurrenceId).replace(/[^a-zA-Z0-9._|-]/g,'_')+'/'+id+'.jpg',d=await photoDb();await req(d.transaction('photos','readwrite').objectStore('photos').put(blob,id));try{if(typeof root.stRoutinePhotoUpload!=='function')throw new Error('O envio seguro de fotos não está disponível nesta versão.');await root.stRoutinePhotoUpload(path,blob);}catch(err){await req(d.transaction('photos','readwrite').objectStore('photos').delete(id));throw new Error('A foto não foi enviada à nuvem. A atividade continua pendente. '+(err.message||''));}return{id,path};}
 async function readPhoto(id){const d=await photoDb();return req(d.transaction('photos','readonly').objectStore('photos').get(id));}
 async function deletePhoto(id,path){const d=await photoDb();await req(d.transaction('photos','readwrite').objectStore('photos').delete(id));if(path&&typeof root.stRoutinePhotoDelete==='function')await root.stRoutinePhotoDelete(path);}
+async function forgetLocalPhoto(id){if(!id)return;const d=await photoDb();await req(d.transaction('photos','readwrite').objectStore('photos').delete(id));}
 function photoSheet(){return'<div class="ov dim" data-sheet-overlay onclick="rtPhotoClose()"></div><section class="sheet" data-sheet><div data-sheet-handle tabindex="0" role="button" aria-label="Arraste para fechar" style="height:22px;display:grid;place-items:center"><span style="width:38px;height:4px;border-radius:8px;background:var(--bd)"></span></div><div class="row sp"><h3>Prova da atividade</h3><button class="bt g" onclick="rtPhotoClose()">Fechar</button></div><img src="'+e(V.rtPhotoUrl||'')+'" alt="Foto de comprovação da atividade" style="display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:var(--r-m);background:var(--sf)"></section>';}
 function closePhoto(){const url=V.rtPhotoUrl;V.rtPhotoUrl='';V.sh=0;if(url)root.URL.revokeObjectURL(url);rMenu();}
 async function viewPhoto(id){const o=db().occurrences[id];if(!o?.photoId&&!o?.photoPath)return;try{let blob=o.photoId?await readPhoto(o.photoId):null;if(!blob&&o.photoPath){if(typeof root.stRoutinePhotoUrl!=='function')throw new Error('A visualização segura da foto não está disponível.');const url=await root.stRoutinePhotoUrl(o.photoPath),response=await fetch(url);if(!response.ok)throw new Error('Não foi possível baixar a foto da nuvem.');blob=await response.blob();}if(!blob)return root.stAlert('A foto não está disponível neste aparelho nem na nuvem.');if(V.rtPhotoUrl)root.URL.revokeObjectURL(V.rtPhotoUrl);V.rtPhotoUrl=root.URL.createObjectURL(blob);V.sh='routine-photo';rMenu();}catch(err){root.stAlert(err.message||'Não foi possível abrir a foto.');}}
-function canManage(){return(typeof isFullAccess==='function'&&isFullAccess())||!!V.me&&(['master','admin','gerente','encarregado'].includes(V.me.role)||(V.me.perm||[]).includes('r:rot'));}
+function routineRole(){const identity=V.cloudIdentity||{},profile=V.me||{};return String(identity.role||profile.role||'').toLowerCase();}
+function routinePermissions(){const identity=V.cloudIdentity||{};return new Set(Array.isArray(identity.perm)?identity.perm:[]);}
+function canManageModels(){return['master','admin','gerente'].includes(routineRole());}
+function canAssignModels(pid){const role=routineRole(),permissions=routinePermissions(),admin=canManageModels(),leader=role==='encarregado'&&permissions.has('r:rot')&&permissions.has('r:eqp');if(!admin&&!leader)return false;if(pid==null)return true;if(admin)return canSee(pid);const person=currentPerson();return!!person&&team().some(member=>String(member.id)===String(pid));}
 function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'');}
-function team(){const p=currentPerson();return p&&typeof teamOf==='function'?teamOf(p):[];}
+function team(){return visibleTeam();}
 function modelPage(){
- if(V.rotChecklistHub&&typeof bridge.rRotChecklistHub==='function')return bridge.rRotChecklistHub();
- if(!canManage())return'<div class="c mu">Sem permissão para administrar Rotinas.</div>';
+ const canEdit=canManageModels(),canAssign=canAssignModels();
+ if(!canEdit&&!canAssign)return'<div class="c mu">Sem permissão para consultar modelos de Rotina.</div>';
+ if(V.rotChecklistHub&&canEdit&&typeof bridge.rRotChecklistHub==='function')return bridge.rRotChecklistHub();
  generateDay();syncFunctions();
- return'<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">Modelos reutilizáveis e atribuições por pessoa.</p></div><div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div></div>'+db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p><div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div></div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';}
-function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
-function newModel(){V.rtDraft={id:'new',name:'',description:'',activities:[]};V.rtExpandedActivity=-1;V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
-function editModel(id){const m=db().models.find(x=>x.id===id);if(!m)return;V.rtDraft=clone(m);V.rtExpandedActivity=-1;V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
-function duplicateModel(id){const m=db().models.find(x=>x.id===id);if(!m)return;V.rtDraft=clone(m);V.rtDraft.id='new';V.rtDraft.name+=' (cópia)';V.rtDraft.activities=V.rtDraft.activities.map(a=>({...a,id:uid()}));V.sh='routine-editor';rMenu();}
-function readDraft(){const d=V.rtDraft;if(!d)return;d.name=($('rt-name')?.value||'').trim();d.description=$('rt-description')?.value||'';delete d.profile;delete d.sector;d.activities=d.activities.map((a,i)=>{const g=k=>$('rt-'+k+'-'+i),mode=g('mode')?.dataset.valor||a.recurrence?.type||'weekly',endMode=g('end')?.dataset.valor||'never',days=String(g('days')?.dataset.valor||'').split(',').filter(Boolean).map(Number),monthDays=String(g('month-days')?.dataset.valor||'').split(',').filter(Boolean).map(Number),dates=String(g('dates')?.dataset.valor||'').split(',').filter(Boolean).sort();let recurrence;if(mode==='once')recurrence={type:'date',date:g('once')?.dataset.valor||day()};else if(mode==='dates')recurrence={type:'dates',dates};else{recurrence={type:mode,startDate:g('start')?.dataset.valor||day()};if(mode==='weekly')recurrence.days=days;if(mode==='monthly')recurrence.days=monthDays;if(endMode==='count')recurrence.count=Math.max(1,Math.min(999,Number(g('count')?.value)||1));if(endMode==='date')recurrence.endDate=g('end-date')?.dataset.valor||'';}return{...a,title:(g('title')?.value||'').trim(),description:g('desc')?.value||'',functionId:g('fn')?.dataset.valor||'',photo:g('photo')?.dataset.valor||'none',mandatory:g('mandatory')?.dataset.valor==='true',recurrence,time:Pickers?.formatTime(g('time')?.dataset.valor)||'08:00'};});return d;}
-function activityHtml(a,i){const r=a.recurrence||{type:'weekly',days:[0,1,2,3,4,5,6]},mode=r.type==='date'?'once':r.type==='dates'?'dates':r.type||'weekly',selected=r.type==='weekly'?(r.days||[]).map(Number):r.type==='daily'?[0,1,2,3,4,5,6]:[],functions=Object.entries(FUNCOES).map(([id,f])=>({v:id,t:f.label})),modePicker=Pickers.segmentado([{v:'once',t:'Uma vez'},{v:'dates',t:'Datas específicas'},{v:'daily',t:'Diária'},{v:'weekly',t:'Semanal'},{v:'monthly',t:'Mensal'}],mode,{id:'rt-mode-'+i,label:'Frequência'}).replace('data-picker="segment"','data-picker="segment" data-repeat-mode'),endMode=r.count?'count':r.endDate?'date':'never',endPicker=Pickers.segmentado([{v:'never',t:'Sem término'},{v:'count',t:'Após quantidade'},{v:'date',t:'Até uma data'}],endMode,{id:'rt-end-'+i,label:'Término'}).replace('data-picker="segment"','data-picker="segment" data-repeat-end-mode'),days=Pickers.campoDias(selected,{id:'rt-days-'+i,label:'Dias da semana'}),monthDays=Pickers.campoDiaMes(r.type==='monthly'?(r.days||[]):[1],{id:'rt-month-days-'+i,label:'Dias do mês'}),dates=Pickers.campoDatas(r.dates||[],{id:'rt-dates-'+i}),once=Pickers.campoData(r.type==='date'?r.date:day(),{id:'rt-once-'+i,label:'Data da atividade'}),start=Pickers.campoData(r.startDate||day(),{id:'rt-start-'+i,label:'Começa em'}),endDate=Pickers.campoData(r.endDate||day(),{id:'rt-end-date-'+i,label:'Último dia'}),photo=Pickers.segmentado([{v:'none',t:'Não'},{v:'optional',t:'Opcional'},{v:'required',t:'Obrigatória'}],a.photo||'none',{id:'rt-photo-'+i,label:'Foto na conclusão'}),fn=Pickers.campoEscolha(functions,a.functionId||'',{id:'rt-fn-'+i,label:'Função associada',emptyLabel:'Nenhuma'}),time=Pickers.campoHora(a.time||'08:00',{id:'rt-time-'+i,label:'Horário',passo:5}),mandatory=Pickers.interruptor('Atividade obrigatória',a.mandatory!==false,{id:'rt-mandatory-'+i});return'<details class="rt-activity-accordion" data-rt-activity="'+i+'" '+(Number(V.rtExpandedActivity)===i?'open':'')+' onToggle="rtActivityToggle(this)"><summary class="row sp"><b>Atividade '+(i+1)+'</b><span class="row" style="gap:8px"><span class="mu">'+(Number(V.rtExpandedActivity)===i?'Editando':'Editar')+'</span><span aria-hidden="true">⌄</span></span></summary><div class="rt-activity-editor"><div class="row sp"><span class="mu">Edite os detalhes desta atividade</span><button class="bt d" onclick="rtRemove('+i+')">Excluir</button></div><label>Título<input id="rt-title-'+i+'" value="'+e(a.title)+'"></label><label>Instruções<textarea id="rt-desc-'+i+'" rows="2">'+e(a.description||'')+'</textarea></label><div class="u-mt8"><label>Função associada</label>'+fn+'</div><div class="stp-activity-controls"><div><label>Foto na conclusão</label>'+photo+'</div><div><label>Horário</label>'+time+'</div></div>'+mandatory+'<div class="u-mt8"><b>Quando realizar</b><p class="mu">Escolha uma data, dias específicos ou uma frequência.</p>'+modePicker+'<div class="stp-recurrence-section" data-repeat-section="once" '+(mode==='once'?'':'hidden')+'><label>Data</label>'+once+'</div><div class="stp-recurrence-section" data-repeat-section="dates" '+(mode==='dates'?'':'hidden')+'><label>Datas escolhidas</label>'+dates+'</div><div class="stp-recurrence-section" data-repeat-section="weekly" '+(mode==='weekly'?'':'hidden')+'><label>Dias da semana</label>'+days+'</div><div class="stp-recurrence-section" data-repeat-section="monthly" '+(mode==='monthly'?'':'hidden')+'><label>Dias do mês</label>'+monthDays+'</div><div class="stp-recurrence-section" data-repeat-section="recurring" '+(['daily','weekly','monthly'].includes(mode)?'':'hidden')+'><label>Começa em</label>'+start+'<label class="u-mt8">Quando parar</label>'+endPicker+'<div data-repeat-end="count" '+(endMode==='count'?'':'hidden')+'><label>Quantidade de vezes<input id="rt-count-'+i+'" type="number" min="1" max="999" step="1" value="'+(Number(r.count)||2)+'"></label></div><div data-repeat-end="date" '+(endMode==='date'?'':'hidden')+'><label>Repetir até</label>'+endDate+'</div></div><div class="row u-mt10"><button type="button" class="bt g" onclick="rtSaveActivity('+i+')">Salvar atividade</button></div></div></details>'; }
+ const header='<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">'+(canEdit?'Modelos reutilizáveis e atribuições por pessoa.':'Modelos disponíveis para atribuição à sua equipe.')+'</p></div>'+(canEdit?'<div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div>':'')+'</div>';
+ const notice=canEdit?'':'<div class="c mu">Você pode atribuir modelos existentes às pessoas da sua equipe pelo cadastro delas. Criar, editar, duplicar e arquivar modelos é permitido somente a Master, Admin e Gerência.</div>';
+ const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';
+ return header+notice+rows;
+}
+function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},sectorId:'',functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
+function newModel(){if(!canManageModels())return root.stAlert('Somente Master, Admin e Gerência podem criar modelos de Rotina.');V.rtDraft={id:'new',name:'',description:'',activities:[]};V.rtExpandedActivity=-1;V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
+function editModel(id){if(!canManageModels())return root.stAlert('Somente Master, Admin e Gerência podem editar modelos de Rotina.');const m=db().models.find(x=>x.id===id);if(!m)return;V.rtDraft=clone(m);V.rtExpandedActivity=-1;V.rtExtraTarget='';V.rtChecklist='';V.sh='routine-editor';rMenu();}
+function duplicateModel(id){if(!canManageModels())return root.stAlert('Somente Master, Admin e Gerência podem duplicar modelos de Rotina.');const m=db().models.find(x=>x.id===id);if(!m)return;V.rtDraft=clone(m);V.rtDraft.id='new';V.rtDraft.name+=' (cópia)';V.rtDraft.activities=V.rtDraft.activities.map(a=>({...a,id:uid()}));V.sh='routine-editor';rMenu();}
+function readDraft(){const d=V.rtDraft;if(!d)return;d.name=($('rt-name')?.value||'').trim();d.description=$('rt-description')?.value||'';delete d.profile;delete d.sector;d.activities=d.activities.map((a,i)=>{const g=k=>$('rt-'+k+'-'+i),mode=g('mode')?.dataset.valor||a.recurrence?.type||'weekly',endMode=g('end')?.dataset.valor||'never',days=String(g('days')?.dataset.valor||'').split(',').filter(Boolean).map(Number),monthDays=String(g('month-days')?.dataset.valor||'').split(',').filter(Boolean).map(Number),dates=String(g('dates')?.dataset.valor||'').split(',').filter(Boolean).sort();let recurrence;if(mode==='once')recurrence={type:'date',date:g('once')?.dataset.valor||day()};else if(mode==='dates')recurrence={type:'dates',dates};else{recurrence={type:mode,startDate:g('start')?.dataset.valor||day()};if(mode==='weekly')recurrence.days=days;if(mode==='monthly')recurrence.days=monthDays;if(endMode==='count')recurrence.count=Math.max(1,Math.min(999,Number(g('count')?.value)||1));if(endMode==='date')recurrence.endDate=g('end-date')?.dataset.valor||'';}return{...a,title:(g('title')?.value||'').trim(),description:g('desc')?.value||'',sectorId:g('sector')?g('sector').value:(a.sectorId||''),functionId:g('fn')?.dataset.valor||'',photo:g('photo')?.dataset.valor||'none',mandatory:g('mandatory')?.dataset.valor==='true',recurrence,time:Pickers?.formatTime(g('time')?.dataset.valor)||'08:00'};});return d;}
+function activityHtml(a,i){const r=a.recurrence||{type:'weekly',days:[0,1,2,3,4,5,6]},mode=r.type==='date'?'once':r.type==='dates'?'dates':r.type||'weekly',selected=r.type==='weekly'?(r.days||[]).map(Number):r.type==='daily'?[0,1,2,3,4,5,6]:[],functions=Object.entries(FUNCOES).map(([id,f])=>({v:id,t:f.label})),modePicker=Pickers.segmentado([{v:'once',t:'Uma vez'},{v:'dates',t:'Datas específicas'},{v:'daily',t:'Diária'},{v:'weekly',t:'Semanal'},{v:'monthly',t:'Mensal'}],mode,{id:'rt-mode-'+i,label:'Frequência'}).replace('data-picker="segment"','data-picker="segment" data-repeat-mode'),endMode=r.count?'count':r.endDate?'date':'never',endPicker=Pickers.segmentado([{v:'never',t:'Sem término'},{v:'count',t:'Após quantidade'},{v:'date',t:'Até uma data'}],endMode,{id:'rt-end-'+i,label:'Término'}).replace('data-picker="segment"','data-picker="segment" data-repeat-end-mode'),days=Pickers.campoDias(selected,{id:'rt-days-'+i,label:'Dias da semana'}),monthDays=Pickers.campoDiaMes(r.type==='monthly'?(r.days||[]):[1],{id:'rt-month-days-'+i,label:'Dias do mês'}),dates=Pickers.campoDatas(r.dates||[],{id:'rt-dates-'+i}),once=Pickers.campoData(r.type==='date'?r.date:day(),{id:'rt-once-'+i,label:'Data da atividade'}),start=Pickers.campoData(r.startDate||day(),{id:'rt-start-'+i,label:'Começa em'}),endDate=Pickers.campoData(r.endDate||day(),{id:'rt-end-date-'+i,label:'Último dia'}),photo=Pickers.segmentado([{v:'none',t:'Não'},{v:'optional',t:'Opcional'},{v:'required',t:'Obrigatória'}],a.photo||'none',{id:'rt-photo-'+i,label:'Foto na conclusão'}),fn=Pickers.campoEscolha(functions,a.functionId||'',{id:'rt-fn-'+i,label:'Função associada',emptyLabel:'Nenhuma'}),time=Pickers.campoHora(a.time||'08:00',{id:'rt-time-'+i,label:'Horário',passo:5}),mandatory=Pickers.interruptor('Atividade obrigatória',a.mandatory!==false,{id:'rt-mandatory-'+i});return'<details class="rt-activity-accordion" data-rt-activity="'+i+'" '+(Number(V.rtExpandedActivity)===i?'open':'')+' onToggle="rtActivityToggle(this)"><summary class="row sp"><b>Atividade '+(i+1)+'</b><span class="row" style="gap:8px"><span class="mu">'+(Number(V.rtExpandedActivity)===i?'Editando':'Editar')+'</span><span aria-hidden="true">⌄</span></span></summary><div class="rt-activity-editor"><div class="row sp"><span class="mu">Edite os detalhes desta atividade</span><button class="bt d" onclick="rtRemove('+i+')">Excluir</button></div><label>Título<input id="rt-title-'+i+'" value="'+e(a.title)+'"></label><label>Instruções<textarea id="rt-desc-'+i+'" rows="2">'+e(a.description||'')+'</textarea></label>'+routineSectorPicker(a,i)+'<div class="u-mt8"><label>Função associada</label>'+fn+'</div><div class="stp-activity-controls"><div><label>Foto na conclusão</label>'+photo+'</div><div><label>Horário</label>'+time+'</div></div>'+mandatory+'<div class="u-mt8"><b>Quando realizar</b><p class="mu">Escolha uma data, dias específicos ou uma frequência.</p>'+modePicker+'<div class="stp-recurrence-section" data-repeat-section="once" '+(mode==='once'?'':'hidden')+'><label>Data</label>'+once+'</div><div class="stp-recurrence-section" data-repeat-section="dates" '+(mode==='dates'?'':'hidden')+'><label>Datas escolhidas</label>'+dates+'</div><div class="stp-recurrence-section" data-repeat-section="weekly" '+(mode==='weekly'?'':'hidden')+'><label>Dias da semana</label>'+days+'</div><div class="stp-recurrence-section" data-repeat-section="monthly" '+(mode==='monthly'?'':'hidden')+'><label>Dias do mês</label>'+monthDays+'</div><div class="stp-recurrence-section" data-repeat-section="recurring" '+(['daily','weekly','monthly'].includes(mode)?'':'hidden')+'><label>Começa em</label>'+start+'<label class="u-mt8">Quando parar</label>'+endPicker+'<div data-repeat-end="count" '+(endMode==='count'?'':'hidden')+'><label>Quantidade de vezes<input id="rt-count-'+i+'" type="number" min="1" max="999" step="1" value="'+(Number(r.count)||2)+'"></label></div><div data-repeat-end="date" '+(endMode==='date'?'':'hidden')+'><label>Repetir até</label>'+endDate+'</div></div><div class="row u-mt10"><button type="button" class="bt g" onclick="rtSaveActivity('+i+')">Salvar atividade</button></div></div></details>'; }
 function syncRecurrenceFields(card){const mode=card.querySelector('[data-repeat-mode]')?.dataset.valor||'weekly',end=card.querySelector('[data-repeat-end-mode]')?.dataset.valor||'never';card.querySelectorAll('[data-repeat-section]').forEach(section=>{const name=section.dataset.repeatSection;section.hidden=name==='recurring'?!['daily','weekly','monthly'].includes(mode):name===mode?false:true;});card.querySelectorAll('[data-repeat-end]').forEach(section=>section.hidden=section.dataset.repeatEnd!==end);}
 function bindRecurrenceFields(){if(!root.document||root.__stRoutineRecurrenceBound)return;root.__stRoutineRecurrenceBound=true;root.document.addEventListener('change',event=>{if(!event.target?.matches?.('[data-repeat-mode],[data-repeat-end-mode]'))return;const card=event.target.closest('.c');if(card)syncRecurrenceFields(card);});root.document.addEventListener('click',event=>{const target=event.target?.closest?.('[data-repeat-mode],[data-repeat-end-mode]');if(!target)return;const card=target.closest('.c');if(card)root.requestAnimationFrame?.(()=>syncRecurrenceFields(card));});}
 bindRecurrenceFields();
@@ -236,42 +263,100 @@ function chooseChecklist(id){before();V.rtChecklist=id;renderEditorPreservingScr
 function importChecklist(){before();const c=CK[V.rtChecklist];if(!c)return;const selected=[...root.document.querySelectorAll('input[name="rt-ci"]:checked')].map(x=>+x.value),items=checklistItems(c).filter((_,i)=>selected.includes(i));if(!items.length)return root.stAlert('Selecione itens para copiar.');items.forEach(title=>{const a=defaults();a.title=title;a.source={type:'checklist-copy',checklistId:V.rtChecklist};a.checklistSnapshot=[title];V.rtDraft.activities.push(a);});V.rtChecklist='';renderEditorPreservingScroll();}
 function copyActivities(){before();const m=db().models.find(x=>x.id===$('rt-copy-source')?.value);if(!m)return;V.rtDraft.activities.push(...clone(m.activities).map(a=>({...a,id:uid()})));renderEditorPreservingScroll();}
 function ensureRoutinePermission(pid){const person=who(pid);if(!person)return false;person.perm=Array.isArray(person.perm)?person.perm:[];if(!person.perm.includes('r:rot'))person.perm=[...person.perm,'r:rot'];return true;}
-function saveModel(){readDraft();const d=V.rtDraft;if(!d?.name)return root.stAlert('Informe o nome do modelo.');if(!d.activities.length||d.activities.some(a=>!a.title))return root.stAlert('Informe o título de todas as atividades.');if(d.activities.some(a=>a.recurrence.type==='weekly'&&!a.recurrence.days?.length||a.recurrence.type==='monthly'&&!a.recurrence.days?.length||a.recurrence.type==='date'&&!a.recurrence.date||a.recurrence.type==='dates'&&!a.recurrence.dates?.length||['daily','weekly','monthly'].includes(a.recurrence.type)&&(!a.recurrence.startDate||a.recurrence.count!==undefined&&(!Number.isInteger(Number(a.recurrence.count))||Number(a.recurrence.count)<1)||a.recurrence.endDate!==undefined&&!parseDate(a.recurrence.endDate))))return root.stAlert('Complete as regras de recorrência.');const target=String(V.rtExtraTarget||'');if(target&&!who(target))return root.stAlert('Não foi possível identificar o funcionário desta atividade.');const list=db().models,id=d.id==='new'?'rtm-'+uid():d.id,old=list.find(x=>x.id===id),m=touch({...d,id,activities:d.activities.map(a=>({...a,updatedAt:Date.now()})),createdAt:old?.createdAt||Date.now(),archivedAt:null});if(old)Object.assign(old,m);else list.push(m);if(target){db().assignments.push(touch({id:'rta-'+uid(),modelId:id,executorId:target,from:day(),until:null,active:true,source:'manual-extra'}));ensureRoutinePermission(target);}refreshPending(m);generateDay(day(),false);V.rtDraft=null;V.rtExtraTarget='';V.sh=0;save();rMenu();R();}
-function archiveModel(id){
- const m=db().models.find(x=>x.id===id);if(!m)return;
- Promise.resolve(root.stConfirm('Arquivar o modelo? O histórico será preservado.')).then(ok=>{
-  if(!ok)return;
-  const today=day(),cutoff=addDays(today,-1);
-  m.archivedAt=today;touch(m);
-  db().assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
-   a.until=cutoff;a.active=false;touch(a);
-  });
-  save();R();
+function persistRoutineAssignmentChange(pid,mutate){
+ const D=db(),person=who(pid),before={models:clone(D.models),assignments:clone(D.assignments),occurrences:clone(D.occurrences),permissions:person&&Array.isArray(person.perm)?[...person.perm]:person?.perm};
+ try{mutate(D);if(save()){R();return true;}}
+ catch(error){console.error('Falha ao preparar atribuição de Rotina:',error);}
+ S.routineModels=before.models;S.routineAssignments=before.assignments;S.routineOccurrences=before.occurrences;
+ if(person){if(before.permissions===undefined)delete person.perm;else person.perm=before.permissions;}
+ root.stAlert('Não foi possível salvar a atribuição neste aparelho. Nenhuma alteração foi mantida; tente novamente quando o armazenamento estiver disponível.');R();return false;
+}
+function saveModel(){
+ if(!canManageModels())return root.stAlert('Somente Master, Admin e Gerência podem salvar modelos de Rotina.');
+ readDraft();
+ const d=V.rtDraft;
+ if(!d)return;
+ if(!d?.name)return root.stAlert('Informe o nome do modelo.');
+ if(!d.activities.length||d.activities.some(a=>!a.title))return root.stAlert('Informe o título de todas as atividades.');
+ if(d.activities.some(a=>a.recurrence.type==='weekly'&&!a.recurrence.days?.length||a.recurrence.type==='monthly'&&!a.recurrence.days?.length||a.recurrence.type==='date'&&!a.recurrence.date||a.recurrence.type==='dates'&&!a.recurrence.dates?.length||['daily','weekly','monthly'].includes(a.recurrence.type)&&(!a.recurrence.startDate||a.recurrence.count!==undefined&&(!Number.isInteger(Number(a.recurrence.count))||Number(a.recurrence.count)<1)||a.recurrence.endDate!==undefined&&!parseDate(a.recurrence.endDate))))return root.stAlert('Complete as regras de recorrência.');
+ const target=String(V.rtExtraTarget||'');
+ const targetPerson=target?who(target):null;
+ if(target&&!targetPerson)return root.stAlert('Não foi possível identificar o funcionário desta atividade.');
+ const D=db(),hadSectorHierarchy=Object.prototype.hasOwnProperty.call(S,'sectorHierarchy');
+ const before={models:clone(D.models),assignments:clone(D.assignments),occurrences:clone(D.occurrences),sectorHierarchy:hadSectorHierarchy&&S.sectorHierarchy!==undefined?clone(S.sectorHierarchy):S.sectorHierarchy,hadPermissions:!!targetPerson&&Object.prototype.hasOwnProperty.call(targetPerson,'perm'),permissions:targetPerson&&targetPerson.perm!==undefined?clone(targetPerson.perm):targetPerson?.perm};
+ try{
+  S.sectorHierarchy=routineSectorCatalog();
+  const validSectorIds=new Set(S.sectorHierarchy.map(item=>String(item.id)));
+  if(d.activities.some(activity=>activity.sectorId&&!validSectorIds.has(String(activity.sectorId))))throw new Error('Uma atividade está vinculada a um setor que não existe mais. Selecione novamente o setor.');
+  const list=D.models,id=d.id==='new'?'rtm-'+uid():d.id,old=list.find(x=>x.id===id),m=touch({...d,id,activities:d.activities.map(a=>({...a,updatedAt:Date.now()})),createdAt:old?.createdAt||Date.now(),archivedAt:null});
+  if(old)Object.assign(old,m);else list.push(m);
+  if(target){D.assignments.push(touch({id:'rta-'+uid(),modelId:id,executorId:target,from:day(),until:null,active:true,source:'manual-extra'}));ensureRoutinePermission(target);}
+  refreshPending(m);
+  generateDay(day(),false);
+  if(!save())throw new Error('Não foi possível salvar a alteração neste aparelho.');
+ }catch(error){
+  S.routineModels=before.models;
+  S.routineAssignments=before.assignments;
+  S.routineOccurrences=before.occurrences;
+  if(hadSectorHierarchy)S.sectorHierarchy=before.sectorHierarchy;else delete S.sectorHierarchy;
+  if(targetPerson){if(before.hadPermissions)targetPerson.perm=before.permissions;else delete targetPerson.perm;}
+  const message=String(error?.message||error||'falha desconhecida');
+  root.stAlert((message.includes('setor que não existe')?message:'Não foi possível salvar a atividade individual. Nenhuma alteração foi mantida; o rascunho continua aberto. Motivo: '+message));
+  R();
+  return;
+ }
+ V.rtDraft=null;
+ V.rtExtraTarget='';
+ V.sh=0;
+ rMenu();
+ R();
+}
+async function archiveModel(id){
+ if(!canManageModels())return root.stAlert('Somente Master, Admin e Gerência podem arquivar modelos de Rotina.');
+ const D=db(),m=D.models.find(x=>x.id===id);if(!m)return;
+ let confirmed=false;
+ try{confirmed=typeof root.stConfirm==='function'?await root.stConfirm('Arquivar o modelo? O histórico será preservado.'):true;}
+ catch(error){console.error('Falha ao confirmar arquivamento da Rotina:',error);return;}
+ if(!confirmed)return;
+ const before={models:clone(D.models),assignments:clone(D.assignments)};
+ const today=day(),cutoff=addDays(today,-1);
+ m.archivedAt=today;touch(m);
+ D.assignments.filter(a=>String(a.modelId)===String(id)&&Core.activeOn(a,today)).forEach(a=>{
+  a.until=cutoff;a.active=false;touch(a);
  });
+ if(!save()){
+  S.routineModels=before.models;
+  S.routineAssignments=before.assignments;
+  root.stAlert('Não foi possível salvar o arquivamento neste aparelho. O modelo e suas atribuições foram restaurados.');
+  R();return;
+ }
+ R();
 }
 function personSection(p){
- const pid=String(p.id),leader=supervisor(pid);
+ const pid=String(p.id),leaders=supervisors(pid),canAssign=canAssignModels(pid);
  const assignments=db().assignments.filter(a=>String(a.executorId)===pid&&Core.activeOn(a,day()));
  const rows=assignments.map(a=>{
   const model=db().models.find(m=>String(m.id)===String(a.modelId));
-  return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leader?.n||'Liderança não definida em Dados')+'</div></div><button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button></div>';
+  return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leaders.length?leaders.map(item=>item.n||item.name||'Liderança').join(', '):'Liderança não definida em Dados')+'</div></div>'+(canAssign?'<button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button>':'')+'</div>';
  }).join('');
  const models=db().models.filter(m=>!m.archivedAt);
  return '<div class="c"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
- (rows||'<p class="mu">Nenhum modelo atribuído. Escolha um modelo abaixo para adicionar.</p>')+
- '<div class="u-mt8"><label>Modelo de rotina<select id="rt-assign-'+e(pid)+'"><option value="">Selecione um modelo</option>'+models.map(m=>'<option value="'+e(m.id)+'">'+e(m.name)+'</option>').join('')+'</select></label>'+
- '<button type="button" class="bt u-mt6" onclick="rtAssign(\''+e(pid)+'\')">+ Adicionar modelo</button></div>'+
- (leader?'<p class="mu u-mt8">👑 Responsável definido em Dados: '+e(leader.n)+'</p>':'<p class="mu u-mt8">Defina o líder e os subordinados em Dados para compartilhar a responsabilidade.</p>')+
+ (rows||'<p class="mu">Nenhum modelo atribuído.</p>')+
+ (canAssign?'<div class="u-mt8"><label>Modelo de rotina<select id="rt-assign-'+e(pid)+'"><option value="">Selecione um modelo</option>'+models.map(m=>'<option value="'+e(m.id)+'">'+e(m.name)+'</option>').join('')+'</select></label>'+
+ '<button type="button" class="bt u-mt6" onclick="rtAssign(\''+e(pid)+'\')">+ Adicionar modelo</button></div>':'')+
+ (leaders.length?'<p class="mu u-mt8">👑 Responsável(is) direto(s) definido(s) em Dados: '+e(leaders.map(item=>item.n||item.name||'Liderança').join(', '))+'</p>':'<p class="mu u-mt8">Defina um ou mais responsáveis diretos em Dados para compartilhar a responsabilidade.</p>')+
  '</div>';
 }
 function assignChecklistModel(checklistId,pid){
- if(!canManage())return root.stAlert('Sem permissão para atribuir Rotinas.');
+ if(!canAssignModels(pid))return root.stAlert('Você não tem permissão para atribuir Rotinas a esta pessoa.');
  const person=who(pid),checklist=CK?.[checklistId];
  if(!person||!checklist)return root.stAlert('Não foi possível localizar o funcionário ou o checklist.');
  if(!canSee(pid))return root.stAlert('Você só pode atribuir Rotinas a pessoas da sua equipe.');
  const existing=db().models.find(m=>m.sourceChecklistId===String(checklistId)&&!m.archivedAt);
  let model=existing;
+ if(db().assignments.some(a=>String(a.modelId)===String(model?.id||'')&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse checklist já está atribuído a esta pessoa.');
  if(!model){
+  if(!canManageModels())return root.stAlert('Este checklist ainda não possui um modelo de Rotina. Peça à Gerência para criá-lo antes da atribuição.');
   const activity=defaults();
   activity.title=String(checklist.n||'Checklist').trim()||'Checklist';
   activity.description='Checklist vinculado à atividade da Rotina.';
@@ -283,36 +368,40 @@ function assignChecklistModel(checklistId,pid){
   activity.time='08:00';
   activity.mandatory=true;
   model=touch({id:'rtm-'+uid(),name:activity.title,description:'Modelo criado a partir de um checklist.',activities:[activity],sourceChecklistId:String(checklistId),createdAt:Date.now(),archivedAt:null});
-  db().models.push(model);
  }
- if(db().assignments.some(a=>String(a.modelId)===String(model.id)&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse checklist já está atribuído a esta pessoa.');
- db().assignments.push(touch({id:'rta-'+uid(),modelId:model.id,executorId:String(pid),from:day(),until:null,active:true,source:'checklist-model'}));
- ensureRoutinePermission(pid);
- generateDay(day(),false);
- save();R();
+ persistRoutineAssignmentChange(pid,D=>{
+  if(!existing)D.models.push(model);
+  D.assignments.push(touch({id:'rta-'+uid(),modelId:model.id,executorId:String(pid),from:day(),until:null,active:true,source:'checklist-model'}));
+  ensureRoutinePermission(pid);
+  generateDay(day(),false);
+ });
 }
 root.rtAssignChecklistModel=assignChecklistModel;
-function assign(pid){const mid=$('rt-assign-'+pid)?.value;if(!mid)return root.stAlert('Escolha um modelo.');if(!who(pid))return root.stAlert('Não foi possível identificar o funcionário.');if(!canSee(pid))return root.stAlert('Você só pode atribuir Rotinas a pessoas da sua equipe.');if(db().assignments.some(a=>a.modelId===mid&&String(a.executorId)===pid&&Core.activeOn(a,day())))return root.stAlert('Esse modelo já está atribuído.');db().assignments.push(touch({id:'rta-'+uid(),modelId:mid,executorId:pid,from:day(),until:null,active:true,source:'person-profile'}));ensureRoutinePermission(pid);generateDay(day(),false);save();R();}
-function extra(pid){V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extra - '+whoName(pid),description:'Atividade individual adicional.',activities:[defaults()]};V.sh='routine-editor';rMenu();}
+function assign(pid){if(!canAssignModels(pid))return root.stAlert('Você não tem permissão para atribuir Rotinas a esta pessoa.');const mid=$('rt-assign-'+pid)?.value;if(!mid)return root.stAlert('Escolha um modelo.');if(!who(pid))return root.stAlert('Não foi possível identificar o funcionário.');if(!canSee(pid))return root.stAlert('Você só pode atribuir Rotinas a pessoas da sua equipe.');if(!db().models.some(model=>String(model.id)===String(mid)&&!model.archivedAt))return root.stAlert('O modelo selecionado não está mais disponível. Atualize a tela e tente novamente.');if(db().assignments.some(a=>String(a.modelId)===mid&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse modelo já está atribuído.');persistRoutineAssignmentChange(pid,D=>{D.assignments.push(touch({id:'rta-'+uid(),modelId:mid,executorId:String(pid),from:day(),until:null,active:true,source:'person-profile'}));ensureRoutinePermission(pid);generateDay(day(),false);});}
+function extra(pid){if(!canManageModels()||!canSee(pid))return root.stAlert('Somente Master, Admin e Gerência podem criar atividades individuais.');V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extra - '+whoName(pid),description:'Atividade individual adicional.',activities:[defaults()]};V.sh='routine-editor';rMenu();}
 async function endAssignment(id){
- const a=db().assignments.find(x=>x.id===id);if(!a||!Core.activeOn(a,day()))return;
+ const a=db().assignments.find(x=>x.id===id);if(!a||!Core.activeOn(a,day()))return;if(!canAssignModels(a.executorId))return root.stAlert('Você não tem permissão para remover esta atribuição.');
  if(typeof root.stConfirm==='function'){const confirmed=await root.stConfirm('Remover este modelo do cadastro da pessoa? As atividades já concluídas e o histórico serão preservados.',{title:'Remover rotina'});if(!confirmed)return;}
- const today=day();
+ const today=day(),previous={...a};
  a.until=addDays(today,-1);a.active=false;touch(a);
   try{
   if(typeof root.stPersistRoutineAssignment==='function')await root.stPersistRoutineAssignment(a);
-  else save();
+  else if(!save()){const error=new Error('Não foi possível salvar a alteração neste aparelho.');error.localPersistFailed=true;throw error;}
  }catch(error){
+  if(error?.localPersistFailed){Object.assign(a,previous);save();}
   console.error('Falha ao confirmar remoção da Rotina na nuvem:',error);
-  root.stAlert('A rotina foi removida neste aparelho, mas a nuvem ainda não confirmou a alteração. Ela ficará pendente de sincronização. Motivo: '+String(error?.message||error||'falha desconhecida'));
+  const message=error?.localPersistFailed
+   ?'Não foi possível salvar a remoção neste aparelho. A atribuição foi restaurada e continua ativa.'
+   :'A remoção foi salva neste aparelho, mas a nuvem ainda não confirmou a alteração. Ela ficará pendente de sincronização.';
+  root.stAlert(message+' Motivo: '+String(error?.message||error||'falha desconhecida'));
   R();return;
  }
  R();
 }
 function currentPerson(){return who(V.me?.id||V.cloudIdentity?.team_member_id||'');}
 function visibleTeam(){const rootPerson=currentPerson();if(!rootPerson||typeof teamOf!=='function')return[];const result=[],seen=new Set([String(rootPerson.id)]),queue=[rootPerson];while(queue.length){const leader=queue.shift(),members=teamOf(leader);for(const member of members){const id=String(member?.id||'');if(!id||seen.has(id))continue;seen.add(id);result.push(member);queue.push(member);}}return result;}
-function canSee(id){if(typeof isFullAccess==='function'&&isFullAccess())return true;const p=currentPerson();return!!p&&(String(p.id)===String(id)||visibleTeam().some(x=>String(x.id)===String(id)));}
-function canMark(o){if(!o||o.status==='dismissed'||o.viaSystem)return false;if(typeof isFullAccess==='function'&&isFullAccess())return true;const identity=V.cloudIdentity||{},profile=V.me||{},permissions=new Set([...(Array.isArray(identity.perm)?identity.perm:[]),...(Array.isArray(profile.perm)?profile.perm:[])]);if(!permissions.has('r:rot'))return false;const person=currentPerson(),own=!!person&&String(person.id)===String(o.executorId);if(own)return true;return permissions.has('r:eqp')&&visibleTeam().some(member=>String(member.id)===String(o.executorId));}
+function canSee(id){if(canManageModels())return true;if(typeof isFullAccess==='function'&&isFullAccess())return true;const p=currentPerson();return!!p&&(String(p.id)===String(id)||visibleTeam().some(x=>String(x.id)===String(id)));}
+function canMark(o){if(!o||o.status==='dismissed'||o.viaSystem)return false;const identity=V.cloudIdentity||{},profile=V.me||{},role=identity.role||profile.role;if(['master','admin','gerente'].includes(role))return false;const permissions=new Set([...(Array.isArray(identity.perm)?identity.perm:[]),...(Array.isArray(profile.perm)?profile.perm:[])]);if(!permissions.has('r:rot'))return false;const person=currentPerson(),own=!!person&&String(person.id)===String(o.executorId);if(own)return true;return permissions.has('r:eqp')&&visibleTeam().some(member=>String(member.id)===String(o.executorId));}
 function list(ids){const D=db();return Object.values(D.occurrences).filter(o=>{if(o.date!==day()||o.status==='dismissed'||!ids.includes(String(o.executorId)))return false;return Core.occurrenceCurrentOn(o,D.assignments,D.models,day());}).sort((a,b)=>(Core.state(a)==='overdue'?-1:0)-(Core.state(b)==='overdue'?-1:0)||Core.hm(a.snapshot.time)-Core.hm(b.snapshot.time));}
 function todaySummary(){
  const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess();
@@ -473,7 +562,7 @@ function calendarTouchStart(event){const x=event?.touches?.[0]?.clientX;if(Numbe
 function calendarTouchEnd(event){const start=Number(V.rtCalendarTouchX),end=event?.changedTouches?.[0]?.clientX;V.rtCalendarTouchX=null;if(!Number.isFinite(start)||!Number.isFinite(end)||Math.abs(end-start)<48)return;if(event.cancelable)event.preventDefault();event.stopPropagation();calendarShift(end<start?1:-1);}
 function calendarNewActivity(){
  const date=Core.dateValue(V.rtCalendarDate||day())||day(),p=currentPerson();
- if(!V.rtCalendarCanCreate||!p)return root.stAlert('Você não tem permissão para criar uma atividade neste calendário.');
+ if(!canManageModels()||routineRole()!=='gerente'||!V.rtCalendarCanCreate||!p)return root.stAlert('A criação de atividades individuais pelo calendário é restrita à Gerência.');
  if(date<day())return root.stAlert('Escolha hoje ou uma data futura para criar uma atividade.');
  const D=db(),assignment=D.assignments.find(a=>String(a.executorId)===String(p.id)&&a.source==='manual-extra'&&Core.activeOn(a,date)),model=assignment&&D.models.find(m=>String(m.id)===String(assignment.modelId)&&!m.archivedAt);
  const activity={...defaults(),recurrence:{type:'date',date,startDate:date}};
@@ -482,20 +571,39 @@ function calendarNewActivity(){
  V.rtChecklist='';V.sh='routine-editor';rMenu();
 }
 function toggleTeamPerson(pid){const key=String(pid??'');if(!key)return;V.rtExpandedPerson=String(V.rtExpandedPerson||'')===key?'':key;R();}
-function todayScreen(){if(V.rtHistory&&typeof isFullAccess==='function'&&isFullAccess())return historyScreen();generateDay();syncFunctions();const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess(),teamIds=master?(S.team||[]).filter(x=>x.active!==false&&!x.archivedAt).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id)),mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine',items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),done=overall.done,pct=overall.pct;let html='<div class="row sp"><div><h2 style="margin:0">Rotina de hoje</h2><p class="mu">'+e(day())+'</p></div>'+(master?'<button class="bt g" onclick="V.rtHistory=true;R()">Desempenho</button>':'')+'<button class="bt g" onclick="V.tab=\'reg\';V.rs=\'rot\';R()">Modelos</button></div>';if(canTeam&&!master)html+='<div class="chs"><button class="ch '+(tab==='mine'?'on':'')+'" onclick="V.rtTab=\'mine\';R()">Minha rotina</button><button class="ch '+(tab==='team'?'on':'')+'" onclick="V.rtTab=\'team\';R()">Equipe</button></div>';html+=calendarMarkup(master?(S.team||[]).filter(x=>x.active!==false&&!x.archivedAt).map(x=>String(x.id)):tab==='team'?teamIds:mine,!master&&tab==='mine'&&!!p&&canManage()&&!['master','admin'].includes(String(V.cloudIdentity?.role||V.me?.role||'').toLowerCase())&&(Array.isArray(V.cloudIdentity?.perm)?V.cloudIdentity.perm:Array.isArray(V.me?.perm)?V.me.perm:[]).includes('r:rot'));html+='<div class="c row sp" id="rt-day-progress"><div><div class="mu">'+(tab==='team'?'Progresso da equipe':'Progresso da minha rotina')+'</div><div class="big" id="rt-day-progress-value">'+(pct==null?'—':pct+'%')+'</div><div class="mu" id="rt-day-progress-count">'+done+' de '+overall.total+' obrigatórias concluídas</div></div><div class="st-check-ring" id="rt-day-progress-ring" style="--st-progress:'+(pct||0)+'%"><span id="rt-day-progress-ring-value">'+(pct==null?'—':pct+'%')+'</span></div></div>';if(tab==='team'){const groups=new Map();items.forEach(o=>{const k=String(o.executorId);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);});html+=[...groups].map(([pid,rows])=>{const personProgress=Core.progress(rows),completed=personProgress.done,total=personProgress.total,progress=personProgress.pct??0,expanded=String(V.rtExpandedPerson||'')===pid;return'<section class="c rt-person-card" id="rt-person-card-'+e(pid)+'" data-person-id="'+e(pid)+'"><button type="button" class="rt-person-toggle" onclick="rtToggleTeamPerson(\''+e(pid)+'\')" aria-expanded="'+(expanded?'true':'false')+'"><b>'+e(who(pid)?.n||who(pid)?.name||'Pessoa não identificada')+'</b><span class="row" style="gap:10px"><span class="rt-person-progress">'+completed+'/'+total+'</span><span class="st-check-ring" style="--st-progress:'+progress+'%"><span>'+(personProgress.pct==null?'—':progress+'%')+'</span></span><span class="mu" aria-hidden="true">'+(expanded?'⌃':'⌄')+'</span></span></button>'+(expanded?'<div class="rt-person-activities">'+rows.map(card).join('')+'</div>':'')+'</section>';}).join('')||'<div class="c mu">Nenhuma rotina atribuída à equipe hoje.</div>'; }else html+=items.map(card).join('')||'<div class="c mu">Nenhuma atividade atribuída para hoje.</div>';return html;}
-async function dismiss(id){const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed')return;const confirm=root.stConfirm?root.stConfirm('Dispensar esta atividade? Ela ficará registrada no histórico.'):Promise.resolve(root.confirm('Dispensar esta atividade?'));if(!await Promise.resolve(confirm))return;const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:mid||'unknown',dismissedByName:who(mid)?.n||me.n||me.name||'Usuário atual',updatedAt:Date.now()});save();R();}
+function todayScreen(){if(V.rtHistory&&typeof isFullAccess==='function'&&isFullAccess())return historyScreen();generateDay();syncFunctions();const p=currentPerson(),master=typeof isFullAccess==='function'&&isFullAccess(),teamIds=master?(S.team||[]).filter(x=>x.active!==false&&!x.archivedAt).map(x=>String(x.id)):visibleTeam().map(x=>String(x.id)),mine=p?[String(p.id)]:[],canTeam=master||teamIds.length>0,tab=master?'team':canTeam?(V.rtTab||'mine'):'mine',items=list(tab==='team'?teamIds:mine),overall=Core.progress(items),done=overall.done,pct=overall.pct;let html='<div class="row sp"><div><h2 style="margin:0">Rotina de hoje</h2><p class="mu">'+e(day())+'</p></div>'+(master?'<button class="bt g" onclick="V.rtHistory=true;R()">Desempenho</button>':'')+'<button class="bt g" onclick="V.tab=\'reg\';V.rs=\'rot\';R()">Modelos</button></div>';if(canTeam&&!master)html+='<div class="chs"><button class="ch '+(tab==='mine'?'on':'')+'" onclick="V.rtTab=\'mine\';R()">Minha rotina</button><button class="ch '+(tab==='team'?'on':'')+'" onclick="V.rtTab=\'team\';R()">Equipe</button></div>';html+=calendarMarkup(master?(S.team||[]).filter(x=>x.active!==false&&!x.archivedAt).map(x=>String(x.id)):tab==='team'?teamIds:mine,!master&&tab==='mine'&&!!p&&canManageModels()&&routineRole()==='gerente');html+='<div class="c row sp" id="rt-day-progress"><div><div class="mu">'+(tab==='team'?'Progresso da equipe':'Progresso da minha rotina')+'</div><div class="big" id="rt-day-progress-value">'+(pct==null?'—':pct+'%')+'</div><div class="mu" id="rt-day-progress-count">'+done+' de '+overall.total+' obrigatórias concluídas</div></div><div class="st-check-ring" id="rt-day-progress-ring" style="--st-progress:'+(pct||0)+'%"><span id="rt-day-progress-ring-value">'+(pct==null?'—':pct+'%')+'</span></div></div>';if(tab==='team'){const groups=new Map();items.forEach(o=>{const k=String(o.executorId);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);});html+=[...groups].map(([pid,rows])=>{const personProgress=Core.progress(rows),completed=personProgress.done,total=personProgress.total,progress=personProgress.pct??0,expanded=String(V.rtExpandedPerson||'')===pid;return'<section class="c rt-person-card" id="rt-person-card-'+e(pid)+'" data-person-id="'+e(pid)+'"><button type="button" class="rt-person-toggle" onclick="rtToggleTeamPerson(\''+e(pid)+'\')" aria-expanded="'+(expanded?'true':'false')+'"><b>'+e(who(pid)?.n||who(pid)?.name||'Pessoa não identificada')+'</b><span class="row" style="gap:10px"><span class="rt-person-progress">'+completed+'/'+total+'</span><span class="st-check-ring" style="--st-progress:'+progress+'%"><span>'+(personProgress.pct==null?'—':progress+'%')+'</span></span><span class="mu" aria-hidden="true">'+(expanded?'⌃':'⌄')+'</span></span></button>'+(expanded?'<div class="rt-person-activities">'+rows.map(card).join('')+'</div>':'')+'</section>';}).join('')||'<div class="c mu">Nenhuma rotina atribuída à equipe hoje.</div>'; }else html+=items.map(card).join('')||'<div class="c mu">Nenhuma atividade atribuída para hoje.</div>';return html;}
+async function dismiss(id){const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed')return;const confirm=root.stConfirm?root.stConfirm('Dispensar esta atividade? Ela ficará registrada no histórico.'):Promise.resolve(root.confirm('Dispensar esta atividade?'));if(!await Promise.resolve(confirm))return;const previous={...o},me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'dismissed',dismissedAt:Date.now(),dismissedBy:mid||'unknown',dismissedByName:who(mid)?.n||me.n||me.name||'Usuário atual',updatedAt:Date.now()});if(!save()){restoreOccurrence(o,previous);return;}R();}
+function restoreOccurrence(occurrence,previous){Object.keys(occurrence).forEach(key=>{if(!Object.prototype.hasOwnProperty.call(previous,key))delete occurrence[key];});Object.assign(occurrence,previous);}
 async function complete(id){
  const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='done'||o.status==='dismissed'||o.viaSystem)return;
  const file=$('rt-photo-'+id)?.files?.[0]||null;
  if(o.snapshot.photo==='required'&&!file&&!o.photoId&&!o.photoPath){openDetails(id,true);return;}
- try{if(file){const savedPhoto=await savePhoto(file,id);o.photoId=savedPhoto.id;o.photoPath=savedPhoto.path;}const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:mid||'unknown',madeByName:who(mid)?.n||me.n||me.name||'Usuário atual',viaSystem:false,updatedAt:Date.now()});save();if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}if(!refreshTaskRow(id,'is-completing'))R();}
- catch(err){root.stAlert(err.message||'Não foi possível concluir.');}
+ const previous={...o};let savedPhoto=null;
+ if(file){
+  try{savedPhoto=await savePhoto(file,id);}
+  catch(err){root.stAlert(err.message||'Não foi possível concluir.');return;}
+  o.photoId=savedPhoto.id;o.photoPath=savedPhoto.path;
+ }
+ const me=V.me||V.cloudIdentity||{},mid=me.id||me.team_member_id||'';
+ Object.assign(o,{status:'done',madeAt:Date.now(),madeBy:mid||'unknown',madeByName:who(mid)?.n||me.n||me.name||'Usuário atual',viaSystem:false,updatedAt:Date.now()});
+ if(!save()){
+  restoreOccurrence(o,previous);
+  if(savedPhoto)try{await deletePhoto(savedPhoto.id,savedPhoto.path);}catch(cleanupError){console.warn('Não foi possível limpar a foto após falha ao salvar a conclusão.',cleanupError);}
+  return;
+ }
+ if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}
+ if(!refreshTaskRow(id,'is-completing'))R();
 }
 async function undoComplete(id){
  const o=db().occurrences[id];if(!o||o.status!=='done'||o.viaSystem||!canMark(o))return;
- const photoId=o.photoId,photoPath=o.photoPath;Object.assign(o,{status:'pending',madeAt:null,madeBy:null,madeByName:'',viaSystem:false,photoId:null,photoPath:null,updatedAt:Date.now()});
- try{if(photoId||photoPath)await deletePhoto(photoId,photoPath);}catch(err){console.warn('Não foi possível remover a foto local da marcação desfeita.',err);}
- save();if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}if(!refreshTaskRow(id,'is-unchecking'))R();
+ const previous={...o},photoId=o.photoId,photoPath=o.photoPath;
+ Object.assign(o,{status:'pending',madeAt:null,madeBy:null,madeByName:'',viaSystem:false,photoId:null,photoPath:null,updatedAt:Date.now()});
+ if(!save()){restoreOccurrence(o,previous);return;}
+ // A conclusão ainda pode estar na nuvem ou em conflito. Remova só a cópia local;
+ // nunca apague o arquivo remoto antes de a atualização pendente ser confirmada.
+ if(photoId)try{await forgetLocalPhoto(photoId);}catch(err){console.warn('Não foi possível remover a cópia local da foto da marcação desfeita.',err);}
+ if(V.sh==='routine-details'){V.sh=0;V.rtDetailId='';V.rtDetailNeedsPhoto=false;}
+ if(!refreshTaskRow(id,'is-unchecking'))R();
 }
 async function toggleComplete(id){
  const o=db().occurrences[id];if(!o||!canMark(o)||o.status==='dismissed'||o.viaSystem)return;
@@ -519,7 +627,7 @@ function refreshRoutineAfterCloudSync(){
  const editing=!!V.rtDraft||!!V.ce||!!V.sh||!!(field&&field.matches&&field.matches('input,textarea,select,[contenteditable="true"]'));
  if(changed&&V.tab==='rot'&&!editing&&typeof R==='function')R();
 }
-const originalRender=R;let rendering=false;if(typeof originalRender==='function'){R=function(){if(!rendering){rendering=true;try{generateDay();syncFunctions();}finally{rendering=false;}}return originalRender.apply(this,arguments);};bridge.R=R;}
+const originalRender=R;let rendering=false;if(typeof originalRender==='function'){R=function(){if(V.tab!=='rot')V.rtExpandedPerson='';if(!rendering){rendering=true;try{generateDay();syncFunctions();}finally{rendering=false;}}return originalRender.apply(this,arguments);};bridge.R=R;}
 root.addEventListener('focus',()=>{generateDay();syncFunctions();});
 root.addEventListener('st:cloud-sync-ready',refreshRoutineAfterCloudSync);
 if(root.__ST_CLOUD_SYNC_READY__)refreshRoutineAfterCloudSync();
