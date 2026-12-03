@@ -66,6 +66,8 @@ jobs:
         run: npm run check:notes
       - name: Check CSV imports and duplicate protection
         run: npm run check:imports
+      - name: Check application version consistency
+        run: npm run check:version
       - name: Build protected Cloudflare distribution
         run: npm run build:protected
       - name: Validate Cloudflare deployment configuration without publishing
