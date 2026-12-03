@@ -544,9 +544,14 @@ requireCheck(html.includes('--cor-primaria:#B42332;--cor-primaria-hover:#951B2A;
 requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;/g)||[]).length===3 &&
   !/--fn:[^;]*Inter/i.test(html),
   'All global font tokens must use the same native system font stack.');
-requireCheck(html.includes("!_0x2f8b68.closest('button')") &&
+requireCheck(html.includes("!_0x2f8b68.closest('button,label.bt,a.bt')") &&
   html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()") && html.includes("!_0x5701bb[_0x408965[0x0]]"),
   'Emoji-to-icon enhancement must only replace leading functional button icons and preserve emoji in ordinary content.');
+requireCheck(html.includes("'camera':'<path") && html.includes("'bread':'<path") &&
+  html.includes("'folder':'<path") && html.includes("'link':'<path") &&
+  html.includes("'notes':'<rect") && html.includes("'download':'<path") &&
+  html.includes("'☑':'ck'") && html.includes("'📷':'camera'") && html.includes("'🥖':'bread'"),
+  'Functional checklist, photo, bakery, folder, link, notes and download icons must resolve to line SVGs.');
 
 
 const navStart = html.indexOf('/* Navegação inferior — vidro do tema');
