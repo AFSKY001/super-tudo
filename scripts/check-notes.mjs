@@ -66,6 +66,12 @@ check((hardening.match(/private\.notas_has_permission\(/g)||[]).length>=9&&harde
 check((hardening.match(/\(select auth\.uid\(\)\)/g)||[]).length>=4,'notes RLS policies must use initplan-friendly auth.uid calls.');
 check(notes.includes('MAX_NOTE_BODY_LENGTH=400000')&&notes.includes('length<380000')&&notes.includes('canvas.width=900;canvas.height=360'),'drawing payload and note body limits must allow normal sketches without unbounded data URLs.');
 check(notes.includes('function createChecklist()')&&notes.includes('nt-check-item')&&notes.includes('data-checked'),'selected text must convert to persistent checklist items.');
+check(notes.includes('function noteCard(n){')&&notes.includes("replace(/\\s+/g,' ').trim()")&&notes.includes('class="nt-action"'),'note cards must render escaped text previews and clearly labelled actions.');
+check(notes.includes('aria-pressed')&&html.includes('.nt-colors{display:flex;align-items:center;gap:6px'),'note color filters must expose their selected state and use compact controls.');
+check(html.includes('.nt-grid{display:grid;grid-template-columns:minmax(0,1fr);')&&html.includes('.nt-card-actions button.nt-action'),'the note board must use a compact single-column list with responsive action controls.');
+check(html.includes('.nt-title{-webkit-appearance:none;appearance:none;')&&html.includes('.nt-title:focus-visible'),'the note title field must suppress native browser styling and retain a visible keyboard focus.');
+check(notes.includes('nt-tool-icon')&&html.includes('.nt-editor-tools .nt-tool-icon'),'note editor actions must reuse consistent line icons with visible labels.');
+check(!notes.includes('>☑ Selecionar</button>')&&notes.includes('<span>Selecionar</span>'),'note editor tool labels must not depend on emoji glyphs.');
 check(notes.includes('function persistDraft(owner=currentIdentity())')&&notes.includes('await recoverDraft(')&&notes.includes('persistDraft();'),'drawing and checklist editing must retain offline draft persistence.');
 check(notes.includes('state.formatOpen')&&notes.includes("formatOpen?.addEventListener('click',()=>setFormatOpen(true))")&&notes.includes("formatClose?.addEventListener('click',()=>setFormatOpen(false))"),'the formatting panel must open and close without losing the note editor state.');
 check(notes.includes('nt-empty-note-float')&&html.includes('.nt-empty-icon.nt-empty-note-float{animation:nt-note-float')&&html.includes('@keyframes nt-note-float')&&html.includes('prefers-reduced-motion:reduce){.nt-empty-icon.nt-empty-note-float{animation:none!important;'),'the empty personal notes icon must float gently and respect reduced-motion preferences.');
@@ -78,4 +84,4 @@ check(notes.includes('query.abortSignal(loadController.signal)')&&notes.includes
 check(notes.includes('async function share(value)')&&notes.includes('const saved=await saveNow()')&&notes.includes("Compartilhada com a equipe ✓"),'sharing changes must be saved immediately and report the confirmed result.');
 check(notes.includes("if(!title&&!textOf(body).trim()&&!n.id)"),'an existing empty note must still persist its sharing flag.');
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
-console.log('PASS - contrato do Bloco de notas ('+62+' verificações)');
+console.log('PASS - contrato do Bloco de notas ('+68+' verificações)');
