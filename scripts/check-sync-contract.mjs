@@ -36,11 +36,11 @@ const routineAssignmentDateWindowRollback = fs.readFileSync(
   'utf8',
 );
 const directLeaderProfileReadMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261203103000_allow_employee_read_direct_team_leader_profile.sql'),
+  path.join(root, 'supabase/migrations/20261203095747_allow_employee_read_direct_team_leader_profile.sql'),
   'utf8',
 );
 const directLeaderProfileReadRollback = fs.readFileSync(
-  path.join(root, 'supabase/rollback/20261203103000_undo_allow_employee_read_direct_team_leader_profile.sql'),
+  path.join(root, 'supabase/rollback/20261203095747_undo_allow_employee_read_direct_team_leader_profile.sql'),
   'utf8',
 );
 const legacyTombstoneReadMigration = fs.readFileSync(
