@@ -89,7 +89,7 @@ if(fallbackMatch){
   const originalOpen=()=>{opens++;};
   const window={stAlert:message=>alerts.push(message)};
   if(alreadyReady){window.stNotesOpen=originalOpen;window.__ST_NOTES_MODULE_READY__=true;}
-  const document={head:{appendChild:script=>scripts.push(script)}};
+  const document={createElement:tag=>({tagName:tag,src:'',async:false,onload:null,onerror:null}),head:{appendChild:script=>scripts.push(script)}};
   vm.runInNewContext(fallbackMatch[1],{window,document,APP_VERSION:pkg.version});
   return {window,alerts,scripts,originalOpen,get opens(){return opens;}};
  }
