@@ -62,6 +62,8 @@ A fonte de verdade das cores semânticas é o bloco **PALETA GLOBAL — tokens �
 
 **Separação semântica:** a cor primária é um vermelho de marca mais profundo, ajustado para contraste; o token destrutivo continua separado em `--no` / `--cor-erro`. Não usar o vermelho de erro para decoração, seleção ou destaque genérico. O azul permanece disponível em `--cor-info` para informação, não como identidade primária.
 
+**Acento secundário:** a navegação inferior usa violeta `#A99BFF` somente no item ativo, sobre a superfície azul-marinho escura. Esse acento é complementar à marca vermelha e não substitui a cor primária nem os estados semânticos.
+
 ### Tipografia, espaçamento e forma
 
 | Token | Valor | Diretriz |
