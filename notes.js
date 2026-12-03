@@ -137,7 +137,7 @@ async function loadNotes(){
 }
 function noteCard(n){
  const id=escHtml(n.id),title=escHtml(String(n.title||'').trim()||'Sem título');
- const plain=textOf(sanitize(n.body||'')).replace(/\\s+/g,' ').trim();
+ const plain=textOf(sanitize(n.body||'')).replace(/\s+/g,' ').trim();
  const preview=escHtml(plain||'Sem prévia de texto');
  const author=escHtml(isOwner(n)?'Você':(n.author_name||'Equipe'));
  const meta=author+' · '+dateLabel(n.updated_at||n.created_at);
