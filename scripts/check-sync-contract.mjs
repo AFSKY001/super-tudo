@@ -35,6 +35,14 @@ const routineAssignmentDateWindowRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261202194524_undo_enforce_routine_assignment_date_window.sql'),
   'utf8',
 );
+const directLeaderProfileReadMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261203103000_allow_employee_read_direct_team_leader_profile.sql'),
+  'utf8',
+);
+const directLeaderProfileReadRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261203103000_undo_allow_employee_read_direct_team_leader_profile.sql'),
+  'utf8',
+);
 const legacyTombstoneReadMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126123000_allow_owner_read_legacy_checklist_tombstone.sql'),
   'utf8',
@@ -710,6 +718,27 @@ const legacyToggleCleanupChecks = [
   ['chave de contexto necessária ao checklist vinculado à Rotina permanece disponível', /function rotTaskKey\(date,id,pid\)\{return\[date,id,pid\]\.join\('\|'\);\}/.test(source)],
 ];
 for (const [label, passed] of legacyToggleCleanupChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+const directLeaderProfileReadChecks = [
+  ['perfil do líder direto só é liberado ao funcionário ativo vinculado diretamente', 
+    directLeaderProfileReadMigration.includes('actor.user_id = (select auth.uid())')
+    && directLeaderProfileReadMigration.includes('actor.active = true')
+    && directLeaderProfileReadMigration.includes('actor_profile.active = true')
+    && directLeaderProfileReadMigration.includes("coalesce(leader.data->>'l', leader.data->'value'->>'l', 'false') = 'true'")
+    && directLeaderProfileReadMigration.includes("? actor.team_member_id")],
+  ['leitura do líder é adicionada somente ao caminho de leitura de perfis da equipe',
+    directLeaderProfileReadMigration.includes('private.can_read_direct_team_leader(p_record_id, p_org_id)')
+    && directLeaderProfileReadMigration.includes('public.can_read_kind_for_org(text,text,uuid)')
+    && directLeaderProfileReadMigration.includes('private.can_access_team_member(p_record_id, p_org_id)')],
+  ['função auxiliar não é exposta diretamente a clientes autenticados',
+    directLeaderProfileReadMigration.includes('from public, anon, authenticated')],
+  ['rollback remove apenas a permissão adicional e exclui a função auxiliar',
+    directLeaderProfileReadRollback.includes('drop function if exists private.can_read_direct_team_leader(text, uuid)')
+    && directLeaderProfileReadRollback.includes('private.can_read_direct_team_leader(p_record_id, p_org_id)')],
+];
+for (const [label, passed] of directLeaderProfileReadChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
