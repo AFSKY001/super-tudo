@@ -494,63 +494,6 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   && routinePhotoPathValidationSource.includes("substring(split_part(p_record_id, '|', 3), 9, 2)::int"),
   'O caminho da foto deve conter três partes não vazias, ID de atividade e data de calendário válida.'
   );
-  assert.ok(routinePhotoPolicySource.includes('drop policy if exists rotinas_evidencias_select_routine_access on storage.objects;') && routinePhotoPolicySource.includes('create policy rotinas_evidencias_select_routine_access'),'As políticas antigas devem ser substituídas por políticas restritas à Rotina.');
-  assert.match(indexSource,/const baseMax=maxHeightFor\(sheet,false\),expandedMax=maxHeightFor\(sheet,true\)/,'Puxar a alça para cima deve expandir a janela até perto do topo.');
-  assert.match(indexSource,/sheet\.classList\.toggle\('st-sheet-expanded',to>\(baseMax\+expandedMax\)\/2\)/,'A janela deve manter o ponto de parada expandido ou parcial após a mola.');
-  assert.match(indexSource,/\.sheet\.st-sheet-expanded\{max-height:calc\(88vh \+ var\(--extra\)\)!important;max-height:calc\(88svh \+ var\(--extra\)\)!important/,'Janelas expandidas devem preservar espaço para rolagem interna quase até o topo.');
-  assert.match(routineSource,/function installRoutineStyles[\s\S]{0,9000}rt-task-check[\s\S]{0,5000}rt-paper-strike[\s\S]{0,9000}rt-details-sheet/,'A lista deve ter ondas no checkbox e risco animado na legenda.');
-  assert.match(routineSource,/function refreshTaskRow\(id,motion\)[\s\S]{0,900}row\.outerHTML=card\(o\)/,'Marcar e desmarcar devem atualizar somente a linha da atividade, sem redesenhar a tela inteira.');
-  assert.match(routineSource,/function refreshRoutineIndicators\(\)[\s\S]{0,5000}Core\.progress\(items\)/,'A conclusão local deve recalcular o progresso com o mesmo núcleo de cálculo da tela.');
-  assert.match(routineSource,/rt-day-progress-value[\s\S]{0,500}rt-day-progress-count[\s\S]{0,500}rt-day-progress-ring/,'A tela deve expor os alvos do percentual, contagem e anel de progresso.');
-  assert.match(routineSource,/calendarDotMarkup\(dayNode\.dataset\.date,calendarIds\)/,'Os pontos do calendário devem acompanhar a marcação sem redesenhar a tela.');
-  assert.match(routineSource,/function refreshTaskRow\(id,motion\)[\s\S]{0,1300}refreshRoutineIndicators\(\)/,'A atualização parcial da atividade deve recalcular os indicadores sem exigir recarregar a página.');
-  assert.match(routineSource,/data-date="'\+date\+'"/,'Cada dia do calendário deve expor sua data para atualizar os indicadores sem redesenhar a tela.');
-  assert.match(routineSource,/id="rt-day-progress-value"[\s\S]{0,500}id="rt-day-progress-count"[\s\S]{0,500}id="rt-day-progress-ring"/,'O progresso do dia deve possuir alvos estáveis para atualização imediata.');
-  assert.match(routineSource,/rt-paper-strike 2s/,'O risco da atividade concluída deve ser desenhado em aproximadamente dois segundos.');
-  assert.match(routineSource,/text-decoration-line:line-through;text-decoration-color:transparent;text-decoration-thickness:2px;text-decoration-skip-ink:none/,'O risco deve acompanhar todas as linhas do título, inclusive quando a atividade quebra em duas ou mais linhas.');
-  assert.doesNotMatch(routineSource,/rt-task-copy b::after/,'O risco não deve usar um pseudo-elemento de largura fixa que corte títulos em múltiplas linhas.');
-  assert.match(routineSource,/rt-check-wave \.95s ease-out 2/,'Marcar deve emitir ondas suaves no checkbox.');
-  assert.match(routineSource,/rt-uncheck-wave \.72s ease-out/,'Desmarcar deve emitir uma onda verde de saída.');
-  assert.match(routineSource,/if\(!refreshTaskRow\(id,'is-completing'\)\)R\(\)/,'A conclusão não deve chamar o render geral quando a linha está visível.');
-  assert.match(routineSource,/if\(!refreshTaskRow\(id,'is-unchecking'\)\)R\(\)/,'A desmarcação não deve chamar o render geral quando a linha está visível.');
-  assert.doesNotMatch(routineSource,/Marcar como feita/,'O botão antigo de marcar como feita deve ser removido da lista.');
-  assert.match(routineSource,/function modelPage\(\)[\s\S]{0,700}V\.rotChecklistHub=true;R\(\)[\s\S]{0,100}Modelos de checklist/,'A tela de modelos precisa manter o acesso aos modelos de checklist.');
-  assert.ok(indexSource.includes("if(!syncPersist())throw new Error(syncLastError||'Não foi possível persistir os dados recebidos da nuvem.');syncBaseline=syncRows(S);syncReady=!0x0;window.__ST_CLOUD_SYNC_READY__=true;window.dispatchEvent(new Event('st:cloud-sync-ready'));"),'A sincronização só deve liberar a Rotina depois de persistir o snapshot recebido da nuvem.');
-  assert.doesNotMatch(indexSource,/migrateCronogramaModelsToChecklists/,'A hidratação da nuvem não deve executar conversões do módulo Cronograma.');
-  assert.match(indexSource,/window\.__ST_CLOUD_SYNC_READY__=true;window\.dispatchEvent\(new Event\('st:cloud-sync-ready'\)\)/,'A conclusão da sincronização deve ficar registrada para scripts carregados depois.');
-  assert.match(routineSource,/function refreshRoutineAfterCloudSync\(\)[\s\S]*?if\(changed&&V\.tab==='rot'&&!editing&&typeof R==='function'\)R\(\);/,'A sincronização só pode redesenhar a Rotina quando seus dados mudarem, a aba estiver aberta e nenhuma edição estiver em andamento.');
-  assert.match(routineSource,/const editing=!!V\.rtDraft\|\|!!V\.ce\|\|!!V\.sh\|\|!!\(field&&field\.matches&&field\.matches\('input,textarea,select,\[contenteditable="true"\]'\)\)/,'Atualizações recebidas não podem substituir a tela durante a edição de modelos, checklists ou campos ativos.');
-  assert.match(routineSource,/if\(root\.__ST_CLOUD_SYNC_READY__\)refreshRoutineAfterCloudSync\(\);/,'A migração deve executar mesmo se a hidratação terminar antes de routine.js carregar, sem redesenhar telas sem necessidade.');
-  assert.match(indexSource,/get rRotChecklistHub\(\)\{return rRotChecklistHub\}/,'O bridge deve expor a tela de modelos de checklist sem expor a migração antiga de Cronograma.');
-  assert.match(indexSource,/function rRotChecklistHub\(\)\{if\(V\.ce\)return rCe\(\);return/,'Ao editar um modelo, a tela de modelos deve encaminhar para o editor selecionado em vez de reapresentar a lista.');
-  console.log('PASS - integração da conversão de cronogramas com a tela de modelos de checklist.');
-  assert.match(routineSource,/function activityHtml\(a,i\)[\s\S]{0,3000}Pickers\.campoDias/,'O editor deve usar a grade global de dias da semana.');
-  assert.match(routineSource,/function readDraft\(\)[\s\S]{0,1800}g\('days'\)\?\.dataset\.valor[\s\S]{0,1400}recurrence,time:/,'O editor deve preservar o tipo de recorrência selecionado.');
-  assert.match(routineSource,/data-repeat-mode/);
-  assert.match(routineSource,/data-repeat-end-mode/);
-  assert.doesNotMatch(routineSource,/id="rt-profile"|id="rt-sector"|id="rt-tol-|Tolerância \(minutos\)|type="time"|name="rt-weekday-/,'O editor não deve manter campos antigos nem controles nativos de hora ou dias.');
-  assert.match(routineSource,/Pickers\.campoHora/,'Horário deve usar o seletor global.');
-  assert.match(routineSource,/Pickers\.segmentado/,'Foto deve usar controle segmentado.');
-  assert.match(routineSource,/Pickers\.interruptor/,'Atividade obrigatória deve usar switch.');
-  assert.match(routineSource,/Pickers\.campoEscolha/,'Função deve usar seletor customizado.');
-  assert.doesNotMatch(routineSource,/d\.profile=|d\.sector=|tolerance:/,'Novos modelos e atividades não devem salvar perfil, setor ou tolerância.');
-  assert.match(routineSource,/const supervisor=id=>\(S\.team\|\|\[\]\)\.find\(p=>\(p\.lead\|\|\[\]\)\.map\(String\)\.includes\(String\(id\)\)\)/,'A liderança responsável pela rotina deve vir exclusivamente da relação líder/subordinado cadastrada em Dados.');
-  assert.match(routineSource,/const supervisors=id=>\(S\.team\|\|\[\]\)\.filter\(p=>\(Array\.isArray\(p\.lead\)\?p\.lead:\[\]\)\.map\(String\)\.includes\(String\(id\)\)\)/,'Uma pessoa pode ter mais de um responsável direto, mantendo a relação líder/subordinado cadastrada em Dados.');
-  assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1800}Responsável\(is\) direto\(s\) definido\(s\) em Dados/,'O cadastro de Rotinas deve informar todos os responsáveis diretos definidos em Dados, sem permitir escolher outro.');
-  assert.doesNotMatch(routineSource,/rt-leader-|Encarregado<select|verifierId/,'Rotinas não deve manter um segundo campo de encarregado/verificador.');
-  assert.match(routineSource,/function canSee\(id\)\{[^}]*visibleTeam\(\)/,'A liderança deve acessar as rotinas dos subordinados pela equipe cadastrada em Dados.');
-  assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,500}teamIds=master\?[\s\S]{0,160}:visibleTeam\(\)\.map/,'A aba Equipe da Rotina deve listar os subordinados da liderança cadastrada em Dados.');
-  assert.match(routineSource,/teamIds=master\?\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)/,'A visão de acesso total deve acompanhar todos os funcionários ativos, inclusive administradores com Rotina própria.');
-  assert.match(routineSource,/const valid=from<=to,teamIds=\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)/,'O histórico de desempenho de acesso total deve incluir todos os funcionários ativos, inclusive administradores com Rotina própria.');
-  assert.match(routineSource,/function calendarItemsOn\(date,ids\)[\s\S]{0,700}return assignment\?Core\.activeOn\(assignment,o\.date\):o\.status==='done'\|\|o\.status==='dismissed'/,'O calendário deve ocultar ocorrências pendentes órfãs e preservar as concluídas/dispensadas.');
-  assert.match(routineSource,/calendarMarkup\(master\?\(S\.team\|\|\[\]\)\.filter\(x=>x\.active!==false&&!x\.archivedAt\)\.map\(x=>String\(x\.id\)\):tab==='team'\?teamIds:mine/,'O calendário de acesso total deve incluir funcionários ativos e administradores que tenham Rotina própria.');
-  assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}generateDay\(date\)/,'A renderização da janela do calendário não deve disparar gravações de ocorrências; deve usar a prévia não mutável de calendarItemsOn.');
-  assert.ok(
-  routinePhotoPathValidationSource.includes("p_record_id ~ '^[A-Za-z0-9._-]+[|][A-Za-z0-9._-]+[|][0-9]{4}-[0-9]{2}-[0-9]{2}$'")
-  && routinePhotoPathValidationSource.includes("split_part(p_record_id, '|', 3)")
-  && routinePhotoPathValidationSource.includes("substring(split_part(p_record_id, '|', 3), 9, 2)::int"),
-  'O caminho de cada foto deve corresponder exatamente a uma ocorrência assignment|activity|date, sem segmentos vazios e com data válida.'
-  );
 }
 assert.match(indexSource,/function lStat\(personRecord\)[\s\S]{0,900}teamDone=reports\.reduce\(\(sum,row\)=>sum\+row\.dn,0\)[\s\S]{0,300}teamTotal=reports\.reduce\(\(sum,row\)=>sum\+row\.tk\.length,0\)/,'O progresso da equipe deve somar ocorrências concluídas e planejadas, sem tirar média simples dos percentuais individuais.');
 assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
