@@ -44,11 +44,11 @@ const directLeaderProfileReadRollback = fs.readFileSync(
   'utf8',
 );
 const routineManagementMarkingMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261203110000_block_management_roles_from_marking_routine_occurrences.sql'),
+  path.join(root, 'supabase/migrations/20261203101120_block_management_roles_from_marking_routine_occurrences.sql'),
   'utf8',
 );
 const routineManagementMarkingRollback = fs.readFileSync(
-  path.join(root, 'supabase/rollback/20261203110000_undo_block_management_roles_from_marking_routine_occurrences.sql'),
+  path.join(root, 'supabase/rollback/20261203101120_undo_block_management_roles_from_marking_routine_occurrences.sql'),
   'utf8',
 );
 const legacyTombstoneReadMigration = fs.readFileSync(
