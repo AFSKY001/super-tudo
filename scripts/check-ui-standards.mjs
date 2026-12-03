@@ -526,7 +526,7 @@ requireCheck(!html.includes('--borda-controle'),
 const mainStyleStart = html.indexOf('<style>');
 const mainStyleEnd = html.indexOf('</style>', mainStyleStart);
 const mainStyles = mainStyleStart >= 0 && mainStyleEnd > mainStyleStart ? html.slice(mainStyleStart, mainStyleEnd) : '';
-const globalLabelRules = [...mainStyles.matchAll(/(?:^|\n)\s*label\s*\{[^}]*\\}/g)];
+const globalLabelRules = [...mainStyles.matchAll(/(?:^|\n)\s*label\s*\{[^}]*\}/g)];
 requireCheck(globalLabelRules.length === 1 &&
   globalLabelRules[0][0].includes('display:block') &&
   globalLabelRules[0][0].includes('color:var(--mu)') &&
