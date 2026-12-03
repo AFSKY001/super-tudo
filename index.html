@@ -4271,6 +4271,7 @@ async function syncBlockedQueueUI(){
         const previousConflicts={...syncMeta.conflicts};
         const previousRevisions={...syncMeta.revisions};
         const previousOccurrences={...(S.routineOccurrences||{})};
+        const previousCk=S.ck;
         for(const op of routineMarksToReconcile){
           const server=records.find(row=>row&&row.module==='routineOccurrences'&&String(row.record_id)===String(op.record_id));
           if(server){
@@ -4284,13 +4285,6 @@ async function syncBlockedQueueUI(){
           syncMeta.queue=syncMeta.queue.filter(item=>item.key!==op.key);
           delete syncMeta.conflicts[op.key];
         }
-        if(!syncPersist()){
-          syncMeta.queue=previousQueue;
-          syncMeta.conflicts=previousConflicts;
-          syncMeta.revisions=previousRevisions;
-          S.routineOccurrences=previousOccurrences;
-          throw new Error('Não foi possível salvar a limpeza das marcações locais bloqueadas.');
-        }
         syncApplying=true;
         let localSaved=false;
         try{localSaved=save();}
@@ -4300,8 +4294,19 @@ async function syncBlockedQueueUI(){
           syncMeta.conflicts=previousConflicts;
           syncMeta.revisions=previousRevisions;
           S.routineOccurrences=previousOccurrences;
-          syncPersist();
+          S.ck=previousCk;
           throw new Error('Não foi possível salvar a versão da Rotina restaurada da nuvem.');
+        }
+        if(!syncPersist()){
+          syncMeta.queue=previousQueue;
+          syncMeta.conflicts=previousConflicts;
+          syncMeta.revisions=previousRevisions;
+          S.routineOccurrences=previousOccurrences;
+          S.ck=previousCk;
+          syncApplying=true;
+          try{save();}
+          finally{syncApplying=false;}
+          throw new Error('Não foi possível salvar a limpeza das marcações locais bloqueadas.');
         }
         locallyBlocked=(syncMeta.queue||[]).filter(op=>op.status==='blocked-local');
       }
