@@ -2300,7 +2300,7 @@ html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
 .nt-readonly{margin:8px 0 0;padding:9px 10px;border-radius:10px;background:#ffffff80;color:#455064;font-size:11px}
 @keyframes nt-fade{from{opacity:0}to{opacity:1}}
 @keyframes nt-spin{to{transform:rotate(360deg)}}
-@media(min-width:720px){.nt-grid{gap:10px}.nt-card{flex-direction:row;align-items:center;gap:14px}.nt-card-main{flex:1 1 auto}.nt-card-actions{flex:0 0 auto;justify-content:flex-end}.nt-page{padding-bottom:30px}.nt-fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:720px){.nt-list{gap:10px}.nt-card{flex-direction:row;align-items:center;gap:14px}.nt-card-main{flex:1 1 auto}.nt-card-actions{flex:0 0 auto;justify-content:flex-end}.nt-page{padding-bottom:30px}.nt-fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:380px){.nt-card{padding:10px}.nt-card-actions button.nt-action{min-height:34px;padding:5px 8px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.nt-page,.nt-card,.nt-pin,.nt-empty,.nt-spinner,.nt-editor,.nt-fab,.nt-color-dot{animation:none;transition:none}.nt-spinner{border-top-color:var(--borda)}}
 
@@ -2377,7 +2377,7 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 /* Refinamento visual do mural e do editor de notas */
 .reg-module-svg{display:block;width:25px;height:25px;margin:0 auto 2px;color:var(--cor-primaria);}
 .nt-page{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
-.nt-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;}
+.nt-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;}
 .nt-card{position:relative;min-height:126px;gap:10px;padding:16px;border:1px solid var(--borda);border-top:3px solid var(--nt-bg);border-left:1px solid var(--borda);border-radius:16px;background:linear-gradient(155deg,var(--superficie),var(--superficie-2));box-shadow:0 5px 16px #17202f0b;}
 .nt-card:active{background:var(--superficie-2);}
 .nt-card h3{font-size:15px;line-height:1.35;letter-spacing:-.02em;}
@@ -2390,9 +2390,31 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 .nt-editor .nt-title{min-height:58px;margin:5px 0 10px;padding:12px 2px;border-bottom:1px solid #20293828;font-size:clamp(25px,5vw,30px);letter-spacing:-.04em;}
 .nt-editor .nt-body{min-height:42vh;padding:16px 3px 24px;font-size:16px;line-height:1.7;}
 .nt-editor-tools{flex-wrap:wrap;padding:5px;border:1px solid #ffffffc7;border-radius:15px;background:#ffffffa8;box-shadow:0 4px 14px #17202f0c;}
-@media(max-width:560px){.nt-grid{grid-template-columns:minmax(0,1fr);}.nt-card{min-height:116px;padding:15px;}.nt-editor{margin:0 -4px;padding:12px 13px;border-radius:17px;}}
+@media(max-width:560px){.nt-list{grid-template-columns:minmax(0,1fr);}.nt-card{min-height:116px;padding:15px;}.nt-editor{margin:0 -4px;padding:12px 13px;border-radius:17px;}}
 @media(prefers-reduced-motion:reduce){.nt-card{transition:none;}}
 .eval-type-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:6px}.eval-type-icon .reg-menu-svg{width:17px;height:17px;flex:0 0 17px}.eval-heading-icon{display:inline-flex;align-items:center;vertical-align:middle;margin-right:5px}
+
+/* Bloco de Notas: lista compacta, sem cartões em grade. */
+.nt-list{display:flex;flex-direction:column;gap:0;align-items:stretch;border-top:1px solid var(--bd)}
+.nt-list .nt-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:0;padding:11px 4px;border:0;border-bottom:1px solid var(--bd);border-left:3px solid var(--nt-bg);border-radius:0;background:transparent;color:var(--tx);box-shadow:none;cursor:pointer;transition:background .16s}
+.nt-list .nt-row:active,.nt-list .nt-row:hover{background:var(--sf)}
+.nt-list .nt-card-main{min-width:0}
+.nt-list .nt-card-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.nt-list .nt-card h3{min-width:0;margin:0;font:650 14px/1.3 var(--fn,system-ui);color:var(--tx);overflow-wrap:anywhere}
+.nt-list .nt-card-body{margin:3px 0 0;font:400 12px/1.4 var(--fn,system-ui);color:var(--mu);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.nt-list .nt-card footer{margin-top:4px;padding:0;border:0;font:500 10px/1.3 var(--fn,system-ui);color:var(--mu)}
+.nt-list .nt-row-menu{position:relative;z-index:3;align-self:center}
+.nt-list .nt-row-menu>summary{display:grid;place-items:center;min-width:42px;min-height:36px;padding:0 9px;border:1px solid var(--bd);border-radius:9px;background:var(--cd);color:var(--tx);font:600 12px/1 var(--fn,system-ui);list-style:none;cursor:pointer}
+.nt-list .nt-row-menu>summary::-webkit-details-marker{display:none}
+.nt-list .nt-row-menu>summary:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.nt-list .nt-row-menu-panel{position:absolute;right:0;top:calc(100% + 5px);z-index:5;display:grid;gap:4px;min-width:176px;padding:6px;border:1px solid var(--bd);border-radius:11px;background:var(--cd);box-shadow:var(--sh2)}
+.nt-list .nt-row-menu-panel button.nt-action{min-height:38px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--tx);font:600 12px/1.2 var(--fn,system-ui);text-align:left}
+.nt-list .nt-row-menu-panel button.nt-action:focus-visible{outline:2px solid var(--pr);outline-offset:1px}
+.nt-list .nt-row-menu-panel button.nt-action:active{background:var(--sf)}
+.nt-list .nt-row-menu-panel button.nt-action.danger{color:var(--no)}
+@media(min-width:720px){.nt-list .nt-row{padding:13px 8px}.nt-list .nt-card h3{font-size:14px}}
+@media(max-width:380px){.nt-list .nt-row{gap:7px;padding:10px 3px}.nt-list .nt-card h3{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.nt-list .nt-row{transition:none}}
 </style></head><body>
 <header><div><h1><img class="app-brand-logo" src="/logo.webp" alt="Super Tudo">Atacarejo Super Tudo</h1><p id="hd"></p></div><button type="button" class="dots notification-trigger" id="bl" onclick="V.nb=1;V.nd=null;rNb()" aria-label="Notificações"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bn" class="notification-count"></b></button><button type="button" id="syncStatus" class="sync-status-label" title="Revisar conflitos ou atualizar sincronização" aria-label="Revisar conflitos ou atualizar sincronização" onclick="runSyncStatusAction()"></button><button type="button" class="dots" id="dt" onclick="V.mn=1;rMenu()" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></svg></button><div id="mn"></div><div id="nbx"></div></header>
 <div id="sh"></div>
