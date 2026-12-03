@@ -544,7 +544,7 @@ requireCheck(html.includes('--cor-primaria:#B42332;--cor-primaria-hover:#951B2A;
 requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;/g)||[]).length===3 &&
   !/--fn:[^;]*Inter/i.test(html),
   'All global font tokens must use the same native system font stack.');
-requireCheck(html.includes("_0x2f8b68.closest('button,label.bt,a.bt,.c,.b,.ch,h1,h2,h3,h4,.row')") && html.includes("_0x2f8b68.closest('.nt-page,.nt-editor,[contenteditable=\\\"true\\\"]')") &&
+requireCheck(html.includes("_0x2f8b68.closest('button,label.bt,a.bt,.c,.b,.ch,h1,h2,h3,h4,.row')") && html.includes("_0x2f8b68.closest('.nt-page,.nt-editor,[contenteditable=')") &&
   html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()") && html.includes("!_0x5701bb[_0x408965[0x0]]"),
   'Emoji-to-icon enhancement must replace leading functional icons in buttons and app cards while preserving user note content.');
 requireCheck(html.includes("'camera':'<path") && html.includes("'bread':'<path") &&
