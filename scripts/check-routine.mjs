@@ -470,6 +470,10 @@ assert.match(indexSource,/function perfRoutineStats\([\s\S]{0,800}window\.SuperT
 
 assert.match(routineSource,/function visibleTeam\(\)\{const rootPerson=currentPerson\(\);if\(!rootPerson\|\|typeof teamOf!=='function'\)return\[\];const result=\[\],seen=new Set\(\[String\(rootPerson\.id\)\]\),queue=\[rootPerson\];while\(queue\.length\)/,'A equipe visível deve incluir os subordinados em todos os níveis, sem repetir pessoas nem entrar em ciclos.');
 assert.match(routineSource,/function team\(\)\{return visibleTeam\(\);\}/,'A atribuição de modelos de Rotina deve considerar subordinados diretos e indiretos da equipe autorizada.');
+assert.match(indexSource,/function allReportsOf\(rootPerson\)[\s\S]{0,500}const visited=new Set\(\[String\(rootPerson\?\.id\|\|'\)\]\)[\s\S]{0,500}for\(const child of teamOf\(current\)\)/,'O painel deve percorrer toda a equipe, sem ciclos ou duplicidade.');
+assert.match(indexSource,/function directLeadersOf\(target\)[\s\S]{0,500}candidate\.l\.some\(id=>String\(id\)===targetId\)/,'O funcionário deve identificar seu líder direto a partir dos vínculos de hierarquia.');
+assert.match(indexSource,/leadersCards\(_0x4f1f99\)/,'O painel individual deve exibir a liderança em uma seção própria, separada dos subordinados.');
+
 assert.match(routineSource,/permissions\.has\('r:eqp'\)&&visibleTeam\(\)\.some\(member=>String\(member\.id\)===String\(o\.executorId\)\)/,'Líderes com permissão de equipe podem marcar atividades dos subordinados visíveis.');
 const syncRoutinePermissionSource=indexSource.slice(indexSource.indexOf('function syncCanWrite('),indexSource.indexOf('function syncQueueChanges('));
 assert.match(syncRoutinePermissionSource,/module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\)/,'Somente perfis administrativos podem sincronizar modelos de Rotina.');
