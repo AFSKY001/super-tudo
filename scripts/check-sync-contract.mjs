@@ -43,6 +43,14 @@ const directLeaderProfileReadRollback = fs.readFileSync(
   path.join(root, 'supabase/rollback/20261203095747_undo_allow_employee_read_direct_team_leader_profile.sql'),
   'utf8',
 );
+const routineManagementMarkingMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261203110000_block_management_roles_from_marking_routine_occurrences.sql'),
+  'utf8',
+);
+const routineManagementMarkingRollback = fs.readFileSync(
+  path.join(root, 'supabase/rollback/20261203110000_undo_block_management_roles_from_marking_routine_occurrences.sql'),
+  'utf8',
+);
 const legacyTombstoneReadMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261126123000_allow_owner_read_legacy_checklist_tombstone.sql'),
   'utf8',
@@ -739,6 +747,25 @@ const directLeaderProfileReadChecks = [
     && directLeaderProfileReadRollback.includes('private.can_read_direct_team_leader(p_record_id, p_org_id)')],
 ];
 for (const [label, passed] of directLeaderProfileReadChecks) {
+  console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
+  if (!passed) process.exitCode = 1;
+}
+const routineManagementMarkingChecks = [
+  ['marcações de ocorrências bloqueiam Master, Admin e Gerência no servidor',
+    routineManagementMarkingMigration.includes("and me.role not in (''master'',''admin'',''gerente'')")
+    && routineManagementMarkingMigration.includes("when p_module=''routineOccurrences'' then exists(")],
+  ['a migração altera apenas o bloco de ocorrências e preserva modelos e atribuições',
+    routineManagementMarkingMigration.includes("when p_module=''routineModels'' then exists(")
+    && routineManagementMarkingMigration.includes("when p_module=''routineAssignments'' then exists(")
+    && routineManagementMarkingMigration.includes("v_marker text := 'when p_module=''routineOccurrences'' then exists(';")],
+  ['a migração falha com segurança se a estrutura esperada mudar',
+    routineManagementMarkingMigration.includes('v_count <> 1')
+    && routineManagementMarkingMigration.includes('Não foi encontrado o bloco de gravação de ocorrências')],
+  ['rollback remove apenas o bloqueio de marcação para perfis de gestão',
+    routineManagementMarkingRollback.includes("v_clause text := ' and me.role not in (''master'',''admin'',''gerente'')'")
+    && routineManagementMarkingRollback.includes('v_count <> 1')],
+];
+for (const [label, passed] of routineManagementMarkingChecks) {
   console.log((passed ? 'PASS' : 'FAIL') + ' - ' + label);
   if (!passed) process.exitCode = 1;
 }
