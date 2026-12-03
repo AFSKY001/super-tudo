@@ -74,6 +74,7 @@ Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixe
 ## Atualização de identidade e navegação — PR #368
 
 - O item ativo da navegação inferior passou a usar violeta `#A99BFF` como acento secundário discreto, mantendo a superfície azul-marinho e o vermelho como cor primária da marca. O teste global verifica esse contrato para evitar retorno ao azul antigo.
+- O contrato de UI passou a calcular contraste WCAG dos pares principais de marca, navegação, texto secundário e estados de sucesso/aviso/erro/informação, exigindo ao menos 4,5:1 para os pares de texto normal cobertos. Isso complementa, mas não substitui, a inspeção visual de transparências e componentes reais.
 
 ## Atualização da conversão de ícones — PR #368
 
