@@ -121,5 +121,16 @@ if(fallbackMatch){
  }
 }
 
+check(notes.includes("style=\"--nt-dot:'+colors[c]+'\">'+c+'</button>'")&&!notes.includes('nt-palette-swatch"><span>')&&html.includes('.nt-palette-swatch::before{content:""'),'each palette option must render exactly one CSS color dot, without an extra DOM dot that can accumulate after selection.');
+check(notes.includes("fab.id='nt-fab-global'")&&notes.includes("root.document.body.append(fab)")&&notes.includes("getElementById('nt-fab-global')?.remove()")&&!notes.includes('class="nt-fab" aria-label="Nova nota" onclick='),'the new-note action must live directly under document.body, outside the scrolling notes list, and be removed when the editor or notes module closes.');
+check(notes.includes('function noteCard(n){')&&notes.includes("replace(/\\s+/g,' ').trim()")&&notes.includes('class="nt-action"'),'note cards must render escaped text previews and clearly labelled actions.');
+check(notes.includes('aria-pressed')&&html.includes('.nt-colors{display:flex;align-items:center;gap:6px'),'note color filters must expose their selected state and use compact controls.');
+check(!notes.includes('nt-current-color')&&!html.includes('.nt-current-color{')&&!notes.includes("querySelector('.nt-current-color')"),'the note editor toolbar must not add a second color dot beside the selected palette swatch.');
+check(html.includes('.nt-color-dot::before,.nt-color-dot::after{content:none!important;display:none!important}')&&html.includes('.nt-color-dot.on,.nt-color-dot:focus,.nt-color-dot:focus-visible{border-color:var(--pr);outline:0;box-shadow:inset 0 0 0 1px #0002}'),'note color filters must show one swatch only, without duplicate pseudo-elements or offset focus rings.');
+check(html.includes('.nt-grid{display:grid;grid-template-columns:minmax(0,1fr);')&&html.includes('.nt-card-actions button.nt-action'),'the note board must use a compact single-column list with responsive action controls.');
+check(html.includes('.nt-title{-webkit-appearance:none;appearance:none;')&&html.includes('.nt-title:focus-visible'),'the note title field must suppress native browser styling and retain a visible keyboard focus.');
+check(notes.includes('nt-tool-icon')&&html.includes('.nt-editor-tools .nt-tool-icon')&&notes.includes('id=\"nt-palette-open\"')&&notes.includes('id=\"nt-format-open\"')&&notes.includes('id=\"nt-make-checklist\"')&&notes.includes('data-cmd=\"insertUnorderedList\"'),'note editor selection, drawing, palette, formatting, checklist and list actions must use consistent line SVG icons.');
+check(!notes.includes('>☑ Selecionar</button>')&&notes.includes('<span>Selecionar</span>'),'note editor tool labels must not depend on emoji glyphs.');
+
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
 console.log('PASS - contrato do Bloco de notas ('+checkCount+' verificações, incluindo fallback em runtime isolado)');
