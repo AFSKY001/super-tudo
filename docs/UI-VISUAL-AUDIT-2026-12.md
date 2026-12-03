@@ -63,6 +63,15 @@ Na branch de teste, a primeira evolução global já:
 
 Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixeira, estrutura de dados ou paleta das notas foi alterada. Os contratos, build protegido e compatibilidade Node.js 22/24 passaram; a prévia isolada foi publicada. A conferência visual manual no Android/Chrome ainda depende do usuário.
 
+## Continuação da revisão — PR #367
+
+- A grade de módulos de Registro passou a usar os SVGs de linha existentes também para Avaliação individual e Avaliação do setor; o tamanho inline legado do pictograma foi removido visualmente pelo renderizador SVG.
+- Os rótulos de módulos em listas de permissões, seleção de indicadores e textos de ajuda não recebem mais o emoji armazenado em `FS[*].e`; exibem somente o nome do módulo. Isso evita que o mesmo símbolo reapareça fora da grade como se fosse um ícone isolado.
+- O formulário público `avaliacao.html` foi alinhado à identidade global: pilha tipográfica nativa, primário vermelho de marca, superfícies/bordas semânticas e foco coerente. O vermelho de erro e o verde de sucesso continuam separados da cor de marca.
+- A contagem de pictogramas no código-fonte não caiu com essas alterações porque os valores de emoji ainda permanecem nas tabelas de dados e em textos de ajuda/conteúdo. A contagem de code points não representa, por si só, quantos ícones são renderizados. Não remover essas ocorrências em lote: algumas são texto explicativo ou conteúdo preservado.
+- O mural e o editor receberam refinamento CSS; o botão flutuante permanece com posicionamento fixo e afastamento da navegação/safe-area. A regra responsiva antiga de espaçamento inferior foi sobrescrita no final da folha para não cortar o conteúdo.
+- Ainda não há CI executado para a branch desta PR e o preview isolado existente corresponde à base da PR #366, não ao head atual da #367. A inspeção real em Android/Chrome continua pendente.
+
 ## Restrições
 
 - Não alterar logo, nome, navegação ou fluxos funcionais.
