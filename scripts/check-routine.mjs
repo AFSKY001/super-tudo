@@ -469,6 +469,7 @@ assert.match(routineSource,/bridge\.rRot=todayScreen;bridge\.rRotReg=modelPage;b
 assert.match(indexSource,/function perfRoutineStats\([\s\S]{0,800}window\.SuperTudoRoutineCore[\s\S]{0,300}core\.performance\(rows\)/,'O painel de desempenho deve consumir o núcleo nativo da Rotina para calcular os resultados.');
 
 assert.match(routineSource,/function visibleTeam\(\)\{const rootPerson=currentPerson\(\);if\(!rootPerson\|\|typeof teamOf!=='function'\)return\[\];const result=\[\],seen=new Set\(\[String\(rootPerson\.id\)\]\),queue=\[rootPerson\];while\(queue\.length\)/,'A equipe visível deve incluir os subordinados em todos os níveis, sem repetir pessoas nem entrar em ciclos.');
+assert.match(routineSource,/function team\(\)\{return visibleTeam\(\);\}/,'A atribuição de modelos de Rotina deve considerar subordinados diretos e indiretos da equipe autorizada.');
 assert.match(routineSource,/permissions\.has\('r:eqp'\)&&visibleTeam\(\)\.some\(member=>String\(member\.id\)===String\(o\.executorId\)\)/,'Líderes com permissão de equipe podem marcar atividades dos subordinados visíveis.');
 const syncRoutinePermissionSource=indexSource.slice(indexSource.indexOf('function syncCanWrite('),indexSource.indexOf('function syncQueueChanges('));
 assert.match(syncRoutinePermissionSource,/module==='routineModels'\)return\['master','admin','gerente'\]\.includes\(role\)/,'Somente perfis administrativos podem sincronizar modelos de Rotina.');
