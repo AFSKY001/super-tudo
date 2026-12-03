@@ -26,16 +26,13 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 - Não foi adicionada fonte externa. A pilha nativa prioriza a fonte de sistema de cada plataforma.
 
 ### Ícones e emojis
-- Contagem automatizada de code points Unicode Extended_Pictographic nos arquivos auditados:
-  - `index.html`: 283
-  - `notes.js`: 1
-  - `routine.js`: 4
-  - `pickers.js`: 0
-  - Total: 288 code points.
-- No `index.html` foram encontrados 71 pictogramas distintos. Essa contagem inclui emojis de conteúdo, exemplos de produtos, categorias, estados e possíveis ícones funcionais; não deve ser interpretada como 288 ícones de interface.
-- A inspeção de contexto identificou usos funcionais em botões, navegação e ações, misturados a conteúdo textual e símbolos com significado próprio. A migração será seletiva e documentada, preservando emojis que sejam conteúdo ou informação.
-- Já existe um sistema de ícones vetoriais de linha: mapa `REG_MENU_ICON_PATHS`, função `regMenuIcon()` e classes compartilhadas `.ic` / `.reg-menu-svg`. A evolução deve reutilizar esse sistema em vez de adicionar uma biblioteca ou segundo padrão.
-- O conversor automático foi limitado a emojis mapeados no início do texto de botões; emojis em parágrafos, títulos, conteúdo de notas e textos comuns são preservados. Emojis sem mapeamento também permanecem como texto, sem receber um ícone genérico incorreto.
+- Linha de base antes da migração: 288 code points Extended_Pictographic nos arquivos auditados (283 em `index.html`, 1 em `notes.js`, 4 em `routine.js`, 0 em `pickers.js`).
+- Estado atual após a primeira migração: 291 code points no total (288 em `index.html`, 0 em `notes.js`, 3 em `routine.js`, 0 em `pickers.js`). A contagem de code points inclui chaves de mapeamento e não equivale à quantidade de ícones exibidos.
+- O `index.html` contém 71 pictogramas distintos e 68 mapeamentos para SVGs de linha. Os dois pictogramas sem mapeamento são o símbolo de copyright e um caractere de cruz usado em uma expressão regular, não ícones de interface.
+- A migração funcional agora cobre checklist, foto, padaria, pasta, link, notas, download e coroa, reutilizando os SVGs de linha existentes.
+- O indicador decorativo de coroa foi removido do texto de liderança na Rotina; a ação de modelos de checklist e o seletor de foto passam a usar o conversor de ícones mapeados.
+- O conversor atua apenas em pictogramas mapeados no início de controles interativos (`button`, `label.bt` e `a.bt`). Emojis em parágrafos, títulos, conteúdo de notas, nomes, descrições e textos comuns são preservados. Emojis sem mapeamento também permanecem como texto, sem receber um ícone genérico incorreto.
+- Já existe um sistema de ícones vetoriais de linha: mapas `ICP` / `REG_MENU_ICON_PATHS`, função `regMenuIcon()` e classes compartilhadas `.ic` / `.reg-menu-svg`. A evolução reutiliza esse sistema, sem adicionar biblioteca ou segundo padrão.
 
 ### CSS e consistência
 - O `index.html` tem aproximadamente 1,05 MB e contém camadas históricas de CSS.
