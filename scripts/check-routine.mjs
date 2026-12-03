@@ -7,7 +7,7 @@ import Core from '../routine.js';
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
-assert.match(indexSource,/personSectorPicker\(_0x34c024\),isCompanyAdmin\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
+assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
 assert.match(indexSource,/function removeEmployeeRoutineModel\(button\)[\s\S]{0,900}input\.remove\(\)/,'Remover um modelo deve retirar também o campo de seleção correspondente.');
 assert.match(indexSource,/'ckModels':\$\('employeeRoutineModelValues'\)\?_0x45c7e4\('tckm'\):\(_0x381f2f&&Array\.isArray\(_0x381f2f\.ckModels\)\?_0x381f2f\.ckModels:\[\]\)/,'Editar cadastros sem permissão ou sem o seletor de Rotina deve preservar as atribuições existentes.');
