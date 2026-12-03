@@ -473,7 +473,7 @@ assert.match(routineSource,/function team\(\)\{return visibleTeam\(\);\}/,'A atr
 assert.match(indexSource,/function allReportsOf\(rootPerson\)/,'O painel deve ter um percurso recursivo da equipe.');
 assert.match(indexSource,/const visited=new Set\(/,'O percurso da equipe deve impedir ciclos e duplicidade.');
 assert.match(indexSource,/for\(const child of teamOf\(current\)\)/,'O percurso da equipe deve incluir subordinados de todos os níveis.');
-assert.match(indexSource,/function directLeadersOf\(target\)[\s\S]{0,500}candidate\.l\.some\(id=>String\(id\)===targetId\)/,'O funcionário deve identificar seu líder direto a partir dos vínculos de hierarquia.');
+assert.match(indexSource,/function directLeadersOf\(target\)[\s\S]{0,500}candidate\.lead\.some\(id=>String\(id\)===targetId\)/,'O funcionário deve identificar seu líder direto a partir dos vínculos de hierarquia.');
 assert.match(indexSource,/leadersCards\(_0x4f1f99\)/,'O painel individual deve exibir a liderança em uma seção própria, separada dos subordinados.');
 
 assert.match(routineSource,/permissions\.has\('r:eqp'\)&&visibleTeam\(\)\.some\(member=>String\(member\.id\)===String\(o\.executorId\)\)/,'Líderes com permissão de equipe podem marcar atividades dos subordinados visíveis.');
