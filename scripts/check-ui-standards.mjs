@@ -545,7 +545,7 @@ requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-se
   !/--fn:[^;]*Inter/i.test(html),
   'All global font tokens must use the same native system font stack.');
 requireCheck(html.includes("!_0x2f8b68.closest('button')") &&
-  html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()"),
+  html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()") && html.includes("!_0x5701bb[_0x408965[0x0]]"),
   'Emoji-to-icon enhancement must only replace leading functional button icons and preserve emoji in ordinary content.');
 
 
