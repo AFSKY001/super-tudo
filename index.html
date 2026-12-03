@@ -3184,7 +3184,7 @@ function directLeadersOf(target){
  if(!target?.id)return[];
  const targetId=String(target.id);
  return (Array.isArray(S.team)?S.team:[]).filter(candidate=>
-  candidate&&String(candidate.id)!==targetId&&Array.isArray(candidate.l)&&candidate.l.some(id=>String(id)===targetId)
+  candidate&&String(candidate.id)!==targetId&&Array.isArray(candidate.lead)&&candidate.lead.some(id=>String(id)===targetId)
  );
 }
 function leadersCards(target){
