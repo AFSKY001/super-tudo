@@ -21,7 +21,7 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 
 ### Tipografia
 - Foram encontradas 3 declarações de `--fn`; as três foram alinhadas nesta branch para `system-ui, -apple-system, Segoe UI, Roboto, sans-serif`.
-- Foram encontradas 5 declarações `font-family` explícitas no HTML/CSS; elas ainda precisam ser avaliadas para reduzir divergências residuais.
+- As 5 declarações `font-family` explícitas foram avaliadas: quatro reutilizam `--fn` (incluindo fallback de compatibilidade) e uma mantém `monospace` intencional no editor de JSON/configuração. Não há uma segunda família tipográfica de interface concorrente.
 - A contagem anterior de 120 ocorrências textuais de “Inter” incluía código e referências; o uso em `--fn` foi removido. Uma nova varredura será feita após a consolidação.
 - Não foi adicionada fonte externa. A pilha nativa prioriza a fonte de sistema de cada plataforma.
 
