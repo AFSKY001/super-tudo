@@ -4214,12 +4214,14 @@ async function syncResolveConflictsUI(){
   syncStatusUpdate();
 }
 async function syncBlockedQueueUI(){
-  const locallyBlocked=(syncMeta.queue||[]).filter(op=>op.status==='blocked-local');
+  let locallyBlocked=(syncMeta.queue||[]).filter(op=>op.status==='blocked-local');
+  const managementRole=['master','admin','gerente'].includes(String((V.cloudIdentity||{}).role||''));
+  const canReconcileLocalRoutine=managementRole&&locallyBlocked.some(op=>op.module==='routineOccurrences'&&op.kind==='r:rot');
   let blocked=(syncMeta.queue||[]).filter(op=>op.status&&op.status!=='conflict'&&op.status!=='blocked-local');
   if(!blocked.length&&!locallyBlocked.length)return;
   const readOnly=blocked.filter(op=>['routineModels','routineAssignments'].includes(op.module));
   const archivedLegacyQueue=blocked.filter(op=>op.module==='pt'&&op.kind==='r:cro');
-  if((readOnly.length||archivedLegacyQueue.length)&&V.cloudIdentity&&typeof navigator!=='undefined'&&navigator.onLine){
+  if((readOnly.length||archivedLegacyQueue.length||canReconcileLocalRoutine)&&V.cloudIdentity&&typeof navigator!=='undefined'&&navigator.onLine){
     try{
       const {data,error}=await supa.rpc('sync_pull',{p_since:null,p_org_id:V.cloudIdentity.org_id});
       if(error)throw error;
@@ -4262,6 +4264,46 @@ async function syncBlockedQueueUI(){
         syncMeta.queue=syncMeta.queue.filter(item=>item!==op);
         syncMeta.revisions[op.key]=Number(server.revision)||syncMeta.revisions[op.key]||0;
         delete syncMeta.conflicts[op.key];
+      }
+      const routineMarksToReconcile=locallyBlocked.filter(op=>op.module==='routineOccurrences'&&op.kind==='r:rot');
+      if(routineMarksToReconcile.length&&managementRole){
+        const previousQueue=syncMeta.queue.map(item=>({...item}));
+        const previousConflicts={...syncMeta.conflicts};
+        const previousRevisions={...syncMeta.revisions};
+        const previousOccurrences={...(S.routineOccurrences||{})};
+        for(const op of routineMarksToReconcile){
+          const server=records.find(row=>row&&row.module==='routineOccurrences'&&String(row.record_id)===String(op.record_id));
+          if(server){
+            syncApplyRecord(server);
+            syncMeta.revisions[op.key]=Number(server.revision)||syncMeta.revisions[op.key]||0;
+          }else{
+            S.routineOccurrences=S.routineOccurrences||{};
+            delete S.routineOccurrences[op.record_id];
+            delete syncMeta.revisions[op.key];
+          }
+          syncMeta.queue=syncMeta.queue.filter(item=>item.key!==op.key);
+          delete syncMeta.conflicts[op.key];
+        }
+        if(!syncPersist()){
+          syncMeta.queue=previousQueue;
+          syncMeta.conflicts=previousConflicts;
+          syncMeta.revisions=previousRevisions;
+          S.routineOccurrences=previousOccurrences;
+          throw new Error('Não foi possível salvar a limpeza das marcações locais bloqueadas.');
+        }
+        syncApplying=true;
+        let localSaved=false;
+        try{localSaved=save();}
+        finally{syncApplying=false;}
+        if(!localSaved){
+          syncMeta.queue=previousQueue;
+          syncMeta.conflicts=previousConflicts;
+          syncMeta.revisions=previousRevisions;
+          S.routineOccurrences=previousOccurrences;
+          syncPersist();
+          throw new Error('Não foi possível salvar a versão da Rotina restaurada da nuvem.');
+        }
+        locallyBlocked=(syncMeta.queue||[]).filter(op=>op.status==='blocked-local');
       }
       syncPersist();
       syncBaseline=syncRows(S);
