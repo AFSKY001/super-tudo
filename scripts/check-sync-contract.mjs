@@ -754,10 +754,10 @@ const routineManagementMarkingChecks = [
   ['marcações de ocorrências bloqueiam Master, Admin e Gerência no servidor',
     routineManagementMarkingMigration.includes("and me.role not in (''master'',''admin'',''gerente'')")
     && routineManagementMarkingMigration.includes("when p_module=''routineOccurrences'' then exists(")],
-  ['a migração altera apenas o bloco de ocorrências e preserva modelos e atribuições',
-    routineManagementMarkingMigration.includes("when p_module=''routineModels'' then exists(")
-    && routineManagementMarkingMigration.includes("when p_module=''routineAssignments'' then exists(")
-    && routineManagementMarkingMigration.includes("v_marker text := 'when p_module=''routineOccurrences'' then exists(';")],
+  ['a migração altera somente a função de autorização e começa no bloco de ocorrências',
+    routineManagementMarkingMigration.includes("'public.can_write_routine_record_before_assignment_window(text,text,jsonb,uuid)'::regprocedure")
+    && routineManagementMarkingMigration.includes("v_marker text := 'when p_module=''routineOccurrences'' then exists(';")
+    && routineManagementMarkingMigration.includes('v_tail := substring(v_definition from v_occurrence_pos)')],
   ['a migração falha com segurança se a estrutura esperada mudar',
     routineManagementMarkingMigration.includes('v_count <> 1')
     && routineManagementMarkingMigration.includes('Não foi encontrado o bloco de gravação de ocorrências')],
