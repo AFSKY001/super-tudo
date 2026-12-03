@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const match = html.match(/function syncPersist\\(\\)\\{[\\s\\S]*?\\}function syncPersistOrThrow\\(/);
+const match = html.match(/function syncPersist\(\)\{[\s\S]*?\}function syncPersistOrThrow\(/);
 assert.ok(match, 'syncPersist() must remain extractable from the application source');
 const functionSource = match[0].slice(0, match[0].lastIndexOf('function syncPersistOrThrow'));
 const storageErrorMessage = 'Não foi possível gravar a fila de sincronização neste aparelho. Mantenha o aplicativo aberto e tente novamente.';
