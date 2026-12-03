@@ -592,7 +592,7 @@ for (const [label, pattern] of employeeRoutineModelChecks) {
   if (!passed) process.exitCode = 1;
 }
 
-checks.push(['fila bloqueada continua disponível para revisão local', /const locallyBlocked=/]);
+checks.push(['fila bloqueada é preservada até a reconciliação segura com a nuvem', /let locallyBlocked=/]);
 checks.push([
   'tombstone remoto de modelos e atribuições é aplicado sem ressuscitar cópias locais',
   !/if\(_0x3e9d29\['deleted_at'\]&&\['routineModels','routineAssignments'\]\.includes\(String\(_0x3e9d29\['module'\]\)\)&&_0xlocalRecord\)/.test(source) && /function syncApplyRecord\([\s\S]{0,2400}'routineModels'!==_0x3419a0&&'routineAssignments'!==_0x3419a0/.test(source) && /async function pullCloudTeamRun\([\s\S]{0,3200}syncApplyRecord\(_0x3e9d29\)/.test(source)
