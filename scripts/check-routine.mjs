@@ -20,7 +20,8 @@ assert.equal(Core.calendarShiftMonth('2024-01-31',1),'2024-02-29','A navegação
 assert.equal(Core.calendarShiftMonth('2026-03-31',-1),'2026-02-28','Voltar um mês deve limitar corretamente datas no fim do mês.');
 assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,1800}Core\.calendarMonthGrid\(selected\)[\s\S]{0,1800}rtCalendarOpen/,'O calendário deve alternar entre semana e mês e abrir o dia selecionado.');
 assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,650}calendarShift\(end<start\?1:-1\)/,'O calendário deve permitir navegar por gesto horizontal no celular.');
-assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,2600}calendarItemsOn\(date,ids\)[\s\S]{0,1400}rtCalendarNewActivity/,'A seleção de um dia deve abrir a folha de atividades e expor criação quando autorizada.');
+assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1200}calendarItemsOn\(date,ids\)/,'A seleção de um dia deve abrir a folha de atividades com as ocorrências e prévias daquele dia.');
+assert.ok(routineSource.includes("onclick=\\\"rtCalendarNewActivity()\\\""),'A folha do calendário deve oferecer a criação de atividade quando o chamador autorizar.');
 
 const assignmentFixture=[{id:'assignment-active',from:'2026-11-01',until:null,active:true},{id:'assignment-ended',from:'2026-11-01',until:'2026-11-28',active:false}];
 assert.equal(Core.assignmentValidOn({assignmentId:'assignment-active',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Ocorrência pendente de atribuição ativa deve continuar válida.');
