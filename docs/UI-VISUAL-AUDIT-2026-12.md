@@ -15,6 +15,7 @@ Esta é uma linha de base para orientar a implementação, não uma aprovação 
 - O azul permanece como token informativo (`--cor-info`: `#0066CC` / `#8AB4F8`), sem continuar como cor primária da marca.
 - Fundo/superfície/texto/borda permanecem `#F5F6F8` / `#FFFFFF` / `#17202F` / `#D8DEE8` no claro e `#111827` / `#1B2637` / `#F3F6FC` / `#35445A` no escuro.
 - Contraste calculado para texto sobre primário: 6,51:1 no tema claro (`#FFFFFF` sobre `#B42332`) e 5,88:1 no escuro (`#102033` sobre `#EA7881`). Hover: 8,51:1 e 7,76:1, respectivamente. Os valores atendem ao mínimo WCAG AA de texto normal para esses pares; ainda falta validar todos os componentes/estados.
+- Verificação adicional de texto semântico sobre superfícies: sucesso `#1B6E2F` / `#5BCB8D` = 6,33:1 / 7,52:1; aviso `#995700` / `#F0B65A` = 5,65:1 / 8,37:1; erro `#C62828` / `#FF7B72` = 5,62:1 / 6,04:1; informação azul `#0066CC` / `#8AB4F8` = 5,57:1 / 7,23:1. Texto secundário e desabilitado também passam AA nas superfícies base verificadas. Isso é uma checagem de tokens, não substitui a revisão de todos os componentes, transparências e estados.
 - O token destrutivo permanece separado (`--cor-erro`: `#C62828` / `#FF7B72`). Os tons de marca não devem ser reutilizados como erro, e o vermelho de erro não deve ser usado como decoração.
 - Os tokens legados `--pr`, `--on`, `--ac`, `--bd`, etc. são aliases de compatibilidade; devem continuar alinhados aos tokens semânticos.
 
