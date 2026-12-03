@@ -84,4 +84,64 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
   console.log('PASS - falha de armazenamento já detectada impede novas gravações');
 }
 
-console.log('Testes runtime isolados de syncPersist aprovados: 3 cenários.');
+
+{
+  const htmlSource = html;
+  const identityMatch = htmlSource.match(/function syncUseIdentity\(\)\{[\s\S]*?\}async function syncRequireSession\(/);
+  assert.ok(identityMatch, 'syncUseIdentity() must remain extractable from the application source');
+  const identitySource = identityMatch[0].slice(0, identityMatch[0].lastIndexOf('async function syncRequireSession'));
+  const corruptRaw = '{"owner":';
+  let writes = 0;
+  let statusUpdates = 0;
+  const sandbox = {
+    V: { cloudIdentity: { org_id: 'org', id: 'user' } },
+    syncMeta: { owner: '' },
+    syncIdentityGeneration: 0,
+    syncStorageLoadFailed: false,
+    syncReady: true,
+    syncBaseline: new Map([['before', true]]),
+    syncLastError: '',
+    localStorage: {
+      getItem() { return corruptRaw; },
+      setItem() { writes++; },
+    },
+    syncStatusUpdate() { statusUpdates++; },
+    console: { warn() {} },
+    _0x2c2823(code) {
+      return ({ 0x648: 'org_id', 0x2cd: 'owner', 0x3ae: 'parse' })[code];
+    },
+  };
+  const useIdentity = vm.runInNewContext('(' + identitySource + ')', sandbox);
+  useIdentity();
+  assert.equal(sandbox.syncStorageLoadFailed, true, 'invalid JSON must latch the storage failure');
+  assert.equal(sandbox.syncReady, false, 'invalid JSON must pause sync readiness');
+  assert.equal(sandbox.syncBaseline, null, 'invalid JSON must invalidate the baseline');
+  assert.match(sandbox.syncLastError, /Não foi possível ler a fila local/);
+  assert.equal(writes, 0, 'corrupt stored data must never be overwritten');
+  assert.equal(statusUpdates, 1);
+  console.log('PASS - JSON corrompido pausa a sincronização sem sobrescrever o conteúdo local');
+}
+
+{
+  const flushMatch = html.match(/async function syncFlushRun\(\)\{[\s\S]*?\}function syncLocalNotice\(/);
+  assert.ok(flushMatch, 'syncFlushRun() must remain extractable from the application source');
+  const flushSource = flushMatch[0].slice(0, flushMatch[0].lastIndexOf('function syncLocalNotice'));
+  let rpcCalls = 0;
+  const sandbox = {
+    syncStorageLoadFailed: true,
+    _0x2c2823() { return ''; },
+    syncIdentityGeneration: 1,
+    syncMeta: { queue: [{ key: 'routineOccurrences|1', module: 'routineOccurrences', kind: 'r:rot', client_id: 'op-1' }], conflicts: {}, revisions: {} },
+    syncBusy: false,
+    syncReady: true,
+    V: { cloudIdentity: { id: 'user', org_id: 'org' } },
+    supa: { rpc() { rpcCalls++; return Promise.resolve({ data: [{ status: 'applied' }], error: null }); } },
+    console: { warn() {} },
+  };
+  const flush = vm.runInNewContext('(' + flushSource + ')', sandbox);
+  assert.equal(await flush(), false, 'flush must stop when local persistence has failed');
+  assert.equal(rpcCalls, 0, 'no sync_push request may be sent after local storage failure');
+  console.log('PASS - falha de armazenamento impede o envio de operações à nuvem');
+}
+
+console.log('Testes runtime isolados de persistência e proteção de sync aprovados: 5 cenários.');
