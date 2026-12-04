@@ -1514,8 +1514,8 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 }
 .bt{min-height:var(--ui-control-height)}
 .ch{min-height:var(--ui-chip-height)}
-input:not([type="checkbox"]):not([type="radio"]),
-select{min-height:var(--ui-field-height)}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,textarea{min-height:var(--ui-field-height)}
 
 
 /* Contrato global de cartões e painéis — todos os módulos */
@@ -1616,7 +1616,7 @@ h4{font-weight:650}
 
 /* Botões físicos: principal sólido, secundário contornado */
 button.bt,.bt{
-  min-height:42px;
+  min-height:var(--ui-control-height);
   border:1px solid transparent;
   border-radius:var(--ui-radius-control);
   padding:10px 16px;
@@ -1657,7 +1657,7 @@ button.bt:disabled,.bt:disabled,button.bt[aria-disabled="true"]{
   cursor:not-allowed;
 }
 button.ch,.ch{
-  min-height:36px;
+  min-height:var(--ui-chip-height);
   border:1px solid var(--bd);
   border-radius:999px;
   padding:7px 13px;
