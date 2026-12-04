@@ -312,3 +312,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Workflow de distribuição/build run 47424635247 foi iniciado e estava em andamento na última consulta. Dependências, lockfile, Wrangler, sync, hierarquia de setores e Progresso passaram; a verificação da Home estava em andamento; ainda não havia resultado para UI global, Rotina, Notas, importações, build protegido e preview.
 - Não declarar a rodada aprovada até o run terminar. O run anterior 47424445704 falhou apenas na asserção antiga da Rotina, depois de o check-ui passar.
 - Checkpoint atualizado na main; nenhuma alteração em produção.
+
+
+### Resultado do CI após reconciliar cartões — 04/12/2026
+
+- Run 47424635247 para HEAD 6c6207957450f63b0e328e151c575db2e02a7acf concluiu com sucesso.
+- Passaram no build: contratos de sync, hierarquia de setores, Progresso, Home/Dashboard, navegação, sons de notificação, padrões globais de UI, confiabilidade de notificações, Rotina/calendário, Service Worker, pickers, receitas/Lançamentos, Notas, importação CSV e proteção contra duplicidade, consistência de versão e build protegido.
+- A validação de configuração Cloudflare sem publicar, verificação da distribuição e deploy da prévia isolada também passaram; a prévia foi gerada.
+- Deploy protegido de produção permaneceu skipped. Isso confirma build/CI e preview, não teste visual manual nem aprovação do usuário.
+- A regra canônica de cartões e os contratos de UI/Rotina agora passaram juntos no mesmo HEAD.
