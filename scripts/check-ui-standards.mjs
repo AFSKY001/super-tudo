@@ -602,6 +602,15 @@ requireCheck(html.includes("configMenuCard('diag','Diagnóstico do aparelho'")&&
 requireCheck(html.includes('Nenhum dado será apagado ou enviado.')&&html.includes('navigator.storage.estimate')&&html.includes('navigator.serviceWorker.controller')&&html.includes('caches.keys'), 'Device diagnostics must remain read-only and inspect storage, cache and Service Worker state.');
 requireCheck(html.includes("group('Notificações',notifications)")&&html.includes("group('Ajuda',help)"), 'Settings options must be grouped by subject rather than mixing notifications and help into account actions.');
 
+
+const evalProgressStart=html.indexOf('function progTipos(){');
+const evalProgressEnd=html.indexOf('const goR=',evalProgressStart);
+const evalProgressSource=evalProgressStart>=0&&evalProgressEnd>evalProgressStart?html.slice(evalProgressStart,evalProgressEnd):'';
+requireCheck(
+  evalProgressSource.includes("regMenuIcon('ava')")&&evalProgressSource.includes("regMenuIcon('temp')")&&evalProgressSource.includes("regMenuIcon('eq')")&&!/\p{Extended_Pictographic}/u.test(evalProgressSource),
+  'Evaluation progress indicators must use the shared line-icon system instead of functional emoji glyphs.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);

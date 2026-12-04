@@ -141,5 +141,8 @@ check(html.includes('.nt-title{-webkit-appearance:none;appearance:none;')&&html.
 check(notes.includes('nt-tool-icon')&&html.includes('.nt-editor-tools .nt-tool-icon')&&notes.includes('id=\"nt-palette-open\"')&&notes.includes('id=\"nt-format-open\"')&&notes.includes('id=\"nt-make-checklist\"')&&notes.includes('data-cmd=\"insertUnorderedList\"'),'note editor selection, drawing, palette, formatting, checklist and list actions must use consistent line SVG icons.');
 check(notes.includes('id="nt-mode-toggle"')&&notes.includes("state.mode==='write'?'Checklist'")&&notes.includes("state.mode==='select'?'Desenhar'")&&notes.includes(":'Texto'"),'note editor tool labels must be clear text and not depend on emoji glyphs.');
 
+
+check(!/\p{Extended_Pictographic}/u.test(notes),'the notes module must use line SVG icons and keep user-entered emoji only in note content, not functional UI.');
+
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
 console.log('PASS - contrato do Bloco de notas ('+checkCount+' verificações, incluindo fallback em runtime isolado)');
