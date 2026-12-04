@@ -183,7 +183,7 @@ requireCheck(html.includes('M10 2.8h4') && html.includes('cy="11.7" r="3.1"'), '
 
 
 const requiredPatterns = [
-  ['primary color token', /--cor-primaria\s*:\s*#b42332/i],
+  ['primary color token', /--cor-primaria\s*:\s*#315fcb/i],
   ['information color token', /--cor-info\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],
   ['dark theme tokens', /:root\[data-theme=["']dark["']\]/i],
@@ -548,10 +548,11 @@ requireCheck(globalLabelRules.length === 1 &&
 requireCheck(rules.includes('## 15. Contrato global de campos e foco') &&
   rules.includes('versão '+pkg.version),
   'The design-system document must describe the current field contract and current app baseline.');
-requireCheck(html.includes('--cor-primaria:#B42332;--cor-primaria-hover:#951B2A;') &&
-  (html.match(/--cor-primaria:#EA7881;--cor-primaria-hover:#F29AA0;/g)||[]).length===2 &&
+requireCheck(html.includes('--cor-primaria:#315FCB;--cor-primaria-hover:#274BA8;') &&
+  (html.match(/--cor-primaria:#8AB4F8;--cor-primaria-hover:#A6C7FF;/g)||[]).length===2 &&
+  html.includes('--ui-dashboard-accent:#6B5CE7;') && html.includes('--ui-dashboard-accent:#A99BFF;') &&
   html.includes('--cor-info:#0066CC') && (html.match(/--cor-info:#8AB4F8/g)||[]).length===2,
-  'Brand primary tokens must use the red identity in light/dark themes while preserving the independent blue information token.');
+  'The blue-violet identity must be consistent in light/dark themes, with the red reserved for semantic errors.');
 requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;/g)||[]).length===3 &&
   !/--fn:[^;]*Inter/i.test(html),
   'All global font tokens must use the same native system font stack.');
@@ -576,7 +577,7 @@ requireCheck(navStyles.includes('#nav button.on,#nav button.on:hover{background:
   navStyles.includes('#nav::before') && navStyles.includes('background:linear-gradient(135deg,#2B3A50 0%,#202C3F 100%)'),
   'The active navigation item must use the shared rounded navy pill, never an individual square button background.');
 requireCheck(navStyles.includes('color:#A99BFF') && !navStyles.includes('#A6C7FF'), 'The active bottom-navigation icon and label must use the restrained violet secondary accent, not the former blue accent.');
-requireCheck(contrastRatio('#FFFFFF','#B42332')>=4.5 && contrastRatio('#102033','#EA7881')>=4.5, 'Brand primary buttons must retain WCAG AA text contrast in light and dark themes.');
+requireCheck(contrastRatio('#FFFFFF','#315FCB')>=4.5 && contrastRatio('#102033','#8AB4F8')>=4.5 && contrastRatio('#FFFFFF','#6B5CE7')>=4.5 && contrastRatio('#A99BFF','#1B2637')>=4.5, 'Brand primary buttons must retain WCAG AA text contrast in light and dark themes.');
 requireCheck(contrastRatio('#A99BFF','#202C3F')>=4.5, 'The violet active-navigation accent must remain readable on the shared navy navigation surface.');
 requireCheck(contrastRatio('#5B6575','#FFFFFF')>=4.5 && contrastRatio('#B2BDCE','#1B2637')>=4.5, 'Secondary text must retain WCAG AA contrast on light and dark card surfaces.');
 requireCheck(contrastRatio('#1B6E2F','#FFFFFF')>=4.5 && contrastRatio('#5BCB8D','#1B2637')>=4.5 && contrastRatio('#995700','#FFFFFF')>=4.5 && contrastRatio('#F0B65A','#1B2637')>=4.5 && contrastRatio('#C62828','#FFFFFF')>=4.5 && contrastRatio('#FF7B72','#1B2637')>=4.5 && contrastRatio('#0066CC','#FFFFFF')>=4.5 && contrastRatio('#8AB4F8','#1B2637')>=4.5, 'Success, warning, error and information text tokens must retain WCAG AA contrast on their base surfaces.');
