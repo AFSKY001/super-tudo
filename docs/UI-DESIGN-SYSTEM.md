@@ -1164,3 +1164,8 @@ A referência de composição segue o princípio de consistência com propósito
 - Linhas de atividades dentro dessas seções usam a superfície neutra do tema (`--cd`), borda discreta e sem sombra própria. No tema claro isso mantém o aspecto branco; no escuro usa a superfície equivalente, sem fixar uma cor absoluta.
 - Quando a linha estiver dentro do cartão de uma pessoa, usar `--ui-card-inner-radius` e divisor compartilhado. A hierarquia deve ser percebida pelo agrupamento e espaçamento, não por empilhar cartões com degradês e sombras.
 - Estados de conclusão, atraso, foco e movimento reduzido permanecem semânticos e não são substituídos por esta regra de superfície.
+
+### Indicadores de desempenho em telas estreitas
+
+- O resumo de quatro métricas do histórico da Rotina usa quatro colunas em telas amplas e duas colunas até 520px. Isso preserva a leitura dos números e rótulos sem reduzir a tipografia de forma agressiva.
+- Campos de período continuam em duas colunas, com altura mínima de toque de 44px. Não alterar a regra de período máximo nem os cálculos do relatório ao ajustar a composição.
