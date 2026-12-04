@@ -63,7 +63,7 @@ assert.ok(homeShell.includes("new Date(today()+'T12:00:00')"),'Home date must be
 const cssStart=html.indexOf('/* Painel principal — composição operacional */');
 const cssEnd=html.indexOf('/* Home — identidade editorial do painel */',cssStart);
 assert.ok(cssStart>=0&&cssEnd>cssStart,'The operational Home composition must be integrated into the existing dashboard stylesheet.');
-const dashboardStyleEnd=html.indexOf('/* Acabamento visual dos componentes',cssStart);
+const dashboardStyleEnd=html.indexOf('/* Contrato global de dimensões dos controles',cssStart);
 assert.ok(dashboardStyleEnd>cssStart,'Dashboard and Home styles must remain in the shared stylesheet.');
 const dashboardCss=html.slice(cssStart,dashboardStyleEnd);
 for(const [label,rule] of [
@@ -82,7 +82,7 @@ for(const [label,rule] of [
  ['reduced motion is respected','@media(prefers-reduced-motion:reduce)']
 ]) assert.ok(dashboardCss.includes(rule),'Dashboard composition is missing '+label+'.');
 
-const introStart=cssEnd,introEnd=html.indexOf('/* Acabamento visual dos componentes',introStart);
+const introStart=cssEnd,introEnd=html.indexOf('/* Contrato global de dimensões dos controles',introStart);
 assert.ok(introEnd>introStart,'The Home editorial header styles must remain in the shared stylesheet.');
 const introCss=html.slice(introStart,introEnd);
 assert.ok(introCss.includes('border-left:3px solid var(--ui-dashboard-accent)')&&introCss.includes('background:var(--cd)')&&introCss.includes('border-radius:16px'),'The Home header must use the restrained editorial surface from the shared design system.');
