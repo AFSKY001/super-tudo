@@ -44,6 +44,22 @@ assert.ok(html.includes('role="img"')&&html.includes('aria-label="Progresso diá
 assert.ok(home.includes('dashboard-widget dashboard-widget-'),'Each widget must receive a semantic wrapper class independent of its saved order.');
 assert.ok(home.includes('_0xlegacyWidgetIds')&&home.includes("S['wid']['every']")&&home.includes("S['wid']=_0xdefaultWidgetIds['slice']()"),'The previous untouched default order must migrate, while customized widget orders remain unchanged.');
 
+const homeShellStart=html.indexOf("V['tab']==='painel'?'<div class=\"dashboard-home\"><section class=\"dashboard-intro\"");
+assert.ok(homeShellStart>=0,'The Home tab must render its own dashboard shell and editorial header.');
+const homeShellEnd=html.indexOf("':_0x27a580",homeShellStart);
+assert.ok(homeShellEnd>homeShellStart,'The Home shell must close at the existing page-render boundary.');
+const homeShell=html.slice(homeShellStart,homeShellEnd);
+for(const [label,contract] of [
+ ['accessible editorial heading','aria-labelledby="dashboard-title"'],
+ ['visible page title','<h1 id="dashboard-title">Visão de hoje</h1>'],
+ ['brand context label','PAINEL DA LOJA'],
+ ['purposeful summary','Acompanhe rotinas, alertas e resultados da equipe.'],
+ ['date context container','class="dashboard-date"'],
+ ['calendar line icon','<svg viewBox="0 0 24 24"'],
+ ['local browser date','toLocaleDateString(\'pt-BR\',{weekday:\'long\',day:\'2-digit\',month:\'long\'})']
+]) assert.ok(homeShell.includes(contract),'Home editorial header is missing '+label+'.');
+assert.ok(homeShell.includes("new Date(today()+'T12:00:00')"),'Home date must be derived from the local app date, not a fixed label.');
+
 const cssStart=html.indexOf('/* Painel principal — composição operacional */');
 const cssEnd=html.indexOf('/* Home — identidade editorial do painel */',cssStart);
 assert.ok(cssStart>=0&&cssEnd>cssStart,'The operational Home composition must be integrated into the existing dashboard stylesheet.');
