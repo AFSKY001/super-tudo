@@ -785,3 +785,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Workflow `Prepare deployment distribution` (run 47402242371): **sucesso**. Passaram os contratos de sincronização, hierarquia de setores, Painel, navegação, notificações, padrões globais de UI, Rotina/calendário, Service Worker, seletores, receitas, Notas, importações, consistência de versão e build protegido.
 - A prévia isolada foi atualizada com sucesso; a etapa de deploy da distribuição de produção ficou **skipped**. Nenhum merge ou deploy de produção ocorreu.
 - A correção final do contrato de permissões dos botões da tela Modelos está incluída na execução aprovada.
+
+## Registro de continuidade — 04/12/2026, calendário responsivo da Rotina
+
+- Continuidade na PR #369 (`integration/mainline-ui-notes-20261203`), ainda sem merge ou deploy de produção.
+- A inspeção do calendário semanal/mensal identificou risco real de estouro horizontal no cabeçalho em celulares: título do mês e quatro controles disputavam a mesma linha; o breakpoint de 380px só reduzia padding e fonte, sem reorganizar o conjunto.
+- Em até 520px, o título passa para uma linha própria e os controles usam grade de quatro colunas: setas com largura fixa e ações Hoje/Ver mês flexíveis. Abaixo de 380px há apenas ajuste fino de espaçamento. Navegação, swipe, seleção de datas, pontos de status e folha de atividades não foram alterados.
+- Contrato de regressão acrescentado em `scripts/check-routine.mjs`; padrão documentado em `docs/UI-DESIGN-SYSTEM.md`.
+- Versão/cache alinhados em `package.json`, `package-lock.json`, `index.html` e `sw.js`: **3.75.52**.
+- Commits do bloco: `422056d8` (CSS responsivo), `750a3687` (teste), `5ee016e0` / `12b26bc3` / `a6489748` / `94a798b8` (versão/cache), documentação de UI em seguida.
+- Próximo passo: confirmar CI e prévia isolada no HEAD mais recente; depois seguir a auditoria de Desempenho e Atribuições/Equipe e, na sequência, Gestão e Ajustes. Não repetir os cabeçalhos e cartões já padronizados.
+- Sem alterações em regras de negócio, marcações, calendário de dados, permissões, RLS, sincronização, autenticação, dados ou migrations.
