@@ -51,7 +51,8 @@ console.log('Dashboard checks passed: monthly view, daily metrics, alerts, team 
 assert.ok(html.includes('.dashboard-home>.dashboard-widget{')&&html.includes('width:100%;')&&html.includes('max-width:100%;'),'Dashboard widget wrappers must be constrained to their grid cells.');
 assert.ok(html.includes('.dashboard-home>.dashboard-widget>.c{')&&html.includes('flex:0 0 auto;')&&html.includes('align-self:stretch;'),'Dashboard cards must occupy the widget width without inheriting row height.');
 assert.ok(html.includes('.dashboard-home>.dashboard-widget>.c .c{')&&html.includes('background:transparent!important;box-shadow:none!important;'),'Nested dashboard cards must be flattened to prevent large boxes inside boxes.');
-assert.ok((html.match(/\\.c:not\\(\\.dashboard-home \\.c \\.c\\):not\\(\\.dashboard-home>\\.dashboard-widget>\\.c\\)/g)||[]).length>=4,'Global card rules must not override the dashboard widget surface contract.');
+const dashboardExcludedRoot='.c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget>.c)';
+assert.ok(html.split(dashboardExcludedRoot).length-1>=4,'Global card rules must not override the dashboard widget surface contract.');
 assert.ok(html.includes('.dashboard-home>.dashboard-widget>.c{')&&html.includes('margin:0!important;border:1px solid var(--bd)!important;'),'Dashboard cards must use one explicit surface contract and rely on the grid gap, not competing global margins.');
 assert.ok(html.includes('.c:not(.dashboard-home .c .c)')&&html.includes('.page-content .c:not(.dashboard-home .c .c)'),'Shared card styles must exclude dashboard inner surfaces.');
 assert.ok(html.includes('.dashboard-home>.dashboard-widget>.c{')&&html.includes('.page-content .c .c:not(.dashboard-home .c .c){'),'Only the widget surface receives the global card treatment.');
