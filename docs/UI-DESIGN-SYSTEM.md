@@ -2,7 +2,7 @@
 
 **Status:** padrão de referência para todas as telas e atualizações futuras.  
 **Escopo:** aplicação inteira, não apenas Dashboard ou uma área específica.  
-**Base visual observada:** versão 3.75.48 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
+**Base visual observada:** versão 3.75.49 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
 
 Este documento formaliza a direção visual que já existe no aplicativo e estabelece como evoluí-la sem criar padrões paralelos. As regras de contribuição obrigatórias também estão em `/AGENTS.md`.
 
@@ -106,7 +106,7 @@ Os seletores abaixo já aparecem no CSS da aplicação. São referências existe
 
 | Elemento | Padrão existente / regra |
 |---|---|
-| Cartão principal | `.c`; superfície `--ui-card-surface` (degradê azul-violeta discreto), borda `--bd`, raio global e sombra discreta |
+| Cartão principal | `.c`; superfície `--ui-card-surface` (degradê azul-violeta discreto), borda `--ui-card-border` (derivada do tema com transparência), raio `--ui-card-radius` e sombra discreta |
 | Botão principal | `.bt`; cor `--pr`, texto `--on`, alvo confortável |
 | Botão secundário | `.bt.g`; superfície neutra e texto principal |
 | Ação destrutiva | `.bt.d`; usar `--no`, sem competir visualmente com a ação primária |
@@ -124,6 +124,18 @@ Os seletores abaixo já aparecem no CSS da aplicação. São referências existe
 Se um componente compartilhado não atender a uma necessidade real, primeiro evoluir o componente-base e seus estados. Só criar uma variante quando houver diferença funcional ou semântica clara.
 
 **Hierarquia de superfícies:** cartões principais dos menus e submenus compartilham `--ui-card-surface`. Cartões internos permanecem neutros (`--sf`) para evitar caixas aninhadas; progresso, alertas e estados semânticos preservam seus tratamentos próprios. O degradê é uma assinatura sutil de superfície, não um fundo obrigatório para campos, tabelas ou conteúdo de notas.
+
+### Cantos concêntricos e bordas discretas
+
+- Quando uma superfície arredondada contém outro cartão, o raio interno é derivado do raio externo menos o recuo efetivo entre as superfícies: `raio interno = max(0, raio externo − padding − espessura da borda)`. Se o cartão interno encostar em uma borda sem padding, considerar somente o recuo real. Não copiar automaticamente o mesmo raio para o cartão interno.
+- No cartão principal global, os tokens atuais são `--ui-card-radius:16px`, `--ui-card-padding:16px` e `--ui-card-border-width:1px`; portanto, o raio do cartão interno alinhado à área de conteúdo chega a zero. O token calculado é `--ui-card-inner-radius`.
+- Cartões comuns usam `--ui-card-border`, derivada de `--bd` com transparência via `color-mix()`. A intenção é separar sem desenhar um contorno de cor sólida e competir com o fundo. Divisórias usam `--ui-card-divider` ainda mais discreta.
+- Não usar transparência total como substituto universal de borda: reservar `transparent` para preservar geometria/evitar deslocamento ou para superfícies internas que não precisam de contorno. Em alto contraste, contornos estruturais voltam a usar a cor de sistema `CanvasText`.
+- Foco de teclado, seleção, erro, sucesso e alertas continuam com indicadores semânticos próprios; esta regra não pode enfraquecê-los. Campos de formulário também mantêm contraste suficiente para serem identificados.
+- A fórmula é uma regra de geometria para superfícies realmente aninhadas; componentes independentes, chips, botões, controles e elementos que encostam na borda do contêiner mantêm a forma definida por seu próprio componente.
+
+**Referências:** [Apple — ConcentricRectangle](https://developer.apple.com/documentation/swiftui/concentricrectangle), [Apple WWDC25 — corner concentricity](https://developer.apple.com/videos/play/wwdc2025/323/), [W3C — CSS Backgrounds and Borders, corner shaping](https://www.w3.org/TR/css-backgrounds-3/#corner-shaping), [GitLab Pajamas — Border](https://design.gitlab.com/product-foundations/border/).
+
 
 ## 4. Regras de comportamento
 
