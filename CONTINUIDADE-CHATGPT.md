@@ -422,3 +422,14 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O build/distribuição do evento push também passou no run 47425614936.
 - O workflow de distribuição da PR passou por contratos, build protegido, configuração Cloudflare, verificação do artefato e preview isolado. Deploy protegido de produção permaneceu skipped.
 - Não houve teste manual em Android/Chrome nem aprovação visual do usuário; esses pontos continuam pendentes.
+
+
+## 14. Estado final da reconciliação — PR #369 limpa e CI verde — 04/12/2026
+
+- PR #369 permanece aberta e draft, HEAD 51f85878b4e6317ab52f6de036e00a03acb95ea7, base registrada 8e732ea0cd9073567a69e29875e881dbc0d57643.
+- GitHub agora confirma mergeable=true e mergeable_state=clean. O estado anterior dirty foi resolvido pelo commit de integração com a main; não há conflito bloqueando o merge.
+- Todos os checks do HEAD 51f85878b4e6317ab52f6de036e00a03acb95ea7 passaram: Workers Build, Node.js 22 e 24, Windows, build protegido, login-contract, teste de dependências e auditoria npm. O build do push e da PR passou.
+- Preview isolado disponível em https://super-tudo-pr369.josealissondos.workers.dev. O deploy de preview foi concluído; deploy de produção permaneceu skipped.
+- O checkpoint oficial da raiz foi incorporado à árvore da branch. O documento antigo foi movido para docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md como histórico, sem perder os registros.
+- Nenhuma mesclagem da PR para main foi feita. A PR continua draft porque falta validação visual manual e aprovação do usuário para Home, Avaliações, Notas e identidade global.
+- Próxima ação pendente: abrir a prévia em celular/desktop e conferir tema claro/escuro, composição da Home, Avaliações, editor/mural de Notas, cartões internos, navegação e responsividade. Registrar a versão/dispositivo e a aprovação ou defeitos encontrados. Não promover a PR a ready, mesclar ou publicar antes disso.
