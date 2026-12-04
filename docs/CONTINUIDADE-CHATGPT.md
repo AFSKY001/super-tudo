@@ -623,3 +623,18 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Não foram alterados dados, permissões/RLS, migrations, secrets, fila local, `main`, merge ou deploy de produção.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Próxima ação: continuar a auditoria da sincronização de marcações feitas por encarregados e confirmar que a fila local é preservada até o servidor confirmar.
+
+
+## Registro de continuidade — 04/12/2026, matriz de autorização da marcação individual
+
+- Revisão retomada após cancelamento acidental da conversa. PR #369 continua aberta, draft, sem merge; branch `integration/mainline-ui-notes-20261203`; HEAD de código testado `f92567810b2b49414a282b002e0e3d0c9e894e76`.
+- Releitura das regras do repositório e do design system concluída. Não foram alterados permissões, RLS, migrations, dados ou contas.
+- Auditoria comparou `canMark()` do módulo Rotina com `syncCanWrite()` e a fila `syncQueueChanges()`. Para o próprio funcionário, ambas aceitam a permissão `r:rot` tanto no perfil quanto na identidade. Para encarregado, a interface exige `r:rot` + `r:eqp` e pessoa visível na equipe; a fila aceita o tipo `r:rot`, enquanto o servidor continua sendo a autoridade final sobre vínculo de equipe, atribuição, modelo, data e executor. Master/Admin/Gerência permanecem sem autorização para marcar ocorrências.
+- Acrescentados cenários runtime em `scripts/test-sync-persistence.mjs` para funcionário próprio, encarregado com pessoa da equipe, pessoa fora da equipe, ausência de `r:rot` e perfis de gestão. Os testes comprovam a decisão local da UI e do cliente; não simulam RPC real nem provam a autorização do banco em uma conta de teste.
+- O primeiro CI revelou erro de montagem do harness de teste (separador de funções inserido como texto literal `\\n`). Corrigido carregando cada função separadamente no mesmo contexto VM. Nenhum código de produção foi alterado neste bloco.
+- Commit do teste: `1aab37c18744d82c2d624516e05747d408695bf2`; correção do harness: `f92567810b2b49414a282b002e0e3d0c9e894e76`.
+- No HEAD `f92567810b2b49414a282b002e0e3d0c9e894e76`, os contratos offline/cloud sync e Rotina, build protegido, Workers Build, Node.js 22/24, login/sessão, auditoria npm e dependências passaram. Check Windows ainda estava em andamento na última consulta; confirmar antes de declarar CI integralmente verde.
+- Achado importante: a checagem genérica do cliente `syncCanWrite('r:rot','routineOccurrences')` não valida por si só a relação de equipe; a interface bloqueia pessoas fora da equipe e o banco revalida o vínculo por `team_lead_members`, a atribuição, o modelo, a data e o executor. Não afrouxar nem alterar esse limite sem reprodução real.
+- Ainda não há evidência suficiente para atribuir a causa do caso histórico “encarregado marca e volta a pendente”: é necessário observar a resposta efetiva de `sync_push` (status/motivo) com uma conta de teste autorizada e verificar o vínculo no servidor. Não limpar a fila nem mudar permissões para tentar mascarar o erro.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Próxima ação: confirmar o check Windows e, em seguida, preparar validação controlada no preview para capturar a resposta da RPC sem modificar dados reais. A issue #370 permanece aberta.
