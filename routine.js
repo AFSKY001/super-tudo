@@ -122,7 +122,7 @@ function installRoutineStyles(){
  .rt-calendar-legend{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--mu);font-size:10px}
  .rt-calendar-legend span{display:inline-flex;align-items:center;gap:5px}
  .rt-calendar-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
- .rt-calendar-legend .late{background:var(--no)}.rt-calendar-legend .pending{background:var(--pr)}.rt-calendar-legend .done{background:var(--ok)}
+ .rt-calendar-legend .late{background:var(--no)}.rt-calendar-legend .pending{background:var(--cor-info)}.rt-calendar-legend .done{background:var(--ok)}
  .rt-calendar-sheet{--sheet-extra:0px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%;overflow:hidden;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
  .rt-calendar-sheet>*:not(.sheet-body){flex:0 0 auto;min-width:0}
  .rt-calendar-sheet>.sheet-body{flex:1 1 auto!important;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;padding-bottom:8px}
