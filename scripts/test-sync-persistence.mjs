@@ -368,3 +368,38 @@ function createRoutineRollbackHarness(initialOccurrence) {
 }
 
 console.log('Cenários de rollback da Rotina aprovados: 3 cenários.');
+
+{
+  const shared = new Map();
+  const aRaw = JSON.stringify({ owner: 'org:user-a', revisions: {}, queue: [
+    { key: 'routineOccurrences|a', module: 'routineOccurrences', client_id: 'a-pending', status: '' }
+  ], conflicts: {} });
+  const bRaw = JSON.stringify({ owner: 'org:user-b', revisions: {}, queue: [
+    { key: 'routineOccurrences|b', module: 'routineOccurrences', client_id: 'b-pending', status: '' }
+  ], conflicts: {} });
+  shared.set('st_cloud_sync_v1:org:user-a', aRaw);
+  shared.set('st_cloud_sync_v1:org:user-b', bRaw);
+  const h = createIdentityHarness({
+    identity: { org_id: 'org', id: 'user-a' },
+    sharedValues: shared,
+  });
+  h.useIdentity();
+  assert.deepEqual(Array.from(h.sandbox.syncMeta.queue, item => item.client_id), ['a-pending']);
+  const generationA = h.sandbox.syncIdentityGeneration;
+
+  h.sandbox.V.cloudIdentity = { org_id: 'org', id: 'user-b' };
+  h.useIdentity();
+  assert.equal(h.sandbox.syncIdentityGeneration, generationA + 1, 'switching account in the same page must invalidate the previous sync generation');
+  assert.equal(h.sandbox.syncMeta.owner, 'org:user-b');
+  assert.deepEqual(Array.from(h.sandbox.syncMeta.queue, item => item.client_id), ['b-pending']);
+  assert.equal(shared.get('st_cloud_sync_v1:org:user-a'), aRaw, 'switching accounts must not rewrite the previous account queue');
+
+  h.sandbox.V.cloudIdentity = { org_id: 'org', id: 'user-a' };
+  h.useIdentity();
+  assert.equal(h.sandbox.syncIdentityGeneration, generationA + 2);
+  assert.equal(h.sandbox.syncMeta.owner, 'org:user-a');
+  assert.deepEqual(Array.from(h.sandbox.syncMeta.queue, item => item.client_id), ['a-pending']);
+  assert.equal(shared.get('st_cloud_sync_v1:org:user-b'), bRaw, 'switching back must not rewrite the other account queue');
+  console.log('PASS - troca de usuário na mesma página invalida a geração e restaura somente a fila da identidade ativa');
+}
+
