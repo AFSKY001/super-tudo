@@ -2441,6 +2441,45 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 @media(min-width:720px){.nt-list .nt-row{padding:13px 8px}.nt-list .nt-card h3{font-size:14px}}
 @media(max-width:380px){.nt-list .nt-row{gap:7px;padding:10px 3px}.nt-list .nt-card h3{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.nt-list .nt-row{transition:none}}
+
+/* Painel — contenção dos cartões e prevenção de superfícies aninhadas */
+.dashboard-home>.dashboard-widget{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:0;
+  align-items:stretch;
+  justify-content:flex-start;
+}
+.dashboard-home>.dashboard-widget>.c{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  height:auto!important;
+  flex:0 0 auto;
+  align-self:stretch;
+}
+.dashboard-home>.dashboard-widget>.c .c{
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.dashboard-home>.dashboard-widget .row{
+  min-width:0;
+  flex-wrap:wrap;
+}
+.dashboard-home>.dashboard-widget .big{
+  overflow-wrap:anywhere;
+}
+.dashboard-home>.dashboard-widget .sc{
+  min-width:0;
+  max-width:100%;
+}
 </style></head><body>
 <header><div><h1><img class="app-brand-logo" src="/logo.webp" alt="Super Tudo">Atacarejo Super Tudo</h1><p id="hd"></p></div><button type="button" class="dots notification-trigger" id="bl" onclick="V.nb=1;V.nd=null;rNb()" aria-label="Notificações"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bn" class="notification-count"></b></button><button type="button" id="syncStatus" class="sync-status-label" title="Revisar conflitos ou atualizar sincronização" aria-label="Revisar conflitos ou atualizar sincronização" onclick="runSyncStatusAction()"></button><button type="button" class="dots" id="dt" onclick="V.mn=1;rMenu()" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/></svg></button><div id="mn"></div><div id="nbx"></div></header>
 <div id="sh"></div>
