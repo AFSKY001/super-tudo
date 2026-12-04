@@ -142,6 +142,31 @@ if(fallbackMatch){
 check(notes.includes("style=\"--nt-dot:'+colors[c]+'\">'+c+'</button>'")&&!notes.includes('nt-palette-swatch"><span>')&&html.includes('.nt-palette-swatch::before{content:""'),'each palette option must render exactly one CSS color dot, without an extra DOM dot that can accumulate after selection.');
 check(notes.includes("fab.id='nt-fab-global'")&&notes.includes("root.document.body.append(fab)")&&notes.includes("getElementById('nt-fab-global')?.remove()")&&!notes.includes('class="nt-fab" aria-label="Nova nota" onclick='),'the new-note action must live directly under document.body, outside the scrolling notes list, and be removed when the editor or notes module closes.');
 check(notes.includes('function noteCard(n){')&&notes.includes("replace(/\\s+/g,' ').trim()")&&notes.includes('class="nt-action"'),'note cards must render escaped text previews and clearly labelled actions.');
+
+const noteCardMatch=notes.match(/function noteCard\\(n\\)\\{[\\s\\S]*?\\n\\}/);
+check(!!noteCardMatch,'noteCard renderer must remain extractable for isolated runtime tests.');
+if(noteCardMatch){
+ const renderCard=vm.runInNewContext('('+noteCardMatch[0]+')',{
+  escHtml:value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  textOf:value=>String(value||'').replace(/<[^>]*>/g,''),
+  isOwner:note=>note.author_id==='owner-1',
+  dateLabel:()=> '04 dez. 2026',
+  canEdit:()=>true,
+  noteColor:()=> '#FFF1A6',
+  state:{tab:'minhas'}
+ });
+ const card=renderCard({id:'note-1',title:'<img src=x onerror=alert(1)>',body:'Olá <script>alert(1)</script><b>equipe</b>',author_id:'owner-1',pinned:true,color:'amarelo'});
+ check(card.includes('&lt;img src=x onerror=alert(1)&gt;')&&!card.includes('<img src=x')&&!card.includes('<script>'),'note titles and HTML-derived previews must be escaped before insertion into the compact row.');
+ check(card.includes('Olá alert(1)equipe')&&!card.includes('<script>')&&card.includes('Você · 04 dez. 2026'),'the row preview must contain text only and retain author/date metadata.');
+ check(card.includes('aria-label="Mais ações da nota"')&&card.includes('Fixar nota')&&card.includes('Arquivar nota')&&card.includes('Excluir nota'),'editable notes must expose clear accessible action names in the row menu.');
+ const trashCard=vm.runInNewContext('('+noteCardMatch[0]+')',{
+  escHtml:value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  textOf:value=>String(value||'').replace(/<[^>]*>/g,''),
+  isOwner:()=>true,dateLabel:()=>'',canEdit:()=>true,noteColor:()=> '#FFF1A6',state:{tab:'lixeira'}
+ })({id:'note-2',title:'Nota',body:'Conteúdo',author_id:'owner-1'});
+ check(trashCard.includes('Restaurar nota')&&trashCard.includes('Excluir nota definitivamente')&&!trashCard.includes('Arquivar nota'),'trash rows must expose restore and permanent-delete actions instead of active-note actions.');
+}
+
 check(notes.includes('aria-pressed')&&html.includes('.nt-colors{display:flex;align-items:center;gap:6px'),'note color filters must expose their selected state and use compact controls.');
 check(!notes.includes('nt-current-color')&&!html.includes('.nt-current-color{')&&!notes.includes("querySelector('.nt-current-color')"),'the note editor toolbar must not add a second color dot beside the selected palette swatch.');
 check(html.includes('.nt-color-dot::before,.nt-color-dot::after{content:none!important;display:none!important}')&&html.includes('.nt-color-dot.on,.nt-color-dot:focus,.nt-color-dot:focus-visible{border-color:var(--pr);outline:0;box-shadow:inset 0 0 0 1px #0002}'),'note color filters must show one swatch only, without duplicate pseudo-elements or offset focus rings.');
