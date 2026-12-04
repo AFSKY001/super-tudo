@@ -1031,12 +1031,12 @@ h4{color:var(--pr)!important;font-size:11px!important;font-weight:750!important;
 .reg-menu-grid{gap:10px!important}
 .reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{
   min-height:84px!important;
-  padding:13px!important;
+  padding:var(--ui-card-padding)!important;
   gap:12px!important;
   border:1px solid var(--ui-card-border)!important;
-  border-radius:15px!important;
-  background:var(--cd)!important;
-  box-shadow:var(--sh1)!important;
+  border-radius:var(--ui-card-radius)!important;
+  background:var(--ui-card-surface,var(--ui-card-background))!important;
+  box-shadow:var(--ui-card-shadow)!important;
 }
 .reg-menu-tile:hover{border-color:color-mix(in srgb,var(--pr) 30%,var(--ui-card-border))!important;transform:translateY(-1px)}
 .reg-menu-icon{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:11px;background:var(--prs);color:var(--pr)!important}
@@ -1221,7 +1221,7 @@ details[open]>summary{margin-bottom:10px}
   .big{font-size:24px!important}
   .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c),details,.page-content .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c){padding:13px!important;border-radius:14px!important}
   .reg-menu-grid{gap:8px!important}
-  .reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{min-height:76px!important;padding:10px!important}
+  .reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{min-height:76px!important;padding:13px!important;border-radius:14px!important}
 }
 @media(max-width:360px){
   header{gap:6px!important;padding-left:9px!important;padding-right:9px!important}
