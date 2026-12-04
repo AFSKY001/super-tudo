@@ -227,3 +227,12 @@
 - Logs mostram chamadas HTTP ao `sync_push` com resposta de transporte 200 no preview, mas não expõem o resultado interno por operação. A consulta de `postgres_logs` para erros da Rotina não retornou linhas; 200 não prova `status=applied` no payload da RPC.
 - Não foi consultado conteúdo individual de registros nem alterado dado, schema, migration ou configuração Supabase. Não há evidência suficiente para mexer em RLS/triggers. A reprodução controlada precisa capturar o resultado JSON do `sync_push` de um encarregado de teste e comparar a ocorrência antes/depois do refresh.
 - Issue #351 recebeu esta auditoria. Permanecem pendentes: teste real de refresh, concorrência entre abas e validação Android/Chrome.
+
+
+## Reforço do contrato visual do Painel — 04/12/2026
+
+- O CI do HEAD anterior confirmou que o JavaScript inline da Home passa pela transformação/análise do Terser e pela validação do build protegido; portanto, não havia erro de sintaxe reproduzível na branch atual.
+- Ampliado `scripts/check-dashboard.mjs` para proteger também a montagem do cabeçalho editorial da Home: contêiner próprio do Painel, título acessível, texto contextual, ícone de calendário e data local formatada pelo navegador.
+- O teste evita regressão em uma parte visual que já existe no preview, sem alterar dados, lógica operacional, permissões ou layout.
+- Commit: `9b1aeb6f6d58b9becdd123d97c5a1a4266fc3a94`. Aguardando o workflow disparado por este commit antes de declarar validação.
+- PR #369 segue draft, sem merge; `main` e produção permanecem intocadas.
