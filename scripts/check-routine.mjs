@@ -10,6 +10,7 @@ const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
 assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
+assert.match(indexSource,/const pExtra=[\s\S]{0,500}selectedRaw=Array\.isArray\([\s\S]{0,120}selectedRaw\.filter\(id=>!!CK\[id\]\)/,'IDs de checklists removidos não podem reaparecer como modelos selecionados no cadastro do funcionário.');
 assert.match(indexSource,/function removeEmployeeRoutineModel\(button\)[\s\S]{0,900}input\.remove\(\)/,'Remover um modelo deve retirar também o campo de seleção correspondente.');
 assert.match(indexSource,/'ckModels':\$\('employeeRoutineModelValues'\)\?_0x45c7e4\('tckm'\):\(_0x381f2f&&Array\.isArray\(_0x381f2f\.ckModels\)\?_0x381f2f\.ckModels:\[\]\)/,'Editar cadastros sem permissão ou sem o seletor de Rotina deve preservar as atribuições existentes.');
 assert.match(indexSource,/const _0xroutineSyncOK=window\.rtSyncEmployeeProfileRoutineAssignments\(_0xroutinePerson\['id'\],_0x40cc98\['ckModels'\]\);if\(_0xroutineSyncOK===false\)\{[\s\S]{0,700}return!0x1;\}+if\(!save\(\)\)/,'Se a sincronização das atribuições falhar, o cadastro do funcionário também deve ser revertido e não pode aparentar sucesso.');
@@ -613,7 +614,7 @@ function extractRoutineFunction(source, signature) {
   };
   const syncAssignments = vm.runInNewContext('(' + extractRoutineFunction(routineSource, 'function syncEmployeeProfileRoutineAssignments(') + ')', sandbox);
 
-  assert.equal(syncAssignments('employee-1', ['check-b']), true);
+  assert.equal(syncAssignments('employee-1', ['check-b', 'missing-checklist']), true, 'unknown checklist IDs must be ignored safely');
   assert.equal(assignmentA.active, false, 'removing a profile-selected model must close its assignment');
   assert.equal(assignmentA.until, '2026-12-03', 'the removed assignment must end on the day before the change');
   assert.equal(assignmentB.active, true, 'the selected model must remain assigned');
