@@ -1505,57 +1505,6 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 }
 @media(prefers-reduced-motion:reduce){.dashboard-intro{transition:none!important}}
  
-/* Acabamento visual dos componentes — etapa isolada */
-.page-content .c{
-  border:1px solid var(--bd);
-  box-shadow:0 3px 12px color-mix(in srgb,var(--cor-primaria) 5%,transparent);
-  transition:box-shadow .16s ease,border-color .16s ease;
-}
-.page-content button.bt,
-.page-content button.ch{
-  min-height:42px;
-  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-
-.page-content button.bt:focus-visible,
-.page-content button.ch:focus-visible,
-.page-content input:focus-visible,
-.page-content select:focus-visible,
-.page-content textarea:focus-visible{
-  outline:2px solid var(--pr);
-  outline-offset:2px;
-}
-.page-content input,
-.page-content select,
-.page-content textarea{
-  border-radius:10px;
-  transition:border-color .16s ease,box-shadow .16s ease;
-}
-.page-content input:focus,
-.page-content select:focus,
-.page-content textarea:focus{
-  border-color:var(--pr);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--cor-primaria) 10%,transparent);
-}
-@media(hover:hover){
-  .page-content .c:hover{box-shadow:0 5px 16px color-mix(in srgb,var(--cor-primaria) 7%,transparent)}
-  .page-content button.bt:hover,
-  .page-content button.ch:hover{filter:brightness(1.035)}
-}
-@media(max-width:520px){
-  .page-content .c{padding:13px;border-radius:15px}
-  .page-content button.bt{padding:10px 13px}
-}
-@media(prefers-reduced-motion:reduce){
-  .page-content .c,
-  .page-content button.bt,
-  .page-content button.ch,
-  .page-content input,
-  .page-content select,
-  .page-content textarea{transition:none!important}
-}
-
 /* Contrato global de dimensões dos controles — reutilizar em todos os módulos */
 :root{
   --ui-control-height:42px;
