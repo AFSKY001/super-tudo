@@ -982,3 +982,12 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Versão/cache alinhados para 3.75.62 em package.json, package-lock.json, index.html e sw.js.
 - A versão 3.75.61 passou nos workflows e na prévia isolada; produção não foi publicada.
 - Próximo passo: validar 3.75.62 e continuar auditoria de componentes de Ajustes e Gestão.
+
+
+### Validação concluída — versão 3.75.62
+
+- Código validado no HEAD `c985c038a3769c72e66f9d2aef11e126dc4662bc`.
+- Todos os workflows concluíram com sucesso: build/prévia (run 47409985013), Node.js 22/24 (47409984765), Windows (47409985053), login/sessão (47409984741), árvore de dependências corrigida (47409984843) e auditoria de dependências (47409984784).
+- Verificação global de UI e consistência de versão passaram; a prévia isolada foi publicada em https://super-tudo-pr369.josealissondos.workers.dev.
+- Publicação de produção: **skipped**.
+- Próximo passo: prosseguir auditoria das superfícies e formulários dos demais submenus, sem alterar fluxos funcionais.
