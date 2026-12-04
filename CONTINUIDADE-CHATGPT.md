@@ -229,3 +229,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O checkpoint oficial da raiz foi atualizado e relido após a recuperação do histórico duplicado; commit documental mais recente antes desta seção: 4cb877f1ab8880d58b95e833026365c277e8d909.
 
 **Registro desta etapa:** conflito de contrato visual identificado em código, documentação e testes. Ainda não houve alteração na branch #369; nenhuma mesclagem, rebase ou publicação foi feita. Próximo bloco é a reconciliação do contrato de cartões na branch e sua validação automatizada.
+
+
+## 12. Reconciliação da regra de cartões — etapa 1: CSS na branch #369 — 04/12/2026
+
+- Alterado somente index.html na branch integration/mainline-ui-notes-20261203.
+- Commit: 8a6e924792c9d13fe49b733a332b4184825c4617.
+- A regra canônica global .c .c agora usa o mesmo contrato já integrado à main: padding de --ui-card-nested-padding (12px), raio max(0px, raio externo 16px menos padding interno 12px) e borda translúcida color-mix(... 58%, transparent).
+- O estilo contextual de cartões aninhados em .page-content e folhas .sheet foi reduzido a margem, superfície neutra --sf e sombra removida. Ele deixou de sobrescrever padding, raio e borda da regra global; também deixou de excluir cartões aninhados do Dashboard.
+- O token --ui-card-inner-radius foi alinhado à mesma fórmula (raio externo menos padding aninhado), para componentes específicos da Rotina que o reutilizam.
+- A alteração foi aplicada com substituições exatas e checagem de unicidade dos trechos antes da gravação. O arquivo foi salvo na branch; testes ainda não foram executados neste commit.
+- Não houve alteração de dados, permissões, autenticação, sincronização, navegação, renderizadores, migrations, main, merge ou produção.
+- Próxima etapa: alinhar docs/UI-DESIGN-SYSTEM.md e scripts/check-ui-standards.mjs ao contrato novo; depois executar workflows e corrigir somente falhas reais dos testes.
