@@ -193,6 +193,21 @@ function createIdentityHarness({ raw = null, failWrite = false, failRead = false
   };
 }
 
+
+{
+  const h = createIdentityHarness({ failRead: true });
+  h.useIdentity();
+  assert.equal(h.sandbox.syncStorageLoadFailed, true, 'SecurityError while reading localStorage must pause sync');
+  assert.equal(h.sandbox.syncReady, false);
+  assert.equal(h.sandbox.syncBaseline, null);
+  assert.match(h.sandbox.syncLastError, /Não foi possível ler a fila local/);
+  assert.equal(h.reads, 1);
+  assert.equal(h.writes, 0, 'a read failure must never trigger a replacement write');
+  assert.equal(h.statusUpdates, 1);
+  console.log('PASS - SecurityError ao ler localStorage pausa sync sem sobrescrever a fila');
+}
+
+
 {
   const raw = JSON.stringify({ owner: 'org:user', revisions: [], queue: {}, conflicts: {} });
   const h = createIdentityHarness({ raw });
