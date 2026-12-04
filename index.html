@@ -623,8 +623,8 @@ nav button.on .ni{transform:none}
 
 /* Correção visual solicitada: azul em toda a identidade e menu inferior flutuante */
 :root{
- --pr:var(--cor-primaria)!important;--vi:var(--cor-primaria)!important;--ac:var(--cor-primaria)!important;
- --prs:var(--cor-primaria-suave)!important;--grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--cor-primaria) 100%)!important;
+ --pr:var(--cor-primaria)!important;--vi:var(--ui-dashboard-accent)!important;--ac:var(--cor-alerta)!important;
+ --prs:var(--cor-primaria-suave)!important;--grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--vi) 100%)!important;
  --glow:0 5px 14px color-mix(in srgb,var(--cor-primaria) 22%,transparent)!important;
 }
 
@@ -704,10 +704,10 @@ nav button.on .ni{transform:none}
   --sf:var(--superficie-2)!important;
   --pr:var(--cor-primaria)!important;
   --on:var(--superficie)!important;
-  --vi:var(--cor-primaria)!important;
-  --ac:var(--cor-primaria)!important;
+  --vi:var(--ui-dashboard-accent)!important;
+  --ac:var(--cor-alerta)!important;
   --prs:var(--cor-primaria-suave)!important;
-  --grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--cor-primaria) 100%)!important;
+  --grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--vi) 100%)!important;
   --ok:var(--cor-sucesso)!important;
   --no:var(--cor-erro)!important;
   --wa:var(--cor-alerta)!important;
@@ -736,10 +736,10 @@ nav button.on .ni{transform:none}
     --sf:var(--superficie-2)!important;
     --pr:var(--cor-primaria)!important;
     --on:var(--texto-inverso)!important;
-    --vi:var(--cor-primaria-hover)!important;
-    --ac:var(--cor-primaria)!important;
+    --vi:var(--ui-dashboard-accent)!important;
+    --ac:var(--cor-alerta)!important;
     --prs:var(--cor-primaria-suave)!important;
-    --grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--cor-primaria-hover) 100%)!important;
+    --grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--vi) 100%)!important;
     --ok:var(--cor-sucesso)!important;
     --no:var(--cor-erro)!important;
     --wa:var(--cor-alerta)!important;
@@ -761,10 +761,10 @@ nav button.on .ni{transform:none}
   --sf:var(--superficie-2)!important;
   --pr:var(--cor-primaria)!important;
   --on:var(--texto-inverso)!important;
-  --vi:var(--cor-primaria-hover)!important;
-  --ac:var(--cor-primaria)!important;
+  --vi:var(--ui-dashboard-accent)!important;
+  --ac:var(--cor-alerta)!important;
   --prs:var(--cor-primaria-suave)!important;
-  --grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--cor-primaria-hover) 100%)!important;
+  --grad:linear-gradient(135deg,var(--cor-primaria) 0%,var(--vi) 100%)!important;
   --ok:var(--cor-sucesso)!important;
   --no:var(--cor-erro)!important;
   --wa:var(--cor-alerta)!important;
@@ -2097,8 +2097,8 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
 
 /* PALETA GLOBAL — tokens únicos Super Tudo */
 :root{
- --ui-dashboard-accent:#A99BFF;
- --cor-primaria:#B42332;--cor-primaria-hover:#951B2A;--cor-primaria-suave:color-mix(in srgb,var(--cor-primaria) 12%,transparent);
+ --ui-dashboard-accent:#6B5CE7;
+ --cor-primaria:#315FCB;--cor-primaria-hover:#274BA8;--cor-primaria-suave:color-mix(in srgb,var(--cor-primaria) 12%,transparent);
  --cor-sucesso:#1B6E2F;--cor-sucesso-suave:color-mix(in srgb,var(--cor-sucesso) 12%,transparent);
  --cor-alerta:#995700;--cor-alerta-suave:color-mix(in srgb,var(--cor-alerta) 12%,transparent);
  --cor-erro:#C62828;--cor-erro-suave:color-mix(in srgb,var(--cor-erro) 12%,transparent);
@@ -2113,7 +2113,8 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
  color-scheme:light;
 }
 :root[data-theme="dark"]{
- --cor-primaria:#EA7881;--cor-primaria-hover:#F29AA0;--cor-primaria-suave:color-mix(in srgb,var(--cor-primaria) 16%,transparent);
+ --ui-dashboard-accent:#A99BFF;
+ --cor-primaria:#8AB4F8;--cor-primaria-hover:#A6C7FF;--cor-primaria-suave:color-mix(in srgb,var(--cor-primaria) 16%,transparent);
  --cor-sucesso:#5BCB8D;--cor-sucesso-suave:color-mix(in srgb,var(--cor-sucesso) 16%,transparent);
  --cor-alerta:#F0B65A;--cor-alerta-suave:color-mix(in srgb,var(--cor-alerta) 16%,transparent);
  --cor-erro:#FF7B72;--cor-erro-suave:color-mix(in srgb,var(--cor-erro) 16%,transparent);
@@ -2124,7 +2125,8 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
 }
 @media(prefers-color-scheme:dark){
  :root:not([data-theme="light"]){
-  --cor-primaria:#EA7881;--cor-primaria-hover:#F29AA0;--cor-primaria-suave:color-mix(in srgb,var(--cor-primaria) 16%,transparent);
+  --ui-dashboard-accent:#A99BFF;
+  --cor-primaria:#8AB4F8;--cor-primaria-hover:#A6C7FF;--cor-primaria-suave:color-mix(in srgb,var(--cor-primaria) 16%,transparent);
   --cor-sucesso:#5BCB8D;--cor-sucesso-suave:color-mix(in srgb,var(--cor-sucesso) 16%,transparent);
   --cor-alerta:#F0B65A;--cor-alerta-suave:color-mix(in srgb,var(--cor-alerta) 16%,transparent);
   --cor-erro:#FF7B72;--cor-erro-suave:color-mix(in srgb,var(--cor-erro) 16%,transparent);
