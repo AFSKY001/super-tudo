@@ -824,3 +824,16 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - `Deploy isolated test preview`: **success**. `Deploy protected distribution to Cloudflare Workers`: **skipped**. Sem publicação de produção.
 - PR #369 permanece aberta e Draft; `main` não foi alterada nem recebeu merge.
 - Próxima etapa: continuar a auditoria dos submenus de Gestão e Ajustes, verificando regras CSS legadas e aderência aos tokens, sem mexer nos fluxos funcionais que já passaram nos testes.
+
+
+## Registro de continuidade — 04/12/2026, auditoria de Gestão e Ajustes
+
+- Reconfirmada a PR #369 aberta e Draft, branch `integration/mainline-ui-notes-20261203`, sem merge; `main` permanece intacta.
+- O workflow completo do HEAD anterior `5e34b90135ce45c38bec328da5040968c39653f0` concluiu com sucesso (run 47403547722): verificações de UI global, Painel, navegação, sincronização, notificações, Rotina, Notas, versão, build protegido e prévia isolada passaram. A publicação de produção ficou skipped.
+- A auditoria de Gestão e Ajustes encontrou uma camada genérica de cartão em `.c,details,.lgc,.reg-menu-tile,.dashboard-card,.metric-card`. Os quatro atributos de superfície de `.reg-menu-tile` já eram substituídos pela regra oficial específica dos menus, baseada nos tokens globais.
+- Removida somente a participação de `.reg-menu-tile` desse seletor genérico. Mantidos estilos de interação, hover, foco, transição, dimensões responsivas e ajustes próprios de Ajustes.
+- Adicionado contrato em `scripts/check-ui-standards.mjs` para impedir o retorno da camada redundante e confirmar o uso dos tokens oficiais.
+- Versão/cache alinhados para **3.75.55** em `package.json`, `package-lock.json`, `index.html` e `sw.js`; histórico e parâmetros de cache dos módulos atualizados.
+- Padrão registrado em `docs/UI-DESIGN-SYSTEM.md`.
+- Próximo passo: aguardar CI e preview isolada no novo HEAD. Depois continuar a auditoria dos conteúdos internos dos submenus de Gestão e Ajustes, sem alterar permissões, autenticação, dados, sincronização, RLS ou produção.
+- Limitação: inspeção por código e contratos automatizados; ainda falta validação visual real no Android/Chrome e desktop.
