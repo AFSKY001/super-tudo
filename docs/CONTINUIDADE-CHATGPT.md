@@ -724,3 +724,9 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - O teste `scripts/check-routine.mjs` foi ampliado para proteger esses seletores e confirmar que o renderizador diário usa as classes esperadas.
 - Commits: `49fc43c141dad61c9159fd974d9ad04833af95f1` (UI diária), `aa43fb6e75d973eaed80901abfcc4ce5b2b53c75` (testes), `b646ab2a8cb6cebacc1ffc2a9722a886cea240b5` (design system).
 - O CI dos commits anteriores foi reiniciado/cancelado automaticamente quando a branch recebeu novos commits. A validação relevante deve ser lida no último HEAD após a atualização documental; não usar resultados cancelados como aprovação.
+
+
+### Correção do escopo das asserções de Rotina — 04/12/2026
+
+- O CI encontrou uma segunda falha somente no teste recém-adicionado: a asserção procurava a classe `.rt-task-row` dentro de `todayScreen()`, embora ela seja gerada pela função separada `card(o)`. O renderizador e os estilos estavam corretos; o teste foi ajustado para verificar cada função no escopo em que a classe realmente é produzida.
+- Commit: `9abf0364741a95a62cb4d20707c5da3690af78bf`. Aguardando nova execução integral do CI no HEAD mais recente.
