@@ -303,3 +303,16 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A suíte foi adicionada ao comando `check:routine`, portanto passa a fazer parte do build protegido/CI sem workflow paralelo.
 - Alteração limitada a teste e script de validação; nenhuma migration, permissão, dado real ou tela foi alterada.
 - Resultado do CI será registrado após o workflow do novo HEAD concluir.
+
+
+### Resultado do CI — calendário e recorrência — 04/12/2026
+
+- O build protegido do commit que adicionou a suíte concluiu com sucesso: run [47375776069](https://github.com/AFSKY001/super-tudo/actions/runs/47375776069).
+- O workflow validou check:routine (incluindo o novo check-routine-calendar.mjs), demais contratos, build protegido, distribuição e publicação da prévia isolada.
+- O deploy de produção permaneceu skipped.
+- Node.js 22/24: run [47375782503](https://github.com/AFSKY001/super-tudo/actions/runs/47375782503) — sucesso.
+- Auditoria de dependências: run [47375782467](https://github.com/AFSKY001/super-tudo/actions/runs/47375782467) — sucesso.
+- Validação de login/sessão: run [47375782449](https://github.com/AFSKY001/super-tudo/actions/runs/47375782449) — sucesso.
+- Remediação de dependências no Windows ainda estava em execução no momento deste registro; não declarar essa verificação concluída até consultar o resultado.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev.
+- Nenhuma migration, permissão, dado real ou produção foi alterada.
