@@ -15,8 +15,8 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- HEAD registrado nesta atualização: `47044591dfcb4e681f9ea9c2e56ee93a8d0d21a7`.
-- A PR contém 18 arquivos alterados (1.457 adições / 226 remoções, após a criação deste documento e a primeira melhoria de acessibilidade).
+- HEAD registrado nesta atualização: `71286aa89df155012c99801f6fbac27e88a35cbd`.
+- A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
 - Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev
