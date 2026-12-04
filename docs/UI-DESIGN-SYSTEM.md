@@ -1059,7 +1059,7 @@ A Home passa a usar uma hierarquia editorial e operacional, sem alterar o modelo
 
 Componentes e tokens reutilizados: .dashboard-intro, .dashboard-widget, .dashboard-alert-item, .dashboard-date, --pr, --ui-dashboard-accent, --cd, --bd, --sf, --ui-card-* e estados semânticos --ok, --wa, --no e --cor-info.
 
-O cartão de progresso usa uma superfície azul-marinho estável para manter contraste nos dois temas. O violeta é um acento visual; não substitui cores de sucesso, alerta, erro ou informação.
+Os cartões operacionais padrão usam o token compartilhado `--ui-dashboard-card-surface`: um degradê interno azul-violeta de baixa intensidade, calculado a partir dos tokens semânticos atuais e da superfície do tema. O mesmo tratamento vale em claro e escuro sem fixar cores ou reduzir contraste. O cartão de progresso mantém uma superfície azul-marinho própria como foco principal; alertas preservam seus fundos semânticos. O violeta é um acento visual e não substitui cores de sucesso, alerta, erro ou informação.
 
 O formulário público avaliacao.html também utiliza a mesma identidade azul → violeta em tema claro e escuro. Vermelho permanece reservado aos estados de erro, não como cor decorativa da interface.
 
@@ -1072,7 +1072,7 @@ A proposta do protótipo MagicPath foi usada como referência de hierarquia e ri
 - A área de progresso da Rotina permanece como foco visual principal; não substituir métricas reais por valores demonstrativos.
 - O cabeçalho editorial foi simplificado para uma superfície neutra com acento violeta lateral, removendo o brilho radial decorativo e reduzindo a aparência de cartão promocional.
 - A data permanece como contexto secundário, sem cápsula excessivamente chamativa.
-- Os cartões usam raio de 16px, superfícies semânticas e sombras discretas; o gradiente fica reservado ao destaque principal.
+- Os cartões usam raio de 16px e sombras discretas. Os cartões operacionais compartilham um degradê interno azul-violeta muito sutil; o cartão de progresso preserva o degradê mais profundo de destaque e os alertas mantêm as cores semânticas.
 - O anel de progresso transiciona quando o valor real muda. Interações de cartões e alertas usam transições curtas, sem animações contínuas ou atrasos artificiais.
 - O layout e os dados continuam adaptáveis aos tamanhos de tela e aos temas claro/escuro. Movimento reduzido permanece respeitado.
 
