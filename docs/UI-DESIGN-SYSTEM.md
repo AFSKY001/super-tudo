@@ -1120,3 +1120,9 @@ Os tokens acima descrevem a **implementação visual atual da branch**, não uma
 - Controles do Bloco de Notas (busca, filtros, menu, ferramentas, paleta, desenho, formatação, rodapé e estados somente leitura) passam a reutilizar `--ui-card-border`; linhas do mural usam `--ui-card-divider`.
 - As superfícies de post-it, cores personalizadas, marca-textos, cores de texto e seleção de cor não são sobrescritas: a cor escolhida pelo usuário permanece a identidade da nota.
 - Elementos de seleção (pontos de cor, checklist e estado ativo) mantêm contorno/indicador próprio para não perder affordance.
+
+
+### Regras responsivas para cantos aninhados
+
+- Regras mobile que ajustam o raio dos cartões externos devem excluir explicitamente cartões internos; o raio concêntrico calculado não pode ser sobrescrito por um raio genérico de breakpoint.
+- Tiles de menus, data contextual e cartões de alerta usam a borda global translúcida, preservando acentos semânticos/seleção.
