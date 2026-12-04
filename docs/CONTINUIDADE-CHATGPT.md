@@ -193,3 +193,12 @@
 - Issue #370 atualizada com a causa, a correção e a ressalva de que os testes práticos de sincronização/permissões continuam pendentes.
 - CI da PR ainda não apareceu para o último commit na primeira consulta; workflow de preparação da distribuição por push estava em andamento. Não declarar aprovação até concluir.
 - Nenhuma migration, alteração de dados reais, limpeza de fila ou publicação em produção.
+
+## Resultado do CI e preview — correção de IDs obsoletos — 04/12/2026
+
+- Workflow `Prepare deployment distribution` (run 47358720375) para o commit de código/teste `6821fded3d99a7768bdc8e333d385f4be8ccfc12` concluiu com sucesso.
+- Passaram: instalação/lockfile, sync, hierarquia de setores, progresso, Home, navegação, sons, padrões globais de UI, notificações/Realtime, Rotina, Service Worker, pickers, receitas, Notas, importações, versão, build protegido, validação de configuração, auditoria de vulnerabilidades e verificação da distribuição.
+- A etapa `Deploy isolated test preview` concluiu com sucesso; o deploy protegido para Cloudflare Workers de produção ficou `skipped`. Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev.
+- Comentário da PR #369 atualizado com a correção de IDs obsoletos, auditoria Avaliação/Notas e resultado do workflow.
+- HEAD atual da branch no momento do registro: 44c132265b4ecfb99c2bb35d2f31231d88e3bd19; PR #369 segue aberta, draft e sem merge. O commit de continuidade é documental e não exige nova execução dos testes de código.
+- Ainda pendem os testes reais de usuário/permissão, offline/troca de sessão e validação visual Android/Chrome. Nenhuma migration, alteração de dados reais ou deploy de produção.
