@@ -261,3 +261,29 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Os testes foram atualizados no código, mas ainda não executados localmente nem no GitHub Actions após este commit.
 - Conjunto de commits do bloco até aqui: index.html 8a6e924792c9d13fe49b733a332b4184825c4617; docs/UI-DESIGN-SYSTEM.md eee789cf3bb178ebcd9e02079c8151f3535afcd9; scripts/check-ui-standards.mjs 2ddf67753d318c9bcc4e77e750e20e77f587c2f1.
 - Próxima etapa: revisar os três arquivos gravados, conferir se nenhum contrato antigo permaneceu e consultar os workflows do novo HEAD da PR.
+
+
+## 9. Retomada iniciada — auditoria das integrações (2026-12-04)
+
+### PR #369 — identidade visual, Avaliações, Notas e Rotina
+- Estado consultado: aberta e draft; branch `integration/mainline-ui-notes-20261203`; head `2ddf67753d318c9bcc4e77e750e20e77f587c2f1`; base `main`.
+- Comparação GitHub `main...integration/mainline-ui-notes-20261203`: status `diverged`, 511 commits à frente e 12 atrás. O GitHub reportou `mergeable=false` na consulta anterior. Isso contradiz a descrição da PR que diz estar baseada em main limpa; tratar como integração não segura até explicar a divergência.
+- Arquivos alterados (26): workflow de build, `avaliacao.html`, documentação de continuidade/design/auditoria, `index.html`, `notes.js`, `notification-sounds.js`, `package.json`/lock, `routine.js`, verificações de dashboard/navegação/notas/sons/Rotina/sync/UI e testes de conferência/importação.
+- O diff de `routine.js` inclui apresentação das atribuições como linhas removíveis e reutilização dos tokens de cartões; o diff de `notes.js` altera cartões do mural, metadados, menu de ações, FAB e permite H1/H2 no sanitizador. Isso é relevante, mas ainda exige revisão funcional e de segurança do HTML sanitizado.
+- O diff de `docs/UI-DESIGN-SYSTEM.md` atualiza paleta e superfícies azul-violeta e documenta cartões principais/internos; não considerar a identidade concluída sem prévia visual real.
+- O diff de `package.json` muda a versão de 3.75.36 para 3.75.64 e adiciona testes. Não copiar a versão/cache sem verificar a versão atual da main e o artefato que será efetivamente publicado.
+- O patch completo de `index.html` não foi disponibilizado pela consulta por arquivo (patch nulo); como é o arquivo central de ~1 MB, não fazer cherry-pick/rebase/merge cego nem sobrescrever a main.
+- A comparação não autoriza mesclar a PR. Próximo procedimento seguro: reconciliar por arquivo e por contrato em uma branch nova criada a partir da main atual, começando por documentação/tokens e componentes compartilhados pequenos; mudanças grandes em `index.html` precisam de diff legível e testes locais antes de transplantar.
+- Uma execução de workflow de push observada para commit da main `10778be626dea7c871860dc74acd3969cfabf006` concluiu com sucesso; isso não valida a cabeça da PR #369 nem equivale ao pipeline completo de PR.
+
+### PR #212 — protótipo de snapshot durável
+- Aberta e draft; branch `feat/durable-local-snapshot-prototype-20261125`, empilhada sobre a PR #211, não direcionada à main.
+- Implementa módulo isolado `scripts/durable-store.js`, testes `scripts/check-durable-store.mjs`, comando de teste no `package.json` e workflow dedicado.
+- O corpo da PR reporta 25 testes aprovados, 0 falhas e 0 ignorados no Node 24 com `fake-indexeddb`, incluindo concorrência/revisão, identidade empresa/usuário, corrupção, aborto de transação e versionchange.
+- O próprio escopo declara que não altera o fluxo real do app, login, `save()`, pull/flush, tabelas, RPCs ou dados Supabase. Não conectar nem integrar sem desenho de arquitetura, testes em navegador/Android e revisão de recuperação/conflitos.
+- Permanecem testes reais de quota, bloqueio/upgrade, duas abas, encerramento forçado e troca de usuário/empresa.
+
+### Decisão desta retomada
+- Nenhum código funcional da aplicação foi alterado nesta etapa; foi feita auditoria do estado das PRs e dos riscos de integração.
+- Manter #369 e #212 abertas como drafts; não mesclar, não fechar, não alterar base e não publicar em produção.
+- Próxima ação de implementação: criar uma linha de trabalho nova sobre a `main` atual e fazer a reconciliação seletiva, preservando os commits recentes de cartões aninhados e as regras de `AGENTS.md`. Antes de transplantar qualquer mudança de interface, mapear os seletores/tokens atuais e validar os testes de UI disponíveis.
