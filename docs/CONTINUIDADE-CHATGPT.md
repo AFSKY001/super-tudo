@@ -730,3 +730,17 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 
 - O CI encontrou uma segunda falha somente no teste recém-adicionado: a asserção procurava a classe `.rt-task-row` dentro de `todayScreen()`, embora ela seja gerada pela função separada `card(o)`. O renderizador e os estilos estavam corretos; o teste foi ajustado para verificar cada função no escopo em que a classe realmente é produzida.
 - Commit: `9abf0364741a95a62cb4d20707c5da3690af78bf`. Aguardando nova execução integral do CI no HEAD mais recente.
+
+## Registro de continuidade — 04/12/2026, hierarquia visual das listas da Rotina
+
+- PR #369 continua aberta, Draft, sem merge; branch `integration/mainline-ui-notes-20261203`.
+- Reconsulta do HEAD anterior confirmou os seis checks de CI concluídos com sucesso, incluindo Windows. Preview isolado permanece: https://super-tudo-pr369.josealissondos.workers.dev
+- Auditoria de `routine.js` identificou que cartões de atividade usavam a mesma superfície azul-violeta e sombra dos cartões principais. Isso deixava as listas densas e enfraquecia a hierarquia entre resumo de pessoa e atividades.
+- Ajustado `.rt-task-row` para usar `var(--cd)`, borda global translúcida e sem sombra. Linhas expandidas dentro de cartões de pessoa também usam a superfície neutra `var(--cd)`, divisor compartilhado e raio interno concêntrico. Os cartões principais de pessoa continuam com a superfície azul-violeta global.
+- A mudança respeita tema claro/escuro (sem branco absoluto), estados semânticos e comportamento de conclusão. Não altera dados, regras de negócio, permissões, sincronização ou fluxo de marcação.
+- Testes de regressão em `scripts/check-routine.mjs` agora exigem a separação entre cartões principais e linhas neutras de atividade.
+- Commits: `cbc6621de68fd853dfde4182d47856a372cd7b84` (estilo da Rotina) e `7e5638485a93f33d2fe1860f4dee32b4e878570f` (contratos visuais).
+- Atualização do design system formaliza essa hierarquia para novas telas e listas densas.
+- Próxima etapa: aguardar CI do novo HEAD e continuar a auditoria de Desempenho e Atribuições/Equipe, preservando a separação entre cartões principais e conteúdo interno.
+- Limitação: esta alteração foi validada por inspeção de código e contrato automatizado; ainda não houve inspeção visual real em Android/Chrome ou desktop.
+- Sem alteração de `main`, merge, produção, dados, migrations, permissões/RLS ou secrets.
