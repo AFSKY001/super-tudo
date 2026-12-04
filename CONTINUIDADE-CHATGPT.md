@@ -321,3 +321,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A validação de configuração Cloudflare sem publicar, verificação da distribuição e deploy da prévia isolada também passaram; a prévia foi gerada.
 - Deploy protegido de produção permaneceu skipped. Isso confirma build/CI e preview, não teste visual manual nem aprovação do usuário.
 - A regra canônica de cartões e os contratos de UI/Rotina agora passaram juntos no mesmo HEAD.
+
+
+### Etapa 4 — completar alinhamento documental e de verificadores — 04/12/2026
+
+- docs/UI-DESIGN-SYSTEM.md na branch recebeu a regra global consolidada da main, incluindo aplicação em Dashboard/folhas, raio 16px menos padding 12px = 4px e separação entre geometria global e superfície neutra contextual. Commit: 8afc553b08e6eef154444094d9c33fd79c500bbf.
+- scripts/check-ui-standards.mjs recebeu também os dois padrões de regressão explícitos da main para raio derivado e borda translúcida, além dos checks comportamentais já atualizados. Commit: 2adc19592d8888ccdaf88d9e92a5c1b3f5e53a45.
+- O build completo anterior no HEAD 6c620795... passou; estes dois commits documentais/de teste ainda precisam de nova rodada de CI.
+- A reconciliação agora cobre os três arquivos sobrepostos (index.html, docs/UI-DESIGN-SYSTEM.md e scripts/check-ui-standards.mjs), além do teste de Rotina. Próxima etapa: confirmar CI deste HEAD e montar um commit de integração com a main como segundo pai, preservando o checkpoint oficial da raiz e sem mesclar para produção.
