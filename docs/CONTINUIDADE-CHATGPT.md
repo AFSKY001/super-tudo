@@ -15,7 +15,7 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- Último HEAD de implementação verificado antes deste registro: `05f58ba7f1c9154bacd849f81bc32c09aa830c3d`.
+- Último HEAD de implementação verificado antes deste registro: `ec4419fbafbe9d30ed6b1e0347cb5a732f7c5a36`.
 - A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
@@ -592,3 +592,19 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Não houve merge, deploy de produção, migrations, alterações de dados, autenticação, permissões ou secrets.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Próxima ação: confirmar o check de Windows; depois seguir para auditoria funcional da Rotina individual (#370) e das Notas no Android, sem alterar permissões ou dados reais.
+
+
+## Registro de continuidade — 04/12/2026, correção do painel de detalhes da Rotina
+
+- Issue relacionada: #370 — corrigir atribuições, atividades individuais, persistência e sincronização. PR #369 permanece aberta, draft e sem merge.
+- Causa confirmada do corte no painel: `detailsSheet()` renderizava todo o conteúdo diretamente dentro de `.sheet`, embora o contrato de altura/overflow do componente espere um filho direto `.sheet-body`. A folha usa `overflow:hidden`; sem o filho rolável, instruções, foto e ações podiam ficar fora da área visível.
+- Corrigido o renderer para manter o cabeçalho fora da rolagem e colocar status, grade de metadados, instruções, etapas, comprovação e ações dentro de `.sheet-body.rt-details-body`. O atributo `data-state` foi adicionado ao status para permitir estilo semântico.
+- A folha já possuía estilos de altura proporcional (até 94dvh), grade de detalhes e rolagem interna; a correção reutiliza esse contrato em vez de criar outro mecanismo.
+- Removido de `index.html` o bloco legado `.rot-task-detail-scroll`, que não era referenciado pelo renderer atual. A regra antiga estava sendo usada indevidamente como delimitador de um teste da navegação; o teste foi corrigido para usar o próximo bloco visual real, sem reintroduzir CSS morto.
+- `scripts/check-routine.mjs` agora exige a presença da área rolável no markup real e verifica o atributo de estado. `scripts/check-ui-standards.mjs` agora recorta o CSS da navegação por um marcador estrutural válido.
+- Commits: `d73b3ca1ecdfa742e66e8b0fb48e4da24bb244a4` (renderer), `9d4c18a91bb67469bcb45053e3840d58c3508933` (remoção de CSS legado), `42cd503571db83eb4fdf867ac72cb3e199fd48d7` (teste estrutural), `e09ec8cb8f15d16bc65dc0fd61bf51c1f9f3fbde` (ajuste do matcher) e `ec4419fbafbe9d30ed6b1e0347cb5a732f7c5a36` (delimitador correto do teste de navegação).
+- CI completo do HEAD `ec4419fbafbe9d30ed6b1e0347cb5a732f7c5a36`: Workers Build, build protegido, contratos de UI/Rotina/Notas, Node.js 22/24, Windows, login/sessão, auditoria npm e teste de dependências concluídos com sucesso.
+- A correção é estrutural e automatizada; ainda precisa de validação visual real em Android/Chrome para confirmar rolagem com teclado, foto obrigatória e ações no final do painel.
+- Não foram alterados dados reais, permissões/RLS, migrations, secrets, fila de sincronização, contas de teste, `main`, merge ou deploy de produção.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Próxima ação: continuar auditoria da persistência de atribuições e marcações individuais, acrescentando testes de integração cliente/fila antes de qualquer ajuste de permissão ou banco.
