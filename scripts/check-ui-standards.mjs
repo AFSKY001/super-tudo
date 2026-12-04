@@ -49,6 +49,17 @@ requireCheck(
   'Primary cards across menus and submenus must share the subtle blue-violet surface while nested cards remain neutral.'
 );
 requireCheck(
+  html.includes('--ui-card-border:color-mix(in srgb,var(--bd) 42%,transparent);') &&
+  html.includes('--ui-card-radius:16px;') &&
+  html.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)));') &&
+  html.includes('border:1px solid var(--ui-card-border)!important;') &&
+  html.includes('border-radius:var(--ui-card-inner-radius)!important;') &&
+  html.includes('@media(forced-colors:active)'),
+  'Cards must use concentric nested radii, theme-derived translucent borders and a visible high-contrast boundary.'
+);
+
+
+requireCheck(
   html.includes('.page-shell{width:100%;max-width:1180px;') &&
   html.includes('.page-heading h1{font:750 clamp(21px,3vw,27px)/1.2 var(--fn)') &&
   html.includes('.page-content h2{font:700 16px/1.3 var(--fn)'),
