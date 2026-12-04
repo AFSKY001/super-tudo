@@ -2373,35 +2373,6 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 }
 @media(prefers-reduced-motion:reduce){@media(max-width:1023px){#nav,#nav::before,#nav button .ni,#nav button .nl{transition:none;animation:none}}}
 
-/* Detalhes da Rotina: rolagem própria para não cortar ações no celular. */
-.rot-task-detail-scroll{
-  display:block;
-  width:100%;
-  max-height:calc(100dvh - 176px);
-  overflow-y:auto;
-  overflow-x:hidden;
-  overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-gutter:stable;
-  padding:0 2px calc(20px + env(safe-area-inset-bottom,0px));
-}
-.rot-task-detail-scroll > .c{
-  margin:10px 0 18px;
-  padding:16px;
-}
-.rot-task-detail-scroll .it{
-  gap:12px;
-  margin:10px 0;
-  padding:12px;
-}
-.rot-task-detail-scroll h4{margin-top:16px;margin-bottom:8px}
-.rot-task-detail-scroll .row{row-gap:10px}
-@media(min-width:760px){
-  .rot-task-detail-scroll{max-height:calc(100dvh - 150px)}
-}
-@media(prefers-reduced-motion:reduce){
-  .rot-task-detail-scroll{scroll-behavior:auto}
-}
 .perf-month-detail>div:first-child,.perf-management-person>div:first-child{flex:1}
 .sh-sector-card{padding:10px 12px}.sh-sector-card>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;list-style-type:none}.sh-sector-card>summary::-webkit-details-marker{display:none!important}.sh-sector-card>summary::marker{content:'';display:none}.sh-sector-card>summary:before{content:none!important;display:none!important}.sh-sector-card>summary .bt{flex:0 0 auto}.sh-subsector-card{background:var(--sf);margin:8px 0 0;padding:10px}
 .sh-sector-create-row{align-items:end;gap:8px}.sh-sector-add-button{width:44px;height:42px;min-width:44px;padding:0;font-size:24px}.sh-sector-card-actions{gap:10px}
