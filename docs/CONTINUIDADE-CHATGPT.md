@@ -675,3 +675,21 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Pesquisa de referência aplicada à composição: Duolingo documenta consistência com propósito e tipografia/espaçamento compartilhados; Apple HIG recomenda ordenar por importância, alinhar e agrupar conteúdo; Material 3 recomenda não forçar cartões quando títulos e divisórias organizam melhor.
 - Limitação da validação: o preview isolado foi compilado e publicado com sucesso, mas não foi possível capturar screenshots reais nesta sessão porque não havia contexto de navegador conectado. Não alegar inspeção visual Android/Chrome/desktop. A prévia deve ser aberta pelo usuário para aceite visual e para decidir ajustes.
 - Documentação do padrão: `docs/UI-DESIGN-SYSTEM.md`, commit `cfb9cb3b9415e406c027d5e194b8eebdb7777157`; continuidade desta etapa em commit documental posterior.
+
+
+## Registro de continuidade — 04/12/2026, padronização dos cartões de menus e auditoria transversal
+
+- PR #369 permanece aberta, Draft e sem merge; branch `integration/mainline-ui-notes-20261203`. Nenhuma alteração em produção.
+- Releitura de `AGENTS.md`, `docs/UI-DESIGN-SYSTEM.md` e continuidade concluída antes da alteração.
+- Confirmado: o design system global já está definido e documentado para toda a aplicação (temas claro/escuro, azul-violeta, tipografia, espaçamentos, cartões, botões, campos, chips, painéis inferiores, navegação, estados, acessibilidade e movimento). A aplicação ainda não estava inteiramente alinhada.
+- Auditoria estática do `index.html` (5.031 linhas, CSS inline até a linha 2.456) identificou camadas históricas e regras repetidas: `.reg-menu-tile` aparecia em múltiplos blocos e overrides; `.c`, `.sheet`, `.page-heading`, navegação e controles também têm camadas históricas. Não remover essas camadas em massa sem mapear dependências e testar módulos.
+- Divergência concreta corrigida: cartões de atalhos de Gestão/Ajustes e outros menus usavam fundo sólido `var(--cd)`, raio fixo de 15px e sombra local, apesar da regra global exigir que cartões principais de menus e submenus compartilhem os tokens de superfície, borda, raio e sombra.
+- O bloco efetivo de `.reg-menu-tile` agora usa `--ui-card-padding`, `--ui-card-border`, `--ui-card-radius`, `--ui-card-surface` (fallback `--ui-card-background`) e `--ui-card-shadow`. O mobile preserva a densidade compacta, mas alinha recuo e raio aos cartões globais (13px/14px).
+- `scripts/check-ui-standards.mjs` recebeu contrato para exigir esses tokens no bloco de cartões de menu e o ajuste mobile. `docs/UI-DESIGN-SYSTEM.md` agora explicita que `.reg-menu-tile` é cartão principal e não deve ter uma linguagem visual paralela.
+- Commits deste bloco: `9f65a8e22279dc599be3ba25f95a2714b86c27aa` (CSS), `364ce7e1744e2c3a0cc6e6793e70646177a50244` (teste), `5545e128711515631d20efeb35654f85bbff008f` (design system). HEAD confirmado após os três commits: `5545e128711515631d20efeb35654f85bbff008f`.
+- CI disparado para esse HEAD; no momento do registro, os workflows Node.js, auditoria de dependências, Windows, distribuição protegida, login/sessão e remediação de dependências estavam em andamento. Não declarar checks verdes até a conclusão.
+- A auditoria transversal inicial também identificou que Rotina, Desempenho, Atribuições/Equipe e Gestão compartilham o shell e tokens de página, mas seus layouts internos precisam ser comparados por fluxo e viewport. A primeira correção acima alinha os cartões de navegação; não significa que todos os submenus já estejam aprovados.
+- Próximos blocos: (1) inspecionar e padronizar cabeçalhos, grupos, filtros e cartões de Rotina; (2) revisar Desempenho e Atribuições/Equipe; (3) revisar Gestão e submenus; (4) revisar Ajustes e painéis inferiores. Consolidar CSS duplicado somente depois de mapear seletores usados em JavaScript e contratos de teste.
+- Validação visual real em Android/Chrome e desktop ainda não ocorreu nesta etapa; o preview deve ser usado para conferência visual. Não afirmar que a aparência foi validada apenas por testes estáticos.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Restrições preservadas: não alterar autenticação, permissões/RLS, sincronização, dados, migrations ou secrets; não fazer merge nem deploy de produção.
