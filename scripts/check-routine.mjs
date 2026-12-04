@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import Core from '../routine.js';
 
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -548,3 +549,87 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
 }
 assert.match(indexSource,/function lStat\(personRecord\)[\s\S]{0,900}teamDone=reports\.reduce\(\(sum,row\)=>sum\+row\.dn,0\)[\s\S]{0,300}teamTotal=reports\.reduce\(\(sum,row\)=>sum\+row\.tk\.length,0\)/,'O progresso da equipe deve somar ocorrências concluídas e planejadas, sem tirar média simples dos percentuais individuais.');
 assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
+
+
+function extractRoutineFunction(source, signature) {
+  const start = source.indexOf(signature);
+  assert.notEqual(start, -1, signature + ' must exist');
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === String.fromCharCode(92)) escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error('Unclosed routine function: ' + signature);
+}
+
+{
+  const day = '2026-12-04';
+  const modelA = { id: 'model-a', name: 'Checklist A', sourceChecklistId: 'check-a', activities: [] };
+  const modelB = { id: 'model-b', name: 'Checklist B', sourceChecklistId: 'check-b', activities: [] };
+  const manualModel = { id: 'model-manual', name: 'Manual', activities: [] };
+  const assignmentA = { id: 'assignment-a', modelId: modelA.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'employee-profile-model' };
+  const assignmentB = { id: 'assignment-b', modelId: modelB.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'employee-profile-model' };
+  const manualAssignment = { id: 'assignment-manual', modelId: manualModel.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'person-profile' };
+  const completed = { id: 'completed-a', assignmentId: assignmentA.id, activityId: 'activity-a', executorId: 'employee-1', date: '2026-12-03', status: 'done', madeAt: 123, snapshot: { title: 'Concluída' } };
+  const data = {
+    models: [modelA, modelB, manualModel],
+    assignments: [assignmentA, assignmentB, manualAssignment],
+    occurrences: { [completed.id]: { ...completed } },
+  };
+  let nextId = 0, permissionCalls = 0, generatedDays = 0;
+  const sandbox = {
+    Core,
+    CK: {
+      'check-a': { n: 'Checklist A', ph: false, t: [] },
+      'check-b': { n: 'Checklist B', ph: false, t: [] },
+    },
+    db: () => data,
+    who: id => id === 'employee-1' ? { id, n: 'Funcionário' } : null,
+    canAssignModels: () => true,
+    defaults: () => ({ id: '', title: '', description: '', photo: 'none', checklistSnapshot: [], turns: [], recurrence: { type: 'daily', startDate: day }, time: '08:00', mandatory: true }),
+    checklistItems: () => [],
+    day: () => day,
+    uid: () => String(++nextId),
+    touch: value => { value.updatedAt = 100 + nextId; return value; },
+    addDays: (date, delta) => {
+      const value = new Date(date + 'T12:00:00');
+      value.setDate(value.getDate() + delta);
+      return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'), String(value.getDate()).padStart(2, '0')].join('-');
+    },
+    ensureRoutinePermission: () => { permissionCalls++; },
+    generateDay: () => { generatedDays++; },
+  };
+  const syncAssignments = vm.runInNewContext('(' + extractRoutineFunction(routineSource, 'function syncEmployeeProfileRoutineAssignments(') + ')', sandbox);
+
+  assert.equal(syncAssignments('employee-1', ['check-b']), true);
+  assert.equal(assignmentA.active, false, 'removing a profile-selected model must close its assignment');
+  assert.equal(assignmentA.until, '2026-12-03', 'the removed assignment must end on the day before the change');
+  assert.equal(assignmentB.active, true, 'the selected model must remain assigned');
+  assert.equal(manualAssignment.active, true, 'an unrelated manual assignment must remain untouched');
+  assert.deepEqual(data.occurrences[completed.id], completed, 'completed history must not be mutated when an assignment is removed');
+
+  assert.equal(syncAssignments('employee-1', ['check-a', 'check-b']), true);
+  const reassignedA = data.assignments.filter(item => item.modelId === modelA.id && item.executorId === 'employee-1' && Core.activeOn(item, day));
+  assert.equal(reassignedA.length, 1, 'reselecting a removed model must create exactly one new active assignment');
+  assert.equal(data.assignments.filter(item => item.id === assignmentA.id).length, 1, 'the ended historical assignment must remain intact');
+
+  assert.equal(syncAssignments('employee-1', []), true);
+  assert.equal(assignmentB.active, false, 'removing the remaining selected model must close its assignment');
+  assert.equal(reassignedA[0].active, false, 'removing all selected models must close the reactivated model assignment');
+  assert.equal(manualAssignment.active, true, 'unrelated assignments must remain active after profile models are cleared');
+  assert.equal(permissionCalls, 3);
+  assert.equal(generatedDays, 3);
+  console.log('PASS - atribuições do cadastro podem ser removidas, reatribuídas e removidas novamente sem apagar histórico nem mexer em modelos manuais');
+}
