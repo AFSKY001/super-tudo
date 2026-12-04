@@ -783,6 +783,19 @@ requireCheck(launchCardRules.length === 1 &&
   'Management launch cards must use one consolidated card surface and one effective primary layout rule.'
 );
 
+
+const launchPlusRules = [...mainStyles.matchAll(/(?:^|\\n)\\s*\\.launch-plus\\{([^}]*)\\}/g)].map(match => match[1]);
+const launchInfoRules = [...mainStyles.matchAll(/(?:^|\\n)\\s*\\.launch-info\\{([^}]*)\\}/g)].map(match => match[1]);
+requireCheck(launchPlusRules.length === 1 &&
+  launchPlusRules[0].includes('width:52px') &&
+  launchPlusRules[0].includes('border-radius:14px!important') &&
+  launchPlusRules[0].includes('font:400 27px/1 var(--fn)') &&
+  launchPlusRules[0].includes('box-shadow:none!important') &&
+  launchInfoRules.length === 1 &&
+  launchInfoRules[0].includes('font:13px/1.55 var(--fn)'),
+  'Launch action button and helper text must each have one consolidated base rule while retaining scoped mobile adjustments.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
