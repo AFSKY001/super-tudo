@@ -143,7 +143,7 @@ check(notes.includes("style=\"--nt-dot:'+colors[c]+'\">'+c+'</button>'")&&!notes
 check(notes.includes("fab.id='nt-fab-global'")&&notes.includes("root.document.body.append(fab)")&&notes.includes("getElementById('nt-fab-global')?.remove()")&&!notes.includes('class="nt-fab" aria-label="Nova nota" onclick='),'the new-note action must live directly under document.body, outside the scrolling notes list, and be removed when the editor or notes module closes.');
 check(notes.includes('function noteCard(n){')&&notes.includes("replace(/\\s+/g,' ').trim()")&&notes.includes('class="nt-action"'),'note cards must render escaped text previews and clearly labelled actions.');
 
-const noteCardMatch=notes.match(/function noteCard\\(n\\)\\{[\\s\\S]*?\\n\\}/);
+const noteCardMatch=notes.match(/function noteCard\(n\)\{[\s\S]*?\n\}/);
 check(!!noteCardMatch,'noteCard renderer must remain extractable for isolated runtime tests.');
 if(noteCardMatch){
  const renderCard=vm.runInNewContext('('+noteCardMatch[0]+')',{
