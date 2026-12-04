@@ -979,3 +979,12 @@ Não aplicar seletores universais para todos os elementos `button`, `section` ou
 - Cartões internos devem acompanhar a geometria do cartão externo: o raio interno é calculado como `max(0px, raio externo − padding do cartão interno)`, usando `--ui-card-radius` e `--ui-card-nested-padding`. Com os valores atuais (16px e 12px), o raio interno resulta em 4px.
 - A borda do cartão interno deve ser translúcida (`color-mix` com `transparent`) para separar superfícies sem competir com o fundo. Não usar uma borda sólida de alto contraste como decoração.
 - Aplicar o contrato globalmente em `.c .c`; não criar exceções por tela. Se os tokens globais mudarem, o raio interno deve continuar derivado deles.
+
+
+## Superfície global dos cartões — degradê discreto
+
+- Cartões principais reutilizam o token único `--ui-card-background`, com um degradê muito sutil derivado de `--cor-primaria` e da superfície do tema. A variação é baixa (8% no início, 2% no trecho intermediário) para dar profundidade sem transformar o cartão em um bloco azul.
+- O mesmo token atende cartões dos módulos e do Painel, inclusive o portal que usa o fallback global; não criar gradientes locais por tela.
+- Cartões aninhados permanecem neutros com `--sf`, preservando hierarquia e legibilidade. O raio interno continua derivado do raio externo menos o padding e a borda continua translúcida.
+- O degradê adapta-se automaticamente aos temas claro/escuro por meio dos tokens semânticos. Não introduzir cores hexadecimais próprias nem alterar conteúdo, dados, navegação ou regras de negócio.
+- A intensidade deve ser validada em tela real antes de aprovação visual; este contrato técnico não significa que o redesign de todos os módulos esteja concluído.
