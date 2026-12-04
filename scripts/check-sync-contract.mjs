@@ -567,7 +567,7 @@ for (let index = 0; index < inlineScripts.length; index++) {
 
 const routineTaskDetailLayoutChecks = [
   ['detalhes usam a janela própria da Rotina com rolagem vertical interna', routineSource.includes('.rt-details-sheet>.sheet-body{') && routineSource.includes('overflow-y:auto') && routineSource.includes('function detailsSheet()')],
-  ['janela de detalhes respeita viewport móvel e área segura inferior', routineSource.includes('@media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important}') && routineSource.includes('env(safe-area-inset-bottom,0px)')],
+  ['janela de detalhes respeita viewport móvel e área segura inferior', routineSource.includes('@media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important;height:min(94dvh,860px)') && routineSource.includes('env(safe-area-inset-bottom,0px)')],
   ['blocos de detalhes mantêm espaçamento e proporções confortáveis', routineSource.includes('.rt-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}') && routineSource.includes('.rt-detail-block{display:flex;flex-direction:column') && routineSource.includes('padding:15px 16px')],
   ['fechamento da janela limpa o estado sem alterar a conclusão', routineSource.includes("function closeDetails(){V.rtDetailId='';V.rtDetailNeedsPhoto=false;V.sh=0;rMenu();}") && routineSource.includes('function complete(id)')],
 ];
