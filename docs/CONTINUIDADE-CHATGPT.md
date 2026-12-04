@@ -1400,3 +1400,12 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - A etapa "Deploy protected distribution to Cloudflare Workers" foi **skipped**. Não houve deploy de produção.
 - O resultado confirma CI/build e preview isolado, não substitui teste manual de arquivos XLSX/XLS/CSV no Android/Chrome nem teste de falhas reais de armazenamento no aparelho.
 - PR #369 continua draft e não mesclada. Próximo passo funcional: executar teste manual de Conferências com arquivos representativos e validar o estado da prévia; depois retomar a Home/identidade visual (#371/#350) conforme a ordem consolidada.
+
+
+## Retomada — Conferências — etapa 18: confirmação da rodada do HEAD documental — 04/12/2026
+
+- Após o commit documental 701220b386d9d668b13f7ec6780842e6433d4b8f, o GitHub executou novamente os workflows da PR.
+- Os seis workflows do HEAD documental concluíram com sucesso: Dependency security audit (47422131118), Test Node.js compatibility — Node 22 e 24 (47422131031), Validate dependency remediation on Windows (47422131037), Validate login and session restoration (47422131098), Test dependency security remediation (47422131226) e Prepare deployment distribution (47422131054).
+- O build executou check:imports, build protegido, verificação da distribuição e preview isolado com sucesso. O deploy protegido para produção permaneceu skipped.
+- Assim, tanto o HEAD de código fa00494e28a1e0a9512e0d2a925b33bedd31702c quanto o HEAD documental 701220b386d9d668b13f7ec6780842e6433d4b8f tiveram CI/build aprovados.
+- A validação manual Android/Chrome com arquivos reais continua pendente; CI não substitui esse teste.
