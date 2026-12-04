@@ -1249,3 +1249,11 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - Corrigido também o estado do primeiro item: o seletor .it:first-child agora usa border-top:0!important, pois o divisor superior importante da regra base impedia a remoção pretendida.
 - Preservada a estrutura interna .it>div e os conteúdos/ações das listas de Atribuições, Gestão e demais módulos.
 - Teste automatizado protege a regra única e a ausência de divisor no primeiro item.
+
+
+### Cabeçalho de perfil em Ajustes — versão 3.75.62
+
+- O cartão de perfil agora usa os tokens compartilhados de borda translúcida, raio e superfície dos cartões globais.
+- O indicador de sincronização usa a mesma borda neutra translúcida; os estados sincronizado, sincronizando e erro misturam suas cores com transparência, não com uma borda sólida.
+- Mantidos espaçamento, dimensões, tipografia, textos de estado e comportamento de atualização do indicador.
+- Teste automatizado garante o uso dos tokens e as três bordas de estado translúcidas.
