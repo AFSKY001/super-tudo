@@ -15,7 +15,7 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- HEAD registrado nesta atualização: `ec1356c06a5f72a71fcf8ab3e37e00fb6342906e`.
+- HEAD registrado nesta atualização: `39e2524656dfdb449c4c61d743a51c294d05ab4f`.
 - A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
@@ -565,3 +565,15 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A primeira versão do novo teste contou também o seletor repetido dentro do breakpoint de até 420px. Essa segunda ocorrência é intencional e altera somente padding e raio dos cartões principais para densidade mobile; não reaplica borda, superfície, margem ou sombra.
 - Corrigida a asserção para aceitar exatamente duas ocorrências: uma regra canônica completa e uma exceção responsiva compacta. A regra interna continua excluída da redução mobile.
 - A validação de CI será aguardada no novo HEAD antes de considerar o grupo concluído.
+
+
+## Registro de continuidade — 04/12/2026, reconciliação dos testes globais de cartões
+
+- Conferida novamente a PR #369: aberta, draft, sem merge, base `main`; branch de trabalho `integration/mainline-ui-notes-20261203`.
+- O HEAD `151b7e8cbc239c7a47a92212a20e691f89854b9c` teve falha nos workflows de validação de UI/build. Os logs apontaram duas asserções antigas em `scripts/check-ui-standards.mjs`, não um defeito funcional do CSS: o contrato agora usa o fallback explícito `var(--ui-card-background)` e o seletor canônico inclui `details` entre os cartões e os cartões de conteúdo.
+- Conferido o CSS real: a regra canônica mantém tokens de margem, padding, borda translúcida, raio, superfície azul-violeta e sombra; cartões internos continuam neutros, com raio concêntrico; a exceção mobile e o modo forced-colors permanecem.
+- Atualizado somente o teste de regressão para refletir o contrato efetivamente implementado, sem alterar a aparência nem afrouxar os requisitos de cartões. Commit: `39e2524656dfdb449c4c61d743a51c294d05ab4f`.
+- Testes de proteção da fila de sincronização, isolamento por usuário e rollback de marcações da Rotina passaram no CI do HEAD anterior; a validação global de UI/build falhou nas duas asserções descritas. Aguardando nova execução para confirmar o ajuste.
+- Não houve alteração de dados, autenticação, permissões, migrations, secrets, `main`, merge ou deploy de produção.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Próxima ação: confirmar os workflows do novo HEAD; depois retomar a auditoria da composição da Home, Avaliação e Notas e atualizar este documento com evidências.
