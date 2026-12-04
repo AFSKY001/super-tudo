@@ -1182,3 +1182,7 @@ As telas **Rotina de hoje**, **Desempenho da equipe** e **Modelos de Rotina** re
 ### Calendário da Rotina em telas estreitas — versão 3.75.52
 
 Em larguras de até 520px, o título do calendário fica em sua própria linha e os quatro controles passam para uma grade compacta de quatro colunas: navegação anterior/próxima com largura fixa e ações Hoje/Ver mês com espaço flexível. O conteúdo não deve ultrapassar o cartão nem reduzir a área útil dos dias. O breakpoint de 380px apenas ajusta o espaçamento, sem reintroduzir controles em uma única linha.
+
+### Painel de atribuições aninhado — versão 3.75.53
+
+Quando o painel **Rotinas atribuídas** aparece dentro do cartão do cadastro de uma pessoa, ele deixa de competir visualmente com o cartão externo: superfície neutra `--cd`, divisor translúcido `--ui-card-divider`, raio interno `--ui-card-inner-radius` e nenhuma sombra. A regra só se aplica ao contexto aninhado (`.page-content .c .rt-assignment-panel`); o painel independente mantém a superfície principal global.
