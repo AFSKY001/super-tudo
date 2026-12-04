@@ -182,3 +182,14 @@
 - O campo .nt-title já tem appearance/-webkit-appearance, fundo transparente, placeholder e foco definidos; a regra .nt-editor .nt-title faz refinamento posterior. Não adicionar CSS redundante sem reproduzir o problema no Chrome/Android. Validação visual mobile permanece pendente.
 - Atualizei a issue #350 com esses achados e reafirmei que identidade visual continua aberta: comparar Home, Avaliação e editor de Notas no preview real; preservar a logo e a semântica de estados, sem fazer substituições isoladas de cor.
 - Não houve mudança de código nesta auditoria complementar, pois os arquivos avaliados já atendem aos critérios estáticos encontrados e a lacuna restante exige inspeção visual real para evitar CSS redundante/regressões.
+
+## Correção preventiva da Rotina — IDs de checklist obsoletos — 04/12/2026
+
+- Identificado caso-limite em que `ckModels` podia conter IDs de checklist já ausentes de `CK`. `pExtra()` renderizava apenas chips existentes, mas ainda criava inputs ocultos para todos os IDs antigos; além disso, a rotina de sincronização considerava esses IDs como selecionados e podia deixar uma atribuição antiga ativa.
+- Corrigido `routine.js`: `syncEmployeeProfileRoutineAssignments()` agora filtra IDs selecionados contra o catálogo atual antes de criar/encerrar atribuições.
+- Corrigido `index.html`: `pExtra()` normaliza os IDs antes de renderizar chips e inputs ocultos, de modo que um checklist removido não reaparece como selecionado.
+- Atualizado `scripts/check-routine.mjs`: cenário de remoção agora inclui `missing-checklist` e exige encerramento da atribuição removida; adicionada verificação de que o formulário não renderiza IDs obsoletos.
+- Commits de código/teste: f80aaf08e9a6e1db887da1886018f4c51e826bf6, d03e944576a4eb99555e2039545e9f2c812dd32a e 6821fded3d99a7768bdc8e333d385f4be8ccfc12.
+- Issue #370 atualizada com a causa, a correção e a ressalva de que os testes práticos de sincronização/permissões continuam pendentes.
+- CI da PR ainda não apareceu para o último commit na primeira consulta; workflow de preparação da distribuição por push estava em andamento. Não declarar aprovação até concluir.
+- Nenhuma migration, alteração de dados reais, limpeza de fila ou publicação em produção.
