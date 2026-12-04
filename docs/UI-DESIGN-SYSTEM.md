@@ -1111,3 +1111,12 @@ Os tokens acima descrevem a **implementação visual atual da branch**, não uma
 - A issue #371 exige uma mudança real de composição da Home; trocar apenas cor, fonte ou ícones não satisfaz o aceite.
 - Portanto, não considerar azul-violeta ou uma proposta vermelha como decisão final antes de apresentar comparação Home/Avaliação/Notas em claro e escuro e receber aprovação.
 - Durante a proposta, manter os tokens atuais como baseline técnica e criar variantes isoladas apenas na branch de preview. Não modificar a logo, navegação, dados, permissões ou produção.
+
+
+### Aplicação em Avaliação pública e Bloco de Notas
+
+- O formulário público de Avaliação usa borda derivada do texto do tema com transparência (14% no contêiner e 10% em divisórias), para não competir com a superfície clara/escura. A borda muda junto com o tema sem manter HEX fixo de contorno.
+- Mensagens de erro e sucesso continuam semânticas, mas suas bordas usam mistura translúcida da própria cor de estado. O foco continua usando o token de foco visível.
+- Controles do Bloco de Notas (busca, filtros, menu, ferramentas, paleta, desenho, formatação, rodapé e estados somente leitura) passam a reutilizar `--ui-card-border`; linhas do mural usam `--ui-card-divider`.
+- As superfícies de post-it, cores personalizadas, marca-textos, cores de texto e seleção de cor não são sobrescritas: a cor escolhida pelo usuário permanece a identidade da nota.
+- Elementos de seleção (pontos de cor, checklist e estado ativo) mantêm contorno/indicador próprio para não perder affordance.
