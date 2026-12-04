@@ -210,3 +210,11 @@
 - Commit: `a35e4fd02a6c427ee9fdf3e2eb755d3f8a070f41`. O CI ainda não havia publicado runs para este commit na consulta inicial; não declarar teste executado até o workflow concluir.
 - A issue #351 foi atualizada com o novo cenário e a lacuna de duas abas: a inspeção estática não encontrou listener `storage` nem `BroadcastChannel`. `localStorage` não oferece compare-and-swap atômico; não adicionar merge de fila concorrente improvisado, pois isso poderia perder alterações. Coordenação cross-tab requer teste de navegador real e decisão arquitetural (por exemplo, mecanismo de lock suportado/estratégia transacional) antes de implementar.
 - Testes Node isolados de quota/JSON/segurança/rollback não equivalem a teste em Android/Chrome; esses passos permanecem abertos. Nenhum dado real ou produção foi alterado.
+
+## Resultado da validação — SecurityError de escrita — 04/12/2026
+
+- A execução `Prepare deployment distribution` run 47359353108 foi concluída com `success` após reexecução do job cancelado por avanço da branch.
+- O log confirma `npm run check:sync` concluído sem falhas, incluindo o cenário novo `PASS - SecurityError ao gravar preserva a fila anterior e pausa sync sem novas tentativas`, além dos testes existentes de quota, JSON corrompido, leitura negada, recuperação, isolamento por usuário e rollback de Rotina.
+- Todos os demais contratos do build passaram; o build protegido foi gerado e validado; auditoria de dependências encontrou 0 vulnerabilidades; prévia isolada foi publicada novamente em https://super-tudo-pr369.josealissondos.workers.dev.
+- O deploy de produção permaneceu `skipped`. Artefatos de distribuição e da prévia visual de hierarquia de setores foram enviados aos artefatos do workflow. Nenhuma alteração de dados reais ou secrets.
+- Run: https://github.com/AFSKY001/super-tudo/actions/runs/47359353108. PR #369 permanece aberta, draft e sem merge.
