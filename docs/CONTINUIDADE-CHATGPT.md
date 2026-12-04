@@ -15,7 +15,7 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- HEAD registrado nesta atualização: `39e2524656dfdb449c4c61d743a51c294d05ab4f`.
+- Último HEAD de implementação verificado antes deste registro: `05f58ba7f1c9154bacd849f81bc32c09aa830c3d`.
 - A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
@@ -577,3 +577,18 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Não houve alteração de dados, autenticação, permissões, migrations, secrets, `main`, merge ou deploy de produção.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Próxima ação: confirmar os workflows do novo HEAD; depois retomar a auditoria da composição da Home, Avaliação e Notas e atualizar este documento com evidências.
+
+
+## Registro de continuidade — 04/12/2026, alinhamento visual de Avaliação e Notas
+
+- Estado antes deste registro: PR #369 aberta, draft, sem merge; branch `integration/mainline-ui-notes-20261203`; último commit de implementação `05f58ba7f1c9154bacd849f81bc32c09aa830c3d`.
+- A auditoria da Home confirmou a composição operacional já existente: grade responsiva, cartão de progresso em superfície escura, alertas semânticos e demais widgets usando o degradê azul-violeta compartilhado. Não foi reconstruída a Home.
+- Avaliação interna: o resumo de equipe mantém a grade e a hierarquia tipográfica, mas agora usa borda translúcida, raio, superfície azul-violeta e sombra dos tokens globais; removida a exceção local de raio concorrente.
+- Bloco de Notas: a linha de formatação foi simplificada para uma única superfície rolável. O contêiner externo ficou neutro e sem borda; a barra preserva rolagem horizontal e o botão X fixo à direita. Removida a segunda regra CSS que reaplicava borda, fundo e sombra ao mesmo `.nt-toolbar`.
+- Mantidos os comandos de formatação, desenho, checklist, paleta, cores das notas, editor, persistência e sincronização. Nenhuma alteração funcional em `notes.js`.
+- Testes atualizados para exigir o contrato compartilhado de Avaliação e a barra única de formatação. A primeira execução revelou uma asserção de fechamento que esperava um seletor incompleto; o seletor foi corrigido no teste, sem alteração adicional no CSS.
+- Commits do bloco: `5b3f67c7a329cd817ae22a0f6e3bc4a7b4f46101` (CSS Home/Avaliação/Notas), `96e1bf89acce1e2b3ea4620d28a4e81e742ebd49` (teste Notas), `a930d9dda4a0c039592217e6fc66254134bfc79b` (teste Avaliação/UI), `f4bef5964378ddde5b746ed4f191edb7bcdd28c4` (design system) e `05f58ba7f1c9154bacd849f81bc32c09aa830c3d` (ajuste final da asserção do X).
+- CI do HEAD `05f58ba7f1c9154bacd849f81bc32c09aa830c3d`: build(s), Node.js 22/24, auditoria npm, login-contract, teste de dependências e Workers Build concluídos com sucesso. O check de Windows ainda estava em andamento na última consulta; não marcar o conjunto completo como verde até concluir.
+- Não houve merge, deploy de produção, migrations, alterações de dados, autenticação, permissões ou secrets.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Próxima ação: confirmar o check de Windows; depois seguir para auditoria funcional da Rotina individual (#370) e das Notas no Android, sem alterar permissões ou dados reais.
