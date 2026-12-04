@@ -1369,3 +1369,11 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - A última etapa de check:imports falhou em test-conference-purchase-persistence.mjs porque o harness extraiu os handlers de pedidos, mas não incluiu as funções reais confStateSnapshot()/confStateRestore() das quais eles dependem. O erro foi ReferenceError no ambiente vm, não falha do fluxo de produção.
 - O mesmo erro fez falhar o build e as matrizes Node.js 22/24; os testes anteriores da sequência já haviam passado em ambas.
 - Próxima ação: incluir no harness o trecho real dos helpers de snapshot/restore, mantendo os testes de regressão; depois consultar novamente o CI. Não substituir os helpers por versões simplificadas no teste.
+
+
+## Retomada — Conferências — etapa 15: harness de pedidos corrigido e CI reexecutado — 04/12/2026
+
+- O teste de pedidos vinculados foi corrigido para extrair os helpers reais confStateSnapshot()/confStateRestore() do index.html antes de executar pdcPurchaseSave(), pdcConfSet(), pdcConfSave(), pdcPurchaseSet() e pdcDelete(). Isso remove a dependência ausente identificada no CI anterior.
+- Commit do ajuste: 0bd39d10f0af245cf08443c3bd87995c50653b7f.
+- Nova execução detectada para o commit: build do evento push (run 47421828936) e builds do evento pull_request (run 47421837173), além da validação de login (run 47421837098). Na última consulta, os builds estavam instalando dependências; check:imports ainda não havia começado.
+- Resultado do bloco de Conferências permanece aguardando CI. Não mesclar nem publicar até a confirmação final.
