@@ -796,6 +796,18 @@ requireCheck(launchPlusRules.length === 1 &&
   'Launch action button and helper text must each have one consolidated base rule while retaining scoped mobile adjustments.'
 );
 
+
+const itRules = [...mainStyles.matchAll(/(?:^|\n)\s*\.it\{([^}]*)\}/g)].map(match => match[1]);
+requireCheck(itRules.length === 1 &&
+  itRules[0].includes('display:flex') &&
+  itRules[0].includes('align-items:center') &&
+  itRules[0].includes('gap:12px!important') &&
+  itRules[0].includes('padding:11px 0!important') &&
+  itRules[0].includes('border-top:1px solid var(--bd)!important') &&
+  mainStyles.includes('.it:first-child{border-top:0!important}'),
+  'List rows must have one consolidated base rule and the first row must not inherit a top divider.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
