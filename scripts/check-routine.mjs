@@ -17,10 +17,12 @@ for (const selector of [
 ]) {
   const start=routineSource.indexOf(selector);
   const end=routineSource.indexOf('}',start);
-  assert.ok(start>=0&&end>start&&routineSource.slice(start,end).includes('background:var(--ui-card-surface,var(--cd))'),
+  assert.ok(start>=0&&end>start&&routineSource.slice(start,end).includes('background:var(--ui-card-surface,var(--cd))')&&routineSource.slice(start,end).includes('border:1px solid var(--ui-card-border)'),
     'Routine primary surfaces must share the global blue-violet card treatment: '+selector);
 }
 
+assert.ok(indexSource.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)))'),
+  'Nested cards must derive their radius from the outer radius minus padding and border thickness.');
 assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
 assert.match(indexSource,/const pExtra=[\s\S]{0,500}selectedRaw=Array\.isArray\([\s\S]{0,120}selectedRaw\.filter\(id=>!!CK\[id\]\)/,'IDs de checklists removidos não podem reaparecer como modelos selecionados no cadastro do funcionário.');
