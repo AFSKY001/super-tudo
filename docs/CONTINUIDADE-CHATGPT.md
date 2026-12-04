@@ -558,3 +558,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Preservados no bloco canônico os estilos de `details`, cartões internos neutros, hover, borda translúcida, raio interno calculado, exceções do Dashboard e modo forced-colors. A regra mobile de até 420px continua reduzindo somente cartões principais, sem atingir cartões aninhados.
 - O teste global agora exige exatamente uma declaração do seletor principal e valida o uso dos tokens na regra efetiva, evitando que uma segunda camada concorrente volte a ser adicionada.
 - Nenhuma alteração de markup, JavaScript, dados, permissões, autenticação, sincronização ou publicação. PR #369 permanece draft e sem merge.
+
+
+### Ajuste da asserção responsiva do contrato de cartões — 04/12/2026
+
+- A primeira versão do novo teste contou também o seletor repetido dentro do breakpoint de até 420px. Essa segunda ocorrência é intencional e altera somente padding e raio dos cartões principais para densidade mobile; não reaplica borda, superfície, margem ou sombra.
+- Corrigida a asserção para aceitar exatamente duas ocorrências: uma regra canônica completa e uma exceção responsiva compacta. A regra interna continua excluída da redução mobile.
+- A validação de CI será aguardada no novo HEAD antes de considerar o grupo concluído.
