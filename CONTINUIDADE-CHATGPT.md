@@ -439,3 +439,14 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 
 - A prévia técnica está disponível e o CI confirmou a publicação isolada, mas não foi possível abrir a URL em um navegador conectado nesta sessão nem obter uma captura real da interface pelo leitor web.
 - Portanto, não declarar a Home, Avaliações, Notas ou identidade visual aprovadas visualmente. A revisão manual em aparelho/navegador continua explicitamente pendente; o usuário pode abrir o preview acima e enviar uma captura ou confirmar o que observou.
+
+
+### PR #372 — CI e preview isolado concluídos (04/12/2026)
+
+- Após adicionar etapa exclusiva de prévia para a PR #372, o HEAD `1113efd6ab6fb045a6bc6ec2f3df7f5332bd9b2e` passou novamente por build e testes.
+- Run de build `47425913694`: **success**. Passaram dependências/lockfile/Wrangler, sync, hierarquia de setores, Progresso, navegação, sons, padrões globais de UI, notificações, Rotina, Service Worker, pickers, receitas, Notas, importações, versão, build protegido, configuração Cloudflare e verificação da distribuição.
+- Runs de compatibilidade `47425913693`: **success** em Node 22 e Node 24. Run de contrato de login/sessão `47425913803`: **success**.
+- A etapa **Deploy PR 372 isolated visual preview** concluiu com sucesso e publicou somente o Worker isolado `super-tudo-pr372`: https://super-tudo-pr372.josealissondos.workers.dev
+- O deploy protegido de produção ficou **skipped**. A etapa antiga de preview também ficou skipped; a nova etapa exclusiva da #372 foi a que publicou a prévia.
+- A prévia foi confirmada pelos logs do workflow. Ainda falta inspeção visual humana em claro/escuro, celular e desktop; o endpoint não pôde ser aberto pelo leitor web desta sessão. Não declarar aprovação visual final.
+- PR #372 permanece draft e não foi mesclada. Próxima etapa: inspecionar a prévia em navegador real, registrar diferenças e ajustar somente se necessário; depois aguardar aprovação do usuário antes de qualquer merge/publicação.
