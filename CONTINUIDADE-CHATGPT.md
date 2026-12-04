@@ -408,3 +408,17 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Confirmado na árvore do commit: o checkpoint oficial CONTINUIDADE-CHATGPT.md está presente na raiz; o antigo docs/CONTINUIDADE-CHATGPT.md não existe mais; o histórico foi preservado em docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md.
 - Checks do commit de integração: auditoria de dependências, login/sessão e remediação de dependências já passaram; Node.js 22/24, Windows e distribuição/preview estavam em andamento na última consulta.
 - PR #369 permanece aberta e draft. Nenhum merge para main nem deploy de produção foi executado.
+
+
+### CI completo do commit de integração — 04/12/2026
+
+- Para HEAD 51f85878b4e6317ab52f6de036e00a03acb95ea7, todos os seis workflows de PR concluíram com sucesso:
+  - Prepare deployment distribution — run 47425624510.
+  - Validate dependency remediation on Windows — run 47425624605.
+  - Test Node.js compatibility (Node.js 22 e 24) — run 47425624593.
+  - Dependency security audit — run 47425624492.
+  - Validate login and session restoration — run 47425624579.
+  - Test dependency security remediation — run 47425624534.
+- O build/distribuição do evento push também passou no run 47425614936.
+- O workflow de distribuição da PR passou por contratos, build protegido, configuração Cloudflare, verificação do artefato e preview isolado. Deploy protegido de produção permaneceu skipped.
+- Não houve teste manual em Android/Chrome nem aprovação visual do usuário; esses pontos continuam pendentes.
