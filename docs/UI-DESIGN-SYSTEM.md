@@ -1081,3 +1081,8 @@ Referências consultadas:
 - Apple Human Interface Guidelines — Layout: https://developer.apple.com/design/human-interface-guidelines/layout
 
 Essas referências orientam hierarquia, simplicidade, familiaridade, agrupamento, feedback e adaptação; não são uma licença para reproduzir a identidade visual de outro produto.
+
+- A revisão oficial do Duolingo sobre as abas reforça consistência de cabeçalhos, hierarquia tipográfica e espaçamento, sem forçar o mesmo tratamento visual em todas as áreas: https://blog.duolingo.com/core-tabs-redesign/
+- O princípio adotado para o Super Tudo é “consistência com propósito”: os widgets preservam o caráter operacional próprio, enquanto cabeçalho, tipografia, espaçamento, superfícies e feedback seguem uma linguagem comum.
+- O protótipo não introduz personagens, mascotes, pontos, streaks ou gamificação artificial. O que se aproveita do Duolingo é clareza, feedback útil e pequenos sinais de progresso, sempre subordinados à função de gestão.
+
