@@ -3365,25 +3365,7 @@ function cfRupDirect(index){
  }
  R();
 }
-function cfPick(_0x163c1e){const _0x718f77=_0x2c2823;V['cfS']=V['cfS']||[];const _0x54f7c5=V['cfS']['indexOf'](_0x163c1e);_0x54f7c5<0x0?V[_0x718f77(0xf8)]['push'](_0x163c1e):V['cfS']['splice'](_0x54f7c5,0x1);const _0x57c197=scrollY;R(),scrollTo(0x0,_0x57c197);}
-function cfAssign(){
- const conference=(S['conf']||[]).find(item=>item['id']===V['cfO']);
- const responsible=(($('cf_fu')||{}).value||'').trim();
- const selected=V['cfS']||[];
- if(!conference||!responsible||!selected.length)return window.stAlert('Marque os itens ✕ e escolha um responsável primeiro.');
- const snapshot=confStateSnapshot();
- selected.forEach(index=>{if(conference['items'][index])conference['items'][index]['fu']=responsible;});
- conference['u']=Date.now();
- conference['sent']=false;
- if(!save()){
-  confStateRestore(snapshot);
-  R();
-  return;
- }
- V['cfS']=[];
- R();
-}
-function cfPick(_0x163c1e){const _0x718f77=_0x2c2823;V['cfS']=V['cfS']||[];const _0x54f7c5=V['cfS']['indexOf'](_0x163c1e);_0x54f7c5<0x0?V[_0x718f77(0xf8)]['push'](_0x163c1e):V['cfS']['splice'](_0x54f7c5,0x1);const _0x57c197=scrollY;R(),scrollTo(0x0,_0x57c197);}function cfAssign(){const _0x2d7d18=_0x2c2823,_0x4ba30f=S['conf']['find'](_0x50dc67=>_0x50dc67['id']===V['cfO']),_0x1efc75=($(_0x2d7d18(0x58e))||{})[_0x2d7d18(0x446)];if(!_0x4ba30f||!_0x1efc75||!(V[_0x2d7d18(0xf8)]||[])['length'])return window.stAlert('Marque\x20os\x20itens\x20✗\x20primeiro.');V[_0x2d7d18(0xf8)][_0x2d7d18(0x61a)](_0x1a61a6=>{_0x4ba30f['items'][_0x1a61a6]['fu']=_0x1efc75;}),V['cfS']=[],_0x4ba30f['u']=Date['now'](),_0x4ba30f[_0x2d7d18(0x625)]=!0x1,save(),R();}function cfSetDirect(index,value){
+function cfPick(_0x163c1e){const _0x718f77=_0x2c2823;V['cfS']=V['cfS']||[];const _0x54f7c5=V['cfS']['indexOf'](_0x163c1e);_0x54f7c5<0x0?V[_0x718f77(0xf8)]['push'](_0x163c1e):V['cfS']['splice'](_0x54f7c5,0x1);const _0x57c197=scrollY;R(),scrollTo(0x0,_0x57c197);}function cfSetDirect(index,value){
  const conference=(S['conf']||[]).find(item=>item['id']===V['cfO']);
  if(!conference)return;
  const item=conference['items'][index];
