@@ -1169,3 +1169,8 @@ A referência de composição segue o princípio de consistência com propósito
 
 - O resumo de quatro métricas do histórico da Rotina usa quatro colunas em telas amplas e duas colunas até 520px. Isso preserva a leitura dos números e rótulos sem reduzir a tipografia de forma agressiva.
 - Campos de período continuam em duas colunas, com altura mínima de toque de 44px. Não alterar a regra de período máximo nem os cálculos do relatório ao ajustar a composição.
+
+### Listas de atribuição no cadastro da equipe
+
+- Modelos de Rotina selecionados no cadastro aparecem em linhas neutras, com espaçamento uniforme, borda translúcida e cantos derivados do contêiner. O nome pode quebrar linha sem empurrar o controle de remoção.
+- Remover uma atribuição usa ação compacta e visualmente discreta; a semântica destrutiva continua identificada pela cor de erro e pelo rótulo acessível.
