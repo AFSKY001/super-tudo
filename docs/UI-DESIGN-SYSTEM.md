@@ -1257,3 +1257,8 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - O indicador de sincronização usa a mesma borda neutra translúcida; os estados sincronizado, sincronizando e erro misturam suas cores com transparência, não com uma borda sólida.
 - Mantidos espaçamento, dimensões, tipografia, textos de estado e comportamento de atualização do indicador.
 - Teste automatizado garante o uso dos tokens e as três bordas de estado translúcidas.
+
+
+### Integridade dos formulários de temperatura
+
+- O limite tolerável de um equipamento deve ser estritamente maior que o limite ideal. A validação ocorre antes de modificar o estado salvo, e o teste de regressão protege essa regra.
