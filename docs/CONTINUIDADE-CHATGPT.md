@@ -163,3 +163,12 @@
 - Prévia isolada conhecida: https://super-tudo-pr369.josealissondos.workers.dev. Ainda não houve inspeção visual utilizável em navegador Android/Chrome; o efeito foi implementado e coberto por contrato automatizado, mas aguarda validação visual do usuário.
 - Nenhum merge, deploy em produção, migration, alteração de dados reais ou secrets.
 - Próxima ação: corrigir o registro desatualizado da issue #370; acompanhar os workflows do HEAD novo; depois continuar a auditoria do Painel/identidade e dos módulos pendentes sem reconstruir componentes existentes.
+
+## Verificação final da etapa do degradê — 04/12/2026
+
+- A suíte do CI no commit de código/teste 390122a05ef0267daf6778f9fc7bdf5014aafae3 concluiu com sucesso: Windows, segurança de dependências, auditoria, login/sessão e compatibilidade Node.js. A preparação da distribuição associada a esse commit foi cancelada após avanço da branch.
+- A preparação da distribuição para o HEAD documental c508d53468bb2eff7c25ab4ce5f7b3335084391e concluiu com sucesso no evento push.
+- Issue #370 atualizada: o achado de ausência da chamada pExtra foi marcado como superado com evidência do renderer rPes() e do contrato scripts/check-routine.mjs. Testes reais de atribuição, remoção, recarga, permissões e sincronização continuam abertos.
+- Comentário da PR #369 atualizado com os commits, escopo visual, resultados do CI e ressalva de que não houve inspeção visual Android/Chrome.
+- PR #369 permanece aberta, draft e sem merge. O preview isolado conhecido permanece https://super-tudo-pr369.josealissondos.workers.dev; confirmar a versão servida visualmente antes de aprovar.
+- Não houve merge, deploy em produção, migrations, alteração de dados reais ou secrets.
