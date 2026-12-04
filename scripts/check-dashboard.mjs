@@ -39,7 +39,7 @@ for(const token of priority){const position=widgetDefaults.indexOf(token);assert
 const progressCopyStart=html.indexOf('const routineProgressCopy='),progressCopyEnd=html.indexOf(';const WDEF=',progressCopyStart);
 const progressCopy=progressCopyStart>=0&&progressCopyEnd>progressCopyStart?html.slice(progressCopyStart,progressCopyEnd):'';
 assert.ok(progressCopy.includes('total===0')&&progressCopy.includes('done>=total')&&progressCopy.includes('done>0')&&progressCopy.includes('Nenhuma atividade prevista para hoje.')&&progressCopy.includes('Tudo previsto para hoje foi concluído.'),'Daily progress must acknowledge completion, avoid pressure and treat days without planned activities neutrally.');
-assert.ok(html.includes('routineProgressCopy(_0x3057a1)')&&html.includes('.dashboard-progress-note{'),'The Home routine summary must display a concise, non-punitive daily progress message.');
+assert.ok(html.includes('routineProgressCopy(_0x3057a1)')&&html.includes('.dashboard-home>.dashboard-widget-ring .dashboard-progress-note'),'The Home routine summary must display a concise, non-punitive daily progress message.');
 assert.ok(home.includes('dashboard-widget dashboard-widget-'),'Each widget must receive a semantic wrapper class independent of its saved order.');
 assert.ok(home.includes('_0xlegacyWidgetIds')&&home.includes("S['wid']['every']")&&home.includes("S['wid']=_0xdefaultWidgetIds['slice']()"),'The previous untouched default order must migrate, while customized widget orders remain unchanged.');
 
@@ -56,8 +56,8 @@ for(const [label,rule] of [
  ['sector overview spans six columns','.dashboard-home>.dashboard-widget-setor{grid-column:span 6;'],
  ['weekly charts use paired columns','.dashboard-home>.dashboard-widget-oc7,.dashboard-home>.dashboard-widget-ck7{grid-column:span 6;'],
  ['temperature and ranking have differentiated widths','.dashboard-home>.dashboard-widget-temp7{grid-column:span 5}.dashboard-home>.dashboard-widget-rank{grid-column:span 7}'],
- ['deep navy progress hero','background:linear-gradient(145deg,#17243A,#263B5A);'],
- ['violet progress ring','stroke:#A99BFF'],
+ ['deep navy progress hero','background:linear-gradient(145deg,var(--ui-dashboard-hero-start),var(--ui-dashboard-hero-end));'],
+ ['violet progress ring','stroke:var(--ui-dashboard-accent)'],
  ['nested card surfaces are flattened','background:transparent!important;box-shadow:none!important;'],
  ['alert rows use semantic icon components','.dashboard-home .dashboard-alert-item{'],
  ['reduced motion is respected','@media(prefers-reduced-motion:reduce)']
