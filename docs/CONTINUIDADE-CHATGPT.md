@@ -149,3 +149,17 @@
 - Os testes de sincronização passaram no HEAD corrigido; as falhas vistas no commit intermediário eram consequência de uma versão temporária incorreta do HTML, que foi substituída pela versão original recuperada e corrigida com limites de script verificados.
 - PR #369 permanece aberta e draft; nenhuma alteração foi mesclada em `main`, e não houve deploy em produção ou migrations.
 - Próximo passo: revisar o preview gerado pelo workflow e avançar na auditoria visual/funcional do Painel, Avaliação, Rotina e Notas, sem reconstruir módulos já implementados.
+
+## Registro de continuidade — 04/12/2026, retomada visual e conferência da Rotina
+
+- Releitura do documento, AGENTS.md, design system, contratos do Painel e estado real da PR #369.
+- Confirmado HEAD inicial da retomada: 679b4531c1f99ddf1e316a02ccd3f46531fe901e; PR #369 segue aberta, draft e sem merge. Os seis workflows associados a esse HEAD estavam completed / success.
+- Conferido o seletor de modelos de Rotina: o formulário chama pExtra(_0x34c024) dentro de rPes() para perfis com acesso total; scripts/check-routine.mjs verifica explicitamente essa chamada no HTML e os controles de adicionar/remover. O achado antigo da issue #370 dizendo que não havia chamada ficou desatualizado e será corrigido por comentário com essa evidência. A validação funcional real de atribuir/remover/recarregar e permissões continua pendente.
+- Evolução visual aplicada em index.html: novo token compartilhado --ui-dashboard-card-surface, com degradê interno azul-violeta de baixa intensidade, calculado a partir dos tokens existentes para acompanhar os temas claro e escuro. Os cartões operacionais comuns passam a reutilizá-lo; o cartão de progresso mantém seu degradê azul-marinho de destaque e alertas preservam suas superfícies semânticas.
+- Contrato de regressão adicionado em scripts/check-dashboard.mjs, protegendo o token e a distinção entre cartões padrão, progresso e alertas.
+- Design system atualizado para documentar o degradê interno como padrão consistente dos cartões operacionais, sem tornar o gradiente profundo dominante em todas as superfícies.
+- Commits desta etapa: 225ea6a4420f45d0697cf8acded10389e876f74e (Home), 872fa7867f3a972299b95041afe48d5d530a5fd1 (teste) e e0624b55eb05b3b733a82123f2e75fdc371e6c7f (design system).
+- HEAD atual no momento deste registro: e0624b55eb05b3b733a82123f2e75fdc371e6c7f. Os workflows desse novo HEAD ainda precisam ser consultados; não declarar CI aprovado antes do resultado.
+- Prévia isolada conhecida: https://super-tudo-pr369.josealissondos.workers.dev. Ainda não houve inspeção visual utilizável em navegador Android/Chrome; o efeito foi implementado e coberto por contrato automatizado, mas aguarda validação visual do usuário.
+- Nenhum merge, deploy em produção, migration, alteração de dados reais ou secrets.
+- Próxima ação: corrigir o registro desatualizado da issue #370; acompanhar os workflows do HEAD novo; depois continuar a auditoria do Painel/identidade e dos módulos pendentes sem reconstruir componentes existentes.
