@@ -41,6 +41,22 @@ const contrastRatio = (foreground, background) => {
 };
 
 requireCheck(
+  html.includes('--ui-card-surface:var(--ui-dashboard-card-surface);') &&
+  html.includes(':not(.page-content .c .c)') &&
+  html.includes('background:var(--ui-card-surface,var(--cd))!important;') &&
+  html.includes('.page-content .c .c:not(.dashboard-home .c .c)') &&
+  html.includes('background:var(--sf)!important;'),
+  'Primary cards across menus and submenus must share the subtle blue-violet surface while nested cards remain neutral.'
+);
+requireCheck(
+  html.includes('.page-shell{width:100%;max-width:1180px;') &&
+  html.includes('.page-heading h1{font:750 clamp(21px,3vw,27px)/1.2 var(--fn)') &&
+  html.includes('.page-content h2{font:700 16px/1.3 var(--fn)'),
+  'All authenticated routes must retain the shared page shell, heading hierarchy and content typography.'
+);
+
+
+requireCheck(
   html.includes('function bar(value){') && html.includes('role="progressbar"') && html.includes('<svg viewBox="0 0 100 6"') && html.includes('width=') && html.includes('.bar svg{display:block;width:100%;height:100%}') && html.includes('.bar rect{fill:var(--ok)}'),
   'The shared progress-bar renderer must be declared before login can transition into the application and must not require inline styles.'
 );
