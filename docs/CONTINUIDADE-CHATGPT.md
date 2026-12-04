@@ -1377,3 +1377,11 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Commit do ajuste: 0bd39d10f0af245cf08443c3bd87995c50653b7f.
 - Nova execução detectada para o commit: build do evento push (run 47421828936) e builds do evento pull_request (run 47421837173), além da validação de login (run 47421837098). Na última consulta, os builds estavam instalando dependências; check:imports ainda não havia começado.
 - Resultado do bloco de Conferências permanece aguardando CI. Não mesclar nem publicar até a confirmação final.
+
+
+## Retomada — Conferências — etapa 16: suíte de importação aprovada — 04/12/2026
+
+- Nos runs 47421828936 (push) e 47421837173 (pull_request), o passo "Check CSV imports and duplicate protection" concluiu com sucesso.
+- Isso confirma que, no ambiente do GitHub Actions/Node, passaram em sequência: check-imports.mjs, test-csv-import.mjs, test-conference-persistence.mjs, test-conference-deletions.mjs, test-conference-save.mjs e test-conference-purchase-persistence.mjs.
+- O build protegido Cloudflare ainda estava em execução na última consulta; não declarar o workflow completo aprovado até a conclusão.
+- O teste de compatibilidade/login concluiu sucesso no run 47421837098.
