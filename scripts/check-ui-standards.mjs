@@ -41,6 +41,12 @@ const contrastRatio = (foreground, background) => {
 };
 
 requireCheck(
+  /\.reg-menu-tile,\.reg-menu-screen\.launch-menu \.reg-menu-tile\{[^}]*padding:var\(--ui-card-padding\)!important;[^}]*border-radius:var\(--ui-card-radius\)!important;[^}]*background:var\(--ui-card-surface,var\(--ui-card-background\)\)!important;[^}]*box-shadow:var\(--ui-card-shadow\)!important;/s.test(html) &&
+  html.includes('padding:13px!important;border-radius:14px!important'),
+  'Menu shortcut cards must reuse the global card surface, border, radius and shadow tokens, with the same compact mobile geometry.'
+);
+
+requireCheck(
   html.includes('--ui-card-surface:var(--ui-dashboard-card-surface);') &&
   html.includes(':not(.page-content .c .c)') &&
   html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
