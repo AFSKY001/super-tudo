@@ -140,3 +140,10 @@ Esses refinamentos corrigem hierarquia local, responsividade e sobreposição, m
 ### Limites de validação
 
 A documentação agora separa corretamente implementação atual, preferência registrada e decisões pendentes. Ainda falta inspeção visual real do preview em desktop e Android/Chrome, além da aprovação do usuário. Os testes estáticos e o build protegido não substituem essa validação.
+
+
+### Inspeção visual do arquivo de logo — 04/12/2026
+
+- O arquivo real `logo.webp` da branch foi aberto para inspeção visual. A marca é predominantemente vermelha, com branco e detalhes amarelos; isso confirma a necessidade de avaliar uma paleta derivada da marca, mas não determina sozinho quais elementos da interface devem usar cada cor.
+- Esta inspeção foi visual, não uma extração instrumental de pixels: não registrar ainda um HEX como “cor oficial da logo”. A amostragem de pixels e o contraste dos candidatos em fundos claro/escuro precisam fazer parte da comparação visual antes de qualquer troca de tokens.
+- A proposta deve manter o vermelho de marca distinto do vermelho semântico de erro/destrutivo. O degradê azul-violeta que o usuário apreciou pode permanecer como candidato para superfícies/progresso/indicadores, desde que a composição final tenha hierarquia coerente e não pareça duas identidades concorrentes.
