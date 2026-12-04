@@ -48,6 +48,7 @@ assert.equal(Core.calendarShiftMonth('2026-01-31',1),'2026-02-28','Avançar um m
 assert.equal(Core.calendarShiftMonth('2024-01-31',1),'2024-02-29','A navegação mensal deve respeitar anos bissextos.');
 assert.equal(Core.calendarShiftMonth('2026-03-31',-1),'2026-02-28','Voltar um mês deve limitar corretamente datas no fim do mês.');
 assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,1800}Core\.calendarMonthGrid\(selected\)[\s\S]{0,1800}rtCalendarOpen/,'O calendário deve alternar entre semana e mês e abrir o dia selecionado.');
+assert.ok(routineSource.includes('@media(max-width:520px){.rt-calendar-head{align-items:flex-start;flex-direction:column;gap:10px}.rt-calendar-head-actions{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 40px;width:100%'),'Os controles do calendário devem ocupar duas linhas em celulares e permanecer dentro da largura do cartão.');
 assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,650}calendarShift\(end<start\?1:-1\)/,'O calendário deve permitir navegar por gesto horizontal no celular.');
 assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1200}calendarItemsOn\(date,ids\)/,'A seleção de um dia deve abrir a folha de atividades com as ocorrências e prévias daquele dia.');
 assert.ok(routineSource.includes('onclick="rtCalendarNewActivity()"'),'A folha do calendário deve oferecer a criação de atividade quando o chamador autorizar.');
