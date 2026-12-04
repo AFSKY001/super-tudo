@@ -45,6 +45,10 @@ requireCheck(
   html.includes('padding:13px!important;border-radius:14px!important'),
   'Menu shortcut cards must reuse the global card surface, border, radius and shadow tokens, with the same compact mobile geometry.'
 );
+requireCheck(
+  !html.includes('min-height:78px;padding:11px 12px;gap:10px;border:1px solid var(--bd);border-radius:9px;background:var(--cd);box-shadow:none') && !html.includes('min-height:72px;padding:9px'),
+  'Superseded compact menu-tile overrides must not reintroduce legacy border, radius and surface values over the shared token rule.'
+);
 
 requireCheck(
   html.includes('--ui-card-surface:var(--ui-dashboard-card-surface);') &&
