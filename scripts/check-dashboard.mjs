@@ -15,7 +15,7 @@ const required=[
   ['period selector and edit action','dashboard-edit-icon','V.wedit'],
   ['monthly view','SuperTudoPickers.campoMes','secStats('],
   ['monthly occurrence aggregation','ctlRows()','oc('],
-  ['daily routine summary','stRoutineTodaySummary().items','status===\\'done\\''],
+  ['daily routine summary','stRoutineTodaySummary().items',"status==='done'"],
   ['operational alerts','alerts()','rankRows()'],
   ['seven-day occurrence chart','addD(_0x85332a,_0x4d89d9-0x6)','oc7'],
   ['seven-day temperature summary','addD(_0x85332a,-0x6)','tstat']
