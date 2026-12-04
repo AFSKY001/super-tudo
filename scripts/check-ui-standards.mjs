@@ -701,6 +701,10 @@ requireCheck(
   evaluationSource.includes('class="evaluation-dashboard"')&&evaluationSource.includes('class="g2 eval-overview"')&&html.includes('.evaluation-dashboard .eval-overview>.c{')&&html.includes('grid-template-areas:"label score" "count score"'),
   'The internal Evaluation screen must render its full-width team summary with a distinct, responsive hierarchy.'
 );
+requireCheck(
+  html.includes('.evaluation-dashboard .eval-overview>.c{')&&html.includes('border:1px solid var(--ui-card-border);')&&html.includes('border-radius:var(--ui-card-radius);')&&html.includes('background:var(--ui-card-surface,var(--cd));')&&html.includes('box-shadow:var(--ui-card-shadow);')&&!html.includes('.evaluation-dashboard>.c{border-radius:15px}'),
+  'The internal Evaluation summary must use the shared translucent card border, radius, blue-violet surface and shadow tokens.'
+);
 
 requireCheck(
   publicEvaluation.includes('--eval-border:color-mix(in srgb,var(--eval-text) 14%,transparent);') &&
