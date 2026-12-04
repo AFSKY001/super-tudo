@@ -46,7 +46,9 @@ assert.ok(home.includes('_0xlegacyWidgetIds')&&home.includes("S['wid']['every']"
 const cssStart=html.indexOf('/* Painel principal — composição operacional */');
 const cssEnd=html.indexOf('/* Home — identidade editorial do painel */',cssStart);
 assert.ok(cssStart>=0&&cssEnd>cssStart,'The operational Home composition must be integrated into the existing dashboard stylesheet.');
-const dashboardCss=html.slice(cssStart,cssEnd);
+const dashboardStyleEnd=html.indexOf('/* Acabamento visual dos componentes',cssStart);
+assert.ok(dashboardStyleEnd>cssStart,'Dashboard and Home styles must remain in the shared stylesheet.');
+const dashboardCss=html.slice(cssStart,dashboardStyleEnd);
 for(const [label,rule] of [
  ['12-column desktop grid','.dashboard-home{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;'],
  ['single outer surface per widget','.dashboard-home>.dashboard-widget{grid-column:span 6;'],
