@@ -616,6 +616,21 @@ requireCheck(
 );
 
 
+const emojiHelperStart=html.indexOf('function enhEmojiIcons(');
+const emojiHelperEnd=html.indexOf('function ',emojiHelperStart+24);
+const emojiHelper=emojiHelperStart>=0&&emojiHelperEnd>emojiHelperStart?html.slice(emojiHelperStart,emojiHelperEnd):'';
+requireCheck(
+  emojiHelper.includes("'💼':'eq'")&&emojiHelper.includes("IC(")&&
+  emojiHelper.includes(".nt-card-main,.nt-body,[contenteditable=\\"true\\"]")&&
+  html.includes('MutationObserver')&&html.includes('enhEmojiIcons();'),
+  'Functional emoji prefixes must resolve to the shared SVG icon set while note content and editable text remain untouched.'
+);
+requireCheck(
+  !html.includes('Toque\\\\x20em\\\\x20⬜')&&!html.includes('O\\\\x20sino\\\\x20🔔')&&
+  !html.includes('Em\\\\x20⚙️\\\\x20Configuração')&&!html.includes('botão\\\\x20🚫'),
+  'Help copy and release history must describe controls in words rather than embedding emoji glyphs mid-sentence.'
+);
+
 const alertStart=html.indexOf('function alerts(){');
 const alertEnd=html.indexOf('const secOf',alertStart);
 const dashboardAlerts=alertStart>=0&&alertEnd>alertStart?html.slice(alertStart,alertEnd):'';
