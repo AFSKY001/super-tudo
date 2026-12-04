@@ -202,3 +202,11 @@
 - Comentário da PR #369 atualizado com a correção de IDs obsoletos, auditoria Avaliação/Notas e resultado do workflow.
 - HEAD atual da branch no momento do registro: 44c132265b4ecfb99c2bb35d2f31231d88e3bd19; PR #369 segue aberta, draft e sem merge. O commit de continuidade é documental e não exige nova execução dos testes de código.
 - Ainda pendem os testes reais de usuário/permissão, offline/troca de sessão e validação visual Android/Chrome. Nenhuma migration, alteração de dados reais ou deploy de produção.
+
+## Cobertura adicional de persistência — SecurityError de escrita — 04/12/2026
+
+- `scripts/test-sync-persistence.mjs` recebeu um cenário de `SecurityError` durante `localStorage.setItem`, reutilizando o harness runtime de `syncPersist()` com nome de erro configurável.
+- O cenário exige retorno `false`, pausa de sincronização, invalidação da baseline, preservação byte-a-byte da fila durável anterior e bloqueio de novas tentativas de escrita na sessão.
+- Commit: `a35e4fd02a6c427ee9fdf3e2eb755d3f8a070f41`. O CI ainda não havia publicado runs para este commit na consulta inicial; não declarar teste executado até o workflow concluir.
+- A issue #351 foi atualizada com o novo cenário e a lacuna de duas abas: a inspeção estática não encontrou listener `storage` nem `BroadcastChannel`. `localStorage` não oferece compare-and-swap atômico; não adicionar merge de fila concorrente improvisado, pois isso poderia perder alterações. Coordenação cross-tab requer teste de navegador real e decisão arquitetural (por exemplo, mecanismo de lock suportado/estratégia transacional) antes de implementar.
+- Testes Node isolados de quota/JSON/segurança/rollback não equivalem a teste em Android/Chrome; esses passos permanecem abertos. Nenhum dado real ou produção foi alterado.
