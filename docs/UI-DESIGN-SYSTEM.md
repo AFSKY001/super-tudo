@@ -994,3 +994,18 @@ Esta revisão aplica somente ajustes de tipografia que não alteram o contrato f
 - Os contratos existentes de botões `.bt`, chips `.ch`, cartões `.c`, raios e espaçamento são preservados.
 
 Não aplicar seletores universais para todos os elementos `button`, `section` ou filhos diretos de contêineres. Ícones, controles compactos, navegação, checklists, calendários e painéis inferiores mantêm seus tamanhos e formatos próprios. Esta etapa não altera JavaScript, dados, permissões, autenticação, sincronização ou regras de negócio.
+
+
+## 10. Composição do Painel inicial — versão 3.75.39
+
+A Home usa uma composição por prioridade, sem mudar as fontes de dados nem os contratos dos widgets:
+
+- O cartão de Rotinas de hoje recebe a área de destaque e usa o acento violeta `--ui-dashboard-accent` (`#A99BFF`), já presente no item ativo da navegação.
+- Alertas ocupam uma área ampla ao lado do progresso, mantendo suas cores semânticas próprias.
+- Procedimentos, nota média e visão por setor formam o grupo de indicadores resumidos.
+- Séries de sete dias e ranking permanecem em cartões complementares.
+- Os widgets continuam sendo adicionados, removidos e reordenados pelo usuário; a composição visual acompanha o identificador de cada widget, não sua posição na lista.
+- Em telas estreitas, todos os cartões passam a uma coluna. O painel mensal, os filtros, a edição de widgets, os dados e as ações existentes são preservados.
+- O violeta é exclusivo do destaque de progresso e não substitui verde, amarelo ou vermelho nos estados de sucesso, atenção e erro.
+
+A mudança é estruturalmente visual: organiza a hierarquia e a distribuição dos cartões, sem alterar regras de negócio, permissões, autenticação, sincronização ou dados.

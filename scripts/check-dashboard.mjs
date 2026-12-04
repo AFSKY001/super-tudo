@@ -30,4 +30,8 @@ for(const token of ['WDEF','WID',"S['wid']", 'wmv(', 'wrm(', 'wadd(', 'WID[_0x4f
   assert.ok(home.includes(token),'Custom widget contract missing: '+token);
 }
 assert.ok(home.includes("V['pv']||'dia'"),'Daily view must remain the default period');
+assert.ok(home.includes('dashboard-widget dashboard-widget-'),'Each widget must receive a semantic wrapper class independent of its saved order');
+for(const selector of ['.dashboard-widget-ring','.dashboard-widget-alertas','.dashboard-widget-ck','.dashboard-widget-nota','.dashboard-widget-setor','.dashboard-widget-oc7','.dashboard-widget-ck7','.dashboard-widget-temp7','.dashboard-widget-rank']) assert.ok(html.includes(selector),'Responsive Home composition is missing '+selector);
+assert.ok(html.includes('--ui-dashboard-accent:#A99BFF'),'Home progress accent must reuse the documented violet token');
+assert.ok(html.includes('@media(max-width:680px)')&&html.includes('.dashboard-home>.dashboard-widget,.dashboard-home>.chs{grid-column:1/-1}'),'Home cards must collapse to one column on narrow screens');
 console.log('Dashboard checks passed: monthly view, daily metrics, alerts, team summary, seven-day charts and editable widgets.');
