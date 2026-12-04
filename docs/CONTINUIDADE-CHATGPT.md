@@ -919,3 +919,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Versão/cache alinhados para 3.75.59 em package.json, package-lock.json, index.html e sw.js.
 - A versão 3.75.58 teve CI aprovado e prévia isolada publicada; produção não foi alterada.
 - Próximo passo: validar CI/prévia 3.75.59 e seguir auditoria dos formulários e cartões de Estoque/Equipamentos/Conferências.
+
+
+### Validação concluída — versão 3.75.59
+
+- Código validado no HEAD `3c05c224f9b331e893e9dd7c2b126b876524f70c`.
+- A primeira execução apontou um erro de escape na expressão regular recém-adicionada ao teste de consolidação dos cartões. A expressão foi corrigida antes da execução final; o CSS consolidado permaneceu inalterado.
+- Todos os workflows concluíram com sucesso: preparação da distribuição (run 47408401123), Node.js 22/24 (47408401064), Windows (47408401166), login/sessão (47408401235), teste da árvore de dependências corrigida (47408401260) e auditoria de dependências (47408401277).
+- Verificação global de UI, Rotina, navegação, sincronização, Notas, notificações, consistência de versão e build protegido passaram.
+- Prévia isolada publicada: https://super-tudo-pr369.josealissondos.workers.dev.
+- Publicação de produção: **skipped**.
+- Próximo passo: continuar a auditoria de Estoque, Equipamentos e Conferências, separando regras efetivas das antigas e sem mexer na lógica de lançamentos.
