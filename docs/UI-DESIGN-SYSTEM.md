@@ -1274,3 +1274,12 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 ### Validação de lançamentos de temperatura
 
 - Um novo lançamento de temperatura exige equipamento existente e valor numérico finito. A validação ocorre antes da criação do registro. A edição de registros históricos não vinculados não é bloqueada por esta regra de criação.
+
+
+
+### Cartões aninhados — regra global consolidada na main — 04/12/2026
+
+- A regra canônica é aplicada globalmente em .c .c, inclusive em páginas, folhas e widgets do Dashboard.
+- O cartão interno usa padding de 12px, raio calculado por max(0px, raio externo − padding interno) e borda translúcida derivada de --bd; com raio externo 16px, o raio interno é 4px.
+- Páginas e folhas podem manter a superfície neutra --sf e remover a sombra do cartão interno, mas não podem sobrescrever padding, raio ou borda globais.
+- O token --ui-card-inner-radius segue a mesma fórmula e deve ser reutilizado em componentes específicos que precisam da geometria concêntrica.
