@@ -116,7 +116,7 @@ function installRoutineStyles(){
  .rt-calendar-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:6px;min-width:6px}
  .rt-calendar-dot{display:block;width:5px;height:5px;border-radius:50%;background:transparent}
  .rt-calendar-dot.is-late{background:var(--no)}
- .rt-calendar-dot.is-pending{background:var(--pr)}
+ .rt-calendar-dot.is-pending{background:var(--cor-info)}
  .rt-calendar-dot.is-done{background:var(--ok)}
  .rt-calendar-dot.is-dismissed{background:var(--mu);opacity:.65}
  .rt-calendar-legend{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--mu);font-size:10px}
@@ -575,7 +575,7 @@ function calendarMarkup(ids,canCreate){
   const name=calendarDateLabel(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   return'<button type="button" class="'+classes+'" aria-label="'+e(name)+'" data-date="'+date+'" aria-pressed="'+(date===selected?'true':'false')+'" onclick="rtCalendarOpen(\''+date+'\')">'+(expanded?'':'<span class="rt-calendar-weekday-name">'+calendarDateLabel(date,{weekday:'short'})+'</span>')+'<span class="rt-calendar-number">'+Number(date.slice(8,10))+'</span><span class="rt-calendar-dots">'+calendarDotMarkup(date,ids)+'</span></button>';
  }).join('');
- return'<section class="rt-calendar" aria-label="Calendário da Rotina"><div class="rt-calendar-head"><b class="rt-calendar-month">'+e(monthTitle)+'</b><div class="rt-calendar-head-actions"><button type="button" class="bt g" onclick="rtCalendarShift(-1)" aria-label="Período anterior">‹</button><button type="button" class="bt g" onclick="rtCalendarToday()">Hoje</button><button type="button" class="bt g" onclick="rtCalendarToggle()">'+(expanded?'Semana':'Mês')+'</button><button type="button" class="bt g" onclick="rtCalendarShift(1)" aria-label="Próximo período">›</button></div></div><div class="rt-calendar-grid" ontouchstart="rtCalendarTouchStart(event)" ontouchend="rtCalendarTouchEnd(event)">'+headers+cells+'</div><div class="rt-calendar-legend"><span><i class="late"></i>Atrasada</span><span><i class="pending"></i>Pendente</span><span><i class="done"></i>Concluída</span></div></section>';
+ return'<section class="rt-calendar" aria-label="Calendário da Rotina"><div class="rt-calendar-head"><b class="rt-calendar-month">'+e(monthTitle)+'</b><div class="rt-calendar-head-actions"><button type="button" class="bt g" onclick="rtCalendarShift(-1)" aria-label="Período anterior">‹</button><button type="button" class="bt g" onclick="rtCalendarToday()">Hoje</button><button type="button" class="bt g" onclick="rtCalendarToggle()">'+(expanded?'Ver semana':'Ver mês')+'</button><button type="button" class="bt g" onclick="rtCalendarShift(1)" aria-label="Próximo período">›</button></div></div><div class="rt-calendar-grid" ontouchstart="rtCalendarTouchStart(event)" ontouchend="rtCalendarTouchEnd(event)">'+headers+cells+'</div><div class="rt-calendar-legend"><span><i class="late"></i>Atrasada</span><span><i class="pending"></i>Pendente</span><span><i class="done"></i>Concluída</span></div></section>';
 }
 function calendarSheet(){
  const date=Core.dateValue(V.rtCalendarDate||day())||day(),ids=Array.isArray(V.rtCalendarIds)?V.rtCalendarIds.map(String):[],data=calendarItemsOn(date,ids),label=calendarDateLabel(date);
