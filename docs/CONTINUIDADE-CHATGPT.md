@@ -1153,3 +1153,14 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Ao concluir cada bloco, atualizar este documento **na mesma branch**, com data, arquivos, commit, testes, preview, limitações e próximo passo. Atualizar a issue correspondente com a evidência.
 - Toda solicitação antiga recuperada deve ficar classificada como: concluída com evidência, parcialmente implementada, pendente de teste manual, bloqueada por decisão/ação do usuário ou adiada.
 - Não usar “CI passou” como sinônimo de “está pronto”; não afirmar que conversas inteiras foram lidas literalmente quando a recuperação é baseada em histórico disponível, memórias e issues.
+
+
+## Retomada — Conferências — etapa 1: mapeamento do fluxo real — 04/12/2026
+
+- Reaberto o trabalho pela ordem registrada na reconciliação.
+- Conferido o arquivo principal index.html da branch. O módulo de Conferências está implementado no próprio arquivo principal (não em um módulo separado com os nomes inicialmente presumidos).
+- Identificados no código os fluxos reais: impConf() (importação de conferências por XLSX/XLS/CSV), confMetaArquivo()/confRemMeta() (metadados de remarcação e data do arquivo), confListsHTML()/confListDetail() (listas e detalhes), confListDel()/confListDelItem() (exclusões), cfDraftable()/cfElegivel()/cfView()/cfD()/cfApply()/cfSet()/cfSetDirect() (rascunho e marcação de itens), cfAssign() (atribuição dos itens não encontrados), cfRupDirect() (integração com ruptura), além de impXL() (importação de planilhas de lançamentos de perdas/avarias, fluxo distinto).
+- A importação impConf() lê linhas via readRows(), procura colunas equivalentes a descrição/produto/nome, código, EAN, preço, quantidade, lote e validade; cria a conferência com uid(), guarda metadados do arquivo e chama save(). A tela oferece listas importadas e exclusão de lista/produto.
+- A primeira busca por nomes de função não encontrou os símbolos porque a nomenclatura inicialmente tentada não correspondia ao código real. Nenhuma conclusão de defeito foi tirada dessa busca.
+- Resultado desta etapa: mapeamento inicial concluído; nenhuma alteração de código, dado ou permissão foi feita. Ainda não há teste de navegador nem evidência de defeito reproduzido.
+- Próxima etapa: examinar o ciclo completo de renderização/abertura da conferência, edição de status, atribuição, salvamento e importação, incluindo as implementações de save() e readRows(), para identificar riscos concretos e montar testes direcionados antes de corrigir qualquer coisa.
