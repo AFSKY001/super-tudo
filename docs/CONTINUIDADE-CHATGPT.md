@@ -1040,3 +1040,116 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - CI do HEAD `ca27911bec8aea870f18196233c3509a4dfafc28`: seis workflows concluídos com sucesso — distribuição/preview, auditoria de dependências, remediação de dependências, compatibilidade Node.js, Windows e login/sessão.
 - A preparação de distribuição foi concluída com sucesso. A publicação protegida de produção não foi executada; a PR permanece draft e sem merge.
 - A versão 3.75.64 segue em branch/PR para revisão. Não houve alterações de permissões, dados reais ou migrations.
+
+
+## Reconciliação ampla de conversas e pendências — 04/12/2026
+
+Esta seção foi acrescentada após pedido explícito do usuário para recuperar solicitações antigas que poderiam ter ficado fora do registro. Ela consolida lembranças de conversas anteriores com o estado atual das issues abertas e da PR. **Não transforma requisitos em trabalho concluído** e não substitui os critérios de aceite das issues.
+
+### Estado do GitHub no momento da reconciliação
+
+- PR principal: #369, branch `integration/mainline-ui-notes-20261203`, base `main`, aberta, draft, não mesclada.
+- HEAD atual da PR/documentação consultado: `f49853e841422f345bb73f63430946c13a59b1ae`.
+- Issues abertas encontradas na consulta: #371, #370, #350, #358, #351, #184, #349, #364 e #359.
+- A consulta confirmou que as issues #350, #358, #370, #351 e #184 continuam abertas; portanto, seus critérios pendentes não podem ser tratados como concluídos.
+- A PR continua sem autorização para merge ou produção. Preview conhecido: https://super-tudo-pr369.josealissondos.workers.dev.
+- CI verde comprova somente os testes automatizados executados no commit correspondente. Não equivale a validação manual em Android/Chrome, teste com contas reais de teste, aprovação visual ou publicação.
+
+### Pendências recuperadas que precisam continuar visíveis
+
+#### 1. Identidade visual e Home — issues #350 e #371
+
+- O usuário rejeitou uma mudança que parecesse apenas troca de cor (especialmente acrescentar vermelho). A identidade visual só estará concluída quando houver mudança perceptível e coerente na experiência, não apenas tokens, fonte ou ícones.
+- Exigir comparação antes/depois com a prévia real para Home, Avaliação e editor de Notas.
+- A Home já tem composição operacional e módulos de dados existentes. Evoluir a hierarquia e a distribuição sem reconstruir gráficos, cálculos, progresso, temperaturas, ranking, alertas, setores ou atalhos que já funcionam.
+- O degradê azul-violeta discreto dentro dos cartões foi aprovado como referência de direção; manter exceções semânticas para progresso e alertas. Não transformar todo cartão em gradiente forte.
+- Preservar logo e nome “Super Tudo”, navegação e fluxos. Não confundir identidade visual do produto com White Label.
+- Inventariar pictogramas por sequência/grupo visual e classificar por contexto; substituir somente ícones funcionais. Preservar emojis em texto/conteúdo do usuário e sinais textuais de estado.
+- A identidade deve ser consistente também nos submenus, listas, formulários e telas internas, não só no cabeçalho ou nos atalhos.
+- Critérios visuais permanentes lembrados das conversas: paleta escura baseada em `#111827`/`#1B2637`, azul `#8AB4F8`, violeta `#A99BFF`, degradê azul-violeta sutil; bordas translúcidas em vez de contornos hexadecimais sólidos que briguem com o fundo; em cartões aninhados, raio interno = raio externo menos o padding. Evitar camadas CSS repetidas: consolidar na regra efetiva, sem apagar variantes necessárias a breakpoints.
+- A proposta precisa parecer produto profissional, não template genérico de IA. Não alterar regras de negócio, permissões ou sincronização durante o redesign.
+- Aprovação visual do usuário ainda é obrigatória antes de merge/publicação.
+
+#### 2. Rotina, cadastro, permissões e sincronização — issue #370
+
+- A correção preventiva de IDs de checklist obsoletos foi commitada e coberta por testes, mas a funcionalidade completa continua **sem validação prática**.
+- Testar o ciclo completo: atribuir modelo no cadastro, remover chip/modelo, salvar, atualizar a página e entrar como funcionário; atribuição removida não pode reaparecer.
+- Funcionário deve ver atividades individuais atribuídas, não o modelo inteiro; cada atividade precisa apresentar nome/horário e abrir detalhes com instruções, foto obrigatória e prazo/horário limite quando configurados.
+- Líder/encarregado deve acompanhar e marcar subordinados conforme os vínculos e permissões reais. Gerência/supervisão deve ver os níveis inferiores e marcar suas próprias atividades. Master/Admin deve ter visão compacta por pessoa (nome + concluídas/total), expandindo uma pessoa por vez; admin não recebe rotina automaticamente sem atribuição/criação.
+- Confirmar isolamento de ocorrências por executor; marcação individual não pode tentar gravar modelos administrativos. Preservar histórico concluído ao remover atribuições.
+- Testar perfis distintos (funcionário, encarregado/líder, gerente/supervisor, Admin e Master), troca de usuário no mesmo aparelho, duas abas, dispositivos diferentes, offline/online e reconexão.
+- Confirmar que as alterações feitas por funcionário/encarregado aparecem no painel de gestão sem refresh manual e que marcações permanecem concluídas após reload.
+- Investigar fila antiga e respostas por operação (`applied`, `forbidden`, `conflict`, `error`); HTTP 200 de `sync_push` isoladamente não prova que a operação foi aplicada. A auditoria recente ainda não comprovou o resultado interno por operação.
+- Não apagar filas persistidas nem dados; não ampliar permissões/RLS, alterar migrations ou contornar validações sem diagnóstico e autorização.
+- Requisitos de experiência lembrados: painel inferior de detalhes alto e utilizável no celular; listas compactas por pessoa; acordeão de edição dentro do mesmo painel, um editor aberto por vez; ao salvar, abrir o próximo; preservar posição de rolagem ao copiar itens; seletor de horário com ação “Salvar” e sem fechar/perder valor por padrão; feedback de conclusão discreto sem piscar a tela inteira.
+- Atribuições removidas não podem ressurgir após login/refresh; divergências históricas de quantidade de atividades entre funcionários (ex.: 22 atribuídas a Murilo versus 16 esperadas para outro funcionário) precisam ser verificadas com dados de teste e vínculo do executor, não corrigidas por filtro visual.
+- A issue #370 permanece aberta até cumprir os testes práticos e a sincronização.
+
+#### 3. Sincronização e armazenamento local — issue #351
+
+- Os testes automatizados agora cobrem `QuotaExceededError` e `SecurityError`, preservação da fila anterior e pausa de novas gravações; run 47359353108 passou.
+- Permanecem pendentes: quota/armazenamento cheio no navegador real, falha real de `localStorage`, JSON inválido/estrutura incompleta, confirmação de que nenhuma operação é enviada sem persistência local, rollback visual/dados, recuperação após restaurar armazenamento, duas abas, troca de usuário/sessão e repetição em Android/Chrome.
+- A revisão identificou ausência de coordenação comprovada por `storage` event/`BroadcastChannel`; duas abas concorrentes continuam uma lacuna aberta. Não improvisar escrita concorrente em localStorage nem integrar o protótipo IndexedDB da PR #212 sem decisão arquitetural.
+- Nunca anunciar sincronização antes de confirmar persistência; não apagar/substituir fila durável em falha; não fazer retry cego nem sobrescrever estado mais recente.
+
+#### 4. Bloco de Notas — issues #358 e #184
+
+- A PR #369 contém parte do redesign do mural compacto, metadados, ações com rótulos/menu e filtro de cores mais discreto. Não declarar o módulo pronto sem validação móvel.
+- Testar Android/Chrome: abrir mural, abrir nota, editar, salvar, voltar e reabrir; testar título/placeholder e editor colorido, toolbar, paleta, checklist/desenho, filtros, notas fixadas, arquivadas e lixeira; verificar ações e alvos de toque em telas estreitas.
+- Testar navegação entre mural/editor/outras telas, falha controlada na primeira carga de `notes.js` e fallback, rascunho offline, fechar/reabrir, reconectar e sincronizar entre usuários/dispositivos.
+- Preservar salvamento, compartilhamento, permissões, cores, lixeira, dados e mecanismo de armazenamento. Não adicionar CSS duplicado ao título sem reproduzir o defeito no Chrome/Android.
+- A issue #184 exige registrar versão, navegador, resultado e stack trace quando houver falha. Continua aberta.
+
+#### 5. Setores e subsetores — issue #349
+
+- A modelagem e os cálculos básicos já existem: múltiplos `sectorIds`, subtotais e consolidação sem duplicidade; não reimplementar.
+- Falta concluir/validar a experiência de seleção em cascata no cadastro: pai marcado/desmarcado/indeterminado; clique no pai indeterminado seleciona todos; filhos podem ser escolhidos individualmente; setor sem filhos permanece seleção simples.
+- Testar qualquer cargo/função com múltiplos setores e subconjuntos diferentes; cadastro novo e edição antiga; salvar/recarregar/sincronizar; subtotais e total consolidado sem duplicidade.
+- A issue está marcada para depois dos blocos prioritários; não iniciar isoladamente se a modelagem compartilhada ainda tiver dependência.
+
+#### 6. Segurança e operações — issue #359
+
+- Token de relatórios de erro: verificar o 403 do fluxo `bug-reports`, confirmar token com Issues: Read/Write e Metadata: Read, atualizar o secret `GITHUB_TOKEN` somente no painel do Supabase e testar criação/comentário sem expor o token.
+- Supabase Auth: a proteção contra senhas vazadas aparece como warning no projeto de teste; avaliar efeito e habilitar somente com ação explícita no painel após conferir documentação e impacto.
+- Não expor tokens, não mudar secrets automaticamente e não revogar EXECUTE de `sync_pull`/`sync_push` sem auditoria específica.
+- Ambos os itens exigem ação no painel/segredos e confirmação do usuário; não são tarefas que possam ser consideradas feitas por alteração no frontend.
+
+#### 7. White Label — issue #364 (adiado)
+
+- Continuar adiado por decisão do usuário. Não renomear o app nem iniciar multi-tenant/branding dinâmico até solicitação explícita.
+- Manter “Super Tudo” durante o desenvolvimento; o nome comercial futuro não foi decidido.
+
+#### 8. Estoque e Gestão
+
+- Requisito histórico lembrado: Gestão deve oferecer acesso ao Estoque/histórico de itens; histórico de vencidos/avariados permanece em Gestão.
+- Há também intenção anterior de revisar registros, filtros e histórico do Estoque. Contudo, o documento e o escopo mais recente registram **Estoque adiado/não iniciar agora**. Preservar o requisito para retomada, mas não iniciar trabalho de Estoque até o usuário reautorizar.
+- A auditoria recente de Gestão incluiu Equipamentos, Conferências, Estoque, Lançamentos e listas; a validação funcional dos formulários de Conferências ainda não foi concluída. O próximo exame de Conferências deve descobrir os nomes e fluxos reais no código, sem assumir nomes de funções pesquisados anteriormente.
+
+#### 9. Calendário e navegação da Rotina
+
+- Calendário semanal/mensal existente deve ser validado, não reconstruído: semana compacta de domingo a sábado, indicadores por dia, Hoje, Nova atividade, detalhes e navegação.
+- Reproduzir perda de atividades após atualização e comportamento de expansão/arraste do painel inferior (parada em torno de 92%, sem efeito mola exagerado) se ainda ocorrer.
+- Navegação inferior: tocar novamente no menu atual deve retornar à raiz daquele menu e limpar a pilha/subtela anterior; preservar a regra de não exibir tela “Bem-vindo” e não reintroduzir loop de “verificando sessão”.
+- Corrigir flashes globais periódicos durante sincronização; feedback de sync deve ser localizado e discreto.
+
+#### 10. Prevenção de perdas — contexto operacional, não confundir com pendência de código
+
+- O usuário solicitou estruturar um processo temporário de prevenção de perdas no supermercado, sem assumir sozinho uma carga operacional inviável. Contexto: VR Master registra perdas/avarias/trocas; triagem e destinação precisam de organização, validação e acompanhamento dos setores.
+- A proposta de checklists recorrentes e acompanhamento compartilhado pode usar o módulo Rotina, mas não deve ser marcada como concluída até que o fluxo de Rotina esteja validado.
+- Não misturar esse processo com a prioridade atual da PR #369 nem criar módulos sem autorização.
+
+### Ordem de retomada após esta reconciliação
+
+1. Conferências: inspecionar o formulário e o fluxo real de criação/edição/importação/salvamento; corrigir somente defeitos reproduzíveis, com testes.
+2. Concluir a auditoria estrutural da Home e a proposta visual de #371, harmonizando #350 e #358; apresentar preview comparativo antes/depois para aprovação.
+3. Validar os testes práticos de Rotina e capturar a resposta interna de `sync_push` por operação.
+4. Executar o roteiro de navegador real para #351 e #184; documentar Android/Chrome separadamente do CI.
+5. Retomar seleção tri-state de setores (#349) após os blocos prioritários.
+6. Manter #359 dependente de ação explícita no painel de segurança/secrets; manter #364 e Estoque adiados.
+
+### Regra reforçada para toda conversa futura
+
+- Antes de dizer “continue”, reler esta seção e consultar as issues abertas; depois conferir o código/CI da branch.
+- Ao concluir cada bloco, atualizar este documento **na mesma branch**, com data, arquivos, commit, testes, preview, limitações e próximo passo. Atualizar a issue correspondente com a evidência.
+- Toda solicitação antiga recuperada deve ficar classificada como: concluída com evidência, parcialmente implementada, pendente de teste manual, bloqueada por decisão/ação do usuário ou adiada.
+- Não usar “CI passou” como sinônimo de “está pronto”; não afirmar que conversas inteiras foram lidas literalmente quando a recuperação é baseada em histórico disponível, memórias e issues.
