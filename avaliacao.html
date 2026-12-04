@@ -1,36 +1,68 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#B42332"><title>Avaliação · Super Tudo</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17202F;background:#F5F6F8;--eval-primary:#B42332;--eval-primary-hover:#951B2A;--eval-border:#D8DEE8;--eval-muted:#5B6575;--eval-soft:#FBEAEC}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 14px;display:flex;justify-content:center;align-items:flex-start}main{width:min(100%,720px);margin:24px auto;background:#fff;border:1px solid var(--eval-border);border-radius:18px;padding:clamp(18px,4vw,32px);box-shadow:0 8px 28px rgba(16,24,40,.07)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.mark{width:42px;height:42px;border-radius:12px;background:var(--eval-soft);color:var(--eval-primary);display:grid;place-items:center;font-weight:800;font-size:20px}h1{font-size:clamp(22px,4vw,28px);margin:0 0 8px}h2{font-size:17px;margin:0 0 8px}p{line-height:1.55;color:var(--eval-muted)}.muted{font-size:13px;color:var(--eval-muted)}.notice{background:var(--eval-soft);border:1px solid #E9BCC1;color:#7A1E29;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin:18px 0}.question{border:1px solid var(--eval-border);border-radius:13px;padding:16px;margin:14px 0}.criterion{font-size:13px;color:var(--eval-muted);margin:8px 0 12px;white-space:pre-wrap}.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.scale label{border:1px solid var(--eval-border);border-radius:10px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:600}.scale input{accent-color:var(--eval-primary)}.scale label:has(input:checked){background:var(--eval-soft);border-color:var(--eval-primary);color:#7A1E29}textarea{width:100%;min-height:92px;border:1px solid var(--eval-border);border-radius:10px;padding:12px;font:inherit;resize:vertical}button{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--eval-primary);color:#fff;font:600 15px system-ui;cursor:pointer;margin-top:14px}button:disabled{opacity:.6;cursor:wait}.error{color:#b42318;background:#fef3f2;border:1px solid #fecdca;padding:12px;border-radius:10px}.success{color:#067647;background:#ecfdf3;border:1px solid #abefc6;padding:16px;border-radius:12px}[hidden]{display:none!important}@media(max-width:420px){body{padding:8px}main{margin:8px auto;padding:16px;border-radius:14px}.scale{gap:5px}.scale label{font-size:13px}}
-
-/* Camada de movimento acessível do formulário público */
 :root{
-  --eval-motion:220ms;
-  --eval-spring:cubic-bezier(.2,.9,.25,1);
-  --eval-surface:rgba(255,255,255,.88);
+ color-scheme:light dark;
+ font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --eval-primary:#B42332;--eval-primary-hover:#951B2A;--eval-on:#fff;
+ --eval-bg:#F5F6F8;--eval-card:#fff;--eval-text:#17202F;--eval-muted:#5B6575;
+ --eval-border:#D8DEE8;--eval-soft:#FBEAEC;--eval-focus:rgba(180,35,50,.24);
+ --eval-shadow:0 18px 48px rgba(22,32,47,.09);--eval-radius:20px;
 }
-main{animation:eval-enter 260ms var(--eval-spring) both}
-.question{
-  transition:transform 150ms var(--eval-spring),opacity 180ms ease;
-  -webkit-tap-highlight-color:transparent;
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(16px,4vw,40px) 14px;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(ellipse at 50% -18%,rgba(180,35,50,.10),transparent 48%),var(--eval-bg);color:var(--eval-text)}
+main{width:min(100%,720px);margin:clamp(0px,3vh,28px) auto;background:var(--eval-card);border:1px solid var(--eval-border);border-radius:var(--eval-radius);padding:clamp(20px,5vw,40px);box-shadow:var(--eval-shadow)}
+.brand{display:flex;align-items:center;gap:13px;padding-bottom:22px;margin-bottom:28px;border-bottom:1px solid var(--eval-border)}
+.mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:var(--eval-primary);color:var(--eval-on);display:grid;place-items:center;font-weight:800;font-size:16px;letter-spacing:-.06em;box-shadow:0 5px 14px rgba(180,35,50,.2)}
+.brand b{font-size:15px;letter-spacing:-.02em}.muted{font-size:13px;color:var(--eval-muted)}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.12;letter-spacing:-.045em;margin:0 0 10px;font-weight:760}
+h2{font-size:17px;line-height:1.35;letter-spacing:-.02em;margin:0 0 10px}
+p{line-height:1.6;color:var(--eval-muted)}
+.notice{position:relative;background:var(--eval-soft);border:1px solid color-mix(in srgb,var(--eval-primary) 18%,var(--eval-border));color:var(--eval-text);border-radius:13px;padding:14px 16px 14px 44px;font-size:13px;line-height:1.55;margin:22px 0 26px}
+.notice:before{content:"i";position:absolute;left:15px;top:14px;width:18px;height:18px;border:1.5px solid var(--eval-primary);border-radius:50%;display:grid;place-items:center;color:var(--eval-primary);font-weight:800;font-size:12px}
+#questions{display:grid;gap:14px}
+.question{position:relative;border:1px solid var(--eval-border);border-radius:15px;padding:19px 18px 18px;background:var(--eval-card);transition:border-color 160ms ease,box-shadow 160ms ease}
+.question:focus-within{border-color:var(--eval-primary);box-shadow:0 0 0 3px var(--eval-focus)}
+.question h2{display:flex;align-items:flex-start;gap:10px}
+.question h2:before{content:counter(eval-question);counter-increment:eval-question;flex:0 0 25px;height:25px;border-radius:8px;background:var(--eval-soft);color:var(--eval-primary);display:grid;place-items:center;font-size:12px;font-weight:750}
+#questions{counter-reset:eval-question}
+.criterion{font-size:13px;color:var(--eval-muted);margin:0 0 15px 35px;white-space:pre-wrap}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.scale label{border:1px solid var(--eval-border);border-radius:10px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-weight:650;background:var(--eval-bg);transition:background 140ms ease,border-color 140ms ease,transform 120ms ease}
+.scale input{width:16px;height:16px;margin:0;accent-color:var(--eval-primary)}
+.scale label:has(input:checked){background:var(--eval-soft);border-color:var(--eval-primary);color:var(--eval-primary)}
+.scale label:active{transform:scale(.98)}
+#observation{display:block;width:100%;min-height:108px;margin-top:10px;border:1px solid var(--eval-border);border-radius:12px;padding:13px 14px;background:var(--eval-bg);color:var(--eval-text);font:inherit;line-height:1.5;resize:vertical}
+#observation::placeholder{color:var(--eval-muted);opacity:.85}
+button{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--eval-primary);color:var(--eval-on);font:700 15px system-ui;letter-spacing:-.01em;cursor:pointer;margin-top:18px;box-shadow:0 6px 16px rgba(180,35,50,.18);transition:background 140ms ease,transform 120ms ease,opacity 160ms ease}
+button:hover:not(:disabled){background:var(--eval-primary-hover)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.65;cursor:wait;box-shadow:none}
+.error{color:#9B1C24;background:#FFF0F0;border:1px solid #F2C4C7;padding:13px 14px;border-radius:11px;margin-top:14px;line-height:1.5}
+.success{color:#176334;background:#ECF8EF;border:1px solid #B9E2C2;padding:22px;border-radius:14px}
+.success h2{margin:0 0 6px}.success p{margin-bottom:0;color:inherit}
+#loading{padding:26px 0;color:var(--eval-muted)}
+#loading p{margin:0}
+#failure{padding:8px 0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--eval-focus);outline-offset:3px}
+@media(max-width:480px){
+ body{padding:0;background:var(--eval-bg)}
+ main{width:100%;margin:0;border-radius:0;border:0;min-height:100vh;padding:24px 17px 32px;box-shadow:none}
+ .brand{margin-bottom:24px;padding-bottom:18px}
+ .question{padding:16px 14px}
+ .scale{gap:6px}
+ .scale label{min-height:46px}
 }
-.question:focus-within{border-color:#D98A92}
-.scale label{transition:transform 120ms var(--eval-spring),opacity 120ms ease}
-.scale label:active{transform:scale(.97)}
-.scale label:has(input:checked){border-color:var(--eval-primary)}
-button:not(:disabled){transition:transform 120ms var(--eval-spring),opacity 160ms ease}
-button:not(:disabled):active{transform:scale(.985)}
-button:focus-visible,textarea:focus-visible,.scale label:has(input:focus-visible){
-  outline:3px solid rgba(180,35,50,.28);outline-offset:2px
-}
-@keyframes eval-enter{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
+@media(prefers-color-scheme:dark){
+ :root{--eval-bg:#111827;--eval-card:#1B2637;--eval-text:#F3F6FC;--eval-muted:#B2BDCE;--eval-border:#35445A;--eval-soft:#392B3B;--eval-primary:#EA7881;--eval-primary-hover:#F29AA0;--eval-on:#102033;--eval-focus:rgba(234,120,129,.28);--eval-shadow:0 18px 48px rgba(0,0,0,.24)}
+ body{background:radial-gradient(ellipse at 50% -18%,rgba(234,120,129,.10),transparent 48%),var(--eval-bg)}
+ .error{color:#FFB4B4;background:#3A252B;border-color:#70434B}
+ .success{color:#8FE0AA;background:#203A30;border-color:#376B50}
 }
 @media(prefers-reduced-motion:reduce){
-  main,.question,.scale label,button{animation:none!important;transition:none!important;transform:none!important}
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-
 </style></head><body><main><div class="brand"><div class="mark">ST</div><div><b>Super Tudo</b><div class="muted">Formulário externo de avaliação</div></div></div><section id="loading"><p>Carregando avaliação…</p></section><section id="content" hidden><h1 id="title">Avaliação</h1><p id="target" class="muted"></p><div class="notice">Esta resposta é anônima. Não solicitamos nome, usuário ou e-mail. Responda com sinceridade; os resultados serão apresentados de forma agrupada.</div><form id="form"><div id="questions"></div><label for="observation"><b>Observações (opcional)</b></label><textarea id="observation" maxlength="1500" placeholder="Deixe um comentário sem informar seus dados pessoais."></textarea><div id="error" hidden></div><button id="submit" type="submit">Enviar avaliação</button></form></section><section id="failure" hidden><div class="error" id="failureText"></div></section><section id="done" hidden><div class="success"><h2>Resposta enviada!</h2><p>Obrigado por participar. Sua resposta foi registrada sem identificação pessoal.</p></div></section></main>
 <script>
 (()=>{const URL="https://xsvcjfsgkropzdfcehsh.supabase.co/functions/v1/evaluation-public",KEY="sb_publishable_vPVY9K6TLJjX1gHDjJN5MQ_lCxOvDWk",token=new URLSearchParams(location.search).get("token")||"",el=id=>document.getElementById(id);let evaluation=null;
