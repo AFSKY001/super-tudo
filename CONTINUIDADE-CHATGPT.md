@@ -62,3 +62,12 @@ Manter no backlog; não considerar concluídas apenas porque existem verificaç�
 ## 6. Próxima etapa recomendada
 
 Retomar pela auditoria visual dos módulos e submenus da branch `main`, usando `docs/UI-DESIGN-SYSTEM.md` como contrato. Antes de editar CSS, mapear os blocos e componentes já existentes no `index.html`; escolher um grupo de componentes compartilhados, corrigir a origem e validar com `npm run check:ui` e os testes aplicáveis. Não publicar automaticamente sem confirmar build e deploy.
+
+
+## 7. Atualização executada em 2026-12-04 — cartões aninhados
+
+- Commit `f7a0e04b151f17176cde3e3e1d9c545832d9d377`: o seletor de cartões internos passou de `.page-content .c .c` para `.c .c`, tornando a regra global. Padding interno permanece em `--ui-card-nested-padding`; raio agora deriva de `max(0px, calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))`; borda usa `color-mix(in srgb, var(--bd) 58%, transparent)`.
+- Commit `6842f033c57cb2e90efd083b4d2e729de343077`: documentada a regra e a razão geométrica (16px de raio menos 12px de padding = 4px no padrão atual).
+- Commit `aaf018040caa6ade4822baf0e6d218047a1ef937`: adicionadas verificações estáticas para impedir regressão do raio derivado e da borda translúcida.
+- Os três arquivos foram relidos na branch `main` após as gravações. **Ainda não foi executado o pipeline npm nem uma validação visual em navegador**; não declarar a mudança como testada visualmente ou publicada.
+- Próxima ação: validar `npm run check:ui` e `npm run build:deploy` em ambiente com dependências instaladas; depois conferir cartões aninhados em módulos diferentes, tema claro/escuro, celular e desktop. Só então seguir para o próximo grupo de CSS.
