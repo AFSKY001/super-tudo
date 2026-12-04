@@ -638,3 +638,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Ainda não há evidência suficiente para atribuir a causa do caso histórico “encarregado marca e volta a pendente”: é necessário observar a resposta efetiva de `sync_push` (status/motivo) com uma conta de teste autorizada e verificar o vínculo no servidor. Não limpar a fila nem mudar permissões para tentar mascarar o erro.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Próxima ação: confirmar o check Windows e, em seguida, preparar validação controlada no preview para capturar a resposta da RPC sem modificar dados reais. A issue #370 permanece aberta.
+
+
+### Confirmação final dos checks — 04/12/2026
+
+- Consulta posterior ao GitHub confirmou que o check Windows também concluiu com sucesso no HEAD de código `f92567810b2b49414a282b002e0e3d0c9e894e76`.
+- Resultado final desse HEAD: Workers Build, build protegido, contratos de sincronização e Rotina, Node.js 22/24, Windows, login/sessão, auditoria npm e dependências — todos concluídos com sucesso.
+- O registro desta confirmação é documental; não altera o artefato do aplicativo.
