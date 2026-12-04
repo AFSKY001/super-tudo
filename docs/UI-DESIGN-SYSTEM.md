@@ -1190,3 +1190,11 @@ Quando o painel **Rotinas atribuídas** aparece dentro do cartão do cadastro de
 ### Limpeza das regras antigas dos cartões de menu — versão 3.75.54
 
 Foram removidas declarações compactas antigas que sobrescreviam os cartões de navegação com borda sólida, raio de 9px, fundo legado e sombra zerada, além de tamanhos antigos de ícone e ajustes mobile redundantes. A regra global mais recente continua sendo a fonte efetiva para superfície, borda translúcida, raio, sombra e dimensões; os ajustes responsivos atuais permanecem.
+
+
+### Menus Gestão e Ajustes — limpeza de superfície duplicada (3.75.55)
+
+- Os cartões de Gestão e Ajustes usam o componente compartilhado `.reg-menu-tile`. A regra específica já define borda translúcida, raio, superfície e sombra pelos tokens `--ui-card-border`, `--ui-card-radius`, `--ui-card-surface` e `--ui-card-shadow`.
+- Removida a participação de `.reg-menu-tile` no seletor genérico que reaplicava borda, raio, fundo e sombra de cartão comum antes da regra oficial. Isso elimina uma camada sem efeito visual próprio e deixa a identidade visual com uma única fonte para esses cartões.
+- Preservados os estilos de cursor, transição, foco, hover, toque, tamanhos responsivos e as variações específicas de Ajustes.
+- O contrato `check-ui-standards` protege a separação entre cartões genéricos e os cartões de menu baseados nos tokens oficiais.
