@@ -930,3 +930,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Prévia isolada publicada: https://super-tudo-pr369.josealissondos.workers.dev.
 - Publicação de produção: **skipped**.
 - Próximo passo: continuar a auditoria de Estoque, Equipamentos e Conferências, separando regras efetivas das antigas e sem mexer na lógica de lançamentos.
+
+
+## Continuidade — versão 3.75.60 — detalhes de Lançamentos
+
+- Continuação da limpeza visual de Gestão: três regras base de .launch-plus foram consolidadas em uma (52px, raio 14px, fundo primário, fonte 27px e sem sombra); duas regras de .launch-info foram consolidadas em uma (13px/1.55).
+- Mantidos os seletores mais específicos de contexto e o ajuste mobile do botão/descrição, que continuam efetivos.
+- Teste automatizado acrescentado para impedir que as regras base duplicadas retornem.
+- Versão/cache alinhados para 3.75.60 em package.json, package-lock.json, index.html e sw.js.
+- A versão 3.75.59 passou nos workflows e na prévia isolada; produção não foi publicada.
+- Próximo passo: validar CI e prévia 3.75.60; depois revisar superfícies de Equipamentos e Conferências.
