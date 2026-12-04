@@ -951,3 +951,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Prévia isolada publicada: https://super-tudo-pr369.josealissondos.workers.dev.
 - Deploy protegido em produção: **skipped**.
 - Próximo passo: continuar auditoria dos formulários e cartões de Equipamentos e Conferências. Até agora, os componentes examinados reutilizam os campos e superfícies globais; não foram encontradas outras declarações redundantes seguras para remover nesse trecho.
+
+
+## Continuidade — versão 3.75.61 — linhas de listas e Atribuições
+
+- Na auditoria de Atribuições e listas compartilhadas, o seletor .it tinha seis declarações em camadas. A regra final com !important substituía gap/padding/divisor das regras anteriores; a regra posterior de gap 11px e padding horizontal 2px também não tinha efeito.
+- Consolidada a regra .it em uma declaração com display flex, alinhamento central, gap 12px, padding vertical 11px e divisor superior. Mantida a regra .it>div.
+- Encontrado um detalhe funcional visual: .it:first-child tentava remover o divisor sem !important e perdia para o divisor superior importante. Corrigido para remover a borda do primeiro item de fato.
+- Teste automatizado adicionado em scripts/check-ui-standards.mjs.
+- Versão/cache alinhados para 3.75.61 em package.json, package-lock.json, index.html e sw.js.
+- A versão 3.75.60 passou nos workflows e na prévia isolada; produção não foi publicada.
+- Próximo passo: validar CI/prévia 3.75.61 e continuar a auditoria de listas e formulários dos submenus.
