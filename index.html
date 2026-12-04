@@ -935,12 +935,12 @@ h4{color:var(--pr)!important;font-size:11px!important;font-weight:750!important;
 /* Cartões: superfícies discretas, sem excesso de caixas e sombras */
 .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c),details,.page-content .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c){
   min-width:0;
-  margin:9px 0!important;
-  padding:16px!important;
+  margin:var(--ui-card-margin)!important;
+  padding:var(--ui-card-padding)!important;
   border:1px solid var(--ui-card-border)!important;
   border-radius:var(--ui-card-radius)!important;
-  background:var(--ui-card-surface,var(--cd))!important;
-  box-shadow:var(--sh1)!important;
+  background:var(--ui-card-surface,var(--ui-card-background))!important;
+  box-shadow:var(--ui-card-shadow)!important;
 }
 .page-content>.c:first-child{margin-top:0!important}
 .c.nw{border-left:3px solid var(--pr)!important}
@@ -950,7 +950,7 @@ h4{color:var(--pr)!important;font-size:11px!important;font-weight:750!important;
 }
 .page-content .c .c:not(.dashboard-home .c .c){
   margin:8px 0!important;
-  padding:12px!important;
+  padding:var(--ui-card-nested-padding)!important;
   border-color:transparent!important;
   border-radius:var(--ui-card-inner-radius)!important;
   background:var(--sf)!important;
@@ -1526,15 +1526,6 @@ select,textarea{min-height:var(--ui-field-height)}
   --ui-card-margin:9px;
   --ui-card-shadow:var(--sh1);
   --ui-card-background:var(--ui-card-surface,var(--cd));
-}
-.c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c),
-.page-content .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c){
-  padding:var(--ui-card-padding)!important;
-  border-radius:var(--ui-card-radius)!important;
-  margin:var(--ui-card-margin) 0!important;
-  border:1px solid var(--ui-card-border)!important;
-  background:var(--ui-card-surface,var(--ui-card-background))!important;
-  box-shadow:var(--ui-card-shadow)!important;
 }
 .page-content .c .c:not(.dashboard-home .c .c){
   padding:var(--ui-card-nested-padding)!important;
