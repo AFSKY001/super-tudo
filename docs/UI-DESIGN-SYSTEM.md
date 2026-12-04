@@ -1186,3 +1186,7 @@ Em larguras de até 520px, o título do calendário fica em sua própria linha e
 ### Painel de atribuições aninhado — versão 3.75.53
 
 Quando o painel **Rotinas atribuídas** aparece dentro do cartão do cadastro de uma pessoa, ele deixa de competir visualmente com o cartão externo: superfície neutra `--cd`, divisor translúcido `--ui-card-divider`, raio interno `--ui-card-inner-radius` e nenhuma sombra. A regra só se aplica ao contexto aninhado (`.page-content .c .rt-assignment-panel`); o painel independente mantém a superfície principal global.
+
+### Limpeza das regras antigas dos cartões de menu — versão 3.75.54
+
+Foram removidas declarações compactas antigas que sobrescreviam os cartões de navegação com borda sólida, raio de 9px, fundo legado e sombra zerada, além de tamanhos antigos de ícone e ajustes mobile redundantes. A regra global mais recente continua sendo a fonte efetiva para superfície, borda translúcida, raio, sombra e dimensões; os ajustes responsivos atuais permanecem.
