@@ -765,3 +765,16 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - O controle × de remoção agora é compacto e neutro, mantendo cor semântica de erro e rótulo acessível, sem transformar cada remoção em um botão vermelho dominante.
 - A alteração é apenas visual; seleção, remoção, sincronização das atribuições e salvamento permanecem no fluxo existente.
 - Testes adicionados em `scripts/check-routine.mjs`. Commits: `4481c0fdc8438596130e310752457d928716165b` (estilo) e `e551f55ef2b95b2db62b4761454cacfcf68d2f52` (testes).
+
+## Registro de continuidade — 04/12/2026, cabeçalhos da Rotina
+
+- PR #369 segue aberta, Draft e sem merge; main permanece intacta. Versão da branch: **3.75.51**.
+- Padronizados os cabeçalhos de **Rotina de hoje**, **Desempenho da equipe** e **Modelos de Rotina** com o componente global `.page-heading`, títulos semânticos `h1`, descrições e ações agrupadas.
+- Em telas até 520px, o cabeçalho passa a organizar título e ações em linhas separadas; os botões podem ocupar a largura disponível sem sobreposição. Não foram alterados fluxos, dados, cálculos, permissões ou sincronização.
+- CSS responsivo e contrato automatizado registrados em `routine.js` e `scripts/check-routine.mjs`. O contrato de permissões dos botões administrativos foi atualizado para refletir o novo wrapper, sem reduzir a cobertura.
+- A primeira execução detectou dois problemas nos testes: escape incorreto de regex inserida via script e uma asserção antiga que esperava o wrapper anterior dos botões. Ambos foram corrigidos; o próximo CI precisa confirmar a suíte completa no HEAD atual.
+- Versão/cache alinhados: `package.json`, `package-lock.json`, `index.html` e `sw.js`. O histórico de versão foi atualizado sem alterar o comportamento do Service Worker.
+- `docs/UI-DESIGN-SYSTEM.md` registra a aplicação do cabeçalho global e a baseline 3.75.51.
+- Commits do bloco: `f2bd7de` (cabeçalhos), `de3b235` (primeiro contrato), `17f78a9` / `fd8e205` / `bf059c9` / `994d26a` (versão e cache), `ca55e18` (design system) e `31a3494` / `afe7ba6` (correções do contrato).
+- Próximo passo: confirmar o CI do HEAD atual; depois continuar a auditoria dos cabeçalhos, grupos, filtros e painéis da Rotina, sem repetir os ajustes já feitos em cartões, bordas e raios. Na sequência, revisar Desempenho/Atribuições, Gestão e Ajustes.
+- Limitações preservadas: prévia visual real em Android/Chrome e desktop ainda não foi validada pelo usuário; não fazer merge, deploy de produção, migrations, alterações de dados, permissões/RLS ou secrets.
