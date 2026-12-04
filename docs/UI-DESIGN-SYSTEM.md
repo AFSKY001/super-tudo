@@ -24,13 +24,14 @@ A fonte de verdade das cores semânticas é o bloco **PALETA GLOBAL — tokens �
 
 | Token | Valor efetivo | Uso |
 |---|---|---|
-| `--cor-primaria` / `--pr` | `#B42332` | Identidade da marca e ação primária |
-| `--cor-primaria-hover` | `#951B2A` | Hover/realce da ação primária |
+| `--cor-primaria` / `--pr` | `#315FCB` | Ação primária azul, com contraste AA |
+| `--cor-primaria-hover` | `#274BA8` | Hover/realce da ação primária |
 | `--on` | `#FFFFFF` | Texto/ícone sobre ação primária |
-| `--vi` | `var(--cor-primaria)` | Destaque de marca |
+| `--vi` | `#6B5CE7` | Acento violeta complementar |
 | `--prs` | mistura de `--cor-primaria` a 12% | Superfície suave de destaque |
-| `--ac` | `var(--cor-primaria)` | Acento de marca |
-| `--cor-info` | `#0066CC` | Informação; azul não é mais a cor primária da marca |
+| `--ac` | `var(--cor-alerta)` | Atenção; permanece semântica |
+| `--grad` | azul `#315FCB` → violeta `#6B5CE7` | Ação principal e destaques selecionados |
+| `--cor-info` | `#0066CC` | Informação, separada da identidade primária |
 | `--bg` | `#F5F6F8` | Fundo da aplicação |
 | `--cd` | `#FFFFFF` | Superfície/cartão |
 | `--tx` | `#17202F` | Texto principal |
@@ -46,9 +47,11 @@ A fonte de verdade das cores semânticas é o bloco **PALETA GLOBAL — tokens �
 
 | Token | Valor efetivo | Uso |
 |---|---|---|
-| `--cor-primaria` / `--pr` | `#EA7881` | Identidade da marca e ação primária |
-| `--cor-primaria-hover` | `#F29AA0` | Hover/realce da ação primária |
+| `--cor-primaria` / `--pr` | `#8AB4F8` | Ação primária azul-clara |
+| `--cor-primaria-hover` | `#A6C7FF` | Hover/realce da ação primária |
 | `--on` | `#102033` | Texto/ícone escuro sobre ação primária |
+| `--vi` | `#A99BFF` | Acento violeta complementar |
+| `--grad` | azul `#8AB4F8` → violeta `#A99BFF` | Ação principal e destaques selecionados |
 | `--cor-info` | `#8AB4F8` | Informação |
 | `--bg` | `#111827` | Fundo da aplicação |
 | `--cd` | `#1B2637` | Superfície/cartão |
@@ -60,9 +63,9 @@ A fonte de verdade das cores semânticas é o bloco **PALETA GLOBAL — tokens �
 | `--no` | `#FF7B72` | Erro/ação destrutiva |
 | `--wa` | `#F0B65A` | Atenção |
 
-**Separação semântica:** a cor primária é um vermelho de marca mais profundo, ajustado para contraste; o token destrutivo continua separado em `--no` / `--cor-erro`. Não usar o vermelho de erro para decoração, seleção ou destaque genérico. O azul permanece disponível em `--cor-info` para informação, não como identidade primária.
+**Separação semântica:** a identidade de interface usa azul e violeta; o vermelho da logo permanece intacto, mas não domina cartões, seleções e ações comuns. O vermelho funcional fica reservado a `--no` / `--cor-erro` e a ações destrutivas. Sucesso, alerta e informação mantêm tokens próprios.
 
-**Acento secundário:** a navegação inferior usa violeta `#A99BFF` somente no item ativo, sobre a superfície azul-marinho escura. Esse acento é complementar à marca vermelha e não substitui a cor primária nem os estados semânticos.
+**Acento secundário:** a navegação inferior e os destaques usam violeta `#6B5CE7` no tema claro e `#A99BFF` no tema escuro. Ações principais e seleções usam gradiente azul → violeta, com contraste WCAG AA.
 
 ### Tipografia, espaçamento e forma
 
