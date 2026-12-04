@@ -436,3 +436,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 
 - A regra mobile foi ajustada para excluir explicitamente cartões internos da redução geral de raio; o raio concêntrico calculado não pode ser substituído pelo raio padrão de 14px em telas estreitas.
 - Tiles de menus, data contextual da Home e cartões de alerta usam a mesma borda translúcida do sistema. Acentos de seleção/estado continuam independentes.
+
+
+### CI final — bordas e cantos consistentes em Avaliação, Notas e cartões globais — 04/12/2026
+
+- Versão validada: 3.75.50; HEAD de código/testes: `18d745cffb4ec90b2555dc0177c25ef61e21a5de`.
+- Contrato global de UI passou, verificando a regra efetiva em cascata, o uso da borda translúcida, superfície compartilhada, exclusão de cartões aninhados e raio interno também em telas estreitas.
+- Contrato de Notas passou após atualizar a asserção do rodapé para o token global de borda. A falha inicial era somente uma expectativa de teste desatualizada, não uma falha funcional do editor.
+- Contrato da Rotina passou; build protegido e prévia isolada foram concluídos.
+- Workflows concluídos com sucesso: build/preview [47383810228](https://github.com/AFSKY001/super-tudo/actions/runs/47383810228), Node.js 22/24 [47383810231](https://github.com/AFSKY001/super-tudo/actions/runs/47383810231), Windows [47383810330](https://github.com/AFSKY001/super-tudo/actions/runs/47383810330), auditoria [47383810253](https://github.com/AFSKY001/super-tudo/actions/runs/47383810253), remediação [47383810337](https://github.com/AFSKY001/super-tudo/actions/runs/47383810337) e login/sessão [47383812426](https://github.com/AFSKY001/super-tudo/actions/runs/47383812426).
+- Prévia isolada atualizada: https://super-tudo-pr369.josealissondos.workers.dev.
+- PR #369 continua draft; main e produção não foram alteradas. Próxima tarefa de redesign continua sendo a composição real da Home, alinhamento de Avaliação/Notas e comparação visual antes/depois da issue #371.
