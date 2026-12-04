@@ -715,3 +715,12 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - O primeiro CI do bloco visual detectou incompatibilidade entre o formato agrupado dos seletores CSS e o contrato de teste, que verifica cada cartão individualmente. O teste falhou antes de qualquer distribuição; a falha não indicou erro de execução do aplicativo.
 - Corrigido o CSS para declarar separadamente `.rt-model-card`, `.rt-model-notice`, `.rt-model-empty` e `.rt-assignment-panel`, cada um com `--ui-card-surface`, `--ui-card-border`, `--ui-card-radius` e `--ui-card-shadow`, conforme o contrato existente. Fallback alinhado a `var(--cd)`.
 - Commit de correção: `f1328c57c881707c34267732961c5a54bb39da73`. Aguardando nova execução do CI nesse HEAD; não declarar aprovação até consultar os jobs.
+
+
+### Ampliação da padronização visual diária de Rotina — 04/12/2026
+
+- A revisão da tela principal identificou outros cartões de primeiro nível que ainda usavam somente `.c`: resumo de progresso diário, cartões compactos por pessoa e tarefas individuais.
+- Esses elementos agora declaram classes semânticas (`.rt-progress-card`, `.rt-person-card`, `.rt-task-row`) e usam a superfície, borda translúcida, raio e sombra globais. Atividades dentro do cartão de uma pessoa usam superfície interna neutra, divisor translúcido e `--ui-card-inner-radius`, mantendo a hierarquia sem criar caixas visuais concorrentes.
+- O teste `scripts/check-routine.mjs` foi ampliado para proteger esses seletores e confirmar que o renderizador diário usa as classes esperadas.
+- Commits: `49fc43c141dad61c9159fd974d9ad04833af95f1` (UI diária), `aa43fb6e75d973eaed80901abfcc4ce5b2b53c75` (testes), `b646ab2a8cb6cebacc1ffc2a9722a886cea240b5` (design system).
+- O CI dos commits anteriores foi reiniciado/cancelado automaticamente quando a branch recebeu novos commits. A validação relevante deve ser lida no último HEAD após a atualização documental; não usar resultados cancelados como aprovação.
