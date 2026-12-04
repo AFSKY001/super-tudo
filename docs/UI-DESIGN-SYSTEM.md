@@ -2,7 +2,7 @@
 
 **Status:** padrão de referência para todas as telas e atualizações futuras.  
 **Escopo:** aplicação inteira, não apenas Dashboard ou uma área específica.  
-**Base visual observada:** versão 3.75.47 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
+**Base visual observada:** versão 3.75.48 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
 
 Este documento formaliza a direção visual que já existe no aplicativo e estabelece como evoluí-la sem criar padrões paralelos. As regras de contribuição obrigatórias também estão em `/AGENTS.md`.
 
@@ -1061,7 +1061,7 @@ A Home passa a usar uma hierarquia editorial e operacional, sem alterar o modelo
 
 Componentes e tokens reutilizados: .dashboard-intro, .dashboard-widget, .dashboard-alert-item, .dashboard-date, --pr, --ui-dashboard-accent, --cd, --bd, --sf, --ui-card-* e estados semânticos --ok, --wa, --no e --cor-info.
 
-Os cartões operacionais padrão usam o token compartilhado `--ui-dashboard-card-surface`: um degradê interno azul-violeta de baixa intensidade, calculado a partir dos tokens semânticos atuais e da superfície do tema. O mesmo tratamento vale em claro e escuro sem fixar cores ou reduzir contraste. O cartão de progresso mantém uma superfície azul-marinho própria como foco principal; alertas preservam seus fundos semânticos. O violeta é um acento visual e não substitui cores de sucesso, alerta, erro ou informação.
+Os cartões principais de todos os menus e submenus usam `--ui-card-surface`, alias do degradê interno azul-violeta de baixa intensidade originalmente validado no Painel. A composição é calculada a partir dos tokens semânticos e da superfície do tema, funcionando em claro e escuro sem fixar cores ou reduzir contraste. Cartões internos permanecem neutros; o cartão de progresso mantém uma superfície azul-marinho própria como foco principal e alertas preservam seus fundos semânticos. O violeta é um acento visual e não substitui cores de sucesso, alerta, erro ou informação.
 
 O formulário público avaliacao.html também utiliza a mesma identidade azul → violeta em tema claro e escuro. Vermelho permanece reservado aos estados de erro, não como cor decorativa da interface.
 
