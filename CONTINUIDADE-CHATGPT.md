@@ -241,3 +241,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A alteração foi aplicada com substituições exatas e checagem de unicidade dos trechos antes da gravação. O arquivo foi salvo na branch; testes ainda não foram executados neste commit.
 - Não houve alteração de dados, permissões, autenticação, sincronização, navegação, renderizadores, migrations, main, merge ou produção.
 - Próxima etapa: alinhar docs/UI-DESIGN-SYSTEM.md e scripts/check-ui-standards.mjs ao contrato novo; depois executar workflows e corrigir somente falhas reais dos testes.
+
+
+### Etapa 2 — documentação da regra canônica de cartões — 04/12/2026
+
+- Atualizado docs/UI-DESIGN-SYSTEM.md na branch integration/mainline-ui-notes-20261203.
+- Commit: eee789cf3bb178ebcd9e02079c8151f3535afcd9.
+- A documentação agora define raio interno como raio externo menos padding interno; com raio 16px e padding aninhado 12px, o resultado é 4px. O token --ui-card-inner-radius deve seguir a mesma fórmula.
+- O trecho de cartões em páginas/folhas foi corrigido para explicar que a regra global .c .c controla padding, raio e borda translúcida; as regras contextuais só preservam superfície neutra e ausência de sombra, sem sobrescrever a geometria.
+- Nenhum código funcional foi alterado nesta etapa; os testes do conjunto ainda aguardam atualização e execução.
