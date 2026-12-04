@@ -991,3 +991,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Verificação global de UI e consistência de versão passaram; a prévia isolada foi publicada em https://super-tudo-pr369.josealissondos.workers.dev.
 - Publicação de produção: **skipped**.
 - Próximo passo: prosseguir auditoria das superfícies e formulários dos demais submenus, sem alterar fluxos funcionais.
+
+
+## Auditoria de Gestão — Equipamentos, Conferências e Estoque — 04/12/2026
+
+- Retomada a partir do HEAD `8d0bfe20c460aa5edc15c3369f71fc167490da68` (documentação da versão 3.75.62). A PR #369 permanece aberta, draft e baseada em `main`; não houve merge.
+- Conferidos os estilos globais e os pontos de renderização de Gestão para Equipamentos, Conferências, Estoque, Lançamentos e listas. Os formulários usam os controles globais `input/select/textarea`; cartões internos são cobertos pela regra compartilhada de cartões aninhados; linhas usam o contrato global `.it`.
+- A varredura encontrou regras repetidas de `.launch-insight`, `.launch-primary`, `.reg-menu-*` e `.config-menu-*`, mas a inspeção dos contextos mostrou que são ajustes deliberados por breakpoint (até 420px/360px, desktop ≥1024px) ou variantes de menu. Não foram removidas: consolidá-las sem preservar os breakpoints mudaria dimensões em celulares estreitos ou desktop.
+- A auditoria não encontrou, nesta passagem, uma declaração isolada comprovadamente sem efeito nos submenus de Equipamentos/Conferências/Estoque que justificasse alteração de CSS. Portanto, nenhum código funcional ou visual foi alterado às cegas.
+- CI do HEAD `8d0bfe20c460aa5edc15c3369f71fc167490da68` confirmado: seis workflows concluídos com sucesso (distribuição protegida/preview, Node.js 22/24, Windows, login/sessão, auditoria de dependências e remediação). Isso não equivale à validação manual em Android/Chrome.
+- Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev. Deploy de produção continua skipped; nenhum merge, migration, alteração de dados reais, permissões ou secrets.
+- Próxima ação: inspeção dirigida dos formulários renderizados de Equipamentos, Conferências e Estoque, incluindo estados vazio/erro, campos de data/valor, listas longas e largura mobile; só alterar quando houver problema reproduzível e cobrir com contrato de regressão. Em paralelo, manter pendentes os testes reais de Rotina/sincronização e a validação visual de Home/Avaliação/Notas.
