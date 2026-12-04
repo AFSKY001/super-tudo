@@ -942,12 +942,9 @@ h4{color:var(--pr)!important;font-size:11px!important;font-weight:750!important;
   border-color:color-mix(in srgb,var(--pr) 24%,var(--ui-card-border))!important;
   box-shadow:0 7px 20px color-mix(in srgb,var(--cor-primaria) 7%,transparent)!important;
 }
-.page-content .c .c:not(.dashboard-home .c .c),
-.sheet > .c .c:not(.dashboard-home .c .c){
+.page-content .c .c,
+.sheet > .c .c{
   margin:8px 0!important;
-  padding:var(--ui-card-nested-padding)!important;
-  border-color:transparent!important;
-  border-radius:var(--ui-card-inner-radius)!important;
   background:var(--sf)!important;
   box-shadow:none!important;
 }
@@ -1530,9 +1527,12 @@ select,textarea{min-height:var(--ui-field-height)}
   --ui-card-shadow:var(--sh1);
   --ui-card-background:var(--ui-card-surface,var(--cd));
 }
-.page-content .c .c:not(.dashboard-home .c .c){
+.c .c{
   padding:var(--ui-card-nested-padding)!important;
+  border-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))!important;
+  border:1px solid color-mix(in srgb,var(--bd) 58%,transparent)!important;
 }
+
 /* Ação compacta do painel — ícone alinhado ao extremo direito */
 .chs>.dashboard-edit-icon{
   margin-left:auto;
@@ -2125,7 +2125,7 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
  --ui-card-radius:16px;
  --ui-card-padding:16px;
  --ui-card-border-width:1px;
- --ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)));
+ --ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)));
  --ui-dashboard-hero-start:#17243A;--ui-dashboard-hero-end:#263B5A;
  --ui-dashboard-hero-text:#F3F6FC;--ui-dashboard-hero-muted:#C8D4E6;
  --ui-dashboard-hero-shadow:0 14px 32px color-mix(in srgb,#111827 18%,transparent);
