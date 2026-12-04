@@ -40,6 +40,7 @@ const progressCopyStart=html.indexOf('const routineProgressCopy='),progressCopyE
 const progressCopy=progressCopyStart>=0&&progressCopyEnd>progressCopyStart?html.slice(progressCopyStart,progressCopyEnd):'';
 assert.ok(progressCopy.includes('total===0')&&progressCopy.includes('done>=total')&&progressCopy.includes('done>0')&&progressCopy.includes('Nenhuma atividade prevista para hoje.')&&progressCopy.includes('Tudo previsto para hoje foi concluído.'),'Daily progress must acknowledge completion, avoid pressure and treat days without planned activities neutrally.');
 assert.ok(html.includes('routineProgressCopy(_0x3057a1)')&&html.includes('.dashboard-home>.dashboard-widget-ring .dashboard-progress-note'),'The Home routine summary must display a concise, non-punitive daily progress message.');
+assert.ok(html.includes("role=\\x22img\\x22")&&html.includes("aria-label=\\x22Progresso diário: ")&&html.includes("' por cento\\x22"),'The daily progress ring must expose its current percentage as an accessible image label.');
 assert.ok(home.includes('dashboard-widget dashboard-widget-'),'Each widget must receive a semantic wrapper class independent of its saved order.');
 assert.ok(home.includes('_0xlegacyWidgetIds')&&home.includes("S['wid']['every']")&&home.includes("S['wid']=_0xdefaultWidgetIds['slice']()"),'The previous untouched default order must migrate, while customized widget orders remain unchanged.');
 
