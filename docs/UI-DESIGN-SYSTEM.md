@@ -2,7 +2,7 @@
 
 **Status:** padrão de referência para todas as telas e atualizações futuras.  
 **Escopo:** aplicação inteira, não apenas Dashboard ou uma área específica.  
-**Base visual observada:** versão 3.75.38 da branch de validação, incluindo os refinamentos de Avaliações e Bloco de Notas.
+**Base visual observada:** versão 3.75.43 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
 
 Este documento formaliza a direção visual que já existe no aplicativo e estabelece como evoluí-la sem criar padrões paralelos. As regras de contribuição obrigatórias também estão em `/AGENTS.md`.
 
