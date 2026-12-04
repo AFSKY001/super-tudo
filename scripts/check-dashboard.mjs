@@ -12,27 +12,22 @@ assert.ok(end>start,'Home renderer boundary must remain identifiable');
 const home=html.slice(start,end);
 
 const required=[
-  ['period selector and edit action',/dashboard-edit-icon[\\s\\S]*?V\\.wedit/],
-  ['monthly view branch',/SuperTudoPickers\\.campoMes/],
-  ['monthly occurrence rows',/ctlRows\\(\\)[\\s\\S]*?oc\\(/],
-  ['monthly sector aggregation',/secStats\\(/],
-  ['daily routine summary',/stRoutineTodaySummary\\(\\)\\.items/],
-  ['completed routine calculation',/status===['"]done['"]/],
-  ['operational alerts',/alerts\\(\\)/],
-  ['team summary source',/rankRows\\(\\)/],
-  ['seven-day range',/Array\\]\\?\\?/
+  ['period selector and edit action','dashboard-edit-icon','V.wedit'],
+  ['monthly view','SuperTudoPickers.campoMes','secStats('],
+  ['monthly occurrence aggregation','ctlRows()','oc('],
+  ['daily routine summary','stRoutineTodaySummary().items','status===\\'done\\''],
+  ['operational alerts','alerts()','rankRows()'],
+  ['seven-day occurrence chart','addD(_0x85332a,_0x4d89d9-0x6)','oc7'],
+  ['seven-day temperature summary','addD(_0x85332a,-0x6)','tstat']
 ];
-for(const [label,pattern] of required){
-  if(label==='seven-day range') continue;
-  assert.match(home,pattern,'Home contract missing: '+label);
+for(const [label,...needles] of required){
+  for(const needle of needles) assert.ok(home.includes(needle),'Home contract missing ('+label+'): '+needle);
 }
 for(const key of ["'t':","'tk':","'dn':","'p':","'runs':","'al':","'rr':","'oc7':","'ck7':","'tm':","'tc':","'qs':"]){
   assert.ok(home.includes(key),'Dashboard model field missing: '+key);
 }
-for(const token of ["WDEF","WID","S['wid']","wmv(","wrm(","wadd(","WID[_0x4ff220](_0x46c022)"]){
+for(const token of ['WDEF','WID',"S['wid']", 'wmv(', 'wrm(', 'wadd(', 'WID[_0x4ff220](_0x46c022)']){
   assert.ok(home.includes(token),'Custom widget contract missing: '+token);
 }
-assert.match(home,/addD\\(_0x85332a,-0x6\\)/,'Seven-day temperature window must remain intact');
-assert.match(home,/addD\\(_0x85332a,_0x4d89d9-0x6\\)/,'Seven-day chart window must remain intact');
-assert.match(home,/V\\['pv'\\]\\|\\|'dia'/,'Daily view must remain the default period');
+assert.ok(home.includes("V['pv']||'dia'"),'Daily view must remain the default period');
 console.log('Dashboard checks passed: monthly view, daily metrics, alerts, team summary, seven-day charts and editable widgets.');
