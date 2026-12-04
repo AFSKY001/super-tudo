@@ -1033,12 +1033,12 @@ h4{color:var(--pr)!important;font-size:11px!important;font-weight:750!important;
   min-height:84px!important;
   padding:13px!important;
   gap:12px!important;
-  border:1px solid var(--bd)!important;
+  border:1px solid var(--ui-card-border)!important;
   border-radius:15px!important;
   background:var(--cd)!important;
   box-shadow:var(--sh1)!important;
 }
-.reg-menu-tile:hover{border-color:color-mix(in srgb,var(--pr) 30%,var(--bd))!important;transform:translateY(-1px)}
+.reg-menu-tile:hover{border-color:color-mix(in srgb,var(--pr) 30%,var(--ui-card-border))!important;transform:translateY(-1px)}
 .reg-menu-icon{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:11px;background:var(--prs);color:var(--pr)!important}
 .reg-menu-icon>.ic,.reg-menu-icon>.emj-svg{width:21px!important;height:21px!important}
 
@@ -1219,7 +1219,7 @@ details[open]>summary{margin-bottom:10px}
   .g2{gap:8px!important}
   .g2>.c{padding:12px!important}
   .big{font-size:24px!important}
-  .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c),details,.page-content .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c){padding:13px!important;border-radius:14px!important}
+  .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c),details,.page-content .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget .c):not(.page-content .c .c){padding:13px!important;border-radius:14px!important}
   .reg-menu-grid{gap:8px!important}
   .reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{min-height:76px!important;padding:10px!important}
 }
@@ -1449,7 +1449,7 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .dashboard-home>.dashboard-widget .bar{overflow:hidden;border-radius:999px;background:var(--sf)}
 .dashboard-home>.dashboard-widget .bar i{border-radius:999px}
 .dashboard-home .dashboard-alert-list{display:grid;gap:8px}
-.dashboard-home .dashboard-alert-item{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:10px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--cd);transition:border-color var(--ui-motion-state) var(--ui-motion-ease),background-color var(--ui-motion-state) var(--ui-motion-ease)}
+.dashboard-home .dashboard-alert-item{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:10px 11px;border:1px solid var(--ui-card-border);border-radius:12px;background:var(--cd);transition:border-color var(--ui-motion-state) var(--ui-motion-ease),background-color var(--ui-motion-state) var(--ui-motion-ease)}
 .dashboard-home .dashboard-alert-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:var(--sf);color:var(--pr)}
 .dashboard-home .dashboard-alert-icon svg,.dashboard-home .dashboard-alert-empty-icon svg{display:block;width:17px;height:17px}
 .dashboard-home .dashboard-alert-item[data-kind="temperature"] .dashboard-alert-icon,.dashboard-home .dashboard-alert-item[data-kind="rating"] .dashboard-alert-icon{background:var(--was);color:var(--wa)}
@@ -1493,7 +1493,7 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .dashboard-kicker{display:block;margin-bottom:7px;color:var(--ui-dashboard-accent);font-size:10px;font-weight:800;letter-spacing:.14em}
 .dashboard-intro h1{margin:0;color:var(--tx);font-size:clamp(24px,3vw,32px);font-weight:720;line-height:1.12;letter-spacing:-.04em}
 .dashboard-intro p{margin:8px 0 0;color:var(--mu);font-size:13px;line-height:1.5}
-.dashboard-date{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:10px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font-size:12px;font-weight:650;text-transform:capitalize;box-shadow:none}
+.dashboard-date{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:10px 13px;border:1px solid var(--ui-card-border);border-radius:10px;background:var(--sf);color:var(--tx);font-size:12px;font-weight:650;text-transform:capitalize;box-shadow:none}
 .dashboard-date svg{width:16px;height:16px;color:var(--ui-dashboard-accent)}
 .dashboard-home>.chs{margin:0 0 2px}
 .dashboard-home>.dashboard-widget{gap:12px}
