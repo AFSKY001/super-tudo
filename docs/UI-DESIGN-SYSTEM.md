@@ -1062,3 +1062,22 @@ Componentes e tokens reutilizados: .dashboard-intro, .dashboard-widget, .dashboa
 O cartão de progresso usa uma superfície azul-marinho estável para manter contraste nos dois temas. O violeta é um acento visual; não substitui cores de sucesso, alerta, erro ou informação.
 
 O formulário público avaliacao.html também utiliza a mesma identidade azul → violeta em tema claro e escuro. Vermelho permanece reservado aos estados de erro, não como cor decorativa da interface.
+
+
+## Referência aplicada ao Painel — 04/12/2026
+
+A proposta do protótipo MagicPath foi usada como referência de hierarquia e ritmo visual, não como uma segunda implementação a ser copiada literalmente.
+
+- O painel continua usando os dados reais, widgets configuráveis, alertas, indicadores, gráficos e ranking existentes.
+- A área de progresso da Rotina permanece como foco visual principal; não substituir métricas reais por valores demonstrativos.
+- O cabeçalho editorial foi simplificado para uma superfície neutra com acento violeta lateral, removendo o brilho radial decorativo e reduzindo a aparência de cartão promocional.
+- A data permanece como contexto secundário, sem cápsula excessivamente chamativa.
+- Os cartões usam raio de 16px, superfícies semânticas e sombras discretas; o gradiente fica reservado ao destaque principal.
+- O anel de progresso transiciona quando o valor real muda. Interações de cartões e alertas usam transições curtas, sem animações contínuas ou atrasos artificiais.
+- O layout e os dados continuam adaptáveis aos tamanhos de tela e aos temas claro/escuro. Movimento reduzido permanece respeitado.
+
+Referências consultadas:
+- Apple Human Interface Guidelines — Design principles: https://developer.apple.com/design/human-interface-guidelines/design-principles
+- Apple Human Interface Guidelines — Layout: https://developer.apple.com/design/human-interface-guidelines/layout
+
+Essas referências orientam hierarquia, simplicidade, familiaridade, agrupamento, feedback e adaptação; não são uma licença para reproduzir a identidade visual de outro produto.
