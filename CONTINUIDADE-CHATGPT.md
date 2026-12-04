@@ -388,3 +388,14 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Ainda não foi possível executar `npm run check:ui` nem o build completo localmente (ambiente sem acesso de rede para clonar o repositório). A consulta aos Actions não mostrou execução de PR para o HEAD da #372; não declarar CI aprovado.
 - A main continuou recebendo commits documentais de outra etapa enquanto esta branch era preparada, por isso #372 aparece temporariamente atrás da main e mergeable=false. Não forçar merge nem sobrescrever os commits concorrentes; alinhar novamente após estabilização da main.
 - Nenhuma publicação em produção foi executada. O degradê ainda depende de prévia visual real em tema claro/escuro, celular e desktop e de aprovação do usuário.
+
+
+## 13. Reconciliação do histórico com a main — commit de integração na branch #369 — 04/12/2026
+
+- Criado commit de merge com dois pais, mantendo a PR branch como primeiro pai e a main atual como segundo pai: 51f85878b4e6317ab52f6de036e00a03acb95ea7.
+- Atualizada a referência integration/mainline-ui-notes-20261203 por fast-forward com expected_sha, sem force push. A main não foi alterada por esta operação.
+- O commit de integração incorpora o checkpoint oficial da raiz da main e preserva os ajustes de cartões, design system e verificadores já reconciliados na branch.
+- O arquivo duplicado docs/CONTINUIDADE-CHATGPT.md foi movido para docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md, com aviso explícito de arquivo histórico e link para a fonte oficial da raiz. O histórico de 164.979 caracteres foi preservado; não será mais atualizado.
+- O commit de merge foi construído sobre a árvore da branch, adicionando o checkpoint oficial da main e arquivando o documento duplicado. Pais: branch anterior d1d4cc87696d01d896015194e7039ef3c7cde0e9 e main 8e732ea0cd9073567a69e29875e881dbc0d57643.
+- Não houve merge da PR #369 para main, deploy de produção, migration, alteração de dados ou permissões.
+- Próxima etapa: confirmar que o GitHub reconhece a branch como atualizada/sem conflitos, conferir o diff final e aguardar CI do commit de merge.
