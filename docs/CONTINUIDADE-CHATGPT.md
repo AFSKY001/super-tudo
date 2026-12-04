@@ -461,3 +461,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A PR continua sem merge; nenhum deploy de produção, migration, alteração de dados reais, permissão ou secret foi realizado.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev. A validação visual manual em Android/Chrome e a aprovação do usuário continuam pendentes; CI verde não substitui essa etapa.
 - Próximo bloco de implementação: desenvolver a proposta estrutural de Home e harmonização de Avaliação/Notas na branch de preview, preservando os dados, widgets configuráveis, navegação, ações e estados existentes; comparar visualmente antes/depois antes de solicitar aprovação.
+
+
+### Validação do registro de retomada — 04/12/2026
+
+- O commit documental `210f3952b601cd871984bfa22e88695ed4d51e0f` foi validado pelo workflow `Prepare deployment distribution` [run 47386771534](https://github.com/AFSKY001/super-tudo/actions/runs/47386771534) — sucesso.
+- O workflow executou o build protegido, os contratos do projeto e atualizou a prévia isolada; deploy de produção não foi solicitado.
+- A validação visual manual em Android/Chrome e a aprovação do usuário continuam pendentes, conforme a issue #371.
