@@ -744,3 +744,11 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Próxima etapa: aguardar CI do novo HEAD e continuar a auditoria de Desempenho e Atribuições/Equipe, preservando a separação entre cartões principais e conteúdo interno.
 - Limitação: esta alteração foi validada por inspeção de código e contrato automatizado; ainda não houve inspeção visual real em Android/Chrome ou desktop.
 - Sem alteração de `main`, merge, produção, dados, migrations, permissões/RLS ou secrets.
+
+### Continuação do bloco — responsividade de Desempenho
+
+- A tela de histórico da Rotina usa quatro métricas (desempenho, concluídas, atrasadas e dispensadas). A grade de quatro colunas era mantida até 380px, comprimindo os cartões em celulares de largura intermediária.
+- O breakpoint foi antecipado para 520px: as métricas passam a duas colunas com espaçamento e tipografia legíveis. A regra não altera datas, filtros, período máximo, cálculos ou dados exibidos.
+- Teste de regressão adicionado em `scripts/check-routine.mjs` para proteger a reorganização em duas colunas.
+- Commits adicionais: `d5362bc80f7781c1d9cbb685d8dc9f4335aecd3a` (responsividade) e `ea708b03937b61dfb1cfec76515c53bb11d88cb4` / `2285b1c7bb97615a0b39a2d4e984b34f5a6f8e9b` (contrato e ajuste da busca do teste).
+- A validação de CI para o HEAD mais recente ainda está em andamento; confirmar o resultado antes de considerar concluído.
