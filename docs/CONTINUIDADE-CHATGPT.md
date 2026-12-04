@@ -174,3 +174,11 @@
 - Não houve merge, deploy em produção, migrations, alteração de dados reais ou secrets.
 
 - HEAD atual após esta atualização documental: a62d4aa63bb0435d3663f86a0b119a47f3bc8660. Nenhum workflow foi disparado para este commit documental; a validação do código/teste e a preparação da distribuição estão registradas nos commits anteriores acima.
+
+## Auditoria cruzada — Avaliação, Notas e identidade (#350/#358/#371) — 04/12/2026
+
+- Issue #350 recebeu uma auditoria complementar: avaliacao.html é formulário público independente, já usa tipografia nativa, foco visível, tema escuro com superfícies #111827/#1B2637, azul #8AB4F8 e violeta #A99BFF, movimento reduzido e zero caracteres pictográficos. Não há ícones funcionais emoji para substituir nesse arquivo.
+- notes.js tem quatro símbolos ✓, todos em mensagens textuais de estado (salvo/compartilhamento), não ícones de ação; preservá-los evita retirar feedback textual útil.
+- O campo .nt-title já tem appearance/-webkit-appearance, fundo transparente, placeholder e foco definidos; a regra .nt-editor .nt-title faz refinamento posterior. Não adicionar CSS redundante sem reproduzir o problema no Chrome/Android. Validação visual mobile permanece pendente.
+- Atualizei a issue #350 com esses achados e reafirmei que identidade visual continua aberta: comparar Home, Avaliação e editor de Notas no preview real; preservar a logo e a semântica de estados, sem fazer substituições isoladas de cor.
+- Não houve mudança de código nesta auditoria complementar, pois os arquivos avaliados já atendem aos critérios estáticos encontrados e a lacuna restante exige inspeção visual real para evitar CSS redundante/regressões.
