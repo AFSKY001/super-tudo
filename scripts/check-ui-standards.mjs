@@ -730,6 +730,17 @@ requireCheck(
   'Notes controls and separators must use the shared subtle border and divider tokens.'
 );
 
+
+requireCheck(
+  html.includes('.c,details,.lgc,.dashboard-card,.metric-card{') &&
+  !html.includes('.c,details,.lgc,.reg-menu-tile,.dashboard-card,.metric-card{') &&
+  html.includes('.reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{') &&
+  html.includes('border:1px solid var(--ui-card-border)!important;') &&
+  html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
+  html.includes('box-shadow:var(--ui-card-shadow)!important;'),
+  'Gestão and Ajustes menu tiles must receive their card appearance from the shared identity tokens, without a redundant generic card layer.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
