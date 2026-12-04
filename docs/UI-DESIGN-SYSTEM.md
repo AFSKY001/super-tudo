@@ -2,7 +2,7 @@
 
 **Status:** padrão de referência para todas as telas e atualizações futuras.  
 **Escopo:** aplicação inteira, não apenas Dashboard ou uma área específica.  
-**Base visual observada:** versão 3.75.50 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
+**Base visual observada:** versão 3.75.51 da branch de validação, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
 
 Este documento formaliza a direção visual que já existe no aplicativo e estabelece como evoluí-la sem criar padrões paralelos. As regras de contribuição obrigatórias também estão em `/AGENTS.md`.
 
@@ -1174,3 +1174,7 @@ A referência de composição segue o princípio de consistência com propósito
 
 - Modelos de Rotina selecionados no cadastro aparecem em linhas neutras, com espaçamento uniforme, borda translúcida e cantos derivados do contêiner. O nome pode quebrar linha sem empurrar o controle de remoção.
 - Remover uma atribuição usa ação compacta e visualmente discreta; a semântica destrutiva continua identificada pela cor de erro e pelo rótulo acessível.
+
+### Cabeçalhos internos da Rotina — versão 3.75.51
+
+As telas **Rotina de hoje**, **Desempenho da equipe** e **Modelos de Rotina** reutilizam o cabeçalho global `.page-heading`, com título semântico de primeiro nível, descrição contextual e ações agrupadas. Em telas de até 520px, título e ações passam para linhas separadas; os botões podem ocupar a largura disponível sem sobrepor o conteúdo. Não criar cabeçalhos locais com outra tipografia ou divisor quando o padrão global já atende ao fluxo.
