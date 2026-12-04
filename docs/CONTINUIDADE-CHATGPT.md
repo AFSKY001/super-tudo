@@ -1030,3 +1030,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Versão 3.75.64 alinhada em `index.html`, `package.json`, `package-lock.json` e `sw.js`; compatibilidade de sessões 3.75.63 e 3.75.62 preservada.
 - A rodada anterior do CI para 3.75.63 concluiu os seis workflows com sucesso. A nova rodada da 3.75.64 precisa passar antes de considerar esta correção validada.
 - Nenhuma alteração de permissões, dados existentes, migrations, produção ou `main`.
+
+
+### CI final — versão 3.75.64 — 04/12/2026
+
+- Corrigido o ponto de inserção da validação em `addL()`: a extração dos campos usa uma expressão de condição com operador vírgula; a validação ficou após a extração e após o enriquecimento de fita, antes do enriquecimento/gravação de temperatura. A sintaxe foi verificada pelo workflow.
+- Ajustado o teste para exigir que o bloqueio aconteça antes do enriquecimento do registro de temperatura.
+- A seção 15 de `docs/UI-DESIGN-SYSTEM.md` foi atualizada para versão 3.75.64 e passou a identificar explicitamente os Menus Gestão e Ajustes, conforme o contrato do verificador.
+- CI do HEAD `ca27911bec8aea870f18196233c3509a4dfafc28`: seis workflows concluídos com sucesso — distribuição/preview, auditoria de dependências, remediação de dependências, compatibilidade Node.js, Windows e login/sessão.
+- A preparação de distribuição foi concluída com sucesso. A publicação protegida de produção não foi executada; a PR permanece draft e sem merge.
+- A versão 3.75.64 segue em branch/PR para revisão. Não houve alterações de permissões, dados reais ou migrations.
