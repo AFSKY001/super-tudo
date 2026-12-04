@@ -908,3 +908,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Prévia: https://super-tudo-pr369.josealissondos.workers.dev.
 - Publicação protegida em produção: **skipped**.
 - Próximo passo: prosseguir com auditoria visual de Gestão, começando pelos cartões de Estoque, Equipamentos e Conferências. Preservar a lógica de lançamentos e as permissões existentes.
+
+
+## Continuidade — versão 3.75.59 — Gestão/Lançamentos
+
+- Auditoria de CSS de Gestão encontrou três declarações de .launch-card: as duas primeiras tinham padding/raio totalmente substituídos por regras posteriores. Também encontrou uma regra base .launch-primary duplicada e um ajuste mobile de gap/padding que era sobrescrito.
+- Consolidada a superfície de .launch-card em uma única regra (padding 14px 16px, raio 18px) e o layout base de .launch-primary em uma regra (flex, alinhamento central, gap 12px, min-height 82px).
+- Removidas somente declarações sem efeito. Mantidos os ajustes mobile ainda efetivos para o botão de adicionar e o texto auxiliar. Nenhuma lógica de lançamento ou histórico alterada.
+- Teste adicionado em scripts/check-ui-standards.mjs.
+- Versão/cache alinhados para 3.75.59 em package.json, package-lock.json, index.html e sw.js.
+- A versão 3.75.58 teve CI aprovado e prévia isolada publicada; produção não foi alterada.
+- Próximo passo: validar CI/prévia 3.75.59 e seguir auditoria dos formulários e cartões de Estoque/Equipamentos/Conferências.
