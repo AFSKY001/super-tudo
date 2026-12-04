@@ -971,3 +971,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Verificação global de UI e consistência de versão passaram; a prévia isolada foi publicada em https://super-tudo-pr369.josealissondos.workers.dev.
 - Publicação protegida em produção: **skipped**.
 - Próximo passo: auditoria de outras listas e formulários nos submenus de Gestão/Ajustes, mantendo o padrão consolidado e sem alterar fluxos de negócio.
+
+
+## Continuidade — versão 3.75.62 — cartão de perfil em Ajustes
+
+- Auditoria do cabeçalho de perfil encontrou bordas sólidas baseadas em var(--bd), apesar de já existir o token global translúcido --ui-card-border.
+- O cartão de perfil agora usa --ui-card-border, --ui-card-radius e --ui-card-surface. O indicador de sincronização usa --ui-card-border e bordas de estado com mistura para transparent.
+- Preservados layout, conteúdo, estado de sincronização e regras responsivas.
+- Teste adicionado em scripts/check-ui-standards.mjs.
+- Versão/cache alinhados para 3.75.62 em package.json, package-lock.json, index.html e sw.js.
+- A versão 3.75.61 passou nos workflows e na prévia isolada; produção não foi publicada.
+- Próximo passo: validar 3.75.62 e continuar auditoria de componentes de Ajustes e Gestão.
