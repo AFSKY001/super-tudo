@@ -95,7 +95,7 @@ function installRoutineStyles(){
  .rt-assigned-model:last-of-type{border-bottom:0}
  .page-content .c .rt-assignment-panel{border-radius:var(--ui-card-inner-radius)!important}
  @media(forced-colors:active){.rt-model-card,.rt-model-notice,.rt-model-empty,.rt-assignment-panel{border-color:CanvasText}}
- .rt-task-row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:68px;background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow);transition:background .25s ease,border-color .25s ease}\n .rt-task-row.is-completing{background:color-mix(in srgb,var(--ok) 9%,var(--cd));border-color:color-mix(in srgb,var(--ok) 38%,var(--bd))}\n .rt-task-row.is-unchecking{background:color-mix(in srgb,var(--ok) 5%,var(--cd));border-color:var(--bd)}
+ .rt-task-row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:68px;background:var(--cd);border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:none;transition:background-color .25s ease,border-color .25s ease}\n .rt-task-row.is-completing{background:color-mix(in srgb,var(--ok) 9%,var(--cd));border-color:color-mix(in srgb,var(--ok) 38%,var(--bd))}\n .rt-task-row.is-unchecking{background:color-mix(in srgb,var(--ok) 5%,var(--cd));border-color:var(--bd)}
  .rt-task-check{position:relative;isolation:isolate;width:28px;height:28px;min-width:28px;border:2px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--texto-inverso);display:grid;place-items:center;font:800 19px/1 system-ui;padding:0;touch-action:manipulation;transition:background .25s ease,border-color .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)}\n .rt-task-check::after{content:"";position:absolute;inset:-5px;border:2px solid var(--ok);border-radius:10px;opacity:0;pointer-events:none}\n .rt-task-row.is-completing .rt-task-check{animation:rt-check-pop .42s cubic-bezier(.2,.8,.2,1) both}\n .rt-task-row.is-completing .rt-task-check::after{animation:rt-check-wave .95s ease-out 2 both}\n .rt-task-row.is-unchecking .rt-task-check::after{animation:rt-uncheck-wave .72s ease-out both}
  .rt-task-check.is-checked{background:var(--ok);border-color:var(--ok)}
  .rt-task-check:disabled{opacity:.65}
@@ -106,7 +106,7 @@ function installRoutineStyles(){
  .rt-task-status.is-late{color:var(--no)}.rt-task-status.is-done{color:var(--tx)}
  .rt-person-card{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
  .rt-progress-card{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
- .rt-person-card .rt-task-row{background:var(--sf);border-color:var(--ui-card-divider);border-radius:var(--ui-card-inner-radius);box-shadow:none}
+ .rt-person-card .rt-task-row{background:var(--cd);border-color:var(--ui-card-divider);border-radius:var(--ui-card-inner-radius);box-shadow:none}
  .rt-person-toggle{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px;border:0;background:transparent;color:var(--tx);text-align:left;font:inherit;cursor:pointer}
  .rt-person-toggle:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
  .rt-person-progress{font-variant-numeric:tabular-nums;font-weight:800;color:var(--tx);white-space:nowrap}
