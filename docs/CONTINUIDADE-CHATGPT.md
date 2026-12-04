@@ -218,3 +218,12 @@
 - Todos os demais contratos do build passaram; o build protegido foi gerado e validado; auditoria de dependências encontrou 0 vulnerabilidades; prévia isolada foi publicada novamente em https://super-tudo-pr369.josealissondos.workers.dev.
 - O deploy de produção permaneceu `skipped`. Artefatos de distribuição e da prévia visual de hierarquia de setores foram enviados aos artefatos do workflow. Nenhuma alteração de dados reais ou secrets.
 - Run: https://github.com/AFSKY001/super-tudo/actions/runs/47359353108. PR #369 permanece aberta, draft e sem merge.
+
+
+## Auditoria da sincronização da Rotina — 04/12/2026
+
+- Revisado o fluxo `enterApp()` → `startCloudSync()` → `pullCloudTeamRun()` → `syncQueueChanges()` → `syncFlushRun()`, junto com `complete()` e `undoComplete()`. A baseline inicial do pull é capturada sincronicamente antes de a tela ficar interativa; a hipótese de toque antes do início do pull não foi confirmada.
+- Projeto Supabase `super-tudo-teste` consultado somente para leitura: migrations até `20261203101120` aparecem aplicadas. Conferidas no repositório as regras de vínculo executor/líder, `r:rot`, janela da atribuição e imutabilidade do histórico. Nenhuma permissão foi ampliada.
+- Logs mostram chamadas HTTP ao `sync_push` com resposta de transporte 200 no preview, mas não expõem o resultado interno por operação. A consulta de `postgres_logs` para erros da Rotina não retornou linhas; 200 não prova `status=applied` no payload da RPC.
+- Não foi consultado conteúdo individual de registros nem alterado dado, schema, migration ou configuração Supabase. Não há evidência suficiente para mexer em RLS/triggers. A reprodução controlada precisa capturar o resultado JSON do `sync_push` de um encarregado de teste e comparar a ocorrência antes/depois do refresh.
+- Issue #351 recebeu esta auditoria. Permanecem pendentes: teste real de refresh, concorrência entre abas e validação Android/Chrome.
