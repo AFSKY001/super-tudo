@@ -1361,3 +1361,11 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Commits dos fixtures: 53eb7b5177b0612497fd81fd7d081e3bfad4e652, 3832b18b0a452f4c1a63fdfec5e6219dcdd674f1 e 23b0cb3d862c32b4766e1ccdcbdb202599d7ce5c.
 - Uma nova rodada de seis workflows foi iniciada para o HEAD 23b0cb3d862c32b4766e1ccdcbdb202599d7ce5c. No momento da consulta, o build de distribuição e os testes Node/Windows ainda estavam em andamento; os workflows de auditoria de dependências, segurança de dependências e contrato de login já haviam concluído com sucesso.
 - Resultado dos testes de Conferências permanece pendente até o passo check:imports concluir no build e nas matrizes Node.
+
+
+## Retomada — Conferências — etapa 14: segundo CI e ajuste do harness de pedidos — 04/12/2026
+
+- Na nova execução, os testes de parser CSV, persistência direta, exclusões e gravação em lote passaram.
+- A última etapa de check:imports falhou em test-conference-purchase-persistence.mjs porque o harness extraiu os handlers de pedidos, mas não incluiu as funções reais confStateSnapshot()/confStateRestore() das quais eles dependem. O erro foi ReferenceError no ambiente vm, não falha do fluxo de produção.
+- O mesmo erro fez falhar o build e as matrizes Node.js 22/24; os testes anteriores da sequência já haviam passado em ambas.
+- Próxima ação: incluir no harness o trecho real dos helpers de snapshot/restore, mantendo os testes de regressão; depois consultar novamente o CI. Não substituir os helpers por versões simplificadas no teste.
