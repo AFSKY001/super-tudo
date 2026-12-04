@@ -784,8 +784,8 @@ requireCheck(launchCardRules.length === 1 &&
 );
 
 
-const launchPlusRules = [...mainStyles.matchAll(/(?:^|\\n)\\s*\\.launch-plus\\{([^}]*)\\}/g)].map(match => match[1]);
-const launchInfoRules = [...mainStyles.matchAll(/(?:^|\\n)\\s*\\.launch-info\\{([^}]*)\\}/g)].map(match => match[1]);
+const launchPlusRules = [...mainStyles.matchAll(/(?:^|\n)\s*\.launch-plus\{([^}]*)\}/g)].map(match => match[1]);
+const launchInfoRules = [...mainStyles.matchAll(/(?:^|\n)\s*\.launch-info\{([^}]*)\}/g)].map(match => match[1]);
 requireCheck(launchPlusRules.length === 1 &&
   launchPlusRules[0].includes('width:52px') &&
   launchPlusRules[0].includes('border-radius:14px!important') &&
