@@ -9,7 +9,7 @@ const routineSource = fs.readFileSync(path.join(root, 'routine.js'), 'utf8');
 
 const flushStart = source.indexOf('async function syncFlushRun()');
 const flushEnd = source.indexOf('function syncLocalNotice', flushStart);
-assert.ok(flushStart >= 0 && flushEnd > flushStart, 'Routine sync flush boundary must remain identifiable.');
+if (flushStart < 0 || flushEnd <= flushStart) throw new Error('Routine sync flush boundary must remain identifiable.');
 const flushSource = source.slice(flushStart, flushEnd);
 const rejectedStart = flushSource.indexOf(":(_0x2b4c27['status']");
 const rejectedEnd = flushSource.indexOf(",_0x54cb25++);", rejectedStart);
