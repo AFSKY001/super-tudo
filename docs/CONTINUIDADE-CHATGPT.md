@@ -540,3 +540,12 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A primeira execução de CI após remover a camada isolada mostrou que `scripts/check-dashboard.mjs` ainda usava o comentário dessa camada como delimitador para inspecionar o CSS da Home. A falha era do limite textual do teste, não uma falha de estilo/execução do Painel.
 - Atualizado o delimitador para o próximo contrato real e preservado o escopo de inspeção dos estilos da Home e da introdução editorial.
 - A suíte UI já havia passado no mesmo HEAD; o teste do Painel e os builds serão reexecutados no novo commit. Não declarar a validação completa antes dos resultados.
+
+
+## Consolidação dos tokens de dimensões — 04/12/2026
+
+- O contrato global de dimensões agora é a fonte única para alturas de botões (42px), chips (36px) e campos (44px); as regras-base do sistema visual v5 consomem os mesmos tokens em vez de repetir valores literais.
+- O contrato de campos inclui textarea e exclui explicitamente checkbox, radio e range, evitando impor altura de campo de texto a controles nativos compactos/deslizantes. Os estilos específicos desses controles permanecem preservados.
+- Testes de regressão verificam a reutilização dos tokens pelo v5 e a exclusão dos tipos de input que têm dimensões próprias.
+- Não foram alterados tokens, seletores ou regras de cartões nesta etapa: o contrato de cartões tem responsabilidades distintas (cartão principal, cartão aninhado, Home e páginas) e exige rastreamento completo de cascata antes de qualquer consolidação.
+- Nenhuma alteração de JavaScript, dados, permissões, autenticação, sincronização, migrations ou produção. PR #369 permanece draft e sem merge.
