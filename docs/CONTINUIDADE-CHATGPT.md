@@ -778,3 +778,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Commits do bloco: `f2bd7de` (cabeçalhos), `de3b235` (primeiro contrato), `17f78a9` / `fd8e205` / `bf059c9` / `994d26a` (versão e cache), `ca55e18` (design system) e `31a3494` / `afe7ba6` (correções do contrato).
 - Próximo passo: confirmar o CI do HEAD atual; depois continuar a auditoria dos cabeçalhos, grupos, filtros e painéis da Rotina, sem repetir os ajustes já feitos em cartões, bordas e raios. Na sequência, revisar Desempenho/Atribuições, Gestão e Ajustes.
 - Limitações preservadas: prévia visual real em Android/Chrome e desktop ainda não foi validada pelo usuário; não fazer merge, deploy de produção, migrations, alterações de dados, permissões/RLS ou secrets.
+
+### Validação do cabeçalho da Rotina — CI concluído
+
+- HEAD validado: `4902b0a9a97260a144caecf74b230f57677b049a`.
+- Workflow `Prepare deployment distribution` (run 47402242371): **sucesso**. Passaram os contratos de sincronização, hierarquia de setores, Painel, navegação, notificações, padrões globais de UI, Rotina/calendário, Service Worker, seletores, receitas, Notas, importações, consistência de versão e build protegido.
+- A prévia isolada foi atualizada com sucesso; a etapa de deploy da distribuição de produção ficou **skipped**. Nenhum merge ou deploy de produção ocorreu.
+- A correção final do contrato de permissões dos botões da tela Modelos está incluída na execução aprovada.
