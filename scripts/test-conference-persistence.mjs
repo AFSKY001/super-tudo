@@ -12,7 +12,7 @@ const source=html.slice(start,end)+'\nthis.handlers={confStateSnapshot,confState
 const createSandbox=(saveResult)=>{
  const conference={id:'conf-1',t:'ruptura',d:'2026-12-03',u:1,sent:true,items:[{id:'item-1',p:'Produto',ok:null,rp:false}]};
  const sandbox={
-  S:{conf:[conference],log:{rup:[],etna:[]}},
+  S:{conf:[conference],pdc:[],log:{rup:[],etna:[],dl:[]}},
   V:{cfO:'conf-1',cfS:[0]},
   $:id=>id==='cf_fu'?{value:'Responsável'}:null,
   mkRup:(conf,item)=>{sandbox.S.log.rup.push({id:'rup-1'});item.rp=true;},
