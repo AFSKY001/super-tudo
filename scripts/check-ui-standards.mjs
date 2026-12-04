@@ -759,6 +759,15 @@ requireCheck(html.includes('.page-content .c .c:not(.dashboard-home .c .c),') &&
   'Nested cards inside settings sheets must reuse the shared inner radius, transparent border, neutral surface and flat elevation.'
 );
 
+
+const configSearchRule = mainStyles.match(/\\.config-menu-search\\{([^}]*)\\}/)?.[1] || '';
+requireCheck(configSearchRule.includes('display:block') &&
+  configSearchRule.includes('margin-bottom:14px') &&
+  !/min-height:46px|padding:11px 14px|border:1px solid var\\(--bd\\)|border-radius:14px|background:var\\(--cd\\)|font:14px system-ui/.test(configSearchRule) &&
+  !mainStyles.includes('.config-menu-search:focus-visible{'),
+  'Settings search must inherit the shared form-field surface, sizing, typography and focus tokens; keep only its layout spacing locally.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
