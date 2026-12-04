@@ -113,6 +113,7 @@ requireCheck(loginFlow.includes('if(V.lgL)return;') &&
 
 
 requireCheck(cacheVersion?.[1] === pkg.version, 'sw.js cache version must match package.json.');
+requireCheck(html.includes('<meta name="theme-color" content="#315FCB">'), 'Browser chrome theme color must follow the current blue brand primary, not the retired red palette.');
 requireCheck(html.includes('<script src="/routine.js"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
 requireCheck(!routine.includes('toISOString') && routine.includes("indexedDB.open('super-tudo-routine-photos'") && routine.includes("'image/jpeg',.7") && routine.includes('900/Math.max'), 'Routine dates must stay local and proof photos must be compressed into IndexedDB.');
 requireCheck(routine.includes('routine-v1') && routine.includes('routineOccurrences') && routine.includes('assignmentId') && routine.includes('updatedAt'), 'Routine migration, occurrence history, and update timestamps must be present.');
