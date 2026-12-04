@@ -99,7 +99,7 @@ function installRoutineStyles(){
  .rt-assignment-panel{padding:14px}
  .rt-assigned-model{gap:10px;padding:10px 0;border-bottom:1px solid var(--ui-card-divider)}
  .rt-assigned-model:last-of-type{border-bottom:0}
- .page-content .c .rt-assignment-panel{border-radius:var(--ui-card-inner-radius)!important}
+ .page-content .c .rt-assignment-panel{background:var(--cd);border-color:var(--ui-card-divider);border-radius:var(--ui-card-inner-radius)!important;box-shadow:none}
  @media(forced-colors:active){.rt-model-card,.rt-model-notice,.rt-model-empty,.rt-assignment-panel{border-color:CanvasText}}
  .rt-page-heading{margin-bottom:14px}
  .rt-page-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
