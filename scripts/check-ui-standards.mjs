@@ -741,6 +741,14 @@ requireCheck(
   'Gestão and Ajustes menu tiles must receive their card appearance from the shared identity tokens, without a redundant generic card layer.'
 );
 
+
+requireCheck(!html.includes('.config-menu-card:active{') &&
+  !html.includes('.config-menu-card:focus-visible{') &&
+  html.includes('button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{') &&
+  html.includes('outline:2px solid var(--vi)'),
+  'Settings menu cards must use the shared touch and keyboard-focus behavior instead of isolated overrides.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
