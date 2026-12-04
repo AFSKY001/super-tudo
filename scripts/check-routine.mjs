@@ -11,7 +11,7 @@ assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExt
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
 assert.match(indexSource,/function removeEmployeeRoutineModel\(button\)[\s\S]{0,900}input\.remove\(\)/,'Remover um modelo deve retirar também o campo de seleção correspondente.');
 assert.match(indexSource,/'ckModels':\$\('employeeRoutineModelValues'\)\?_0x45c7e4\('tckm'\):\(_0x381f2f&&Array\.isArray\(_0x381f2f\.ckModels\)\?_0x381f2f\.ckModels:\[\]\)/,'Editar cadastros sem permissão ou sem o seletor de Rotina deve preservar as atribuições existentes.');
-assert.match(indexSource,/const _0xroutineSyncOK=window\.rtSyncEmployeeProfileRoutineAssignments\(_0xroutinePerson\['id'\],_0x40cc98\['ckModels'\]\);if\(_0xroutineSyncOK===false\)\{[\s\S]{0,700}return!0x1;\}if\(!save\(\)\)/,'Se a sincronização das atribuições falhar, o cadastro do funcionário também deve ser revertido e não pode aparentar sucesso.');
+assert.match(indexSource,/const _0xroutineSyncOK=window\.rtSyncEmployeeProfileRoutineAssignments\(_0xroutinePerson\['id'\],_0x40cc98\['ckModels'\]\);if\(_0xroutineSyncOK===false\)\{[\s\S]{0,700}return!0x1;\}+if\(!save\(\)\)/,'Se a sincronização das atribuições falhar, o cadastro do funcionário também deve ser revertido e não pode aparentar sucesso.');
 
 assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final para preservar histórico anterior.');
 
