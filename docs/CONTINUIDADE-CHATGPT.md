@@ -887,3 +887,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Prévia isolada publicada: https://super-tudo-pr369.josealissondos.workers.dev.
 - Publicação protegida em produção: **skipped**. Nenhuma alteração na produção.
 - Próximo bloco: auditar os formulários e cartões internos das áreas de Gestão (cadastros, lançamentos, Estoque e históricos), mantendo a mesma hierarquia de superfícies e sem mexer na lógica de negócio.
+
+
+## Continuidade — versão 3.75.58 — campo de busca de Ajustes
+
+- Auditoria do campo .config-menu-search confirmou que altura, padding, borda, raio, fundo, cor e fonte declarados localmente eram substituídos pela regra global mais específica de campos. O foco local também não era a fonte efetiva do foco do campo.
+- Removidas as declarações redundantes; o seletor local mantém apenas display e margem inferior. O filtro e sua função permanecem intactos.
+- Adicionado contrato em scripts/check-ui-standards.mjs para exigir que o campo use os tokens globais.
+- Versão/cache alinhados para 3.75.58 em package.json, package-lock.json, index.html e sw.js.
+- A versão 3.75.57 passou nos workflows e na prévia isolada; produção permaneceu sem publicação.
+- Próximo passo: validar CI e prévia isolada da 3.75.58 e seguir a auditoria de Gestão.
