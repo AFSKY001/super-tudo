@@ -749,6 +749,16 @@ requireCheck(!html.includes('.config-menu-card:active{') &&
   'Settings menu cards must use the shared touch and keyboard-focus behavior instead of isolated overrides.'
 );
 
+
+requireCheck(html.includes('.page-content .c .c:not(.dashboard-home .c .c),') &&
+  html.includes('.sheet > .c .c:not(.dashboard-home .c .c){') &&
+  html.includes('border-radius:var(--ui-card-inner-radius)!important;') &&
+  html.includes('border-color:transparent!important;') &&
+  html.includes('background:var(--sf)!important;') &&
+  html.includes('box-shadow:none!important;'),
+  'Nested cards inside settings sheets must reuse the shared inner radius, transparent border, neutral surface and flat elevation.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
