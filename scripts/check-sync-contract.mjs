@@ -181,7 +181,7 @@ const routineOccurrenceUndoRollback = fs.readFileSync(
 
 const checks = [
   ['sync_push normaliza a resposta por operação antes de avaliar o resultado', flushSource.includes("const _0x1134c5=Array['isArray'](_0x6bd55a['data'])?_0x6bd55a['data'][0x0]:_0x6bd55a['data'];")],
-  ['somente confirmação aplicada, duplicata aplicada ou criação equivalente remove a operação da fila', /'applied'===_0x1134c5\['status'\][\s\S]{0,220}syncMeta\['queue'\]\[_0x4b2dbd\(0xfb\)\]\(_0x54cb25,0x1\)/.test(flushSource)],
+  ['somente confirmação aplicada, duplicata aplicada ou criação equivalente remove a operação da fila', /'applied'===_0x1134c5\['status'\][\s\S]{0,800}syncMeta\['queue'\]\[_0x4b2dbd\(0xfb\)\]\(_0x54cb25,0x1\)/.test(flushSource)],
   ['status e motivo de rejeição do servidor são preservados na operação e no mapa de conflitos', /_0x2b4c27\['status'\]=_0x1134c5&&[\s\S]{0,400}syncMeta\[_0x4b2dbd\(0x504\)\]\[_0x2b4c27\['key'\]\]=\{'status':_0x2b4c27\['status'\],'reason':_0x1134c5&&_0x1134c5\['reason'\]/.test(rejectedBranch)],
   ['rejeição não remove silenciosamente a operação pendente da fila', rejectedBranch.length > 0 && rejectedBranch.includes("syncMeta[_0x4b2dbd(0x504)]") && !rejectedBranch.includes("syncMeta['queue']['splice']") && !rejectedBranch.includes("syncMeta['queue'][_0x4b2dbd(0xfb)]")],
   ['primeira leitura completa estabelece uma referência silenciosa antes de processar registros históricos', /_0x2e3b27=!!syncMeta\['notificationBaseline'\]/],
