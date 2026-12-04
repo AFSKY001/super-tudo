@@ -341,3 +341,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 
 
 - Inspecionado o arquivo real `logo.webp` da branch: visualmente é predominantemente vermelho, com branco e detalhes amarelos. Ainda não foi feita amostragem instrumental de pixels; nenhum HEX foi declarado como cor oficial. A comparação de paleta deve separar vermelho de marca de vermelho semântico e avaliar como preservar o degradê azul-violeta apreciado pelo usuário sem criar identidades concorrentes.
+
+
+## Teste de renderização segura do mural de Notas — 04/12/2026
+
+- Acrescentado teste de execução isolada para o renderizador real `noteCard()` em `scripts/check-notes.mjs`, sem DOM, rede ou banco reais.
+- Cenários: título contendo marcação HTML potencialmente perigosa deve sair escapado; prévia de conteúdo formatado deve virar texto simples; autor/data devem continuar presentes; menu deve expor rótulos acessíveis coerentes com nota fixada/desafixada; lixeira deve oferecer Restaurar e Excluir definitivamente em vez de ações de nota ativa.
+- O primeiro CI apontou uma expectativa incorreta do novo teste: a nota de fixture estava marcada como fixada, portanto a ação correta era “Desafixar”, não “Fixar”. A asserção foi corrigida e passou a verificar ambos os estados.
+- O teste final passou: contrato do Bloco de Notas com 106 verificações, incluindo fallback de inicialização em runtime isolado. Run principal [47378059584](https://github.com/AFSKY001/super-tudo/actions/runs/47378059584) — sucesso.
+- Workflows complementares: Node.js [47378073452](https://github.com/AFSKY001/super-tudo/actions/runs/47378073452), Windows [47378073415](https://github.com/AFSKY001/super-tudo/actions/runs/47378073415), auditoria de dependências [47378073456](https://github.com/AFSKY001/super-tudo/actions/runs/47378073456), remediação [47378073401](https://github.com/AFSKY001/super-tudo/actions/runs/47378073401) e login/sessão [47378073406](https://github.com/AFSKY001/super-tudo/actions/runs/47378073406) — todos sucesso.
+- O teste é de renderização/escape e rótulos, não substitui teste manual Android/Chrome, nem altera comportamento funcional, dados, permissões ou armazenamento.
+- Commit do teste: `c397374e4c820afe8708948879ca17bdc63d7e79`. Preview isolado atualizado pelo run 47378073531; produção permaneceu protegida.
