@@ -1131,3 +1131,10 @@ Os tokens acima descrevem a **implementação visual atual da branch**, não uma
 ## Consolidação do contrato de cartões — 04/12/2026
 
 O seletor global de cartões principais tem uma única regra canônica. Ela consome os tokens `--ui-card-padding`, `--ui-card-margin`, `--ui-card-radius`, `--ui-card-border`, `--ui-card-background` e `--ui-card-shadow`. Cartões internos usam `--ui-card-nested-padding` e o raio concêntrico calculado; não recebem uma segunda declaração global de cartão principal. Exceções do Dashboard, detalhes expansíveis, hover, alto contraste e a redução de padding/raio em telas estreitas permanecem explícitas.
+
+
+## Consolidação entre Avaliação e Bloco de Notas — 04/12/2026
+
+- O resumo principal da Avaliação interna mantém sua hierarquia em grade, mas usa os mesmos tokens de superfície, borda translúcida, raio e sombra dos cartões principais. O destaque vem da composição e da escala tipográfica, não de um contorno azul concorrente.
+- No editor de Notas, o contêiner da linha de formatação é neutro e sem borda própria; a barra horizontal é a única superfície elevada. O botão de fechar permanece fixo à direita enquanto os comandos rolam horizontalmente.
+- Não foram alterados comandos de edição, seleção de cor, desenho, checklist, persistência ou sincronização.
