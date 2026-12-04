@@ -1044,3 +1044,21 @@ Novos perfis recebem os widgets padrão na sequência de leitura: Rotinas de hoj
 
 - A superfície, o título e o botão de fechar da paleta usam tokens do tema atual, garantindo contraste em claro e escuro.
 - A posição inferior considera `env(safe-area-inset-bottom)` e a variável `--nt-kb` da altura do teclado; a altura máxima se adapta à área dinâmica disponível.
+
+## Home — composição operacional e identidade compartilhada
+
+A Home passa a usar uma hierarquia editorial e operacional, sem alterar o modelo de widgets ou as ações existentes.
+
+- **Cabeçalho contextual:** título “Visão de hoje”, data local e acento violeta em uma superfície suave derivada dos tokens globais.
+- **Progresso de Rotinas:** cartão de destaque azul-marinho com anel violeta, contagem e acesso direto à Rotina.
+- **Alertas:** lista semântica com ícones SVG de linha para temperatura, procedimentos pendentes, refrigeração e avaliação baixa. O estado vazio é neutro e não depende de emoji.
+- **Indicadores compactos:** procedimentos preenchidos e nota média compartilham uma linha em celular; cores azul e violeta identificam métricas diferentes sem substituir os estados semânticos.
+- **Setores, séries e ranking:** cartões complementares com largura proporcional ao conteúdo e divisores discretos, sem superfícies aninhadas.
+- **Composição responsiva:** 12 colunas em desktop, redistribuição em tablet e duas colunas em celular; abaixo de 360px, os indicadores compactos voltam a uma coluna.
+- **Preferências:** a ordem, inclusão e remoção dos widgets continuam vinculadas aos IDs existentes; usuários com ordem personalizada não são reorganizados.
+
+Componentes e tokens reutilizados: .dashboard-intro, .dashboard-widget, .dashboard-alert-item, .dashboard-date, --pr, --ui-dashboard-accent, --cd, --bd, --sf, --ui-card-* e estados semânticos --ok, --wa, --no e --cor-info.
+
+O cartão de progresso usa uma superfície azul-marinho estável para manter contraste nos dois temas. O violeta é um acento visual; não substitui cores de sucesso, alerta, erro ou informação.
+
+O formulário público avaliacao.html também utiliza a mesma identidade azul → violeta em tema claro e escuro. Vermelho permanece reservado aos estados de erro, não como cor decorativa da interface.
