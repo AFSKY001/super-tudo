@@ -1157,3 +1157,10 @@ A Home organiza os widgets em grupos operacionais, sem transformar todos em cart
 Os títulos de seção são elementos editoriais de largura total, não cartões aninhados. Usam tipografia e divisor translúcido compartilhados, com um acento vertical discreto derivado dos tokens de destaque do Painel. Cada grupo aparece quando a sequência de widgets muda de categoria; assim, a ordem salva pelo usuário permanece intacta e a hierarquia se adapta caso ele reordene os widgets. Em telas estreitas, os títulos continuam em uma coluna e os widgets mantêm seus próprios breakpoints.
 
 A referência de composição segue o princípio de consistência com propósito: grupos e cabeçalhos ajudam a entender o que é resumo, prioridade e análise, mas não impõem o mesmo tratamento a todos os widgets. A superfície é reservada aos dados e ações que realmente precisam de agrupamento.
+
+### Listas densas de atividades — Rotina
+
+- Cartões de seção e resumos de pessoas continuam usando a superfície principal azul-violeta (`--ui-card-surface`), borda translúcida e sombra compartilhada.
+- Linhas de atividades dentro dessas seções usam a superfície neutra do tema (`--cd`), borda discreta e sem sombra própria. No tema claro isso mantém o aspecto branco; no escuro usa a superfície equivalente, sem fixar uma cor absoluta.
+- Quando a linha estiver dentro do cartão de uma pessoa, usar `--ui-card-inner-radius` e divisor compartilhado. A hierarquia deve ser percebida pelo agrupamento e espaçamento, não por empilhar cartões com degradês e sombras.
+- Estados de conclusão, atraso, foco e movimento reduzido permanecem semânticos e não são substituídos por esta regra de superfície.
