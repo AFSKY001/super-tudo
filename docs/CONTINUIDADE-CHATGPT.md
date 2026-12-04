@@ -512,3 +512,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A issue #371 continua exigindo proposta visual perceptível e comparação real Home/Avaliação/Notas. O documento de design define os padrões compartilhados, mas não substitui screenshots/validação em navegador.
 - Preview: https://super-tudo-pr369.josealissondos.workers.dev
 - Nenhum merge, deploy de produção ou alteração de dados reais executado.
+
+
+## Auditoria da composição da Home — 04/12/2026
+
+- Inspecionado o `index.html` da branch de validação (blob `9dba1c7e2d78ba67ba79591c9eaf678ecb8f382b`). A Home já tem uma composição específica em CSS: grade de 12 colunas, widget de progresso em destaque escuro, área de alertas, atalhos de Checklist/Notas e blocos de indicadores; em telas estreitas, a grade muda para duas colunas e preserva os atalhos compactos.
+- Existe também uma introdução editorial `.dashboard-intro` com título, descrição e data, mas ela usa superfície neutra e borda lateral violeta. Isso confirma que a proposta não deve ser redesenhada por cima sem conferir o HTML gerado e os dados efetivamente renderizados.
+- A auditoria encontrou sobreposição histórica no CSS: regras-base de `.dashboard-home` aparecem em mais de um bloco, o widget geral tem múltiplas definições e há estilos específicos repetidos em camadas posteriores. Não é seguro apagar regras apenas por contagem textual, pois parte delas pode estar em media queries ou ser refinamento intencional da cascata.
+- Decisão técnica: não adicionar mais um bloco CSS ao final nem reescrever o painel sem rastrear a ordem completa da cascata e o markup produzido pelos renderizadores. A próxima correção visual deve consolidar os seletores existentes, não empilhar outra camada, e precisa comparar desktop/mobile e tema claro/escuro no preview.
+- Padrões mantidos: superfícies principais com degradê azul-violeta sutil; cartões internos neutros e raios concêntricos; bordas derivadas com transparência; cores de estado semânticas; navegação e dados intocados.
+- Nenhuma alteração funcional ou visual foi aplicada nesta auditoria. Nenhum dado real, permissão, migration, produção ou `main` foi alterado.
+- Preview isolado para validação: https://super-tudo-pr369.josealissondos.workers.dev
