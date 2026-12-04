@@ -259,3 +259,25 @@
 - Prévia isolada: https://super-tudo-pr369.josealissondos.workers.dev.
 - Esta cobertura confirma o tratamento do retorno no cliente, mas não identifica ainda o resultado real da ocorrência do encarregado. O refresh reportado exige reprodução com conta de teste e captura do status por operação; não há evidência para alterar RLS/triggers ou ampliar permissões. Testes Android/Chrome e concorrência entre duas abas continuam pendentes.
 - PR #369 segue draft, sem merge; `main` e produção permanecem intocadas.
+
+
+## Inventário pictográfico por arquivo — auditoria adicional 04/12/2026
+
+Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extended_Pictographic` e segmentação de grafemas (não confundir pontos de código com ícones visíveis):
+
+| Arquivo | Pontos de código pictográficos | Grafemas pictográficos | Observação |
+|---|---:|---:|---|
+| `index.html` | 248 | 245 | Inclui ©/✖, catálogo e metadados de modelos, textos, menus e mapa de conversão emoji→SVG; o número bruto não representa ícones exibidos em tela |
+| `routine.js` | 1 | 1 | 🥖 em metadado de ficha de receita |
+| `notification-sounds.js` | 1 | 1 | Símbolo de sino em conteúdo de interface de notificações |
+| `notes.js` | 0 | 0 | Os quatro ✓ de mensagens de estado observados anteriormente não são pictográficos |
+| `pickers.js` | 0 | 0 | Sem pictogramas |
+| `avaliacao.html` | 0 | 0 | Sem pictogramas |
+| `sw.js` | 0 | 0 | Sem pictogramas |
+| `sector-hierarchy-preview.html` | 4 | 4 | Protótipo isolado, não carregado pela aplicação |
+
+- A medição anterior de 283 em `main` e a medição atual de 248 em `index.html` são de commits/branches diferentes; não comparar como se fosse uma redução causada por uma única alteração.
+- A estimativa antiga de 313 não corresponde ao número bruto encontrado na branch atual. O valor de 248 inclui símbolos e duplicações no helper de conversão, e não equivale a 248 ícones funcionais renderizados.
+- A conversão compartilhada `enhEmojiIcons()` mapeia prefixos pictográficos de controles/cartões para SVGs de linha e evita áreas de texto editável/Notas. Os contratos de `scripts/check-ui-standards.mjs` verificam o helper, o observer e áreas de conteúdo protegido.
+- Próxima etapa da identidade: classificar os casos restantes por função (metadado, conteúdo, fallback de ícone, texto/status, símbolo legal) antes de remover qualquer caractere. Não fazer substituição em massa nem remover emojis inseridos pelo usuário.
+- A paleta atual continua documentada como azul-violeta com vermelho semântico; a auditoria do logo e a proposta visual comparativa ainda são necessárias para fechar #350. Nenhuma mudança de cor foi feita nesta etapa.
