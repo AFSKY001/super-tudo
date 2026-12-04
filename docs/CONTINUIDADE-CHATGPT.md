@@ -1020,3 +1020,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Corrigido o pacote raiz do `package-lock.json` para 3.75.63, mantida a aceitação explícita de sessões autenticadas 3.75.62, e completada a seção 15 do design system com o contrato de campos/foco e baseline 3.75.63.
 - A falha de navegação era exclusivamente o teste de compatibilidade de sessão anterior; não foi alterada a lógica de autenticação nem o formato de sessão.
 - Aguardar nova execução dos workflows no HEAD atualizado. Nenhuma publicação em produção.
+
+
+## Gestão — validação de novos lançamentos de temperatura — versão 3.75.64
+
+- A leitura de `addL()` mostrou que os campos do formulário eram copiados diretamente para o registro, sem validar se um equipamento ainda cadastrado foi selecionado e sem impedir temperatura vazia/não numérica.
+- Novos lançamentos (`_0x571d06`) agora exigem um equipamento existente em `S.equip` e temperatura numérica finita antes de prosseguir com a criação. Edições históricas sem vínculo não são bloqueadas por essa regra de criação.
+- Teste de regressão adicionado ao verificador de UI; valida a presença e a posição do bloqueio antes das etapas seguintes de `addL()`.
+- Versão 3.75.64 alinhada em `index.html`, `package.json`, `package-lock.json` e `sw.js`; compatibilidade de sessões 3.75.63 e 3.75.62 preservada.
+- A rodada anterior do CI para 3.75.63 concluiu os seis workflows com sucesso. A nova rodada da 3.75.64 precisa passar antes de considerar esta correção validada.
+- Nenhuma alteração de permissões, dados existentes, migrations, produção ou `main`.
