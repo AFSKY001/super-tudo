@@ -649,6 +649,13 @@ requireCheck(
   !/\p{Extended_Pictographic}/u.test(publicEvaluation),
   'The public Evaluation form must share the blue-violet brand in light/dark themes and keep red reserved for semantic error states.'
 );
+requireCheck(
+  publicEvaluation.includes('id="loading" role="status" aria-live="polite"')&&
+  publicEvaluation.includes('id="failure" role="alert" aria-live="assertive"')&&
+  publicEvaluation.includes('id="error" role="alert" aria-live="assertive"')&&
+  publicEvaluation.includes('id="done" role="status" aria-live="polite"'),
+  'The public Evaluation form must announce loading, errors and successful submission to assistive technology.'
+);
 
 const evaluationStart=html.indexOf('function rAva(){');
 const evaluationEnd=html.indexOf('function evalGroupLabel',evaluationStart);
