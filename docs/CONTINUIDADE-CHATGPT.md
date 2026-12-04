@@ -645,3 +645,22 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Consulta posterior ao GitHub confirmou que o check Windows também concluiu com sucesso no HEAD de código `f92567810b2b49414a282b002e0e3d0c9e894e76`.
 - Resultado final desse HEAD: Workers Build, build protegido, contratos de sincronização e Rotina, Node.js 22/24, Windows, login/sessão, auditoria npm e dependências — todos concluídos com sucesso.
 - O registro desta confirmação é documental; não altera o artefato do aplicativo.
+
+
+## Registro de continuidade — 04/12/2026, nova hierarquia de leitura da Home
+
+- Issue relacionada: #371 — redesign real da Home e unificação com Avaliação/Notas. PR #369 continua aberta, draft, sem merge.
+- Auditoria da composição anterior: a Home já tinha cabeçalho editorial, grade de 12 colunas, widgets reordenáveis, cartões internos achatados e breakpoints. O problema restante era a leitura em um fluxo contínuo de widgets, sem separação clara entre resumo, prioridade e análise.
+- Nova composição adiciona três seções sem reconstruir os renderizadores de dados:
+  - **Resumo de hoje:** Rotinas e alertas.
+  - **Indicadores da equipe:** procedimentos, nota média e visão por setor.
+  - **Acompanhamento da operação:** tendências de sete dias, temperaturas e ranking.
+- A seção é inserida apenas quando a categoria muda na sequência salva em `S.wid`. Assim, `wmv`, edição, inclusão/remoção e ordem personalizada continuam funcionando; se a pessoa intercalar grupos, os títulos acompanham a ordem real e podem reaparecer conforme a sequência.
+- Títulos de seção são cabeçalhos editoriais, não cartões: usam divisor translúcido, acento vertical discreto azul-violeta, tipografia compartilhada e largura total da grade. Em celular, continuam em largura total e os widgets mantêm seus breakpoints anteriores.
+- Não foram alterados dados, cálculos, funções dos widgets, IDs, ações, permissões, navegação ou estados semânticos. Não foi removida nenhuma opção de personalização.
+- Teste de regressão em `scripts/check-dashboard.mjs` verifica o mapeamento dos grupos, títulos acessíveis, preservação da sequência `S.wid`, integração à grade existente e responsividade.
+- Commits: `2315995218d3bc462b95306948ca70722e005a7c` (composição da Home) e `f1c8ec46dc9a1244f9e8b5c96182b89a61a5d290` (testes); `cfb9cb3b9415e406c027d5e194b8eebdb7777157` (documentação do design system).
+- CI completo do HEAD de código `f1c8ec46dc9a1244f9e8b5c96182b89a61a5d290`: contrato do Painel, sync, Rotina, Notas, build protegido, Workers Build, Node.js 22/24, Windows, login/sessão, auditoria e dependências — todos concluídos com sucesso. O deploy isolado de preview foi concluído; o passo de deploy da distribuição protegida para produção ficou explicitamente ignorado.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- A composição está implementada e protegida por testes, mas ainda precisa de inspeção visual real em Android/Chrome e desktop, com ordem padrão e ordem personalizada. A aprovação visual do usuário continua necessária antes de merge.
+- Próxima ação: comparar a prévia da Home com a Avaliação e o editor de Notas, refinando a composição sem alterar fluxos; depois retomar a validação funcional da issue #370 com uma conta de teste para capturar a resposta real da RPC.
