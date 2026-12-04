@@ -19,6 +19,8 @@ check(pkg.version===lock.version&&lock.packages?.['']?.version===pkg.version,'pa
 check(html.includes("const APP_VERSION='"+pkg.version+"'")&&html.includes("'v':'"+pkg.version+"'"),'application version and release history must match.');
 check(html.includes("['Bloco de notas',[['r:notes'")&&html.includes("['l:notes'")&&html.includes("['m:notes'"),'notes permissions must be exposed in the existing permission editor.');
 check(html.includes('nt-page')&&html.includes('nt-card')&&html.includes('nt-editor')&&html.includes('prefers-reduced-motion:reduce){.nt-page'),'notes styles must use the shared design tokens and reduced-motion support.');
+check(html.includes('color:var(--tx);box-shadow:var(--ui-shadow-card')&&html.includes('color-mix(in srgb,var(--nt-bg) 24%,var(--cd))'),'the note editor must inherit light/dark theme surfaces instead of forcing a white page.');
+check(html.includes('background:color-mix(in srgb,var(--cd) 88%,transparent)')&&html.includes('border-bottom:1px solid color-mix(in srgb,var(--tx) 14%,var(--bd))'),'the note toolbar and editor dividers must remain legible in both themes.');
 check(notes.includes('class="nt-list"')&&notes.includes('class="nt-card nt-row"')&&!notes.includes('nt-grid'),'the notes board must render compact list rows instead of a post-it grid.');
 check(notes.includes('nt-row-menu-panel')&&notes.includes('Mais ações da nota')&&notes.includes('Fixar nota')&&notes.includes('Arquivar nota')&&notes.includes('Excluir nota'),'note actions must remain clearly labeled in an accessible per-row menu.');
 check(html.includes('.nt-list .nt-row{')&&html.includes('.nt-list .nt-row-menu-panel')&&!html.includes('.nt-grid{'),'responsive note styles must preserve the compact list layout without legacy grid overrides.');
