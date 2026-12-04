@@ -380,7 +380,7 @@ root.rtAssignChecklistModel=assignChecklistModel;
 function syncEmployeeProfileRoutineAssignments(pid,selectedChecklistIds){
  if(!canAssignModels(pid))return false;
  const person=who(pid);if(!person)return false;
- const D=db(),selected=new Set((Array.isArray(selectedChecklistIds)?selectedChecklistIds:[]).map(String));
+ const D=db(),selected=new Set((Array.isArray(selectedChecklistIds)?selectedChecklistIds:[]).map(String).filter(checklistId=>!!CK?.[checklistId]));
  for(const checklistId of selected){
   const checklist=CK?.[checklistId];if(!checklist)continue;
   let model=D.models.find(item=>String(item.sourceChecklistId||'')===String(checklistId)&&!item.archivedAt);
