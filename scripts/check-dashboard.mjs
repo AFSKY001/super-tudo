@@ -42,3 +42,8 @@ assert.ok(html.includes('<section class="dashboard-intro" aria-labelledby="dashb
 assert.ok(html.includes('.dashboard-home>.dashboard-widget .c{margin:0!important}'),'Nested Home cards must not add a second outer margin on top of the widget gap.');
 assert.ok(html.includes('.dashboard-intro{align-items:flex-start;flex-direction:column;gap:12px;')&&html.includes('@media(max-width:680px)'),'The Home heading and date chip must adapt to narrow mobile screens.');
 console.log('Dashboard checks passed: monthly view, daily metrics, alerts, team summary, seven-day charts and editable widgets.');
+
+assert.ok(html.includes('.dashboard-home>.dashboard-widget{')&&html.includes('width:100%;')&&html.includes('max-width:100%;'),'Dashboard widget wrappers must be constrained to their grid cells.');
+assert.ok(html.includes('.dashboard-home>.dashboard-widget>.c{')&&html.includes('flex:0 0 auto;')&&html.includes('align-self:stretch;'),'Dashboard cards must occupy the widget width without inheriting row height.');
+assert.ok(html.includes('.dashboard-home>.dashboard-widget>.c .c{')&&html.includes('background:transparent!important;box-shadow:none!important;'),'Nested dashboard cards must be flattened to prevent large boxes inside boxes.');
+assert.ok(html.includes('.dashboard-home>.dashboard-widget .row{')&&html.includes('flex-wrap:wrap;'),'Dashboard content rows must wrap instead of overflowing narrow cards.');
