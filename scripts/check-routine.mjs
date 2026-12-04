@@ -672,3 +672,7 @@ assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}rt-assignme
 
 assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,2600}rt-progress-card[\s\S]{0,1000}rt-person-card/,'A tela diária deve identificar o resumo de progresso e os cartões compactos da equipe.');
 assert.match(routineSource,/function card\(o\)[\s\S]{0,1200}rt-task-row/,'A renderização de cada atividade deve usar o cartão compartilhado de tarefa.');
+
+assert.match(routineSource,/\.rt-task-row\{[^}]*background:var\(--cd\);[^}]*box-shadow:none/,'As linhas de atividades devem usar superfície neutra do tema, sem competir com os cartões principais em degradê.');
+assert.match(routineSource,/\.rt-person-card \.rt-task-row\{background:var\(--cd\);border-color:var\(--ui-card-divider\);border-radius:var\(--ui-card-inner-radius\);box-shadow:none\}/,'Atividades expandidas dentro do cartão de pessoa devem manter superfície neutra e geometria concêntrica.');
+assert.match(routineSource,/\.rt-person-card\{background:var\(--ui-card-surface,var\(--cd\)\);border:1px solid var\(--ui-card-border\);border-radius:var\(--ui-card-radius\);box-shadow:var\(--ui-card-shadow\)\}/,'Cartões de resumo de pessoas devem preservar a superfície principal da identidade visual.');
