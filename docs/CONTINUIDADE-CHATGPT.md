@@ -1333,3 +1333,12 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 
 - Fazer revisão estática consolidada dos fluxos de Conferências e do comando de testes; consultar o estado do CI no HEAD final.
 - Não considerar o módulo encerrado até que o CI execute os novos scripts e que importações/edições/exclusões sejam testadas no navegador real, incluindo Android/Chrome.
+
+
+## Retomada — Conferências — etapa 11: revisão estática final e CI iniciado — 04/12/2026
+
+- Revisão final do index.html confirmou uma definição ativa de cada handler principal de Conferências e pedidos vinculados: csvObjs, readRows, confStateSnapshot/Restore, cfRupDirect, cfAssign, cfSetDirect, cfSave, confListDel, confListDelItem, delConf, pdcPurchaseSave, pdcConfSet, pdcConfSave, pdcPurchaseSet e pdcDelete. A contagem por busca textual precisa considerar que "async function" contém a expressão "function"; a conferência visual dos trechos confirmou as declarações únicas.
+- package.json confirma que check:imports executa o contrato de importação existente e os cinco scripts de regressão adicionados: CSV, persistência direta, exclusões, gravação em lote e pedidos vinculados.
+- O GitHub Actions iniciou seis workflows para o HEAD 1fd25e1d3935cad11c0e4de1a4a98ef12426969: Test dependency security remediation, Test Node.js compatibility, Validate login and session restoration, Prepare deployment distribution, Dependency security audit e Validate dependency remediation on Windows. No momento desta anotação, todos os seis ainda estavam em andamento; o build de distribuição estava executando.
+- Portanto, o resultado de CI permanece pendente. Ainda não declarar sucesso até consultar as conclusões e logs do build, que inclui check:imports.
+- PR #369 permanece draft, aberta, não mesclada; nenhuma publicação em produção foi feita.
