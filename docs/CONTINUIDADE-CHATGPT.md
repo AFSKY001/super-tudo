@@ -430,3 +430,9 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A auditoria em cascata encontrou uma regra posterior que podia substituir a borda e a superfície compartilhadas nos cartões .c. A regra efetiva foi corrigida para usar --ui-card-border e --ui-card-surface, e excluir explicitamente cartões .c aninhados da regra de cartão principal.
 - O teste de UI agora valida o seletor efetivo e a superfície compartilhada, evitando falso positivo por mera existência dos tokens.
 - Widgets da Home e cabeçalho editorial também usam a borda translúcida global; acento lateral da marca e alertas semânticos permanecem específicos.
+
+
+### Revisão de precedência em telas estreitas e cartões de menu — 04/12/2026
+
+- A regra mobile foi ajustada para excluir explicitamente cartões internos da redução geral de raio; o raio concêntrico calculado não pode ser substituído pelo raio padrão de 14px em telas estreitas.
+- Tiles de menus, data contextual da Home e cartões de alerta usam a mesma borda translúcida do sistema. Acentos de seleção/estado continuam independentes.
