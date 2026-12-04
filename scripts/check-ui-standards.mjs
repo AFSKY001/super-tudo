@@ -832,7 +832,7 @@ const temperatureValueGuard = "if(''===String(_0x3680ae['t']??'').trim()||!Numbe
 requireCheck(
   temperatureSave.includes(temperatureEquipmentGuard) &&
   temperatureSave.includes(temperatureValueGuard) &&
-  temperatureSave.indexOf(temperatureEquipmentGuard) < temperatureSave.indexOf("if('fita'===_0x7c8c8d)"),
+  temperatureSave.indexOf(temperatureEquipmentGuard) < temperatureSave.indexOf("if('temp'===_0x7c8c8d)"),
   'New temperature entries must select an existing equipment and provide a finite numeric temperature before creating a record.'
 );
 
