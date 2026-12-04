@@ -430,7 +430,8 @@ function createRoutinePermissionHarness({ role, identityPerm = [], profilePerm =
     visibleTeam: () => visible,
   };
   vm.createContext(sandbox);
-  vm.runInContext(syncCanWriteSource + '\\n' + routineCanMarkSource, sandbox);
+  vm.runInContext(syncCanWriteSource, sandbox);
+  vm.runInContext(routineCanMarkSource, sandbox);
   return sandbox;
 }
 
