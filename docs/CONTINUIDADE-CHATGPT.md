@@ -1385,3 +1385,18 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Isso confirma que, no ambiente do GitHub Actions/Node, passaram em sequência: check-imports.mjs, test-csv-import.mjs, test-conference-persistence.mjs, test-conference-deletions.mjs, test-conference-save.mjs e test-conference-purchase-persistence.mjs.
 - O build protegido Cloudflare ainda estava em execução na última consulta; não declarar o workflow completo aprovado até a conclusão.
 - O teste de compatibilidade/login concluiu sucesso no run 47421837098.
+
+
+## Retomada — Conferências — etapa 17: CI final aprovado — 04/12/2026
+
+- A rodada final do HEAD de código/documentação fa00494e28a1e0a9512e0d2a925b33bedd31702c concluiu com sucesso os seis workflows:
+  1. Dependency security audit — run 47421952760.
+  2. Test Node.js compatibility (Node.js 22 e 24) — run 47421952938.
+  3. Validate dependency remediation on Windows — run 47421952738.
+  4. Validate login and session restoration — run 47421952865.
+  5. Test dependency security remediation — run 47421952928.
+  6. Prepare deployment distribution — run 47421952724 (PR) e run 47421939767 (push).
+- No workflow de distribuição, check:imports passou incluindo os seis scripts/contratos; o build protegido Cloudflare foi gerado e verificado; a configuração foi validada sem publicação; a prévia isolada foi implantada; upload da distribuição protegida e da prévia de hierarquia de setores concluídos.
+- A etapa "Deploy protected distribution to Cloudflare Workers" foi **skipped**. Não houve deploy de produção.
+- O resultado confirma CI/build e preview isolado, não substitui teste manual de arquivos XLSX/XLS/CSV no Android/Chrome nem teste de falhas reais de armazenamento no aparelho.
+- PR #369 continua draft e não mesclada. Próximo passo funcional: executar teste manual de Conferências com arquivos representativos e validar o estado da prévia; depois retomar a Home/identidade visual (#371/#350) conforme a ordem consolidada.
