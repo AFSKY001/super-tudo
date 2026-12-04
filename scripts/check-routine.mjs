@@ -464,6 +464,7 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   assert.match(routineSource,/\.rt-calendar-day\{[\s\S]{0,500}min-height:58px/,'Os dias do calendário devem manter área de toque confortável.');
   assert.match(routineSource,/\.rt-calendar-dot\.is-late\{background:var\(--no\)\}[\s\S]{0,160}\.is-pending\{background:var\(--cor-info\)\}[\s\S]{0,100}\.is-done\{background:var\(--ok\)\}/,'Os indicadores devem distinguir atrasadas, pendentes (azul informativo) e concluídas por cor.');
   assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,2400}expanded\?'Ver semana':'Ver mês'/,'O controle de visualização deve indicar claramente a próxima ação: Ver mês ou Ver semana.');
+  assert.match(routineSource,/\.rt-calendar-legend \.pending\{background:var\(--cor-info\)\}/,'A legenda de atividades pendentes também deve usar azul informativo.');
   assert.match(routineSource,/\.rt-calendar-sheet>\.sheet-body\{flex:1 1 auto!important;min-height:0;max-height:100%;overflow-y:auto/,'O calendário deve reservar o espaço restante da janela para uma área interna rolável, mesmo quando há muitas atividades.');
   assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1800}<div class="sheet-body">[\s\S]{0,2000}<\/div><\/section>/,'O conteúdo do calendário deve usar exatamente a classe sheet-body que recebe a rolagem interna.');
   assert.match(routineSource,/\.rt-calendar-sheet\{[^}]*display:flex;flex-direction:column/,'O calendário deve herdar o limite de altura e os pontos de expansão do gerenciador global.');
