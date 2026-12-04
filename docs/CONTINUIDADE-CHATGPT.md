@@ -15,7 +15,7 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- Último HEAD de implementação verificado antes deste registro: `ec4419fbafbe9d30ed6b1e0347cb5a732f7c5a36`.
+- Último HEAD de implementação verificado antes deste registro: `b10690b140292a257b01db3a54b5ccb65a2f676b`.
 - A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
@@ -608,3 +608,18 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Não foram alterados dados reais, permissões/RLS, migrations, secrets, fila de sincronização, contas de teste, `main`, merge ou deploy de produção.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Próxima ação: continuar auditoria da persistência de atribuições e marcações individuais, acrescentando testes de integração cliente/fila antes de qualquer ajuste de permissão ou banco.
+
+
+## Registro de continuidade — 04/12/2026, reconciliação de atribuições do cadastro
+
+- Causa identificada: o cadastro do funcionário mantém modelos de checklist em `ckModels`; o módulo Rotina também permite atribuir o mesmo modelo pela seção de perfil. Essas atribuições podem ter a origem `person-profile`, mas a reconciliação do cadastro encerrava apenas `employee-profile-model` e `checklist-model`.
+- Quando um modelo vinculado a checklist era removido do cadastro, uma atribuição ativa criada pela seção de perfil podia permanecer. Isso explica por que algumas rotinas pareciam removidas e reapareciam para o funcionário após atualizar.
+- Ajustado `syncEmployeeProfileRoutineAssignments` para também encerrar atribuições `person-profile` quando o modelo tem `sourceChecklistId` e o checklist foi removido do cadastro.
+- A regra não encerra modelos independentes (sem `sourceChecklistId`) nem atividades extras/manuais. O histórico e as ocorrências concluídas continuam preservados; o encerramento segue usando `until = ontem` e `active = false`.
+- Teste de regressão ampliado com um modelo de checklist atribuído pelo caminho alternativo `person-profile` e uma atribuição manual independente. O teste confirma que o primeiro é encerrado e o segundo permanece ativo.
+- Commits: `2b35e74b04f62c0ef445a077c44fb2987419137e` (reconciliação de origens) e `b10690b140292a257b01db3a54b5ccb65a2f676b` (teste de regressão).
+- CI completo do commit de implementação `b10690b140292a257b01db3a54b5ccb65a2f676b`: build, contratos de UI/Rotina/Notas, Node.js 22/24, Windows, login/sessão, auditoria npm e dependências concluídos com sucesso.
+- A validação automatizada cobre a reconciliação local. Ainda falta validar no preview, com conta de teste, a remoção do modelo e a atualização do login do funcionário após sincronização; não usar contas reais nem limpar filas pendentes.
+- Não foram alterados dados, permissões/RLS, migrations, secrets, fila local, `main`, merge ou deploy de produção.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Próxima ação: continuar a auditoria da sincronização de marcações feitas por encarregados e confirmar que a fila local é preservada até o servidor confirmar.
