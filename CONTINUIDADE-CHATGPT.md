@@ -250,3 +250,14 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A documentação agora define raio interno como raio externo menos padding interno; com raio 16px e padding aninhado 12px, o resultado é 4px. O token --ui-card-inner-radius deve seguir a mesma fórmula.
 - O trecho de cartões em páginas/folhas foi corrigido para explicar que a regra global .c .c controla padding, raio e borda translúcida; as regras contextuais só preservam superfície neutra e ausência de sombra, sem sobrescrever a geometria.
 - Nenhum código funcional foi alterado nesta etapa; os testes do conjunto ainda aguardam atualização e execução.
+
+
+### Etapa 3 — contratos automatizados de cartões — 04/12/2026
+
+- Atualizado scripts/check-ui-standards.mjs na branch integration/mainline-ui-notes-20261203.
+- Commit: 2ddf67753d318c9bcc4e77e750e20e77f587c2f1.
+- O teste agora exige a regra global .c .c com raio calculado por raio externo menos padding aninhado e borda translúcida de 58%; o token --ui-card-inner-radius segue a mesma fórmula.
+- O contrato contextual de páginas/folhas é testado separadamente e não pode sobrescrever padding, borda ou raio canônicos; deve preservar somente superfície neutra e ausência de sombra.
+- Os testes foram atualizados no código, mas ainda não executados localmente nem no GitHub Actions após este commit.
+- Conjunto de commits do bloco até aqui: index.html 8a6e924792c9d13fe49b733a332b4184825c4617; docs/UI-DESIGN-SYSTEM.md eee789cf3bb178ebcd9e02079c8151f3535afcd9; scripts/check-ui-standards.mjs 2ddf67753d318c9bcc4e77e750e20e77f587c2f1.
+- Próxima etapa: revisar os três arquivos gravados, conferir se nenhum contrato antigo permaneceu e consultar os workflows do novo HEAD da PR.
