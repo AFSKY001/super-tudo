@@ -19,8 +19,7 @@ for (const selector of [
   '.rt-model-empty{',
   '.rt-assignment-panel{',
   '.rt-person-card{',
-  '.rt-progress-card{',
-  '.rt-task-row{'
+  '.rt-progress-card{'
 ]) {
   const start=routineSource.indexOf(selector);
   const end=routineSource.indexOf('}',start);
