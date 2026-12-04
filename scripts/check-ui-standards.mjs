@@ -54,21 +54,23 @@ requireCheck(
   html.includes('--ui-card-surface:var(--ui-dashboard-card-surface);') &&
   html.includes(':not(.page-content .c .c)') &&
   html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
-  html.includes('.page-content .c .c:not(.dashboard-home .c .c)') &&
+  html.includes('.page-content .c .c,') &&
   html.includes('background:var(--sf)!important;'),
   'Primary cards across menus and submenus must share the subtle blue-violet surface while nested cards remain neutral.'
 );
 requireCheck(
   html.includes('--ui-card-border:color-mix(in srgb,var(--bd) 42%,transparent);') &&
   html.includes('--ui-card-radius:16px;') &&
-  html.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)));') &&
+  html.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)));') &&
   html.includes('margin:var(--ui-card-margin)!important;') &&
   html.includes('padding:var(--ui-card-padding)!important;') &&
   html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
   html.includes('box-shadow:var(--ui-card-shadow)!important;') &&
   html.includes('padding:var(--ui-card-nested-padding)!important;') &&
   (html.match(/\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{/g)||[]).length===2 && html.includes('padding:13px!important;border-radius:14px!important') &&
-  html.includes('border-radius:var(--ui-card-inner-radius)!important;') &&
+  html.includes('.c .c{') &&
+  html.includes('border-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))!important;') &&
+  html.includes('border:1px solid color-mix(in srgb,var(--bd) 58%,transparent)!important;') &&
   html.includes('@media(forced-colors:active)'),
   'The effective global card rule must use the shared translucent border/surface, exclude nested cards, and preserve concentric radii plus high-contrast boundaries.'
 );
@@ -750,13 +752,12 @@ requireCheck(!html.includes('.config-menu-card:active{') &&
 );
 
 
-requireCheck(html.includes('.page-content .c .c:not(.dashboard-home .c .c),') &&
-  html.includes('.sheet > .c .c:not(.dashboard-home .c .c){') &&
-  html.includes('border-radius:var(--ui-card-inner-radius)!important;') &&
-  html.includes('border-color:transparent!important;') &&
-  html.includes('background:var(--sf)!important;') &&
-  html.includes('box-shadow:none!important;'),
-  'Nested cards inside settings sheets must reuse the shared inner radius, transparent border, neutral surface and flat elevation.'
+const nestedSurfaceRule = html.match(/\.page-content \.c \.c,\s*\.sheet > \.c \.c\{([^}]*)\}/)?.[1] || '';
+requireCheck(!!nestedSurfaceRule &&
+  nestedSurfaceRule.includes('background:var(--sf)!important;') &&
+  nestedSurfaceRule.includes('box-shadow:none!important;') &&
+  !/padding:|border(?:-color)?\s*:|border-radius\s*:/.test(nestedSurfaceRule),
+  'Nested cards in pages and sheets must retain neutral surface and flat elevation without overriding canonical global geometry.'
 );
 
 
