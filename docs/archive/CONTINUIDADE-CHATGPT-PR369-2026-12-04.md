@@ -1,3 +1,13 @@
+# ARQUIVO HISTÓRICO — CONTINUIDADE DA PR #369
+
+> Este arquivo preserva o histórico detalhado da antiga documentação de continuidade da branch de integração. Não é mais a fonte de verdade e não deve receber novas atualizações.
+>
+> **Fonte oficial atual:** [CONTINUIDADE-CHATGPT.md](../../CONTINUIDADE-CHATGPT.md) na raiz do repositório. Toda nova etapa deve ser registrada somente no arquivo da raiz.
+>
+> O conteúdo histórico abaixo foi preservado integralmente para consulta, inclusive os registros de implementação, testes e decisões da PR #369.
+
+---
+
 # Continuidade do desenvolvimento — Super Tudo
 
 > Documento de passagem de contexto para qualquer nova conversa do ChatGPT.

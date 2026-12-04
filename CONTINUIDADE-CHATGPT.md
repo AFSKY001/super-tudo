@@ -1,0 +1,377 @@
+# Continuidade do Super Tudo — ChatGPT
+
+**Atualizado em:** 2026-12-04  
+**Repositório:** `AFSKY001/super-tudo`  
+**Branch de referência:** `main`
+
+## 1. Ponto de partida confirmado no GitHub
+
+- Repositório público e acessível; branch padrão `main`.
+- O arquivo `CONTINUIDADE-CHATGPT.md` não existia na raiz de `main` no momento da retomada (consulta retornou 404). Este documento passa a ser o ponto de continuidade versionado.
+- Último commit consultado: `679868ff2c58ad50a0343d5df38fb28b13f336e6` — testes de fallback do módulo de anotações, em 2026-12-03.
+- Commits imediatamente anteriores incluem consolidação dos testes de Rotina, validação de tipagem da Edge Function de relatórios e proteções da fila de sincronização.
+- Versão declarada em `package.json`: **3.75.36**; Wrangler fixado em **4.169.1**. Não alterar versão/cache sem mudança real do artefato publicado.
+- `index.html` tem aproximadamente 1,05 MB e concentra CSS e boa parte do JavaScript protegido/ofuscado. Evitar substituições em massa ou regex sem delimitação e testes.
+- `AGENTS.md` e `docs/UI-DESIGN-SYSTEM.md` são as regras obrigatórias de implementação. Foram lidos nesta retomada.
+
+## 2. Regras visuais aprovadas e obrigatórias
+
+- Uma única identidade visual global; não criar estilos exclusivos quando houver componente/token compartilhado.
+- Reutilizar tokens semânticos, manter tema claro/escuro, mobile/desktop, acessibilidade e movimento reduzido.
+- Cartões usam o contrato global: padding 16px; cartão aninhado 12px; raio 16px; margem vertical 9px; sombra e superfície via tokens.
+- Em cartões aninhados, o raio interno deve respeitar a geometria do cartão externo e seu padding; bordas não devem competir com o fundo. Preferir borda sutil/translúcida compatível com o tema, sem cores sólidas arbitrárias.
+- Controles: altura global de botão 42px, chip 36px, campo 44px.
+- Movimento global curto e funcional; não usar animação contínua decorativa nem causar piscadas periódicas.
+- Não adicionar camadas de CSS no fim do arquivo para encobrir regras antigas. Corrigir a origem compartilhada e limpar somente duplicações comprovadas, preservando cascata, temas e breakpoints.
+- Não alterar autenticação, permissões, sincronização, dados ou regras de negócio durante correção apenas visual.
+- Merge no GitHub não prova publicação no Cloudflare; verificar deploy ativo e versão servida separadamente.
+
+## 3. Trabalho técnico já protegido no repositório
+
+Confirmado por arquivos e commits consultados:
+- `scripts/check-ui-standards.mjs` valida contratos globais de UI, tokens, navegação, acessibilidade e duplicações CSS comprováveis.
+- `build:deploy` executa verificações de versão, UI, performance, navegação, notificações, sincronização, hierarquia de setores, Rotina, service worker, seletores, receitas, notas e importações antes do build protegido.
+- Testes automatizados de sincronização e Rotina foram consolidados recentemente.
+- A checagem de CSS diferencia duplicação integral de seletor repetido por tema, estado, media query ou cascata; não remover repetições apenas por contagem.
+- A documentação de auditoria registra que o JavaScript principal é ofuscado e que refatoração ampla exige fonte legível/testável.
+
+## 4. Pendências funcionais e de produto trazidas das conversas
+
+Manter no backlog; não considerar concluídas apenas porque existem verificações estáticas:
+- **Identidade visual:** conferir os demais menus e submenus, não apenas Painel/Dashboard; aplicar os mesmos cartões, cabeçalhos, campos, botões, filtros, espaçamentos, ícones e estados. O usuário relatou que a identidade ainda não estava consistente e que uma atualização anterior só acrescentou vermelho.
+- **CSS:** continuar auditoria por grupos pequenos e seguros; remover somente regras comprovadamente obsoletas/duplicadas; não empilhar overrides. Validar resultado visual em claro/escuro e mobile/desktop.
+- **Painel:** preservar a referência aprovada com degradê discreto dentro dos blocos, sem copiar literalmente nem alterar o comportamento.
+- **Cartões:** manter o raio dos cartões internos coerente com o raio externo menos o padding; bordas sutis/translúcidas que não briguem com o fundo.
+- **Rotina:** verificar atribuições individuais e contagem por funcionário; resolver divergência histórica em que um usuário via 22 atividades quando 16 eram suas e 22 pertenciam a outro colaborador; testar perfis/níveis e liderança marcando atividades de subordinados; garantir que exclusões não retornem após refresh/login; revisar erros de permissão e fila não confirmada.
+- **Rotina — experiência:** editor de checklist em acordeão dentro da mesma folha, um aberto por vez e avançando após salvar; preservar rolagem ao selecionar atividades; seletor de horário com ação Salvar; calendário compacto e restauração da expansão/rolagem; atualização em tempo real sem piscar a tela.
+- **Setores:** múltiplos setores principais por pessoa, subcategorias e totais agregados; seleção pai/filho com estado indeterminado.
+- **Navegação:** reabrir item da barra inferior deve limpar pilhas/telas internas antigas; conferir rótulos e ícones padronizados.
+- **Gestão:** manter acesso claro ao Estoque/histórico de itens; históricos de vencidos e avariados permanecem em Gestão.
+- **Ajustes:** remover opções/configurações duplicadas e textos legados de Cronograma; o modelo vigente é Rotina.
+- **Login/sessão:** evitar loop de login/verificação e tela intermediária de boas-vindas; preservar o contrato de sessão existente.
+- **Rodapé/créditos:** remover atribuição pública ao autor conforme pedido anterior, sem apagar avisos legais necessários sem revisão.
+
+## 5. Restrições de segurança e execução
+
+- O usuário ainda não tinha dados reais cadastrados no sistema quando informou isso; mesmo assim, não apagar dados ou armazenamento como atalho.
+- Não mexer em produção/Supabase, permissões, autenticação ou migrações sem escopo explícito e revisão separada.
+- Não afirmar que houve teste visual real, E2E ou publicação se só houver verificação estática/commit.
+- Agrupar mudanças relacionadas em blocos maiores quando forem seguras, mas separar alterações visuais de funcionais e manter commits rastreáveis.
+- A cada etapa relevante, atualizar este arquivo com o que foi alterado, arquivos, commit, testes e pendências restantes.
+
+## 6. Próxima etapa recomendada
+
+Retomar pela auditoria visual dos módulos e submenus da branch `main`, usando `docs/UI-DESIGN-SYSTEM.md` como contrato. Antes de editar CSS, mapear os blocos e componentes já existentes no `index.html`; escolher um grupo de componentes compartilhados, corrigir a origem e validar com `npm run check:ui` e os testes aplicáveis. Não publicar automaticamente sem confirmar build e deploy.
+
+
+## 7. Atualização executada em 2026-12-04 — cartões aninhados
+
+- Commit `f7a0e04b151f17176cde3e3e1d9c545832d9d377`: o seletor de cartões internos passou de `.page-content .c .c` para `.c .c`, tornando a regra global. Padding interno permanece em `--ui-card-nested-padding`; raio agora deriva de `max(0px, calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))`; borda usa `color-mix(in srgb, var(--bd) 58%, transparent)`.
+- Commit `6842f033c57cb2e90efd083b4d2e729de343077`: documentada a regra e a razão geométrica (16px de raio menos 12px de padding = 4px no padrão atual).
+- Commit `aaf018040caa6ade4822baf0e6d218047a1ef937`: adicionadas verificações estáticas para impedir regressão do raio derivado e da borda translúcida.
+- Os três arquivos foram relidos na branch `main` após as gravações. **Ainda não foi executado o pipeline npm nem uma validação visual em navegador**; não declarar a mudança como testada visualmente ou publicada.
+- Próxima ação: validar `npm run check:ui` e `npm run build:deploy` em ambiente com dependências instaladas; depois conferir cartões aninhados em módulos diferentes, tema claro/escuro, celular e desktop. Só então seguir para o próximo grupo de CSS.
+
+
+## 8. Revisão ampliada das conversas e do GitHub — 2026-12-04
+
+Esta seção corrige a primeira versão do checkpoint, que não continha toda a situação operacional. A revisão cruzou o contexto recuperável das conversas anteriores, as issues abertas e as PRs do repositório. O conteúdo abaixo distingue implementação em código, validação automatizada, teste manual e decisão adiada.
+
+### 8.1 Situação real de branches e PRs
+
+- **PR #369 — aberta, draft:** `integration/mainline-ui-notes-20261203`, baseada no commit `679868ff2c58ad50a0343d5df38fb28b13f336e6`. É a linha de integração das mudanças de identidade visual, Avaliação, Bloco de Notas e atribuições individuais da Rotina. Não está integrada à main. O corpo da PR exige workflows novamente contra a main, preview isolado e testes práticos da issue #184; não publicar em produção.
+- PRs #368, #367 e #366 foram fechadas sem merge; suas mudanças foram portadas/reconciliadas na #369. Não reabrir nem tentar mesclar o histórico divergente antigo.
+- PR #363 (fallback runtime de Notas), #362 (consolidação de testes da Rotina) e #360 (type-check da Edge Function bug-reports) estão integradas à main.
+- A PR experimental #365 de identidade dinâmica por organização foi fechada sem merge. White Label continua adiado.
+- A main recebeu, depois do commit-base da #369, commits diretos de documentação e cartões aninhados em 04/12/2026: `75dc33d6d898226a72798cb53668b804aa343333`, `f7a0e04b151f17176cde3e3e1d9c545832d9d377`, `6842f033c57cb2e90efd083b4d2e729de343077`, `aaf018040caa6ade4822baf0e6d218047a1ef937`, `10778be626dea7c871860dc74acd3969cfabf006`. Antes de atualizar a PR #369 ou criar outra integração, comparar novamente sua base com a main atual e evitar sobrescrever estes commits.
+
+### 8.2 Issues abertas confirmadas (04/12/2026)
+
+1. **#371 — Redesign da tela inicial e experiência dos módulos.** A tela inicial precisa mudar de composição/hierarquia, não apenas de cor. Entregar comparativo real antes/depois da Home, Avaliação e editor de Notas; preservar navegação, dados, ações e permissões. Preview Android/Chrome e desktop, contraste e aprovação do usuário antes de merge/publicação.
+2. **#370 — Rotina: atribuições individuais, persistência e sincronização.** Issue aberta identificada pela busca com título `[Rotina] Corrigir atribuições e atividades individuais, persistência e sincronização`; manter referência pelo título até confirmar seu número. Testar atribuir/remover modelos no cadastro, salvar/recarregar/login, funcionário vê somente suas atividades, líderes marcam subordinados, progresso Master/Admin, detalhes com foto/prazo/instruções, atualização entre usuários, offline/online, fila antiga e troca de usuário. A branch #369 já contém parte da implementação e testes; isso não prova a operação real.
+3. **#350 — Identidade visual global.** Continua aberta. A paleta, fonte e alguns ícones não bastam; é necessário demonstrar composição e linguagem visual coerentes em Home, Avaliação e Notas. Vermelho da marca usado com moderação; estados semânticos independentes. Não remover emojis que sejam conteúdo do usuário. A contagem preliminar de 283 caracteres Extended_Pictographic em `index.html` não equivale à contagem final de ícones funcionais; classificar por uso/arquivo/módulo. Antes de publicar, apresentar resumo visual e aguardar aprovação.
+4. **#358 — Redesign do Bloco de Notas.** PR #369 implementa parte do mural compacto, título/prévia/metadados, ações rotuladas e filtro discreto. Falta validar em Android/Chrome o campo de título, editor, safe-area/FAB, rolagem, teclado, temas e telas estreitas; preservar busca, filtros, ordenação, fixar, arquivar, lixeira, compartilhamento, salvamento e permissões. Não fechar #184 por CI.
+5. **#351 — Sync: persistência local sob quota cheia e falhas reais do navegador.** Issue aberta identificada pelo título `[Sync] Testar persistência local sob quota cheia e falhas reais do navegador`; manter referência pelo título até confirmar o número. Testes automatizados recentes cobrem QuotaExceededError e SecurityError, preservação da fila e pausa de sync. Run 47359353108 passou e houve preview isolado. Ainda falta teste real no navegador/Android, recuperação após restaurar armazenamento, rollback visual/dados, duas abas e troca de usuário. Auditoria não encontrou listener `storage` nem `BroadcastChannel`; não improvisar concorrência em localStorage sem decisão arquitetural.
+6. **#184 — Notas: validar abertura, fallback e recuperação offline no Android/Chrome.** Main possui fallback, 62 contratos, testes runtime integrados (#363) e suporte a rascunhos offline via IndexedDB. Ainda falta abrir/editar/salvar/voltar/reabrir, navegar entre telas, simular falha da primeira carga, criar/editar offline, fechar/reabrir, restaurar conexão e sincronizar entre usuários/dispositivos. Registrar versão, navegador e resultado. Não alterar banco/permissões nem publicar produção para esse teste.
+7. **#349 — Cadastro: checkbox tri-state e seleção em cascata.** Issue aberta identificada pelo título `[Cadastro] Checkbox tri-state e seleção em cascata de setores e subsetores`; manter referência pelo título até confirmar o número. Não iniciar antes das pendências prioritárias. Base de dados já suporta múltiplos setores/subsetores por qualquer função; cálculos de subtotal/total e deduplicação já existem. Escopo restante é experiência pai/filho marcada/desmarcada/indeterminada, persistência e validação dos indicadores no navegador. Não reimplementar modelagem nem cálculos sem bug reproduzível.
+8. **#364 — White Label / multiempresa:** issue aberta, mas explicitamente **ADIADA**. Não implementar identidade dinâmica, renomeação comercial do app nem personalização por organização até solicitação expressa. O nome Super Tudo permanece por enquanto.
+9. **#359 — Segurança: token de relatórios e senhas vazadas:** issue aberta. Revisar token GitHub `GITHUB_TOKEN` da Edge Function `bug-reports` (histórico 403; escopo Issues read/write + Metadata read) e proteção contra senhas vazadas no Auth do projeto Supabase de teste. São ações de painel/secrets e exigem autorização explícita; nunca expor token. Não alterar permissões de `sync_pull`/`sync_push` sem auditoria própria.
+
+### 8.3 Requisitos recuperados das conversas que precisam permanecer no backlog
+
+**Rotina — comportamento e interface**
+- Modelos são atribuídos no cadastro do funcionário como chips/linhas removíveis; o funcionário vê atividades individuais, não o modelo inteiro.
+- Detalhe da atividade em painel inferior com instruções, foto obrigatória e horário/prazo limite.
+- Líderes/encarregados e níveis superiores podem marcar atividades dos subordinados conforme a hierarquia; repositor não deve marcar a própria atividade quando a regra de negócio exige validação do líder.
+- Visão Master/Admin compacta por pessoa (nome + concluídas/total), uma pessoa expandida por vez; lista clara e painel de detalhes confortável.
+- Um usuário pode ter múltiplos setores principais e subsetores; totais dos filhos sobem ao pai sem duplicidade. O tri-state é derivado, não persistido.
+- Editor de checklist em acordeão na mesma folha, somente um aberto; após salvar, abrir o próximo automaticamente.
+- Seletor de horário precisa ter ação visível “Salvar”; conferir horário inicial indevido 08:00.
+- Preservar rolagem ao copiar/selecionar atividades de modelos.
+- Calendário em folha inferior: semana compacta domingo–sábado, pontos de status vermelho/azul/verde, ação Hoje e Nova atividade; manter atividades após atualizações e expansão com ponto de parada em torno de 92%.
+- Marcação deve atualizar progresso sem recarregar/piscar a tela; feedback discreto de sincronização, conclusão e desfazer.
+- Corrigir divergência histórica de 22 atividades exibidas para pessoa que deveria ver 16, sendo as 22 de outro funcionário.
+- Não permitir que atribuições excluídas reapareçam após refresh/login; filas antigas de outro usuário não podem contaminar sessão atual.
+- Problemas históricos para reproduzir com diagnóstico, não presumir ainda ativos: `routineModels`, `legacy-assigned-checklist`, `forbidden`, `ck|pad`, erros de permissão 15/16/48 e alterações pendentes quando Master e funcionário usam o mesmo aparelho.
+- A revisão de 04/12 confirmou que `pExtra()` é chamada em `rPes()` no formulário com acesso total; não tratar a antiga suspeita de ausência dessa chamada como bloqueador atual.
+
+**Navegação e módulos**
+- Repetir toque no item da barra inferior deve resetar pilha/tela interna antiga e voltar ao início daquele módulo.
+- Padronizar rótulos: Avaliação → Avaliações; Desempenho pode usar rótulo compacto; revisar ícones e navegação inferior sem alterar estrutura aprovada.
+- Gestão deve manter acesso claro a Estoque/histórico de itens; históricos de vencidos e avariados permanecem em Gestão. Não há issue de Estoque identificada na lista aberta atual; transformar em item rastreável antes de iniciar.
+- Remover Configuração duplicada em Ajustes e todas as referências residuais a Cronograma; o conceito vigente é Rotina.
+- Login não deve entrar em loop de “verificando sessão/entrando” nem exibir tela intermediária “Bem-vindo”; manter restauração de sessão.
+- Rodapé não deve expor crédito público ao autor conforme pedido anterior, preservando avisos legais necessários.
+- Evitar flashes de tela em sincronização periódica; existe commit `a055485` na main para evitar reconstruções desnecessárias, mas confirmar comportamento real.
+- Não desativar nem remover a função remota `criar-usuario` como efeito colateral; commit de remoção do código local legado não removeu a função remota, mas preservar e testar o fluxo de criação de usuários.
+
+**Visual / CSS**
+- A proposta do Painel com degradê discreto dentro dos blocos foi aprovada como referência; reaproveitar com moderação nos demais módulos, sem copiar literalmente.
+- Unificar todos os menus/submenus com a mesma identidade: cabeçalhos, cartões, campos, botões, filtros, espaçamentos, ícones e estados; auditar antes de adicionar novas regras.
+- Evitar camadas CSS em cascata e overrides tardios. Corrigir a regra original e remover somente duplicações comprovadas no mesmo contexto de cascata.
+- Cartões aninhados: raio interno derivado de raio externo menos padding e borda translúcida; regra já implementada/documentada/testada estaticamente nos commits de 04/12.
+- Não afirmar identidade visual concluída até o usuário aprovar comparativo real de Home, Avaliação e Notas.
+
+### 8.4 Itens antigos com status que não pode ser confundido
+
+- **Setores/subsetores e hierarquia:** commits e testes indicam que suporte multi-setor, subtotais, totais e deduplicação já existem; falta validação de interface tri-state e casos reais no preview.
+- **Flashes de sincronização:** há correção integrada em commit `a055485`; confirmar no dispositivo, não reimplementar sem reproduzir.
+- **Rotina:** há consolidação de testes (#362) e commits recentes de hierarquia/setores/autorizações. Isso não equivale a aprovação dos testes reais de atribuição individual, sessão, offline e sincronização.
+- **Bloco de Notas:** correção histórica do erro `document` na versão 3.74.67; fallback/runtime e IndexedDB estão presentes. Testes reais da issue #184 continuam pendentes.
+- **Estoque:** requisito de Gestão lembrado das conversas, mas não foi encontrado como issue aberta nem incluído na PR #369. Criar/confirmar escopo antes de executar.
+- **PRs #342/#345 e tarefas antigas de Gestão/Relatórios/Avaliações:** referências de contexto histórico; não assumir que ainda estão abertas. Reconciliar com a main atual e issues vigentes antes de repetir trabalho.
+
+### 8.5 Próxima ordem de execução sugerida (sem exigir nova decisão do usuário agora)
+
+1. Atualizar/reconciliar a PR #369 com a main atual e conferir seus workflows; manter draft.
+2. Concluir revisão da composição visual da Home e módulos (#371/#350), preparar preview comparativo real e pedir aprovação antes de merge/publicação.
+3. Executar roteiro de Rotina individual e sync no preview com contas de teste e registrar resultado por perfil; não alterar dados de produção.
+4. Executar roteiro Android/Chrome das Notas (#184) e concluir conferência visual do mural/editor.
+5. Executar testes reais de persistência local e concorrência de abas; não adicionar mecanismo paralelo sem desenho técnico.
+6. Só depois avançar para tri-state, Estoque e segurança operacional conforme escopos e autorizações.
+7. White Label permanece pausado até solicitação explícita.
+
+**Regra de manutenção:** toda sessão que fizer progresso deve acrescentar data, commit/PR, arquivos, testes realmente executados, resultado e pendências restantes neste documento. Não marcar teste visual, teste de navegador, migração, deploy ou aprovação como concluídos sem evidência verificável.
+
+
+## 9. Execução iniciada em 04/12/2026 — auditoria da integração #369
+
+### 9.1 Estado confirmado no início desta etapa
+- Documento consultado na `main`: blob `3dfc34598171089287e76d2e4f9ebc88ebc3a58c` (conteúdo com 20672 caracteres).
+- PR [#369](https://github.com/AFSKY001/super-tudo/pull/369) permanece aberta e em draft; branch `integration/mainline-ui-notes-20261203`, HEAD `6cc23a90e674df7e9ed9cd185a18816bdcef10ae`, base registrada no PR `679868ff2c58ad50a0343d5df38fb28b13f336e6`.
+- O PR declara 509 commits, 26 arquivos alterados, 4219 adições e 394 remoções.
+- Comparação da `main` atual com a base antiga do PR: `main` está 7 commits à frente; esses commits são os ajustes de cartões aninhados e a criação/atualização deste checkpoint. A branch da PR e a `main` atual não devem ser mescladas às cegas.
+- Comparação direta `main...integration/mainline-ui-notes-20261203` retornou estado `diverged`, com base comum em `679868ff2c58ad50a0343d5df38fb28b13f336e6`, `ahead_by=509` e `behind_by=7`. O contador de commits é incomum frente ao diff de arquivos; validar grafo e endpoint de commits antes de qualquer rebase/merge. O GitHub reportou `mergeable=false`; não assumir que isso, isoladamente, prova conflito textual.
+- Diff atual da PR contém 26 arquivos, incluindo `index.html`, `avaliacao.html`, `notes.js`, `routine.js`, design system, contratos de teste e workflows. Há alterações substanciais na Home (756 adições/269 remoções em `index.html`) e testes de dashboard; não descartar nem reimplementar antes de revisão.
+- A branch da PR contém também `docs/CONTINUIDADE-CHATGPT.md` (arquivo novo, cerca de 165 KB), enquanto o checkpoint oficial já está na raiz da `main`. Isso cria risco de dois documentos de continuidade concorrentes; decidir depois de comparar conteúdo e histórico. O arquivo oficial permanece `/CONTINUIDADE-CHATGPT.md` na raiz.
+- `package.json` da branch da PR está em versão `3.75.64`, com `check:dashboard` e testes adicionais de importação/Rotina; a `main` está em `3.75.36`. Não copiar a versão ou lockfile isoladamente: validar conjunto de mudanças e fluxo de release.
+
+### 9.2 Validações observadas
+- Os seis workflows de PR mais recentes para o HEAD `6cc23a90...` terminaram com sucesso: auditoria de dependências, contrato de login/sessão, remediação de dependências, compatibilidade Node, build/distribuição e validação Windows.
+- O check de preview Cloudflare `Workers Builds: super-tudo` para esse HEAD também terminou com sucesso. Isso comprova geração/publicação de preview pelo workflow, não validação visual manual em Android/Chrome nem aprovação do usuário.
+- Nenhum merge, rebase, deploy de produção ou alteração de dados foi executado nesta etapa.
+
+### 9.3 Próximas ações obrigatórias para reconciliar com segurança
+1. Inspecionar o estado real da PR (mergeable_state, checks, comentários/reviews e paginação completa de commits) e identificar por que a comparação aponta 509 commits.
+2. Comparar os 7 commits da `main` com os arquivos tocados na PR, principalmente `docs/UI-DESIGN-SYSTEM.md`, `index.html`, `scripts/check-ui-standards.mjs` e checkpoint.
+3. Auditar a proposta atual da Home e as regras CSS consolidadas na branch antes de fazer qualquer nova alteração visual; verificar se o progresso mais recente já cobre #371/#350 e se os testes protegem a intenção sem validar apenas strings frágeis.
+4. Manter a PR em draft e sem merge até reconciliar o histórico, confirmar todos os workflows e preparar preview comparativo para aprovação visual.
+5. Manter somente o checkpoint da raiz como registro oficial; não apagar o documento da branch sem antes preservar e reconciliar seus registros úteis.
+
+**Registro desta etapa:** auditoria remota concluída; nenhum arquivo funcional alterado. A atualização deste documento é o único arquivo a ser modificado nesta etapa. Testes locais não foram executados; os resultados acima são checks observados no GitHub Actions.
+
+
+## 10. Recuperação do histórico detalhado da branch #369 — 04/12/2026
+
+A auditoria encontrou um segundo arquivo de continuidade dentro da branch da PR: docs/CONTINUIDADE-CHATGPT.md (164.979 caracteres, 1.412 linhas). Ele registra trabalho recente que ainda não estava refletido no checkpoint oficial da raiz. Seu conteúdo foi consultado por seções e comparado ao código/testes da branch. Não remover nem ignorar esse histórico; o checkpoint oficial continua sendo o arquivo da raiz na main.
+
+### 10.1 Trabalho já realizado na branch — não reimplementar sem reproduzir defeito
+
+- **Home / #371:** a Home já recebeu composição operacional própria, com grade responsiva de 12 colunas, resumo/progresso diário, alertas semânticos, indicadores da equipe, setores e acompanhamento operacional; a hierarquia foi dividida em seções como “Resumo de hoje”, “Indicadores da equipe” e “Acompanhamento da operação”. Widgets mantêm ordem personalizada. Há layout para tablet, mobile e telas estreitas; anel de progresso tem rótulo acessível. O teste scripts/check-dashboard.mjs protege composição, semântica, ordem salva, breakpoints, gradientes e estados. Isso é implementação existente, não aprovação visual do usuário.
+- **CSS / design system:** a branch já removeu uma camada redundante de acabamento visual (~1,5 KB), consolidou tokens de dimensão (botões 42px, chips 36px, campos 44px), removeu declaração global duplicada do cartão principal, preservou a exceção mobile até 420px e manteve o contrato de cartão aninhado. O teste global protege a regra canônica. Repetições por breakpoint/tema/estado foram mantidas quando intencionais; não apagar por contagem.
+- **Avaliação e Notas:** resumo de equipe da Avaliação usa tokens compartilhados e borda translúcida; toolbar do editor de Notas foi simplificada para uma superfície rolável com botão X fixo, sem segunda regra concorrente. Testes protegem os contratos. O mural/editor ainda precisa de validação manual em Android/Chrome.
+- **Rotina:** painel de detalhes passou a ter .sheet-body rolável, preservando cabeçalho e ações; CSS legado sem uso foi removido. A reconciliação de atribuições também encerra atribuições de origem person-profile quando o checklist foi removido do cadastro, preservando modelos independentes, extras manuais e histórico. Testes cobrem a origem alternativa.
+- **Permissões da Rotina:** matriz de testes do cliente/UI cobre funcionário próprio, encarregado com pessoa da equipe, pessoa fora da equipe, ausência de permissão e perfis de gestão. Isso não substitui a confirmação da resposta real por operação de sync_push/RLS. Não ampliar permissões nem limpar filas.
+- **Navegação/menus:** cartões de menus, Rotina, listas e cabeçalhos receberam padronização; foram removidos overrides legados comprovadamente substituídos. Ajustes, Gestão/Lançamentos, linhas de lista, cartões de perfil e busca receberam refinamentos incrementais nas versões 3.75.54–3.75.62. Conferir no preview; não repetir sem reproduzir defeito.
+- **Gestão / Equipamentos:** versões 3.75.63–3.75.64 validam que limite tolerável de temperatura seja maior que o ideal e que novos lançamentos usem equipamento existente e temperatura numérica finita. Testes estáticos foram adicionados e CI do HEAD ca27911bec8aea870f18196233c3509a4dfafc28 foi registrado como aprovado. Não reescrever sem bug.
+- **Conferências:** o histórico da branch registra correções adicionais em importação CSV, rollback da persistência local, exclusões/tombstones, gravação em lote com notificações diferidas e fluxos vinculados a pedidos de compra. Foram adicionados scripts/test-csv-import.mjs, scripts/test-conference-persistence.mjs, scripts/test-conference-deletions.mjs, scripts/test-conference-save.mjs e scripts/test-conference-purchase-persistence.mjs, incorporados a check:imports. Houve falhas iniciais de fixtures/harness, corrigidas sem enfraquecer snapshot/rollback; a etapa 18 registra que todos os seis workflows do HEAD documental 701220b386d9d668b13f7ec6780842e6433d4b8f passaram, incluindo build protegido e preview. A etapa de deploy protegido para produção foi skipped. Ainda faltam testes manuais com arquivos XLSX/XLS/CSV reais no Android/Chrome.
+
+### 10.2 Evidência atualizada da PR #369 (HEAD 6cc23a90...)
+
+- PR aberta, draft, mergeable_state=dirty, mergeable=false; 509 commits, 26 arquivos, +4.219/-394. A comparação com a main atual retorna diverged, base comum 679868ff2c58ad50a0343d5df38fb28b13f336e6, branch com 509 commits à frente e 7 atrás. Não executar merge/rebase forçado; entender o grafo e os conflitos primeiro.
+- Seis workflows mais recentes do HEAD 6cc23a90e674df7e9ed9cd185a18816bdcef10ae passaram: auditoria de dependências (run 47422293693), login/sessão (47422293802), remediação (47422293803), compatibilidade Node (47422293776), build/distribuição PR (47422293798) e Windows (47422293917). O Workers Build de preview também passou. Produção não foi publicada.
+- package.json da branch está na versão 3.75.64 e inclui check:dashboard, check:routine-calendar e novos testes de importação; main ainda está na 3.75.36. A versão não pode ser copiada isoladamente: avaliar todos os arquivos e o histórico de release em conjunto.
+- O diff da PR inclui docs/CONTINUIDADE-CHATGPT.md (164.979 caracteres) como arquivo adicionado, enquanto a raiz da main contém o checkpoint oficial menor. Há risco de dois registros concorrentes. Antes de encerrar a integração, consolidar as informações úteis deste arquivo no checkpoint da raiz e planejar a retirada/arquivamento do duplicado somente na branch, sem perder histórico.
+- Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev. O sucesso do workflow confirma o preview técnico, não teste visual manual nem aprovação do usuário.
+
+### 10.3 Ordem atualizada — não repetir o que já foi feito
+
+1. Continuar reconciliação técnica da PR #369: compreender por que o histórico aponta 509 commits e mergeable_state=dirty; revisar commits/arquivos que causam conflito e a divergência documental. Não fazer merge/rebase forçado.
+2. Como Conferências já recebeu correções de persistência e rollback na branch, não iniciar outro bloco de correções sem antes validar os novos testes/fluxos; primeiro confirmar que a suíte check:imports passou no HEAD atual (os seis workflows recentes passaram) e manter o teste manual com arquivos reais como pendência.
+3. A Home já possui redesign estrutural e testes; próximo passo visual é inspecionar o preview real e preparar comparativo antes/depois de Home, Avaliação e Notas para aprovação do usuário. Não redesenhar por cima.
+4. Depois executar validação controlada de Rotina/sync e Notas Android/Chrome, registrando os resultados por perfil e dispositivo.
+5. Manter #351 (duas abas/quota real), #349 (tri-state), #359 (ações no painel/secrets), #364 (adiado), Estoque (adiado) e prevenção de perdas (contexto operacional) nas respectivas condições já documentadas.
+
+**Registro desta etapa:** recuperado o histórico do checkpoint duplicado da PR e incorporados os resumos de Home, CSS, Avaliação/Notas, Rotina, Gestão e Conferências ao checkpoint oficial. Nenhuma alteração funcional foi feita. O estado e os testes foram lidos do GitHub; não foram executados localmente nesta etapa.
+
+
+## 11. Divergência visual concreta entre main e PR #369 — 04/12/2026
+
+A comparação dos três arquivos tocados tanto pela main quanto pela PR confirmou que a reconciliação não é apenas de documentação.
+
+- **index.html / main:** o contrato mais recente usa seletor global .c .c, padding var(--ui-card-nested-padding), raio max(0px, calc(var(--ui-card-radius) - var(--ui-card-nested-padding))) e borda translúcida color-mix(in srgb, var(--bd) 58%, transparent). A regra está depois das regras antigas, portanto redefine raio/borda/padding nos cartões internos.
+- **index.html / branch #369:** o padrão visual anterior usa seletores mais específicos .page-content .c .c:not(...) e .sheet > .c .c:not(...), token --ui-card-inner-radius (calculado com padding e largura da borda), borda transparente e superfície interna neutra. O teste da branch ainda exige esse contrato e exclusões específicas para o Dashboard.
+- **docs/UI-DESIGN-SYSTEM.md:** main documenta o raio como raio externo menos padding e a borda translúcida. A branch documenta contratos anteriores para cartão interno e também cartões de folhas/submenus. É necessário harmonizar texto e exceções, sem deixar dois padrões globais concorrentes.
+- **scripts/check-ui-standards.mjs:** main exige diretamente o seletor .c .c, raio derivado e borda translúcida; a branch tem verificações mais extensas do sistema v5, incluindo token --ui-card-inner-radius e seletores de exceção. Os testes precisam convergir para o padrão da main e preservar apenas exceções de contexto realmente necessárias.
+- **Interpretação:** o conflito não deve ser resolvido simplesmente adicionando o CSS da main no final da branch. É preciso identificar a ordem efetiva, a especificidade e os contextos de .page-content, .sheet, Dashboard e forced-colors. A preferência do usuário registrada é uma regra global única, cartões internos neutros, raio concêntrico e borda translúcida; não empilhar overrides.
+- **Ação segura seguinte:** consolidar a regra de cartões na branch para que .c .c seja a fonte canônica conforme main, preservar superfície neutra e sem sombra somente se isso for parte do padrão de hierarquia já aprovado e não contradisser o novo contrato; alinhar documentação e testes; executar workflows. Não alterar os dados, renderizadores, navegação ou regras de negócio.
+- **Estado de merge:** PR #369 continua mergeable_state=dirty. A comparação da main desde a base 679868ff contém 7 commits em 4 arquivos (checkpoint raiz novo, design system, index e verificador). O ponto de cartões é uma sobreposição confirmada; outros conflitos precisam ser consultados depois de corrigir/validar este bloco.
+- O checkpoint oficial da raiz foi atualizado e relido após a recuperação do histórico duplicado; commit documental mais recente antes desta seção: 4cb877f1ab8880d58b95e833026365c277e8d909.
+
+**Registro desta etapa:** conflito de contrato visual identificado em código, documentação e testes. Ainda não houve alteração na branch #369; nenhuma mesclagem, rebase ou publicação foi feita. Próximo bloco é a reconciliação do contrato de cartões na branch e sua validação automatizada.
+
+
+## 12. Reconciliação da regra de cartões — etapa 1: CSS na branch #369 — 04/12/2026
+
+- Alterado somente index.html na branch integration/mainline-ui-notes-20261203.
+- Commit: 8a6e924792c9d13fe49b733a332b4184825c4617.
+- A regra canônica global .c .c agora usa o mesmo contrato já integrado à main: padding de --ui-card-nested-padding (12px), raio max(0px, raio externo 16px menos padding interno 12px) e borda translúcida color-mix(... 58%, transparent).
+- O estilo contextual de cartões aninhados em .page-content e folhas .sheet foi reduzido a margem, superfície neutra --sf e sombra removida. Ele deixou de sobrescrever padding, raio e borda da regra global; também deixou de excluir cartões aninhados do Dashboard.
+- O token --ui-card-inner-radius foi alinhado à mesma fórmula (raio externo menos padding aninhado), para componentes específicos da Rotina que o reutilizam.
+- A alteração foi aplicada com substituições exatas e checagem de unicidade dos trechos antes da gravação. O arquivo foi salvo na branch; testes ainda não foram executados neste commit.
+- Não houve alteração de dados, permissões, autenticação, sincronização, navegação, renderizadores, migrations, main, merge ou produção.
+- Próxima etapa: alinhar docs/UI-DESIGN-SYSTEM.md e scripts/check-ui-standards.mjs ao contrato novo; depois executar workflows e corrigir somente falhas reais dos testes.
+
+
+### Etapa 2 — documentação da regra canônica de cartões — 04/12/2026
+
+- Atualizado docs/UI-DESIGN-SYSTEM.md na branch integration/mainline-ui-notes-20261203.
+- Commit: eee789cf3bb178ebcd9e02079c8151f3535afcd9.
+- A documentação agora define raio interno como raio externo menos padding interno; com raio 16px e padding aninhado 12px, o resultado é 4px. O token --ui-card-inner-radius deve seguir a mesma fórmula.
+- O trecho de cartões em páginas/folhas foi corrigido para explicar que a regra global .c .c controla padding, raio e borda translúcida; as regras contextuais só preservam superfície neutra e ausência de sombra, sem sobrescrever a geometria.
+- Nenhum código funcional foi alterado nesta etapa; os testes do conjunto ainda aguardam atualização e execução.
+
+
+### Etapa 3 — contratos automatizados de cartões — 04/12/2026
+
+- Atualizado scripts/check-ui-standards.mjs na branch integration/mainline-ui-notes-20261203.
+- Commit: 2ddf67753d318c9bcc4e77e750e20e77f587c2f1.
+- O teste agora exige a regra global .c .c com raio calculado por raio externo menos padding aninhado e borda translúcida de 58%; o token --ui-card-inner-radius segue a mesma fórmula.
+- O contrato contextual de páginas/folhas é testado separadamente e não pode sobrescrever padding, borda ou raio canônicos; deve preservar somente superfície neutra e ausência de sombra.
+- Os testes foram atualizados no código, mas ainda não executados localmente nem no GitHub Actions após este commit.
+- Conjunto de commits do bloco até aqui: index.html 8a6e924792c9d13fe49b733a332b4184825c4617; docs/UI-DESIGN-SYSTEM.md eee789cf3bb178ebcd9e02079c8151f3535afcd9; scripts/check-ui-standards.mjs 2ddf67753d318c9bcc4e77e750e20e77f587c2f1.
+- Próxima etapa: revisar os três arquivos gravados, conferir se nenhum contrato antigo permaneceu e consultar os workflows do novo HEAD da PR.
+
+
+## 9. Retomada iniciada — auditoria das integrações (2026-12-04)
+
+### PR #369 — identidade visual, Avaliações, Notas e Rotina
+- Estado consultado: aberta e draft; branch `integration/mainline-ui-notes-20261203`; head `2ddf67753d318c9bcc4e77e750e20e77f587c2f1`; base `main`.
+- Comparação GitHub `main...integration/mainline-ui-notes-20261203`: status `diverged`, 511 commits à frente e 12 atrás. O GitHub reportou `mergeable=false` na consulta anterior. Isso contradiz a descrição da PR que diz estar baseada em main limpa; tratar como integração não segura até explicar a divergência.
+- Arquivos alterados (26): workflow de build, `avaliacao.html`, documentação de continuidade/design/auditoria, `index.html`, `notes.js`, `notification-sounds.js`, `package.json`/lock, `routine.js`, verificações de dashboard/navegação/notas/sons/Rotina/sync/UI e testes de conferência/importação.
+- O diff de `routine.js` inclui apresentação das atribuições como linhas removíveis e reutilização dos tokens de cartões; o diff de `notes.js` altera cartões do mural, metadados, menu de ações, FAB e permite H1/H2 no sanitizador. Isso é relevante, mas ainda exige revisão funcional e de segurança do HTML sanitizado.
+- O diff de `docs/UI-DESIGN-SYSTEM.md` atualiza paleta e superfícies azul-violeta e documenta cartões principais/internos; não considerar a identidade concluída sem prévia visual real.
+- O diff de `package.json` muda a versão de 3.75.36 para 3.75.64 e adiciona testes. Não copiar a versão/cache sem verificar a versão atual da main e o artefato que será efetivamente publicado.
+- O patch completo de `index.html` não foi disponibilizado pela consulta por arquivo (patch nulo); como é o arquivo central de ~1 MB, não fazer cherry-pick/rebase/merge cego nem sobrescrever a main.
+- A comparação não autoriza mesclar a PR. Próximo procedimento seguro: reconciliar por arquivo e por contrato em uma branch nova criada a partir da main atual, começando por documentação/tokens e componentes compartilhados pequenos; mudanças grandes em `index.html` precisam de diff legível e testes locais antes de transplantar.
+- Uma execução de workflow de push observada para commit da main `10778be626dea7c871860dc74acd3969cfabf006` concluiu com sucesso; isso não valida a cabeça da PR #369 nem equivale ao pipeline completo de PR.
+
+### PR #212 — protótipo de snapshot durável
+- Aberta e draft; branch `feat/durable-local-snapshot-prototype-20261125`, empilhada sobre a PR #211, não direcionada à main.
+- Implementa módulo isolado `scripts/durable-store.js`, testes `scripts/check-durable-store.mjs`, comando de teste no `package.json` e workflow dedicado.
+- O corpo da PR reporta 25 testes aprovados, 0 falhas e 0 ignorados no Node 24 com `fake-indexeddb`, incluindo concorrência/revisão, identidade empresa/usuário, corrupção, aborto de transação e versionchange.
+- O próprio escopo declara que não altera o fluxo real do app, login, `save()`, pull/flush, tabelas, RPCs ou dados Supabase. Não conectar nem integrar sem desenho de arquitetura, testes em navegador/Android e revisão de recuperação/conflitos.
+- Permanecem testes reais de quota, bloqueio/upgrade, duas abas, encerramento forçado e troca de usuário/empresa.
+
+### Decisão desta retomada
+- Nenhum código funcional da aplicação foi alterado nesta etapa; foi feita auditoria do estado das PRs e dos riscos de integração.
+- Manter #369 e #212 abertas como drafts; não mesclar, não fechar, não alterar base e não publicar em produção.
+- Próxima ação de implementação: criar uma linha de trabalho nova sobre a `main` atual e fazer a reconciliação seletiva, preservando os commits recentes de cartões aninhados e as regras de `AGENTS.md`. Antes de transplantar qualquer mudança de interface, mapear os seletores/tokens atuais e validar os testes de UI disponíveis.
+
+
+### Diagnóstico da primeira rodada de CI da regra de cartões — 04/12/2026
+
+- Runs 47424225633 e 47424318617 falharam no check-ui porque o teste ainda exigia o contrato anterior de cartões; após a atualização de scripts/check-ui-standards.mjs, o check-ui passou no run 47424445704.
+- O run 47424445704 avançou além do check-ui e revelou uma segunda asserção desatualizada em scripts/check-routine.mjs:30. Ela ainda exigia raio interno calculado por raio externo menos padding principal e espessura da borda. A regra atual aprovada é raio externo menos padding aninhado (16px - 12px = 4px).
+- A falha é do contrato de teste desatualizado, não evidência de quebra funcional da Rotina. O teste deve ser alinhado à regra global e manter o teste de superfície neutra do painel de atribuições.
+- A validação do CI atual não concluiu o build; os passos seguintes foram skipped. Nenhuma publicação ou alteração de dados ocorreu.
+
+
+### Correção do contrato de teste da Rotina — 04/12/2026
+
+- Atualizado scripts/check-routine.mjs na branch integration/mainline-ui-notes-20261203.
+- Commit: 6c6207957450f63b0e328e151c575db2e02a7acf.
+- A asserção que exigia subtrair o padding principal e a espessura da borda foi atualizada para exigir o token --ui-card-inner-radius calculado por raio externo menos padding aninhado.
+- A validação específica de superfície neutra/divisor do painel de atribuições da Rotina foi mantida; somente a fórmula obsoleta do teste foi corrigida.
+- Aguardando nova execução de CI; nenhum teste foi executado localmente nesta etapa.
+
+
+### CI após o ajuste do contrato de Rotina — 04/12/2026
+
+- Novo HEAD da PR #369: 6c6207957450f63b0e328e151c575db2e02a7acf.
+- Workflow de distribuição/build run 47424635247 foi iniciado e estava em andamento na última consulta. Dependências, lockfile, Wrangler, sync, hierarquia de setores e Progresso passaram; a verificação da Home estava em andamento; ainda não havia resultado para UI global, Rotina, Notas, importações, build protegido e preview.
+- Não declarar a rodada aprovada até o run terminar. O run anterior 47424445704 falhou apenas na asserção antiga da Rotina, depois de o check-ui passar.
+- Checkpoint atualizado na main; nenhuma alteração em produção.
+
+
+### Resultado do CI após reconciliar cartões — 04/12/2026
+
+- Run 47424635247 para HEAD 6c6207957450f63b0e328e151c575db2e02a7acf concluiu com sucesso.
+- Passaram no build: contratos de sync, hierarquia de setores, Progresso, Home/Dashboard, navegação, sons de notificação, padrões globais de UI, confiabilidade de notificações, Rotina/calendário, Service Worker, pickers, receitas/Lançamentos, Notas, importação CSV e proteção contra duplicidade, consistência de versão e build protegido.
+- A validação de configuração Cloudflare sem publicar, verificação da distribuição e deploy da prévia isolada também passaram; a prévia foi gerada.
+- Deploy protegido de produção permaneceu skipped. Isso confirma build/CI e preview, não teste visual manual nem aprovação do usuário.
+- A regra canônica de cartões e os contratos de UI/Rotina agora passaram juntos no mesmo HEAD.
+
+
+### Etapa 4 — completar alinhamento documental e de verificadores — 04/12/2026
+
+- docs/UI-DESIGN-SYSTEM.md na branch recebeu a regra global consolidada da main, incluindo aplicação em Dashboard/folhas, raio 16px menos padding 12px = 4px e separação entre geometria global e superfície neutra contextual. Commit: 8afc553b08e6eef154444094d9c33fd79c500bbf.
+- scripts/check-ui-standards.mjs recebeu também os dois padrões de regressão explícitos da main para raio derivado e borda translúcida, além dos checks comportamentais já atualizados. Commit: 2adc19592d8888ccdaf88d9e92a5c1b3f5e53a45.
+- O build completo anterior no HEAD 6c620795... passou; estes dois commits documentais/de teste ainda precisam de nova rodada de CI.
+- A reconciliação agora cobre os três arquivos sobrepostos (index.html, docs/UI-DESIGN-SYSTEM.md e scripts/check-ui-standards.mjs), além do teste de Rotina. Próxima etapa: confirmar CI deste HEAD e montar um commit de integração com a main como segundo pai, preservando o checkpoint oficial da raiz e sem mesclar para produção.
+
+
+### CI da etapa 4 — em andamento — 04/12/2026
+
+- O HEAD atual da PR é 2adc19592d8888ccdaf88d9e92a5c1b3f5e53a45.
+- Run 47425111743 (Prepare deployment distribution) está em andamento; o run intermediário 47425104934 para o commit apenas documental anterior foi cancelado automaticamente após novo push.
+- A última rodada completa aprovada permanece a 47424635247 no HEAD 6c6207957450f63b0e328e151c575db2e02a7acf.
+- Aguardar a conclusão do run 47425111743 antes de criar o commit de integração com a main.
+
+
+### Diagnóstico da rodada de CI 47425111743 — regex de regressão — 04/12/2026
+
+- O build avançou pelos contratos de sync, setores, Home, navegação e demais verificações até check:ui, onde falhou em dois novos padrões: raio derivado e borda translúcida.
+- Causa confirmada por leitura do arquivo: os padrões regex adicionados ao scripts/check-ui-standards.mjs foram gravados com barras invertidas duplicadas (\\\\.) e por isso procuravam uma barra literal, não os seletores CSS .c .c. O CSS está presente e os checks diretos já o validam.
+- Correção necessária: alinhar a sintaxe das duas regex ao padrão já usado na main; não alterar CSS nem reduzir a exigência do teste.
+- O workflow falhou antes de Rotina/build protegido/preview. Nenhuma publicação ocorreu.
+
+
+### Correção final das regex de cartões — 04/12/2026
+
+- scripts/check-ui-standards.mjs foi corrigido na branch integration/mainline-ui-notes-20261203.
+- Commit: d1d4cc87696d01d896015194e7039ef3c7cde0e9.
+- As duas regex de regressão agora usam a mesma sintaxe correta da main para localizar .c .c, validando raio derivado e borda translúcida. O CSS e os requisitos do teste não foram alterados.
+- Aguardar novo CI do HEAD atualizado antes de criar o commit de integração com a main.
+
+
+### CI após corrigir regex — 04/12/2026
+
+- HEAD atual da PR: d1d4cc87696d01d896015194e7039ef3c7cde0e9.
+- Run 47425333617 (Prepare deployment distribution) iniciou para este HEAD e está em andamento.
+- A última falha foi isolada às duas regex com escape duplicado; ambas foram corrigidas sem alterar os requisitos. Aguardar o novo resultado completo.
+
+
+### Progresso parcial do CI — HEAD d1d4cc8 — 04/12/2026
+
+- No run 47425333617, os contratos até o fim de check:imports passaram: sync, setores, Progresso, Home, navegação, notificações, UI global, Rotina/calendário, Service Worker, pickers, receitas, Notas, importações CSV, consistência de versão e build protegido.
+- A configuração Cloudflare foi validada sem publicar e a distribuição protegida foi verificada. A implantação da prévia isolada estava em andamento na última consulta.
+- Aguardar o resultado final do preview e confirmar que o deploy protegido de produção permaneceu skipped.
+
+
+### CI final aprovado após alinhamento das regex — 04/12/2026
+
+- Run 47425333617 do HEAD d1d4cc87696d01d896015194e7039ef3c7cde0e9 concluiu com sucesso.
+- Todos os contratos, build protegido, verificação da configuração Cloudflare, verificação da distribuição e preview isolado passaram.
+- Deploy protegido de produção ficou skipped. A prévia técnica foi atualizada; validação visual manual e aprovação do usuário continuam pendentes.
+- A regra global de cartões, os testes de UI e o contrato de raio da Rotina passaram juntos no build final.
