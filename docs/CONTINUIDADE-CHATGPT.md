@@ -856,3 +856,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Alterações registradas em `docs/UI-DESIGN-SYSTEM.md`.
 - Próximo passo: aguardar CI e prévia isolada da versão 3.75.56; depois continuar a inspeção dos submenus internos, sobretudo navegação e superfícies de formulários. Sem merge, produção, mudanças em dados ou permissões.
 - Limitação: auditoria por código e contratos; aparência ainda precisa ser conferida visualmente em dispositivos reais.
+
+
+### Validação concluída — versão 3.75.56
+
+- HEAD validado: `e5efc82b4f8c5c6309fffb049ce687218d7fc61c`.
+- Workflows da PR concluídos com sucesso: `Prepare deployment distribution` (run 47406483650), `Test Node.js compatibility` (47406483557), `Validate login and session restoration` (47406483465), `Dependency security audit` (47406483551), `Test dependency security remediation` (47406483487) e `Validate dependency remediation on Windows` (47406485379).
+- O job de build passou por `Verify global UI standards`, contratos de navegação, sincronização, Rotina, Notas, notificações, versão e build protegido.
+- A prévia isolada foi publicada e verificada no endereço https://super-tudo-pr369.josealissondos.workers.dev.
+- `Deploy protected distribution to Cloudflare Workers` ficou **skipped**; nenhuma publicação de produção foi feita.
+- Próxima auditoria: cartões internos nas folhas de configurações (#sh), pois o estilo de cartão aninhado atual está explicitamente limitado a `.page-content .c .c`. Verificar com cuidado se o conteúdo de submenus em folhas também deve herdar o raio interno, fundo neutro, borda translúcida e sombra removida, sem alterar comportamento dos diálogos.
