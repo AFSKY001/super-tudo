@@ -158,7 +158,9 @@ if(noteCardMatch){
  const card=renderCard({id:'note-1',title:'<img src=x onerror=alert(1)>',body:'Olá <script>alert(1)</script><b>equipe</b>',author_id:'owner-1',pinned:true,color:'amarelo'});
  check(card.includes('&lt;img src=x onerror=alert(1)&gt;')&&!card.includes('<img src=x')&&!card.includes('<script>'),'note titles and HTML-derived previews must be escaped before insertion into the compact row.');
  check(card.includes('Olá alert(1)equipe')&&!card.includes('<script>')&&card.includes('Você · 04 dez. 2026'),'the row preview must contain text only and retain author/date metadata.');
- check(card.includes('aria-label="Mais ações da nota"')&&card.includes('Fixar nota')&&card.includes('Arquivar nota')&&card.includes('Excluir nota'),'editable notes must expose clear accessible action names in the row menu.');
+ check(card.includes('aria-label="Mais ações da nota"')&&card.includes('Desafixar nota')&&card.includes('Arquivar nota')&&card.includes('Excluir nota'),'pinned notes must expose the matching unpin, archive and delete actions in the row menu.');
+ const unpinnedCard=renderCard({id:'note-3',title:'Nota',body:'Conteúdo',author_id:'owner-1',pinned:false,color:'amarelo'});
+ check(unpinnedCard.includes('Fixar nota'),'unpinned notes must expose the matching pin action.');
  const trashCard=vm.runInNewContext('('+noteCardMatch[0]+')',{
   escHtml:value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   textOf:value=>String(value||'').replace(/<[^>]*>/g,''),
