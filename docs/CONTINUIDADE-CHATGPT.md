@@ -533,3 +533,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Adicionado teste de regressão em `scripts/check-ui-standards.mjs` para impedir que a camada isolada volte.
 - Ainda não foi alegado teste visual ou CI aprovado. Próximo passo: executar os checks da PR, revisar eventuais falhas e continuar consolidando somente regras comprovadamente substituídas pelo padrão v5.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev. Nenhum merge, deploy em produção, migration ou alteração de dados reais.
+
+
+### Ajuste do contrato do teste do Painel — 04/12/2026
+
+- A primeira execução de CI após remover a camada isolada mostrou que `scripts/check-dashboard.mjs` ainda usava o comentário dessa camada como delimitador para inspecionar o CSS da Home. A falha era do limite textual do teste, não uma falha de estilo/execução do Painel.
+- Atualizado o delimitador para o próximo contrato real e preservado o escopo de inspeção dos estilos da Home e da introdução editorial.
+- A suíte UI já havia passado no mesmo HEAD; o teste do Painel e os builds serão reexecutados no novo commit. Não declarar a validação completa antes dos resultados.
