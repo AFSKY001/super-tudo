@@ -1200,3 +1200,12 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Não foi possível executar aqui um navegador Android/Chrome nem simular quota cheia no aparelho. A falha de save() foi tratada no fluxo de importação, mas a edição de status/atribuição em conferências existentes (cfSetDirect(), cfAssign(), cfSave()) ainda precisa de uma auditoria específica de rollback quando localStorage falha.
 - Nenhum dado real, migration, permissão, secret, main ou produção foi alterado.
 - Próximo passo: consultar o CI no HEAD atual; se aprovado, auditar o rollback das marcações e atribuições de Conferências sob falha de persistência, sem ampliar o escopo para Estoque.
+
+
+## Retomada — Conferências — etapa 4: teste do parser e auditoria de rollback — 04/12/2026
+
+- Executada validação isolada em Node da lógica do parser atualizado: 5 grupos de cenários passaram (BOM/delimitador e campos citados; aspas duplicadas; quebra de linha dentro de campo; separador dentro de campo; aspas não fechadas/arquivo vazio). O arquivo scripts/test-csv-import.mjs registra esses cenários para o pipeline.
+- Consultado o GitHub Actions para o HEAD atual fffeef1533ab28b686d4e1557ba2fe370e86c52e: não há runs associados ao evento pull_request nem push até a consulta. O status combinado também não retornou checks. Portanto, o CI do HEAD atualizado está **pendente/não executado**, não aprovado. A PR informa mergeable, mas isso não substitui CI.
+- A auditoria ampliada encontrou outros fluxos de Conferências que ignoram o retorno booleano de save(): cfSetDirect(), cfRupDirect() e cfAssign() alteram dados e redesenham a tela mesmo quando a gravação local falha. Esses caminhos podem exibir uma marcação/atribuição que não foi persistida.
+- cfSave() já condiciona a mensagem de sucesso ao retorno de save(), mas altera S.conf, cria registros auxiliares e pode chamar notify() antes de tentar persistir. Como notify() também inicia envio remoto, um rollback simples depois da falha não seria suficiente para garantir atomicidade. Não alterar esse caminho sem separar efeitos colaterais e testar a ordem de persistência.
+- Próximo passo: corrigir os caminhos diretos com snapshot/rollback limitado aos registros da conferência e seus registros auxiliares; manter a seleção em tela se a gravação falhar; acrescentar testes de regressão para o retorno false de save(). Em seguida, tratar cfSave() separadamente, adiando notificações até a persistência local ser confirmada. Não ampliar o escopo para outras áreas.
