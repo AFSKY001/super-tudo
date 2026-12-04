@@ -678,3 +678,10 @@ assert.match(routineSource,/\.rt-person-card\{background:var\(--ui-card-surface,
 assert.match(routineSource,/\.rt-history-summary\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)[\s\S]{0,1600}@media\(max-width:520px\)\{\.rt-history-summary\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,'Os quatro indicadores de desempenho devem reorganizar em duas colunas em celulares, sem comprimir os rótulos.');
 assert.match(routineSource,/\.page-content #employeeRoutineModelList\{display:grid;gap:8px;margin-top:10px\}/,'As rotinas atribuídas no cadastro devem aparecer como lista organizada e responsiva.');
 assert.match(routineSource,/\.page-content #employeeRoutineModelList>\.it\[data-model-id\]>\.bt\.d\{[^}]*background:transparent;[^}]*color:var\(--no\)/,'A remoção de uma atribuição deve ser uma ação compacta e discreta, sem um botão destrutivo dominante.');
+
+const routinePageHeadingCount=(routineSource.match(/class="page-heading rt-page-heading"/g)||[]).length;
+assert.equal(routinePageHeadingCount,3,'As telas diária, desempenho e modelos da Rotina devem reutilizar o cabeçalho global.');
+assert.match(routineSource,/.rt-page-heading{margin-bottom:14px}[sS]{0,450}@media(max-width:520px){.rt-page-heading{align-items:flex-start;flex-direction:column}/,'As ações dos cabeçalhos da Rotina devem quebrar em telas estreitas sem sobrepor o título.');
+assert.match(routineSource,/function historyScreen()[sS]{0,1800}<h1>Desempenho da equipe</h1>/,'O histórico da Rotina deve usar título semântico de primeiro nível.');
+assert.match(routineSource,/function modelPage()[sS]{0,1300}<h1>Modelos de Rotina</h1>/,'A lista de modelos deve usar título semântico de primeiro nível.');
+assert.match(routineSource,/function todayScreen()[sS]{0,1900}<h1>Rotina de hoje</h1>/,'A tela diária deve usar título semântico de primeiro nível.');
