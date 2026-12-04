@@ -293,3 +293,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Execuções complementares: auditoria de dependências, remediação, login/sessão, Node.js e Windows concluíram com sucesso.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev. Run principal: https://github.com/AFSKY001/super-tudo/actions/runs/47374755303.
 - A medição pictográfica foi registrada na seção anterior. Não foi feita substituição em massa: símbolos em conteúdo, metadados e fallback precisam de classificação antes de qualquer remoção. Nenhuma mudança de paleta, dados, permissões ou produção.
+
+
+## Cobertura adicional de calendário e recorrência — 04/12/2026
+
+- Criado `scripts/check-routine-calendar.mjs` como suíte focada nos cálculos puros já existentes em `routine.js`; não altera o comportamento da aplicação nem grava ocorrências.
+- Cobertura inclui datas inválidas e bissextas, virada de ano, grade mensal contínua de 42 dias, navegação em fim de mês, recorrência diária/semanal/mensal/datas explícitas, limites inclusivos e contagem de ocorrências.
+- Incluído também contrato de progresso obrigatório: dispensas e atividades opcionais não podem inflar o total.
+- A suíte foi adicionada ao comando `check:routine`, portanto passa a fazer parte do build protegido/CI sem workflow paralelo.
+- Alteração limitada a teste e script de validação; nenhuma migration, permissão, dado real ou tela foi alterada.
+- Resultado do CI será registrado após o workflow do novo HEAD concluir.
