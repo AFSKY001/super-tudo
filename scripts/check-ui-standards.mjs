@@ -768,6 +768,21 @@ requireCheck(configSearchRule.includes('display:block') &&
   'Settings search must inherit the shared form-field surface, sizing, typography and focus tokens; keep only its layout spacing locally.'
 );
 
+
+const launchCardRules = [...mainStyles.matchAll(/\\.launch-card\\{([^}]*)\\}/g)].map(match => match[1]);
+const launchPrimaryRule = mainStyles.match(/\\.launch-primary\\{([^}]*)\\}/)?.[1] || '';
+requireCheck(launchCardRules.length === 1 &&
+  launchCardRules[0].includes('padding:14px 16px') &&
+  launchCardRules[0].includes('border-radius:18px!important') &&
+  launchPrimaryRule.includes('display:flex') &&
+  launchPrimaryRule.includes('align-items:center') &&
+  launchPrimaryRule.includes('gap:12px') &&
+  launchPrimaryRule.includes('min-height:82px') &&
+  !mainStyles.includes('gap:14px;min-height:96px') &&
+  !mainStyles.includes('.launch-primary{gap:10px;padding:14px}'),
+  'Management launch cards must use one consolidated card surface and one effective primary layout rule.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
