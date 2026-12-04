@@ -816,3 +816,11 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Commits: `3a4e8370` (limpeza), `cd365e46` (teste) e `2794340e` / `22eca079` / `73c82dfa` / `5096e04b` (versão/cache), documentação em seguida.
 - Próximo passo: confirmar o CI e a prévia isolada no HEAD atual; depois continuar a auditoria de Gestão, Ajustes e submenus, removendo apenas camadas comprovadamente obsoletas e preservando as regras efetivas.
 - Nenhuma alteração de autenticação, permissões, dados, sincronização, RLS, migrations ou produção.
+
+### CI da versão 3.75.54 — concluído
+
+- HEAD validado: `8aef27ad46f7399db3fc50ef3cae0e62caf52095`.
+- Workflow `Prepare deployment distribution`, execução 47403383591: **success**. Passaram `Verify global UI standards`, `Check routine domain and recurrence`, navegação, sincronização, notificações, Notas, consistência de versão, build protegido, verificação da distribuição e publicação da prévia isolada.
+- `Deploy isolated test preview`: **success**. `Deploy protected distribution to Cloudflare Workers`: **skipped**. Sem publicação de produção.
+- PR #369 permanece aberta e Draft; `main` não foi alterada nem recebeu merge.
+- Próxima etapa: continuar a auditoria dos submenus de Gestão e Ajustes, verificando regras CSS legadas e aderência aos tokens, sem mexer nos fluxos funcionais que já passaram nos testes.
