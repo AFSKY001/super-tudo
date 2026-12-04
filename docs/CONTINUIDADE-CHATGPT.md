@@ -693,3 +693,18 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Validação visual real em Android/Chrome e desktop ainda não ocorreu nesta etapa; o preview deve ser usado para conferência visual. Não afirmar que a aparência foi validada apenas por testes estáticos.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Restrições preservadas: não alterar autenticação, permissões/RLS, sincronização, dados, migrations ou secrets; não fazer merge nem deploy de produção.
+
+
+## Registro de continuidade — 04/12/2026, cartões internos de Rotina
+
+- PR #369 permanece aberta, Draft e sem merge; branch `integration/mainline-ui-notes-20261203`. Nenhuma alteração em produção.
+- Confirmado o CI integralmente verde do HEAD anterior `6dfffd54122ffa7c7ee06e429b08424014e67698`, inclusive Windows.
+- Auditoria do módulo `routine.js` identificou uma divergência visual localizada na lista de modelos e no painel de atribuições: esses cartões eram renderizados apenas com a classe genérica `.c`, sem contrato explícito com a superfície azul-violeta, borda translúcida, raio e sombra do design system.
+- Alinhados os cartões da lista de modelos (`.rt-model-card`), aviso de permissão (`.rt-model-notice`), estado vazio (`.rt-model-empty`) e painel de atribuições (`.rt-assignment-panel`) aos tokens globais. As linhas de modelos atribuídos usam divisórias discretas, sem cartões aninhados desnecessários. O painel de atribuições usa `--ui-card-inner-radius` quando aninhado em outro cartão.
+- O ajuste preserva ações, IDs, permissões, atribuições, dados, cálculos e comportamento de Rotina. Nenhuma lógica de sincronização ou autorização foi alterada.
+- `scripts/check-routine.mjs` agora verifica os tokens dos quatro novos seletores e a presença das classes nos renderizadores de modelos/atribuições.
+- Commits: `3631201c583db3f7190508e49479ca974351e6ed` (Rotina), `3262f75daf0b3482abe239fa7dc09c165eae1d4e` (teste), `b5e47135c9c89332b7867cc5a69062e8c63f1388` (design system).
+- A validação automatizada deste bloco está aguardando o CI acionado pelos commits; não declarar os testes como aprovados até consultar os resultados.
+- Validação visual real Android/Chrome e desktop ainda não realizada nesta etapa. Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Próxima ação: verificar CI; depois seguir para a composição de cabeçalhos, filtros e painéis da Rotina, sem misturar correções funcionais de sincronização. Na sequência, revisar Desempenho, Atribuições/Equipe, Gestão e Ajustes.
+- Restrições preservadas: sem alterações em autenticação, permissões/RLS, sincronização, dados, migrations, secrets ou `main`; sem merge e sem deploy de produção.
