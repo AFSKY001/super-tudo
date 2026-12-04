@@ -53,9 +53,11 @@ requireCheck(
   html.includes('--ui-card-radius:16px;') &&
   html.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)));') &&
   html.includes('border:1px solid var(--ui-card-border)!important;') &&
+  html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
+  html.includes(':not(.page-content .c .c){') &&
   html.includes('border-radius:var(--ui-card-inner-radius)!important;') &&
   html.includes('@media(forced-colors:active)'),
-  'Cards must use concentric nested radii, theme-derived translucent borders and a visible high-contrast boundary.'
+  'The effective global card rule must use the shared translucent border/surface, exclude nested cards, and preserve concentric radii plus high-contrast boundaries.'
 );
 
 
