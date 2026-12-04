@@ -338,3 +338,6 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A auditoria registra a composição atual real da Home: grid de 12 colunas no desktop, widgets reordenáveis, progresso 4/12, alertas 8/12, métricas compactas, setores/gráficos e regras mobile. Esses refinamentos existentes não serão confundidos com o redesign completo.
 - Próximo bloco visual: proposta comparativa de Home, Avaliação e Notas, com a logo como referência, preservando dados, ordem personalizada, ações, permissões e armazenamento. Não alterar paleta nem publicar sem aprovação.
 - Nenhum código funcional, dado, migration ou permissão foi alterado neste ajuste documental.
+
+
+- Inspecionado o arquivo real `logo.webp` da branch: visualmente é predominantemente vermelho, com branco e detalhes amarelos. Ainda não foi feita amostragem instrumental de pixels; nenhum HEX foi declarado como cor oficial. A comparação de paleta deve separar vermelho de marca de vermelho semântico e avaliar como preservar o degradê azul-violeta apreciado pelo usuário sem criar identidades concorrentes.
