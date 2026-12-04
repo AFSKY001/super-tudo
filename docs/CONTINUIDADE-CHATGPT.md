@@ -15,12 +15,12 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- HEAD registrado nesta atualização: `71286aa89df155012c99801f6fbac27e88a35cbd`.
+- HEAD registrado nesta atualização: `8e9658b29f6e0118f15a12efdfbbd4db98be47dc`.
 - A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
 - Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev
-- Workflows automatizados foram reportados como aprovados anteriormente; isso **não** substitui validação visual e funcional manual em Android/Chrome.
+- Workflows do HEAD `8e9658b29f6e0118f15a12efdfbbd4db98be47dc` estão em execução após a correção de sintaxe; consultar novamente antes de declarar CI aprovado. A validação visual e funcional manual em Android/Chrome continua pendente.
 - Não foi feito merge da PR #369 para `main`.
 
 > O HEAD acima é o ponto de referência no momento da criação deste documento. Sempre consultar o HEAD atual antes de continuar; ele pode ter avançado.
@@ -128,3 +128,14 @@
 - Preview:
 - Pendências/bloqueios:
 - Próxima ação:
+
+
+## Registro de continuidade — 04/12/2026, correção de sintaxe do painel
+
+- Investigados os workflows do HEAD anterior: o check de UI identificou erro de sintaxe no terceiro script inline de `index.html`, linha 267, coluna 3220; isso bloqueava os testes Node 22/24, remediação de dependências, validação de login e preparação de distribuição.
+- Causa isolada na expressão da função `ring` (anel de progresso): chamada encadeada de concatenação malformada. A função foi reescrita de forma legível, mantendo SVG circular, progresso percentual e rótulo acessível dinâmico.
+- Commit gravado na branch de trabalho: `8e9658b29f6e0118f15a12efdfbbd4db98be47dc` — `Fix dashboard progress ring JavaScript syntax`.
+- Verificação local de sintaxe: os 103 scripts inline do `index.html` passaram com `new Function`; isso não substitui o parser Acorn e a suíte completa do CI.
+- Workflows do push e da PR foram iniciados para o novo HEAD e estavam `in_progress` na última consulta. Não declarar CI verde até consultar os resultados finais.
+- Não houve merge, deploy em produção, migration nem alteração de dados reais.
+- Próxima ação: acompanhar todos os workflows do commit; corrigir falhas adicionais com causa comprovada, rodar novamente os checks, atualizar PR/issue e só então retomar o bloco visual.
