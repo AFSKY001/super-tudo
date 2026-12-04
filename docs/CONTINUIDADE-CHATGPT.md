@@ -281,3 +281,15 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A conversão compartilhada `enhEmojiIcons()` mapeia prefixos pictográficos de controles/cartões para SVGs de linha e evita áreas de texto editável/Notas. Os contratos de `scripts/check-ui-standards.mjs` verificam o helper, o observer e áreas de conteúdo protegido.
 - Próxima etapa da identidade: classificar os casos restantes por função (metadado, conteúdo, fallback de ícone, texto/status, símbolo legal) antes de remover qualquer caractere. Não fazer substituição em massa nem remover emojis inseridos pelo usuário.
 - A paleta atual continua documentada como azul-violeta com vermelho semântico; a auditoria do logo e a proposta visual comparativa ainda são necessárias para fechar #350. Nenhuma mudança de cor foi feita nesta etapa.
+
+
+## Ajuste final do ícone de notificações — 04/12/2026
+
+- A varredura identificou um sino pictográfico ainda usado como ícone funcional no cabeçalho do painel “Sons e notificações”, em `notification-sounds.js`.
+- Substituído por SVG de linha com traço `currentColor`, mantendo o título, o botão Fechar, as preferências locais, horários silenciosos, categorias e reprodução de áudio sem alteração funcional.
+- `scripts/check-notification-sounds.mjs` agora exige o SVG no cabeçalho e zero caracteres `Extended_Pictographic` no módulo, evitando regressão.
+- Commits: `065ccc08c5a664fa2c4f1bbc5262641a2970bd16` (módulo), `f6350303c6f52f2f3c0b95a880ad303ec09db3ab` (teste inicial), `b388d7054cc2e0deac3162fa02fdf7ae59ab16f9` (regex final correto).
+- CI para o HEAD `b388d7054cc2e0deac3162fa02fdf7ae59ab16f9`: contratos de sync, setores, progresso, Home, navegação, notificações/sons, padrões globais de UI, Rotina, Service Worker, pickers, receitas, Notas, importações e versão passaram; build protegido e verificação da distribuição passaram; preview isolado publicado com sucesso. Deploy de produção ficou `skipped`.
+- Execuções complementares: auditoria de dependências, remediação, login/sessão, Node.js e Windows concluíram com sucesso.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev. Run principal: https://github.com/AFSKY001/super-tudo/actions/runs/47374755303.
+- A medição pictográfica foi registrada na seção anterior. Não foi feita substituição em massa: símbolos em conteúdo, metadados e fallback precisam de classificação antes de qualquer remoção. Nenhuma mudança de paleta, dados, permissões ou produção.
