@@ -1250,3 +1250,27 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Confirmado que tomb() acrescenta um registro em S.log.dl (fila de exclusão lógica). confListDel() e delConf() removem a conferência e criam o tombstone antes de save(); se a persistência local falhar, o código antigo não restaura a conferência nem remove o tombstone. confListDelItem() também altera a lista em memória antes do save() e não restaura o item se a gravação falhar.
 - A auditoria também confirmou que as exclusões usam a mesma fila/tombstone da sincronização; portanto, rollback precisa incluir S.log.dl, além da conferência. Não apagar tombstones antigos nem alterar o mecanismo global.
 - Próximo passo: ampliar o snapshot local de Conferências para incluir dl e aplicar rollback aos três caminhos de exclusão, mantendo a tela/seleção no estado anterior quando save() falhar; adicionar cenários de regressão para lista, produto e exclusão da conferência.
+
+
+## Retomada — Conferências — etapa 7: rollback de exclusões — 04/12/2026
+
+### Alterações realizadas
+
+- confStateSnapshot()/confStateRestore() agora incluem S.log.dl, a fila de tombstones usada pelas exclusões.
+- confListDel(): cria a exclusão lógica e tenta persistir; se save() falhar, restaura a conferência e o tombstone, mantendo os identificadores/estado da tela. Só limpa a seleção e fecha a lista após persistência confirmada.
+- confListDelItem(): se save() falhar, restaura a lista completa e o produto removido.
+- delConf(): aplica o mesmo rollback para a exclusão avulsa da conferência.
+- Criado scripts/test-conference-deletions.mjs com casos de falha de persistência para exclusão de lista, produto e conferência, além de um caso de exclusão bem-sucedida com tombstone.
+- package.json: check:imports agora inclui os quatro testes de importação/persistência: parser CSV, rollback direto, exclusões e o contrato preexistente de importações.
+
+### Commits
+
+- Rollback de exclusões: c4c182b454bde9b5a7bf85dc01017c0db39c94f9.
+- Testes de exclusão: aa0f6bd7555791ca395cca4f2cf5a80617cf7c3d.
+- Integração no comando check:imports: 8087e2e36eb3d828dc14ee04a162d9fd7da12ace.
+
+### Limitações
+
+- Testes foram adicionados, mas ainda não executados pelo pipeline do GitHub Actions; não marcar como aprovados.
+- cfSave() continua como o maior ponto pendente: mudanças em lote podem alterar conferência, registros de ruptura/etiqueta e notificações antes de save(). A próxima etapa deve separar a criação das notificações do envio remoto e só dispará-las depois de persistência local confirmada.
+- Nenhum registro real foi excluído; as exclusões descritas foram apenas revisadas no código e cobertas por testes isolados planejados.
