@@ -877,3 +877,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Versão/cache alinhados para 3.75.57 em package.json, package-lock.json, index.html e sw.js.
 - A versão 3.75.56 teve CI e prévia isolada aprovados; produção permaneceu sem publicação.
 - Próximo passo: validar CI e prévia isolada da 3.75.57, depois seguir a auditoria dos submenus de Gestão.
+
+
+### Validação concluída — versão 3.75.57
+
+- HEAD validado: `cb08657ea9442eebc65cd230b1daaa8d7c0db338`.
+- Todos os workflows da PR concluíram com sucesso: preparação da distribuição (run 47407128246), Node.js 22/24 (47407128168), validação Windows (47407128137), login/sessão (47407128312), auditoria de dependências (47407128219) e árvore de dependências corrigida (47407128202).
+- O build confirmou os padrões globais de UI, navegação, sincronização, Rotina, Notas, notificações, consistência de versão e distribuição protegida.
+- Prévia isolada publicada: https://super-tudo-pr369.josealissondos.workers.dev.
+- Publicação protegida em produção: **skipped**. Nenhuma alteração na produção.
+- Próximo bloco: auditar os formulários e cartões internos das áreas de Gestão (cadastros, lançamentos, Estoque e históricos), mantendo a mesma hierarquia de superfícies e sem mexer na lógica de negócio.
