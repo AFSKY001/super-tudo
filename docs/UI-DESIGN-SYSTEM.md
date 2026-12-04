@@ -1240,3 +1240,12 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - Consolidada a tipografia base de .launch-info em 13px/1.55, preservando as variações de contexto do texto dentro do cartão principal e o ajuste mobile ainda efetivo.
 - Removidas regras anteriores cujos atributos já eram substituídos por declarações posteriores. Sem alteração da ação de criar lançamento ou dos dados.
 - Teste automatizado exige uma única regra base para cada seletor.
+
+
+### Linhas de listas — versão 3.75.61
+
+- Consolidado o seletor global .it em uma regra base: flex, alinhamento central, gap 12px, padding vertical 11px e divisor superior translúcido/tema global conforme o token de borda.
+- Removidas quatro camadas antigas ou redundantes que eram sobrescritas pela regra final.
+- Corrigido também o estado do primeiro item: o seletor .it:first-child agora usa border-top:0!important, pois o divisor superior importante da regra base impedia a remoção pretendida.
+- Preservada a estrutura interna .it>div e os conteúdos/ações das listas de Atribuições, Gestão e demais módulos.
+- Teste automatizado protege a regra única e a ausência de divisor no primeiro item.
