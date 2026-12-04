@@ -1298,3 +1298,14 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - A alteração e o teste estão salvos na branch. Ainda não há execução confirmada dos scripts no GitHub Actions nem em navegador; não declarar o bloco aprovado.
 - O parser CSV já teve sua lógica exercitada isoladamente em Node; os novos testes de rollback, exclusão e lote ainda aguardam execução no ambiente do repositório.
 - Próximo passo: revisão estática final de todas as operações de Conferências que chamam save(), checagem de sintaxe/build e consulta de CI. Depois, se CI passar, documentar que a validação real XLSX/XLS/CSV e Android/Chrome ainda depende de teste manual.
+
+
+## Retomada — Conferências — etapa 9: fluxos vinculados a pedidos de compra — 04/12/2026
+
+- A revisão final de save() encontrou que o módulo de Conferências também inclui a conferência de pedidos de compra, que sincroniza S.conf e S.pdc.
+- pdcPurchaseSave() e pdcPurchaseSet() atualizam simultaneamente a linha da conferência e a linha correspondente do pedido, recalculam o pedido e chamam save() sem rollback.
+- pdcConfSet() atualiza a divergência na conferência e chama save() sem rollback.
+- pdcConfSave() dispara notify() antes de chamar pdcConfSet(); portanto, a notificação pode ser enviada mesmo se a persistência local da divergência falhar.
+- pdcDelete() remove o pedido e a conferência vinculada e só chama R() se save() retornar true, mas não restaura os dados nem os estados de navegação quando a gravação falha.
+- Esses fluxos fazem parte da experiência de Conferências e precisam seguir o mesmo contrato: persistência local confirmada antes de notificar, refletir sucesso ou limpar seleção; falha deve restaurar pedido, conferência e estado da tela.
+- Próximo passo: ampliar o snapshot para incluir S.pdc; corrigir pdcPurchaseSave(), pdcPurchaseSet(), pdcConfSet()/pdcConfSave() e pdcDelete(); adicionar testes de rollback e de notificação diferida.
