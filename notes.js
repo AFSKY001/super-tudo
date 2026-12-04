@@ -183,7 +183,7 @@ function bindEditor(){
  drawClear?.addEventListener('click',()=>{const ctx=drawCanvas?.getContext('2d');if(ctx){ctx.clearRect(0,0,drawCanvas.width,drawCanvas.height);delete drawCanvas.dataset.hasInk;}});
  drawCancel?.addEventListener('click',()=>setMode('write'));
  drawSave?.addEventListener('click',()=>{if(!drawCanvas||!drawCanvas.dataset.hasInk)return notify('Faça um desenho antes de inserir.');const img=document.createElement('img');img.src=drawCanvas.toDataURL('image/png');img.alt='Desenho da anotação';img.className='nt-drawing-image';body.append(document.createElement('br'),img,document.createElement('br'));state.editor.body=sanitize(body.innerHTML);state.dirty=true;persistDraft();scheduleSave();setMode('write');});
- selectMode?.addEventListener('click',()=>{state.mode=state.mode==='select'?'write':'select';if(hint)hint.hidden=state.mode!=='select';selectMode.classList.toggle('on',state.mode==='select');selectMode.setAttribute('aria-pressed',String(state.mode==='select'));});
+ 
  makeChecklist?.addEventListener('pointerdown',e=>e.preventDefault());makeChecklist?.addEventListener('click',createChecklist);
  const closePalette=()=>{state.paletteOpen=false;if(palette)palette.hidden=true;if(paletteScrim)paletteScrim.hidden=true;paletteOpen?.setAttribute('aria-expanded','false');};
  paletteOpen?.addEventListener('click',()=>{state.paletteOpen=!state.paletteOpen;if(palette)palette.hidden=!state.paletteOpen;if(paletteScrim)paletteScrim.hidden=!state.paletteOpen;paletteOpen.setAttribute('aria-expanded',String(state.paletteOpen));});
