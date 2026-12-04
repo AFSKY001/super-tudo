@@ -1206,3 +1206,12 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - Removidos os overrides locais `.config-menu-card:active` e `.config-menu-card:focus-visible`, que aplicavam escala e cor de foco diferentes das regras globais.
 - Mantidas as regras de tamanho, espaçamento, ícones, tipografia, estado de saída, responsividade e movimento reduzido.
 - O teste de UI garante que os overrides isolados não retornem e que o foco global acessível continue presente.
+
+
+### Cartões aninhados em folhas e submenus — versão 3.75.57
+
+- A regra de superfície interna já se aplicava a cartões .c dentro de .page-content, mas os submenus de Ajustes são renderizados em folhas .sheet > .c e ficavam fora desse contrato.
+- A mesma regra de cartão interno passa a abranger também .sheet > .c .c, sem mudar o cartão externo que compõe a folha.
+- O cartão interno usa raio calculado pelo token --ui-card-inner-radius, borda transparente, fundo neutro --sf e sombra removida. Assim a hierarquia visual é a mesma nas páginas e nas folhas.
+- A regra preserva a exceção já existente para cartões do painel e não altera conteúdo, navegação, permissões, autenticação ou dados.
+- Contrato automatizado acrescentado para garantir a aplicação desses quatro atributos nas folhas.
