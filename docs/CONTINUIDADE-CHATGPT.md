@@ -423,3 +423,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Bloco de Notas: controles e superfícies auxiliares reutilizam `--ui-card-border`; separadores do mural reutilizam `--ui-card-divider`. Cores de post-it, texto, marca-texto e desenho escolhidas pelo usuário permanecem intactas.
 - Testes do contrato global ampliados para proteger os tokens da Avaliação e o uso dos tokens compartilhados em Notas.
 - Versão 3.75.50; sem mudanças no conteúdo das notas, dados, salvamento, compartilhamento, lixeira, permissões ou sincronização.
+
+
+### Correção de precedência do contrato global de cartões — 04/12/2026
+
+- A auditoria em cascata encontrou uma regra posterior que podia substituir a borda e a superfície compartilhadas nos cartões .c. A regra efetiva foi corrigida para usar --ui-card-border e --ui-card-surface, e excluir explicitamente cartões .c aninhados da regra de cartão principal.
+- O teste de UI agora valida o seletor efetivo e a superfície compartilhada, evitando falso positivo por mera existência dos tokens.
+- Widgets da Home e cabeçalho editorial também usam a borda translúcida global; acento lateral da marca e alertas semânticos permanecem específicos.
