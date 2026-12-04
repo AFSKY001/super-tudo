@@ -246,3 +246,16 @@
 - Prévia isolada atualizada: https://super-tudo-pr369.josealissondos.workers.dev. O commit documental atual da branch é `0ec7fcb505a7f17401a7b34ed82c572bc5974b38`; ele não altera código.
 - O erro de sintaxe mencionado em conversa anterior não se reproduz no código da branch: o build protegido analisa/minifica os scripts inline e valida o JavaScript gerado; as execuções atuais passaram.
 - PR #369 continua aberta e draft, sem merge. `main` e produção permanecem intactas.
+
+
+## Contrato de resposta por operação em sync_push — 04/12/2026
+
+- Auditoria de `syncFlushRun()` confirmou que o cliente recebe a resposta individual da RPC `sync_push`, remove da fila somente quando o resultado é `applied` (ou duplicata aplicada/criação equivalente) e, nos demais estados, mantém a operação com `status` e registra motivo/revisão no mapa de conflitos.
+- O contrato `scripts/check-sync-contract.mjs` agora protege: normalização do retorno por operação; remoção somente após confirmação aplicada; preservação de status/motivo; e retenção da operação rejeitada para revisão, sem descarte silencioso.
+- A primeira execução desse teste novo detectou um erro no próprio harness (uso de `assert` sem import). Corrigido antes da validação final; nenhum código funcional do app ou permissão foi alterado por essa etapa.
+- Commit final do teste: `2fabdc94fde035e8da0fb1e87d61b353ee3d4cc9`.
+- CI do commit: `Prepare deployment distribution` run 47373817786 — sucesso; contrato de sync, demais contratos, build protegido e preview isolado passaram. Deploy de produção ficou `skipped`.
+- Node.js 22/24 run 47373817945 — sucesso; Windows/dependências run 47373818037 — sucesso; auditoria de dependências e login/sessão — sucesso.
+- Prévia isolada: https://super-tudo-pr369.josealissondos.workers.dev.
+- Esta cobertura confirma o tratamento do retorno no cliente, mas não identifica ainda o resultado real da ocorrência do encarregado. O refresh reportado exige reprodução com conta de teste e captura do status por operação; não há evidência para alterar RLS/triggers ou ampliar permissões. Testes Android/Chrome e concorrência entre duas abas continuam pendentes.
+- PR #369 segue draft, sem merge; `main` e produção permanecem intocadas.
