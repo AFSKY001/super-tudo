@@ -866,3 +866,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A prévia isolada foi publicada e verificada no endereço https://super-tudo-pr369.josealissondos.workers.dev.
 - `Deploy protected distribution to Cloudflare Workers` ficou **skipped**; nenhuma publicação de produção foi feita.
 - Próxima auditoria: cartões internos nas folhas de configurações (#sh), pois o estilo de cartão aninhado atual está explicitamente limitado a `.page-content .c .c`. Verificar com cuidado se o conteúdo de submenus em folhas também deve herdar o raio interno, fundo neutro, borda translúcida e sombra removida, sem alterar comportamento dos diálogos.
+
+
+## Continuidade — versão 3.75.57 — cartões internos dos submenus
+
+- A auditoria dos submenus de Ajustes confirmou que telas como Acessos e logins, Histórico de configurações, Distribuição de notificações e Mudanças programadas são renderizadas dentro de .sheet > .c.
+- O padrão anterior de cartão aninhado estava restrito a .page-content .c .c. Assim, cartões internos das folhas não recebiam necessariamente o raio interno, fundo neutro, borda transparente e sombra removida.
+- Expandida a regra global de cartão aninhado para .sheet > .c .c, mantendo o cartão externo da folha como superfície principal. Sem mudança de fluxo ou de dados.
+- Adicionado teste em scripts/check-ui-standards.mjs para proteger o contrato visual.
+- Versão/cache alinhados para 3.75.57 em package.json, package-lock.json, index.html e sw.js.
+- A versão 3.75.56 teve CI e prévia isolada aprovados; produção permaneceu sem publicação.
+- Próximo passo: validar CI e prévia isolada da 3.75.57, depois seguir a auditoria dos submenus de Gestão.
