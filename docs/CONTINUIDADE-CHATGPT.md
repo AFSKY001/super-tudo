@@ -549,3 +549,12 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Testes de regressão verificam a reutilização dos tokens pelo v5 e a exclusão dos tipos de input que têm dimensões próprias.
 - Não foram alterados tokens, seletores ou regras de cartões nesta etapa: o contrato de cartões tem responsabilidades distintas (cartão principal, cartão aninhado, Home e páginas) e exige rastreamento completo de cascata antes de qualquer consolidação.
 - Nenhuma alteração de JavaScript, dados, permissões, autenticação, sincronização, migrations ou produção. PR #369 permanece draft e sem merge.
+
+
+## Consolidação do contrato de cartões — 04/12/2026
+
+- Removida a segunda declaração global redundante do seletor de cartões principais, que reaplicava padding, raio, margem, borda, superfície e sombra no fim da folha.
+- A regra canônica existente foi mantida no bloco de superfícies e agora consome explicitamente `--ui-card-padding`, `--ui-card-margin`, `--ui-card-shadow` e `--ui-card-background`. O cartão aninhado consome `--ui-card-nested-padding`.
+- Preservados no bloco canônico os estilos de `details`, cartões internos neutros, hover, borda translúcida, raio interno calculado, exceções do Dashboard e modo forced-colors. A regra mobile de até 420px continua reduzindo somente cartões principais, sem atingir cartões aninhados.
+- O teste global agora exige exatamente uma declaração do seletor principal e valida o uso dos tokens na regra efetiva, evitando que uma segunda camada concorrente volte a ser adicionada.
+- Nenhuma alteração de markup, JavaScript, dados, permissões, autenticação, sincronização ou publicação. PR #369 permanece draft e sem merge.
