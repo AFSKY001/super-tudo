@@ -752,3 +752,9 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Teste de regressão adicionado em `scripts/check-routine.mjs` para proteger a reorganização em duas colunas.
 - Commits adicionais: `d5362bc80f7781c1d9cbb685d8dc9f4335aecd3a` (responsividade) e `ea708b03937b61dfb1cfec76515c53bb11d88cb4` / `2285b1c7bb97615a0b39a2d4e984b34f5a6f8e9b` (contrato e ajuste da busca do teste).
 - A validação de CI para o HEAD mais recente ainda está em andamento; confirmar o resultado antes de considerar concluído.
+
+### Ajuste de contrato de teste — Rotina
+
+- O primeiro CI após o refinamento visual falhou em `check:routine` porque o contrato legado incluía `.rt-task-row` entre as superfícies principais e exigia degradê/sombra nessa classe. O erro foi localizado no início de `scripts/check-routine.mjs`; a checagem geral de UI passou.
+- Corrigido o contrato: a lista de superfícies principais continua exigindo os tokens globais para cartões de modelo, pessoa e progresso, enquanto verificações específicas exigem superfície neutra e sem sombra nas linhas de atividade. Não foi removida a cobertura; ela foi separada por hierarquia visual.
+- Commit da correção: `6d37f0ee720ffd9c32ff072732d3d4ce497e7d4c`. O CI do novo HEAD precisa concluir para confirmar a correção.
