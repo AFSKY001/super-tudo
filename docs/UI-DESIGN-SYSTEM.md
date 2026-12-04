@@ -138,6 +138,11 @@ Se um componente compartilhado não atender a uma necessidade real, primeiro evo
 
 ### Estados de tela
 - Toda listagem ou painel relevante deve tratar carregamento, vazio, erro, conteúdo e atualização.
+
+### Progresso e reconhecimento
+- O progresso diário deve descrever o que foi planejado e concluído, sem transformar folgas, férias, escalas sem atividade ou dias sem tarefas em falha.
+- Reconhecer conclusão com mensagens breves e respeitosas; evitar sequências punitivas, rankings constrangedores, recompensas artificiais e notificações insistentes.
+- Metas e lembretes devem respeitar a escala e permitir controle pela própria pessoa; não presumir que todos trabalham ou acessam o aplicativo todos os dias.
 - Mensagens devem explicar o que ocorreu e, quando útil, o próximo passo.
 - Não exibir sucesso antes de confirmar a operação.
 
