@@ -1309,3 +1309,27 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - pdcDelete() remove o pedido e a conferência vinculada e só chama R() se save() retornar true, mas não restaura os dados nem os estados de navegação quando a gravação falha.
 - Esses fluxos fazem parte da experiência de Conferências e precisam seguir o mesmo contrato: persistência local confirmada antes de notificar, refletir sucesso ou limpar seleção; falha deve restaurar pedido, conferência e estado da tela.
 - Próximo passo: ampliar o snapshot para incluir S.pdc; corrigir pdcPurchaseSave(), pdcPurchaseSet(), pdcConfSet()/pdcConfSave() e pdcDelete(); adicionar testes de rollback e de notificação diferida.
+
+
+## Retomada — Conferências — etapa 10: persistência de pedidos vinculados — 04/12/2026
+
+### Alterações realizadas
+
+- O snapshot/rollback de Conferências foi ampliado para incluir S.pdc, preservando simultaneamente a conferência e o pedido relacionado.
+- pdcPurchaseSave(): alterações de status, quantidade, motivo, comprador e recálculo agora são revertidas se save() falhar.
+- pdcPurchaseSet(): marcações Comprado/Não comprado/Parcial são revertidas nos dois registros vinculados se a gravação falhar.
+- pdcConfSet(): agora retorna booleano e restaura a divergência/metadata quando save() falha.
+- pdcConfSave(): a notificação da divergência só é criada depois de pdcConfSet() confirmar a persistência local.
+- pdcDelete(): se save() falhar, restaura pedido, conferência e estado de navegação; só limpa os identificadores da tela depois de sucesso.
+- Criado scripts/test-conference-purchase-persistence.mjs para os fluxos vinculados e incluído no comando check:imports.
+
+### Commits
+
+- Handlers de pedidos vinculados com rollback: 34eac1aa77ab07fde380570058ab47dfb92a1dbd.
+- Testes dos pedidos vinculados: 9d5b06f05aaa855db38a39479211d1111db4b8ec.
+- Inclusão no check:imports: 0b277eecfaf0ca5953e0c71b220ce2378a76d906.
+
+### Próximo passo
+
+- Fazer revisão estática consolidada dos fluxos de Conferências e do comando de testes; consultar o estado do CI no HEAD final.
+- Não considerar o módulo encerrado até que o CI execute os novos scripts e que importações/edições/exclusões sejam testadas no navegador real, incluindo Android/Chrome.
