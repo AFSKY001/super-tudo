@@ -94,5 +94,7 @@ const paletteStart=html.indexOf('/* PALETA GLOBAL');
 const lightAccent=html.indexOf('--ui-dashboard-accent:#6B5CE7');
 const darkAccent=html.indexOf('--ui-dashboard-accent:#A99BFF');
 assert.ok(paletteStart>=0&&lightAccent>paletteStart&&darkAccent>lightAccent,'Home accent must use accessible violet values in light and dark themes.');
+assert.ok(html.includes('--ui-dashboard-card-surface:linear-gradient(145deg,color-mix(in srgb,var(--ui-dashboard-accent) 7%,var(--cd)) 0%,var(--cd) 58%,color-mix(in srgb,var(--pr) 5%,var(--cd)) 100%)'),'Dashboard cards must share the subtle blue-violet gradient token in both themes.');
+assert.ok(dashboardCss.includes('background:var(--ui-dashboard-card-surface,var(--cd))')&&dashboardCss.includes('.dashboard-home>.dashboard-widget-alertas{grid-column:span 8;background:linear-gradient(135deg,color-mix(in srgb,var(--cor-alerta) 5%,var(--cd)),var(--cd) 72%)}'),'Standard dashboard cards must share the gradient while semantic alert and progress surfaces remain distinct.');
 
 console.log('Dashboard checks passed: operational composition, semantic alerts, routine metrics, charts, responsive layout and editable widgets.');
