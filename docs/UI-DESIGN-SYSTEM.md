@@ -1030,3 +1030,9 @@ Novos perfis recebem os widgets padrão na sequência de leitura: Rotinas de hoj
 - O conteúdo continua separado em blocos de horário, foto, obrigatoriedade, responsável, frequência, instruções e registro; as ações ficam no final do painel.
 - Cada atividade do modelo gera uma ocorrência independente por atribuição, atividade e data; horário e exigência de foto permanecem no snapshot individual.
 - Ícones funcionais de foto e checklist usam SVG, sem emojis.
+
+
+## 13. Paleta do Bloco de Notas — versão 3.75.42
+
+- A superfície, o título e o botão de fechar da paleta usam tokens do tema atual, garantindo contraste em claro e escuro.
+- A posição inferior considera `env(safe-area-inset-bottom)` e a variável `--nt-kb` da altura do teclado; a altura máxima se adapta à área dinâmica disponível.
