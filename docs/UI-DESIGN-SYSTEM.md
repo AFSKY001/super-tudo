@@ -1223,3 +1223,12 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - Removidas as declarações locais sem efeito. A regra específica conserva apenas a disposição do campo e o espaço inferior; aparência, dimensões, tipografia e foco vêm do contrato global de formulários.
 - Sem mudança no filtro, no conteúdo pesquisado ou na navegação do menu.
 - Teste automatizado impede que as propriedades redundantes voltem a ser declaradas no seletor local.
+
+
+### Gestão — cartões de Lançamentos consolidados — versão 3.75.59
+
+- Consolidada a superfície do cartão de ação principal de Lançamentos: padding 14px 16px e raio 18px em uma única regra.
+- Removidas declarações antigas de padding/raio que eram integralmente substituídas por regras posteriores.
+- Consolidada a estrutura principal do cartão de ação (display flex, alinhamento, gap 12px e altura mínima 82px). Removidos valores antigos de gap/altura e o ajuste mobile que era sobrescrito na cascata.
+- Mantidos os ajustes mobile que continuam efetivos para o botão de adicionar e a descrição, além de toda a lógica de criação, histórico e salvamento.
+- Teste automatizado verifica a existência de uma única regra de superfície e o layout principal consolidado.
