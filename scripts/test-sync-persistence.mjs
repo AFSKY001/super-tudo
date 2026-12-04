@@ -145,3 +145,122 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
 }
 
 console.log('Testes runtime isolados de persistência e proteção de sync aprovados: 5 cenários.');
+
+
+const identityStartRuntime = html.indexOf('function syncUseIdentity()');
+const identityEndRuntime = html.indexOf('async function syncRequireSession()', identityStartRuntime);
+assert.ok(identityStartRuntime >= 0 && identityEndRuntime > identityStartRuntime, 'syncUseIdentity() must remain extractable');
+const identitySourceRuntime = html.slice(identityStartRuntime, identityEndRuntime).replace(/}$/, '}');
+
+function createIdentityHarness({ raw = null, failWrite = false, failRead = false, identity = { org_id: 'org', id: 'user' }, sharedValues = null } = {}) {
+  const values = sharedValues || new Map();
+  const key = 'st_cloud_sync_v1:' + identity.org_id + ':' + identity.id;
+  if (raw !== null) values.set(key, raw);
+  let writes = 0, reads = 0, statusUpdates = 0, warnings = 0;
+  const sandbox = {
+    V: { cloudIdentity: identity },
+    syncMeta: { owner: '', revisions: {}, queue: [], conflicts: {} },
+    syncIdentityGeneration: 0,
+    syncStorageLoadFailed: false,
+    syncReady: true,
+    syncBaseline: new Map([['before', true]]),
+    syncLastError: '',
+    localStorage: {
+      getItem(storageKey) {
+        reads++;
+        if (failRead) { const error = new Error('storage access denied'); error.name = 'SecurityError'; throw error; }
+        return values.has(storageKey) ? values.get(storageKey) : null;
+      },
+      setItem(storageKey, value) {
+        writes++;
+        if (failWrite) { const error = new Error('storage quota exceeded'); error.name = 'QuotaExceededError'; throw error; }
+        values.set(storageKey, value);
+      },
+    },
+    syncStatusUpdate() { statusUpdates++; },
+    console: { warn() { warnings++; } },
+    _0x2c2823(code) { return ({ 0x648: 'org_id', 0x2cd: 'owner', 0x3ae: 'parse' })[code]; },
+  };
+  sandbox.syncPersist = vm.runInNewContext('(' + functionSource + ')', sandbox);
+  sandbox.syncUseIdentity = vm.runInNewContext('(' + identitySourceRuntime + ')', sandbox);
+  return {
+    sandbox, values, key,
+    useIdentity: () => sandbox.syncUseIdentity(),
+    get writes() { return writes; },
+    get reads() { return reads; },
+    get statusUpdates() { return statusUpdates; },
+    get warnings() { return warnings; },
+  };
+}
+
+{
+  const raw = JSON.stringify({ owner: 'org:user', revisions: [], queue: {}, conflicts: {} });
+  const h = createIdentityHarness({ raw });
+  h.useIdentity();
+  assert.equal(h.sandbox.syncStorageLoadFailed, true, 'incomplete queue structure must pause sync');
+  assert.equal(h.sandbox.syncReady, false);
+  assert.equal(h.sandbox.syncBaseline, null);
+  assert.equal(h.values.get(h.key), raw, 'incomplete stored data must not be overwritten');
+  assert.equal(h.writes, 0);
+  console.log('PASS - estrutura incompleta da fila é preservada e pausa a sincronização');
+}
+
+{
+  const raw = JSON.stringify({ owner: 'org:someone-else', revisions: {}, queue: [{ client_id: 'foreign-op' }], conflicts: {} });
+  const h = createIdentityHarness({ raw });
+  h.useIdentity();
+  assert.equal(h.sandbox.syncStorageLoadFailed, true, 'queue belonging to another identity must be rejected');
+  assert.equal(h.values.get(h.key), raw, 'foreign-owner data must remain untouched');
+  assert.equal(h.writes, 0);
+  console.log('PASS - fila com proprietário divergente não é carregada nem sobrescrita');
+}
+
+{
+  const raw = JSON.stringify({ owner: 'org:user', revisions: { 'routineOccurrences|1': 4 }, queue: [
+    { key: 'routineOccurrences|1', module: 'routineOccurrences', record_id: '1', client_id: 'routine-op', status: '' },
+    { key: 'team|1', module: 'team', record_id: '1', client_id: 'team-op', status: '' },
+    { key: 'tasks|1', module: 'tasks', record_id: '1', client_id: 'legacy-op', status: '' },
+    null
+  ], conflicts: {} });
+  const h = createIdentityHarness({ raw });
+  h.useIdentity();
+  assert.equal(h.sandbox.syncStorageLoadFailed, false);
+  assert.deepEqual(Array.from(h.sandbox.syncMeta.queue, item => item.client_id), ['routine-op', 'team-op']);
+  const persisted = JSON.parse(h.values.get(h.key));
+  assert.deepEqual(persisted.queue.map(item => item.client_id), ['routine-op', 'team-op']);
+  console.log('PASS - carga válida preserva operações atuais e filtra somente módulos legados');
+}
+
+{
+  const raw = JSON.stringify({ owner: 'org:user', revisions: {}, queue: [{ key: 'routineOccurrences|2', module: 'routineOccurrences', client_id: 'kept-op', status: '' }], conflicts: {} });
+  const shared = new Map([['st_cloud_sync_v1:org:user', raw]]);
+  const failed = createIdentityHarness({ failWrite: true, identity: { org_id: 'org', id: 'user' }, sharedValues: shared });
+  failed.useIdentity();
+  assert.equal(failed.sandbox.syncStorageLoadFailed, true, 'quota while normalizing a valid queue must pause sync');
+  assert.equal(failed.sandbox.syncMeta.queue[0].client_id, 'kept-op', 'the in-memory queue remains available for recovery');
+  assert.equal(shared.get(failed.key), raw, 'failed write must leave the last durable queue untouched');
+  const recovered = createIdentityHarness({ identity: { org_id: 'org', id: 'user' }, sharedValues: shared });
+  recovered.useIdentity();
+  assert.equal(recovered.sandbox.syncStorageLoadFailed, false, 'a new page session must retry after storage is restored');
+  assert.equal(recovered.sandbox.syncMeta.queue[0].client_id, 'kept-op');
+  console.log('PASS - após restaurar o armazenamento e recarregar, a fila persistida é recuperada');
+}
+
+{
+  const shared = new Map();
+  const aRaw = JSON.stringify({ owner: 'org:user-a', revisions: {}, queue: [{ key: 'routineOccurrences|a', module: 'routineOccurrences', client_id: 'a-op', status: '' }], conflicts: {} });
+  const bRaw = JSON.stringify({ owner: 'org:user-b', revisions: {}, queue: [{ key: 'routineOccurrences|b', module: 'routineOccurrences', client_id: 'b-op', status: '' }], conflicts: {} });
+  shared.set('st_cloud_sync_v1:org:user-a', aRaw);
+  shared.set('st_cloud_sync_v1:org:user-b', bRaw);
+  const a = createIdentityHarness({ identity: { org_id: 'org', id: 'user-a' }, sharedValues: shared });
+  const b = createIdentityHarness({ identity: { org_id: 'org', id: 'user-b' }, sharedValues: shared });
+  a.useIdentity(); b.useIdentity();
+  assert.deepEqual(Array.from(a.sandbox.syncMeta.queue, item => item.client_id), ['a-op']);
+  assert.deepEqual(Array.from(b.sandbox.syncMeta.queue, item => item.client_id), ['b-op']);
+  assert.notEqual(a.key, b.key);
+  assert.equal(JSON.parse(shared.get(a.key)).queue[0].client_id, 'a-op');
+  assert.equal(JSON.parse(shared.get(b.key)).queue[0].client_id, 'b-op');
+  console.log('PASS - filas locais de usuários diferentes permanecem isoladas por identidade');
+}
+
+console.log('Cenários adicionais de estrutura, recuperação e isolamento aprovados: 5 cenários.');
