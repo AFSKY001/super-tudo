@@ -1342,3 +1342,13 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - O GitHub Actions iniciou seis workflows para o HEAD 1fd25e1d3935cad11c0e4de1a4a98ef12426969: Test dependency security remediation, Test Node.js compatibility, Validate login and session restoration, Prepare deployment distribution, Dependency security audit e Validate dependency remediation on Windows. No momento desta anotação, todos os seis ainda estavam em andamento; o build de distribuição estava executando.
 - Portanto, o resultado de CI permanece pendente. Ainda não declarar sucesso até consultar as conclusões e logs do build, que inclui check:imports.
 - PR #369 permanece draft, aberta, não mesclada; nenhuma publicação em produção foi feita.
+
+
+## Retomada — Conferências — etapa 12: primeiro CI da rodada e falha de fixture — 04/12/2026
+
+- O CI foi executado no commit de código 1fd25e1d3935cad11c0e4de1a4a98ef12426969 (antes da última atualização apenas documental).
+- Passaram: Dependency security audit, Validate login and session restoration e os passos de validação geral executados antes de check:imports.
+- O build falhou no passo check:imports, precisamente no primeiro teste test-conference-persistence.mjs. CSV parser e o contrato preexistente de importações passaram.
+- Causa observada no log: o snapshot foi corretamente ampliado para incluir S.pdc e S.log.dl, mas os fixtures antigos do teste de rollback direto não inicializavam esses campos. Após o rollback, o helper restaurava pdc:[]/dl:[], enquanto a expectativa comparava com um estado de teste sem essas propriedades. É uma divergência do fixture, não evidência de perda de dados em produção.
+- Node.js 24 também falhou/cancelou o build protegido por causa do mesmo erro no comando check:imports; Node.js 22 foi cancelado durante a matriz. A validação Windows ainda estava em andamento na consulta.
+- Próximo passo: alinhar os fixtures de teste à estrutura persistida real (pdc, dl, rup e etna inicializados), executar novamente a suíte e confirmar que todos os testes novos passam. Não enfraquecer o snapshot nem remover os campos protegidos para fazer o teste passar.
