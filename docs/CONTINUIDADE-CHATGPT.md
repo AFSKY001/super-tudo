@@ -396,3 +396,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Build protegido e distribuição concluídos com sucesso; preview isolado atualizado: https://super-tudo-pr369.josealissondos.workers.dev. Artefato de distribuição protegido gerado.
 - Node.js 22/24, auditoria de dependências, remediação de dependências, Windows e login/restauração de sessão concluíram com sucesso. Execuções: build [47380685970](https://github.com/AFSKY001/super-tudo/actions/runs/47380685970), Node [47380686141](https://github.com/AFSKY001/super-tudo/actions/runs/47380686141), Windows [47380686044](https://github.com/AFSKY001/super-tudo/actions/runs/47380686044), auditoria [47380686006](https://github.com/AFSKY001/super-tudo/actions/runs/47380686006), remediação [47380685991](https://github.com/AFSKY001/super-tudo/actions/runs/47380685991) e login [47380685974](https://github.com/AFSKY001/super-tudo/actions/runs/47380685974).
 - Nenhuma regra de negócio, navegação, permissão, armazenamento, autenticação, sincronização ou dado real foi alterado. PR #369 segue draft, sem merge ou deploy de produção.
+
+
+## Cantos concêntricos e bordas discretas — 04/12/2026
+
+- Pesquisa confirmou a regra de cantos concêntricos em documentação oficial da Apple (SwiftUI `ConcentricRectangle` e WWDC25) e no design system Pajamas da GitLab; a geometria de cantos também está definida na especificação CSS do W3C.
+- Adotada fórmula operacional: `raio interno = max(0, raio externo − padding − espessura da borda)`, considerando o recuo efetivo entre as superfícies. No cartão global atual: raio 16px, padding 16px, borda 1px, raio interno calculado igual a 0px.
+- Cartões principais agora usam `--ui-card-border`, cor derivada do token de tema `--bd` com 42% de opacidade efetiva via `color-mix()`; divisórias usam `--ui-card-divider` com intensidade menor. Não foi usado contorno hexadecimal sólido diretamente.
+- Cartões internos globais continuam sem contorno próprio e agora derivam o raio do token `--ui-card-inner-radius`. Cartões próprios da Rotina recebem borda sutil e, quando realmente aninhados em um cartão global, seguem o mesmo raio interno calculado.
+- Alto contraste preserva limite visível com `CanvasText`; foco, seleção e estados semânticos não foram suavizados.
+- Contratos automatizados adicionados/atualizados em `scripts/check-ui-standards.mjs` e `scripts/check-routine.mjs`.
+- Versão atualizada para 3.75.49; sem alteração de dados, autenticação, permissões, navegação, atribuições ou sincronização.
