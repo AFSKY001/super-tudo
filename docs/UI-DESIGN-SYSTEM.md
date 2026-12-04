@@ -133,8 +133,8 @@ Os atalhos de navegação em formato de cartão (`.reg-menu-tile`, inclusive os 
 
 ### Cantos concêntricos e bordas discretas
 
-- Quando uma superfície arredondada contém outro cartão, o raio interno é derivado do raio externo menos o recuo efetivo entre as superfícies: `raio interno = max(0, raio externo − padding − espessura da borda)`. Se o cartão interno encostar em uma borda sem padding, considerar somente o recuo real. Não copiar automaticamente o mesmo raio para o cartão interno.
-- No cartão principal global, os tokens atuais são `--ui-card-radius:16px`, `--ui-card-padding:16px` e `--ui-card-border-width:1px`; portanto, o raio do cartão interno alinhado à área de conteúdo chega a zero. O token calculado é `--ui-card-inner-radius`.
+- Quando um cartão contém outro cartão, o raio interno é derivado do raio externo menos o padding interno: `raio interno = max(0, raio externo − padding interno)`. Não copiar automaticamente o mesmo raio para o cartão interno.
+- Com os tokens atuais (`--ui-card-radius:16px` e `--ui-card-nested-padding:12px`), o raio interno resulta em 4px. O token `--ui-card-inner-radius` deve usar a mesma fórmula para componentes específicos que precisem acompanhar essa geometria.
 - Cartões comuns usam `--ui-card-border`, derivada de `--bd` com transparência via `color-mix()`. A intenção é separar sem desenhar um contorno de cor sólida e competir com o fundo. Divisórias usam `--ui-card-divider` ainda mais discreta.
 - Não usar transparência total como substituto universal de borda: reservar `transparent` para preservar geometria/evitar deslocamento ou para superfícies internas que não precisam de contorno. Em alto contraste, contornos estruturais voltam a usar a cor de sistema `CanvasText`.
 - Foco de teclado, seleção, erro, sucesso e alertas continuam com indicadores semânticos próprios; esta regra não pode enfraquecê-los. Campos de formulário também mantêm contraste suficiente para serem identificados.
@@ -1212,7 +1212,7 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 
 - A regra de superfície interna já se aplicava a cartões .c dentro de .page-content, mas os submenus de Ajustes são renderizados em folhas .sheet > .c e ficavam fora desse contrato.
 - A mesma regra de cartão interno passa a abranger também .sheet > .c .c, sem mudar o cartão externo que compõe a folha.
-- O cartão interno usa raio calculado pelo token --ui-card-inner-radius, borda transparente, fundo neutro --sf e sombra removida. Assim a hierarquia visual é a mesma nas páginas e nas folhas.
+- O cartão interno recebe a geometria pela regra global .c .c: padding de 12px, raio de 4px derivado do contêiner e borda translúcida. A regra contextual das páginas e folhas preserva apenas a superfície neutra --sf e a ausência de sombra, sem sobrescrever raio, padding ou borda.
 - A regra preserva a exceção já existente para cartões do painel e não altera conteúdo, navegação, permissões, autenticação ou dados.
 - Contrato automatizado acrescentado para garantir a aplicação desses quatro atributos nas folhas.
 
