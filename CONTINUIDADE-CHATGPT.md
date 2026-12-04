@@ -345,3 +345,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Causa confirmada por leitura do arquivo: os padrões regex adicionados ao scripts/check-ui-standards.mjs foram gravados com barras invertidas duplicadas (\\\\.) e por isso procuravam uma barra literal, não os seletores CSS .c .c. O CSS está presente e os checks diretos já o validam.
 - Correção necessária: alinhar a sintaxe das duas regex ao padrão já usado na main; não alterar CSS nem reduzir a exigência do teste.
 - O workflow falhou antes de Rotina/build protegido/preview. Nenhuma publicação ocorreu.
+
+
+### Correção final das regex de cartões — 04/12/2026
+
+- scripts/check-ui-standards.mjs foi corrigido na branch integration/mainline-ui-notes-20261203.
+- Commit: d1d4cc87696d01d896015194e7039ef3c7cde0e9.
+- As duas regex de regressão agora usam a mesma sintaxe correta da main para localizar .c .c, validando raio derivado e borda translúcida. O CSS e os requisitos do teste não foram alterados.
+- Aguardar novo CI do HEAD atualizado antes de criar o commit de integração com a main.
