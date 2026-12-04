@@ -796,3 +796,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Commits do bloco: `422056d8` (CSS responsivo), `750a3687` (teste), `5ee016e0` / `12b26bc3` / `a6489748` / `94a798b8` (versão/cache), documentação de UI em seguida.
 - Próximo passo: confirmar CI e prévia isolada no HEAD mais recente; depois seguir a auditoria de Desempenho e Atribuições/Equipe e, na sequência, Gestão e Ajustes. Não repetir os cabeçalhos e cartões já padronizados.
 - Sem alterações em regras de negócio, marcações, calendário de dados, permissões, RLS, sincronização, autenticação, dados ou migrations.
+
+## Registro de continuidade — 04/12/2026, hierarquia do painel de atribuições
+
+- Revisão do cadastro da equipe confirmou que `personSection()` insere `.rt-assignment-panel` dentro do cartão de pessoa. A regra anterior só reduzia o raio, mas mantinha fundo, borda e sombra de cartão principal, criando competição visual no conteúdo aninhado.
+- No contexto aninhado, o painel agora usa superfície neutra `var(--cd)`, divisor translúcido `var(--ui-card-divider)`, raio interno concêntrico e sem sombra. Fora desse contexto, preserva a superfície principal global. A seleção, inclusão e remoção de modelos não foram modificadas.
+- Teste automatizado acrescentado em `scripts/check-routine.mjs`; regra registrada em `docs/UI-DESIGN-SYSTEM.md`.
+- Versão/cache alinhados: **3.75.53** em `package.json`, `package-lock.json`, `index.html` e `sw.js`.
+- Commits: `15fbdf89` (estilo), `0c534c3c` (teste) e `fd7270d5` / `a1ebaf3b` / `f829229f` / `827ec07f` (versão/cache), documentação de UI em seguida.
+- Próximo passo: validar o CI e a prévia isolada no HEAD mais recente; seguir auditoria visual de Gestão e Ajustes sem duplicar os padrões já consolidados na Rotina.
+- Sem alteração em atribuições armazenadas, regras de negócio, permissões, RLS, sincronização, autenticação, dados ou migrations.
