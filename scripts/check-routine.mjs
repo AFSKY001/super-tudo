@@ -679,9 +679,12 @@ assert.match(routineSource,/\.rt-history-summary\{display:grid;grid-template-col
 assert.match(routineSource,/\.page-content #employeeRoutineModelList\{display:grid;gap:8px;margin-top:10px\}/,'As rotinas atribuídas no cadastro devem aparecer como lista organizada e responsiva.');
 assert.match(routineSource,/\.page-content #employeeRoutineModelList>\.it\[data-model-id\]>\.bt\.d\{[^}]*background:transparent;[^}]*color:var\(--no\)/,'A remoção de uma atribuição deve ser uma ação compacta e discreta, sem um botão destrutivo dominante.');
 
-const routinePageHeadingCount=(routineSource.match(/class="page-heading rt-page-heading"/g)||[]).length;
-assert.equal(routinePageHeadingCount,3,'As telas diária, desempenho e modelos da Rotina devem reutilizar o cabeçalho global.');
-assert.match(routineSource,/.rt-page-heading{margin-bottom:14px}[sS]{0,450}@media(max-width:520px){.rt-page-heading{align-items:flex-start;flex-direction:column}/,'As ações dos cabeçalhos da Rotina devem quebrar em telas estreitas sem sobrepor o título.');
-assert.match(routineSource,/function historyScreen()[sS]{0,1800}<h1>Desempenho da equipe</h1>/,'O histórico da Rotina deve usar título semântico de primeiro nível.');
-assert.match(routineSource,/function modelPage()[sS]{0,1300}<h1>Modelos de Rotina</h1>/,'A lista de modelos deve usar título semântico de primeiro nível.');
-assert.match(routineSource,/function todayScreen()[sS]{0,1900}<h1>Rotina de hoje</h1>/,'A tela diária deve usar título semântico de primeiro nível.');
+const routinePageHeadingMarkup='class="page-heading rt-page-heading"';
+assert.equal(routineSource.split(routinePageHeadingMarkup).length-1,3,'As telas diária, desempenho e modelos da Rotina devem reutilizar o cabeçalho global.');
+assert.ok(routineSource.includes('.rt-page-heading{margin-bottom:14px}')&&routineSource.includes('@media(max-width:520px){.rt-page-heading{align-items:flex-start;flex-direction:column}'),'As ações dos cabeçalhos da Rotina devem quebrar em telas estreitas sem sobrepor o título.');
+const historyHeadingStart=routineSource.indexOf('function historyScreen()');
+assert.ok(routineSource.slice(historyHeadingStart,historyHeadingStart+1800).includes('<h1>Desempenho da equipe</h1>'),'O histórico da Rotina deve usar título semântico de primeiro nível.');
+const modelHeadingStart=routineSource.indexOf('function modelPage()');
+assert.ok(routineSource.slice(modelHeadingStart,modelHeadingStart+1300).includes('<h1>Modelos de Rotina</h1>'),'A lista de modelos deve usar título semântico de primeiro nível.');
+const todayHeadingStart=routineSource.indexOf('function todayScreen()');
+assert.ok(routineSource.slice(todayHeadingStart,todayHeadingStart+1900).includes('<h1>Rotina de hoje</h1>'),'A tela diária deve usar título semântico de primeiro nível.');
