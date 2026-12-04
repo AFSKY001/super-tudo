@@ -375,3 +375,16 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Todos os contratos, build protegido, verificação da configuração Cloudflare, verificação da distribuição e preview isolado passaram.
 - Deploy protegido de produção ficou skipped. A prévia técnica foi atualizada; validação visual manual e aprovação do usuário continuam pendentes.
 - A regra global de cartões, os testes de UI e o contrato de raio da Rotina passaram juntos no build final.
+
+
+## 13. Superfície global dos cartões — PR #372 em validação (2026-12-04)
+
+- Criada branch `integration/global-card-surface-mainline-20261204` para trabalhar sobre a main e aberta PR #372 como draft: https://github.com/AFSKY001/super-tudo/pull/372.
+- Alteração limitada ao token global `--ui-card-background` em `index.html`: degradê sutil derivado da cor primária (8% no início, 2% no trecho intermediário) e da superfície atual do tema. Não foi criada camada CSS nova nem regra por módulo.
+- Cartões internos continuam com a superfície neutra `--sf`, raio concêntrico derivado e borda translúcida; a regra existente foi preservada.
+- `docs/UI-DESIGN-SYSTEM.md` documenta o contrato e `scripts/check-ui-standards.mjs` protege o degradê e a neutralidade dos cartões internos.
+- Commits de conteúdo: `bdd55c5719d94e64416e1b0779d81e1dd79478de`, `e257bc7f47c985276b3a19e1a66c474a2424ec0a`, `9025f0800debc1c7f3f27e0c79c73443ab5c412d`; checkpoint da branch: `bc6e1c420e48119cde6d3ac0cfbae6813db956c8`; commit de alinhamento com a main na hora da criação: `9b559a0db114b6713aa3851ca3ad9034b92c7c44`.
+- Verificação estática direta dos arquivos confirmou: token exato presente, regra neutra dos cartões internos presente e regex do novo teste corresponde ao CSS.
+- Ainda não foi possível executar `npm run check:ui` nem o build completo localmente (ambiente sem acesso de rede para clonar o repositório). A consulta aos Actions não mostrou execução de PR para o HEAD da #372; não declarar CI aprovado.
+- A main continuou recebendo commits documentais de outra etapa enquanto esta branch era preparada, por isso #372 aparece temporariamente atrás da main e mergeable=false. Não forçar merge nem sobrescrever os commits concorrentes; alinhar novamente após estabilização da main.
+- Nenhuma publicação em produção foi executada. O degradê ainda depende de prévia visual real em tema claro/escuro, celular e desktop e de aprovação do usuário.
