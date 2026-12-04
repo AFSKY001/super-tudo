@@ -345,3 +345,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Causa confirmada por leitura do arquivo: os padrões regex adicionados ao scripts/check-ui-standards.mjs foram gravados com barras invertidas duplicadas (\\\\.) e por isso procuravam uma barra literal, não os seletores CSS .c .c. O CSS está presente e os checks diretos já o validam.
 - Correção necessária: alinhar a sintaxe das duas regex ao padrão já usado na main; não alterar CSS nem reduzir a exigência do teste.
 - O workflow falhou antes de Rotina/build protegido/preview. Nenhuma publicação ocorreu.
+
+
+## 13. Superfície global dos cartões — etapa em andamento (2026-12-04) (2026-12-04)
+
+- Branch limpa criada a partir da `main` mais recente: `integration/global-card-surface-mainline-20261204`. A branch anterior `integration/global-card-surface-20261204` foi abandonada porque a main avançou durante a execução e a comparação mostrou 1 commit atrás; não abrir PR daquela branch.
+- Em `index.html`, o token único `--ui-card-background` passou de superfície sólida para um degradê muito discreto baseado em `--cor-primaria` e `--cd`: 8% no início, 2% no trecho intermediário e superfície original no final. A regra global existente continua sendo a fonte única para cartões de módulos, Painel e portal.
+- Os cartões aninhados já tinham regra de superfície neutra `--sf`, raio calculado a partir do raio externo menos o padding e borda translúcida. Essa regra foi preservada; não foi criada camada CSS adicional nem seletor específico por módulo.
+- `docs/UI-DESIGN-SYSTEM.md` recebeu o contrato visual, incluindo a exigência de validar a intensidade real em claro/escuro antes de considerar o padrão aprovado.
+- `scripts/check-ui-standards.mjs` agora verifica o token de degradê global e que cartões aninhados continuam neutros.
+- Commits da branch: `bdd55c5719d94e64416e1b0779d81e1dd79478de` (CSS), `e257bc7f47c985276b3a19e1a66c474a2424ec0a` (documentação), `9025f0800debc1c7f3f27e0c79c73443ab5c412d` (teste).
+- Ainda não executado: `npm run check:ui`, pipeline `build:deploy`, preview visual, testes Android/Chrome e validação em desktop. Não afirmar que o efeito visual está aprovado nem publicado.
+- Próxima ação: abrir PR draft contra main para rodar CI; revisar resultados. Se os testes passarem, preparar preview isolado sem produção e avaliar a intensidade do degradê nos temas claro/escuro e em mobile/desktop. Só depois solicitar aprovação visual.
