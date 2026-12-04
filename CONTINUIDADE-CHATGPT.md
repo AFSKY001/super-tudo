@@ -152,3 +152,30 @@ Esta seção corrige a primeira versão do checkpoint, que não continha toda a 
 7. White Label permanece pausado até solicitação explícita.
 
 **Regra de manutenção:** toda sessão que fizer progresso deve acrescentar data, commit/PR, arquivos, testes realmente executados, resultado e pendências restantes neste documento. Não marcar teste visual, teste de navegador, migração, deploy ou aprovação como concluídos sem evidência verificável.
+
+
+## 9. Execução iniciada em 04/12/2026 — auditoria da integração #369
+
+### 9.1 Estado confirmado no início desta etapa
+- Documento consultado na `main`: blob `3dfc34598171089287e76d2e4f9ebc88ebc3a58c` (conteúdo com 20672 caracteres).
+- PR [#369](https://github.com/AFSKY001/super-tudo/pull/369) permanece aberta e em draft; branch `integration/mainline-ui-notes-20261203`, HEAD `6cc23a90e674df7e9ed9cd185a18816bdcef10ae`, base registrada no PR `679868ff2c58ad50a0343d5df38fb28b13f336e6`.
+- O PR declara 509 commits, 26 arquivos alterados, 4219 adições e 394 remoções.
+- Comparação da `main` atual com a base antiga do PR: `main` está 7 commits à frente; esses commits são os ajustes de cartões aninhados e a criação/atualização deste checkpoint. A branch da PR e a `main` atual não devem ser mescladas às cegas.
+- Comparação direta `main...integration/mainline-ui-notes-20261203` retornou estado `diverged`, com base comum em `679868ff2c58ad50a0343d5df38fb28b13f336e6`, `ahead_by=509` e `behind_by=7`. O contador de commits é incomum frente ao diff de arquivos; validar grafo e endpoint de commits antes de qualquer rebase/merge. O GitHub reportou `mergeable=false`; não assumir que isso, isoladamente, prova conflito textual.
+- Diff atual da PR contém 26 arquivos, incluindo `index.html`, `avaliacao.html`, `notes.js`, `routine.js`, design system, contratos de teste e workflows. Há alterações substanciais na Home (756 adições/269 remoções em `index.html`) e testes de dashboard; não descartar nem reimplementar antes de revisão.
+- A branch da PR contém também `docs/CONTINUIDADE-CHATGPT.md` (arquivo novo, cerca de 165 KB), enquanto o checkpoint oficial já está na raiz da `main`. Isso cria risco de dois documentos de continuidade concorrentes; decidir depois de comparar conteúdo e histórico. O arquivo oficial permanece `/CONTINUIDADE-CHATGPT.md` na raiz.
+- `package.json` da branch da PR está em versão `3.75.64`, com `check:dashboard` e testes adicionais de importação/Rotina; a `main` está em `3.75.36`. Não copiar a versão ou lockfile isoladamente: validar conjunto de mudanças e fluxo de release.
+
+### 9.2 Validações observadas
+- Os seis workflows de PR mais recentes para o HEAD `6cc23a90...` terminaram com sucesso: auditoria de dependências, contrato de login/sessão, remediação de dependências, compatibilidade Node, build/distribuição e validação Windows.
+- O check de preview Cloudflare `Workers Builds: super-tudo` para esse HEAD também terminou com sucesso. Isso comprova geração/publicação de preview pelo workflow, não validação visual manual em Android/Chrome nem aprovação do usuário.
+- Nenhum merge, rebase, deploy de produção ou alteração de dados foi executado nesta etapa.
+
+### 9.3 Próximas ações obrigatórias para reconciliar com segurança
+1. Inspecionar o estado real da PR (mergeable_state, checks, comentários/reviews e paginação completa de commits) e identificar por que a comparação aponta 509 commits.
+2. Comparar os 7 commits da `main` com os arquivos tocados na PR, principalmente `docs/UI-DESIGN-SYSTEM.md`, `index.html`, `scripts/check-ui-standards.mjs` e checkpoint.
+3. Auditar a proposta atual da Home e as regras CSS consolidadas na branch antes de fazer qualquer nova alteração visual; verificar se o progresso mais recente já cobre #371/#350 e se os testes protegem a intenção sem validar apenas strings frágeis.
+4. Manter a PR em draft e sem merge até reconciliar o histórico, confirmar todos os workflows e preparar preview comparativo para aprovação visual.
+5. Manter somente o checkpoint da raiz como registro oficial; não apagar o documento da branch sem antes preservar e reconciliar seus registros úteis.
+
+**Registro desta etapa:** auditoria remota concluída; nenhum arquivo funcional alterado. A atualização deste documento é o único arquivo a ser modificado nesta etapa. Testes locais não foram executados; os resultados acima são checks observados no GitHub Actions.
