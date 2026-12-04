@@ -1174,3 +1174,29 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - readRows() não define tratamento próprio para FileReader.onerror nem captura falhas de XLSX.read()/sheet_to_json(); ensureXLSX() trata apenas falha ao carregar o script. O usuário pode ficar sem retorno útil em arquivo inválido ou erro de leitura. Confirmar tratamento e cobertura antes de alterar.
 - Não foi alterado código nesta etapa. Os achados são de inspeção estática direta; ainda falta teste automatizado de parser/importação e simulação de falha de armazenamento no fluxo específico de Conferências.
 - Próxima ação: implementar parser CSV com suporte a aspas escapadas, delimitador vírgula/ponto e vírgula, CRLF/LF e quebra de linha dentro de campo; tornar impConf() condicional ao retorno de save(), com restauração do snapshot/estado da conferência em falha sem descartar o arquivo já lido; acrescentar testes de regressão e revisar tratamento de erro de leitura. Preservar XLSX/XLS e importação de perdas que compartilha readRows().
+
+
+## Retomada — Conferências — etapa 3: correção do CSV e persistência de importação — 04/12/2026
+
+### Alterações realizadas
+
+- index.html: substituído csvObjs() por parser CSV com leitura caractere a caractere, preservando quebras de linha dentro de campos entre aspas, delimitadores vírgula/ponto e vírgula, BOM UTF-8, CRLF/LF, aspas duplicadas escapadas e validação de aspas não fechadas.
+- index.html: readRows() agora trata erros síncronos de interpretação CSV/XLSX, falha de FileReader e ausência de primeira aba válida; mensagens informam que a leitura falhou sem criar uma conferência parcial.
+- index.html: impConf() agora verifica o retorno de save(). Se a gravação local falhar, remove apenas o registro recém-criado da lista em memória, não abre a conferência nem apresenta sucesso, e informa que o usuário deve liberar espaço/verificar armazenamento e importar novamente. Não toca em conferências anteriores.
+- Criado scripts/test-csv-import.mjs com testes para BOM, delimitadores, separador dentro de campo citado, aspas duplicadas, campos com quebra de linha, CRLF, vírgula dentro de campo, aspas não fechadas e arquivo vazio.
+- package.json: o comando check:imports agora executa também test-csv-import.mjs.
+
+### Commits desta etapa
+
+- Parser CSV e tratamento de leitura: ceb875d46cc207fc7da4221cf98fe6b56231b788.
+- Falha de persistência em impConf(): 1cf563d18a7ecf056c47e5bb292b5a7a3bc67025.
+- Teste automatizado do parser: f03e0d0636076eab7447a79e48f1f820211a926f.
+- Integração do teste em check:imports: 9d4210fe36b100858b41a93df0015ecd7088b311.
+
+### Validação e limites
+
+- O teste de regressão foi adicionado ao pipeline check:imports; o resultado do CI do HEAD consolidado ainda precisa ser consultado.
+- A leitura de XLSX/XLS mantém a biblioteca e o fluxo existentes; agora captura erros de leitura e valida a primeira aba, mas ainda precisa de teste com arquivos reais no navegador.
+- Não foi possível executar aqui um navegador Android/Chrome nem simular quota cheia no aparelho. A falha de save() foi tratada no fluxo de importação, mas a edição de status/atribuição em conferências existentes (cfSetDirect(), cfAssign(), cfSave()) ainda precisa de uma auditoria específica de rollback quando localStorage falha.
+- Nenhum dado real, migration, permissão, secret, main ou produção foi alterado.
+- Próximo passo: consultar o CI no HEAD atual; se aprovado, auditar o rollback das marcações e atribuições de Conferências sob falha de persistência, sem ampliar o escopo para Estoque.
