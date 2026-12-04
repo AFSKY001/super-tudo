@@ -1215,3 +1215,11 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - O cartão interno usa raio calculado pelo token --ui-card-inner-radius, borda transparente, fundo neutro --sf e sombra removida. Assim a hierarquia visual é a mesma nas páginas e nas folhas.
 - A regra preserva a exceção já existente para cartões do painel e não altera conteúdo, navegação, permissões, autenticação ou dados.
 - Contrato automatizado acrescentado para garantir a aplicação desses quatro atributos nas folhas.
+
+
+### Busca de Ajustes — campo compartilhado — versão 3.75.58
+
+- O campo de busca do menu Ajustes tinha uma regra local com altura, padding, borda, raio, fundo, cor e fonte próprios, além de um foco local. Esses valores eram sobrepostos pelas regras globais mais específicas de campos e foco.
+- Removidas as declarações locais sem efeito. A regra específica conserva apenas a disposição do campo e o espaço inferior; aparência, dimensões, tipografia e foco vêm do contrato global de formulários.
+- Sem mudança no filtro, no conteúdo pesquisado ou na navegação do menu.
+- Teste automatizado impede que as propriedades redundantes voltem a ser declaradas no seletor local.
