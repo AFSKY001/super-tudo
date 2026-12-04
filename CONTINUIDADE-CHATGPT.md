@@ -329,3 +329,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - scripts/check-ui-standards.mjs recebeu também os dois padrões de regressão explícitos da main para raio derivado e borda translúcida, além dos checks comportamentais já atualizados. Commit: 2adc19592d8888ccdaf88d9e92a5c1b3f5e53a45.
 - O build completo anterior no HEAD 6c620795... passou; estes dois commits documentais/de teste ainda precisam de nova rodada de CI.
 - A reconciliação agora cobre os três arquivos sobrepostos (index.html, docs/UI-DESIGN-SYSTEM.md e scripts/check-ui-standards.mjs), além do teste de Rotina. Próxima etapa: confirmar CI deste HEAD e montar um commit de integração com a main como segundo pai, preservando o checkpoint oficial da raiz e sem mesclar para produção.
+
+
+### CI da etapa 4 — em andamento — 04/12/2026
+
+- O HEAD atual da PR é 2adc19592d8888ccdaf88d9e92a5c1b3f5e53a45.
+- Run 47425111743 (Prepare deployment distribution) está em andamento; o run intermediário 47425104934 para o commit apenas documental anterior foi cancelado automaticamente após novo push.
+- A última rodada completa aprovada permanece a 47424635247 no HEAD 6c6207957450f63b0e328e151c575db2e02a7acf.
+- Aguardar a conclusão do run 47425111743 antes de criar o commit de integração com a main.
