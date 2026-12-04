@@ -1232,3 +1232,11 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - Consolidada a estrutura principal do cartão de ação (display flex, alinhamento, gap 12px e altura mínima 82px). Removidos valores antigos de gap/altura e o ajuste mobile que era sobrescrito na cascata.
 - Mantidos os ajustes mobile que continuam efetivos para o botão de adicionar e a descrição, além de toda a lógica de criação, histórico e salvamento.
 - Teste automatizado verifica a existência de uma única regra de superfície e o layout principal consolidado.
+
+
+### Gestão — botão de ação e texto auxiliar de Lançamentos — versão 3.75.60
+
+- Consolidado o botão de ação .launch-plus em uma única regra base com dimensões 52px, raio 14px, fundo primário, tipografia e sombra removida.
+- Consolidada a tipografia base de .launch-info em 13px/1.55, preservando as variações de contexto do texto dentro do cartão principal e o ajuste mobile ainda efetivo.
+- Removidas regras anteriores cujos atributos já eram substituídos por declarações posteriores. Sem alteração da ação de criar lançamento ou dos dados.
+- Teste automatizado exige uma única regra base para cada seletor.
