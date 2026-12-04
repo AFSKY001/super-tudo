@@ -113,4 +113,14 @@ assert.ok(paletteStart>=0&&lightAccent>paletteStart&&darkAccent>lightAccent,'Hom
 assert.ok(html.includes('--ui-dashboard-card-surface:linear-gradient(145deg,color-mix(in srgb,var(--ui-dashboard-accent) 7%,var(--cd)) 0%,var(--cd) 58%,color-mix(in srgb,var(--pr) 5%,var(--cd)) 100%)'),'Dashboard cards must share the subtle blue-violet gradient token in both themes.');
 assert.ok(dashboardCss.includes('background:var(--ui-dashboard-card-surface,var(--cd))')&&dashboardCss.includes('.dashboard-home>.dashboard-widget-alertas{grid-column:span 8;background:linear-gradient(135deg,color-mix(in srgb,var(--cor-alerta) 5%,var(--cd)),var(--cd) 72%)}'),'Standard dashboard cards must share the gradient while semantic alert and progress surfaces remain distinct.');
 
+
+assert.ok(html.includes("function dashboardWidgetSection(id){")&&html.includes("if(id==='ring'||id==='alertas')return'today';"),'Home must group daily progress and alerts as the opening operational summary.');
+assert.ok(html.includes("if(id==='ck'||id==='nota'||id==='setor')return'team';"),'Home must group the compact team indicators and sector summary together.');
+assert.ok(html.includes("return'operations';"),'Remaining seven-day charts and quality widgets must form the operational follow-up section.');
+for(const label of ['Resumo de hoje','Progresso e pontos que pedem atenção.','Indicadores da equipe','Atividade e resultados por setor.','Acompanhamento da operação','Tendências e qualidade dos últimos sete dias.']) assert.ok(html.includes(label),'Home section hierarchy is missing '+label+'.');
+assert.ok(html.includes('role="heading" aria-level="2"')&&html.includes('class="dashboard-section-heading"'),'Section labels must expose a semantic heading level and shared layout class.');
+assert.ok(home.includes('dashboardWidgetSection(_0x4ff220)')&&home.includes("S['wid'][_0x1dcc63-1]")&&home.includes('dashboardSectionHeading(_0xsection)'),'Section headings must follow the existing saved widget order instead of sorting or replacing it.');
+assert.ok(dashboardCss.includes('.dashboard-home>.dashboard-section-heading{')&&dashboardCss.includes('grid-column:1/-1')&&dashboardCss.includes('var(--ui-card-divider,var(--ui-card-border))'),'Section headings must align to the existing 12-column grid and use the translucent shared divider token.');
+assert.ok(dashboardCss.includes('background:linear-gradient(180deg,var(--ui-dashboard-accent),var(--pr))')&&dashboardCss.includes('@media(max-width:680px){.dashboard-home>.dashboard-section-heading'),'Section markers must reuse the current dashboard accent and adapt to mobile.');
+
 console.log('Dashboard checks passed: operational composition, semantic alerts, routine metrics, charts, responsive layout and editable widgets.');
