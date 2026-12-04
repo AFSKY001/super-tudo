@@ -316,3 +316,7 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Remediação de dependências no Windows ainda estava em execução no momento deste registro; não declarar essa verificação concluída até consultar o resultado.
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev.
 - Nenhuma migration, permissão, dado real ou produção foi alterada.
+
+
+- Resultado final da verificação Windows/dependências: run [47375782510](https://github.com/AFSKY001/super-tudo/actions/runs/47375782510) — sucesso. Assim, todas as execuções complementares listadas acima terminaram com sucesso.
+- Último commit documental deste registro: bc5ace34b2027be7ff284868fb5f7c570bcab7d3; o HEAD da branch deve ser consultado novamente antes do próximo bloco.
