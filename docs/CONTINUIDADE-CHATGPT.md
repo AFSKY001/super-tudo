@@ -329,3 +329,12 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Atualizado docs/UI-VISUAL-AUDIT-2026-12.md para marcar a proposta vermelha como superada, fixar a paleta atual e registrar como aplicar hierarquia, agrupamento, divulgação progressiva e elevação tonal sem copiar literalmente Apple/Material.
 - Referências consultadas: Apple HIG Layout (https://developer.apple.com/design/human-interface-guidelines/layout), Apple Design Principles (https://developer.apple.com/design/human-interface-guidelines/design-principles) e Material Design 3 (https://developer.android.com/develop/ui/compose/designsystems/material3).
 - Isso resolve a contradição na documentação, não fecha a aprovação visual: ainda falta comparação prática Home/Avaliação/Notas em preview desktop e Android/Chrome.
+
+
+## Correção de estado — identidade e redesign real — 04/12/2026
+
+- Revisão cruzada das issues #350, #371 e #358: o azul-violeta é a implementação atual e o usuário aprovou o degradê interno dos cartões como referência, mas a identidade definitiva não está aprovada. A #350 ainda exige auditar a logo vermelha e apresentar uma paleta derivada da marca com uso moderado; a #371 exige mudança perceptível de composição, não apenas cor; a #358 exige validação visual do mural/editor.
+- Corrigida a seção final de docs/UI-VISUAL-AUDIT-2026-12.md: removida a afirmação incorreta de que a paleta azul-violeta já é a decisão definitiva e explicitado o que está implementado, o que é preferência registrada e o que depende de aprovação.
+- A auditoria registra a composição atual real da Home: grid de 12 colunas no desktop, widgets reordenáveis, progresso 4/12, alertas 8/12, métricas compactas, setores/gráficos e regras mobile. Esses refinamentos existentes não serão confundidos com o redesign completo.
+- Próximo bloco visual: proposta comparativa de Home, Avaliação e Notas, com a logo como referência, preservando dados, ordem personalizada, ações, permissões e armazenamento. Não alterar paleta nem publicar sem aprovação.
+- Nenhum código funcional, dado, migration ou permissão foi alterado neste ajuste documental.
