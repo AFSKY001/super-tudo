@@ -808,6 +808,19 @@ requireCheck(itRules.length === 1 &&
   'List rows must have one consolidated base rule and the first row must not inherit a top divider.'
 );
 
+
+const configProfileRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-head\{([^}]*)\}/)?.[1] || '';
+const configProfileSyncRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-sync\{([^}]*)\}/)?.[1] || '';
+requireCheck(configProfileRule.includes('border:1px solid var(--ui-card-border)') &&
+  configProfileRule.includes('border-radius:var(--ui-card-radius)') &&
+  configProfileRule.includes('background:var(--ui-card-surface,var(--cd))') &&
+  configProfileSyncRule.includes('border:1px solid var(--ui-card-border)') &&
+  mainStyles.includes('color-mix(in srgb,var(--ok) 42%,transparent)') &&
+  mainStyles.includes('color-mix(in srgb,var(--ac) 42%,transparent)') &&
+  mainStyles.includes('color-mix(in srgb,var(--no) 42%,transparent)'),
+  'Settings profile and sync status surfaces must use translucent shared borders and global card tokens.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
