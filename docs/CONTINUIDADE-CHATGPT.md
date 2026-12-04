@@ -806,3 +806,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Commits: `15fbdf89` (estilo), `0c534c3c` (teste) e `fd7270d5` / `a1ebaf3b` / `f829229f` / `827ec07f` (versão/cache), documentação de UI em seguida.
 - Próximo passo: validar o CI e a prévia isolada no HEAD mais recente; seguir auditoria visual de Gestão e Ajustes sem duplicar os padrões já consolidados na Rotina.
 - Sem alteração em atribuições armazenadas, regras de negócio, permissões, RLS, sincronização, autenticação, dados ou migrations.
+
+## Registro de continuidade — 04/12/2026, limpeza dos cartões de navegação
+
+- Auditoria de `index.html` encontrou dois blocos antigos que voltavam a definir os cartões dos menus com borda sólida, raio de 9px, fundo legado, sombra zerada e ícones menores. Esses valores já eram sobrescritos por uma regra global mais recente baseada nos tokens da identidade visual, gerando CSS redundante e dificultando manutenção.
+- Removidas apenas as declarações antigas de `.reg-menu-grid`, `.reg-menu-tile` e `.reg-menu-icon`, incluindo o ajuste mobile obsoleto de 520px. A regra global mais recente e o ajuste mobile atual de 520px/360px foram preservados; não foi alterada a estrutura, o conteúdo ou a navegação dos menus.
+- `scripts/check-ui-standards.mjs` agora impede o retorno dos valores antigos. Padrão documentado em `docs/UI-DESIGN-SYSTEM.md`.
+- Versão/cache alinhados: **3.75.54** nos quatro arquivos de versão.
+- Commits: `3a4e8370` (limpeza), `cd365e46` (teste) e `2794340e` / `22eca079` / `73c82dfa` / `5096e04b` (versão/cache), documentação em seguida.
+- Próximo passo: confirmar o CI e a prévia isolada no HEAD atual; depois continuar a auditoria de Gestão, Ajustes e submenus, removendo apenas camadas comprovadamente obsoletas e preservando as regras efetivas.
+- Nenhuma alteração de autenticação, permissões, dados, sincronização, RLS, migrations ou produção.
