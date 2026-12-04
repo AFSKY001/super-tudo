@@ -231,8 +231,8 @@ const requiredPatterns = [
   ['global card radius token', /--ui-card-radius\s*:\s*16px/i],
   ['global card margin token', /--ui-card-margin\s*:\s*9px/i],
   ['global card shadow token', /--ui-card-shadow\s*:\s*var\(--sh1\)/i],
-  ['global card surface token', /--ui-card-background\s*:\s*var\(--cd\)/i],
-  ['global card sizing contract', /\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\),\s*\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\)\{[^}]*padding:\s*var\(--ui-card-padding\)!important/s],
+  ['global card surface token', /--ui-card-background\s*:\s*var\(--ui-card-surface,var\(--cd\)\)/i]
+  ['global card sizing contract', /\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),\s*\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{[^}]*padding:\s*var\(--ui-card-padding\)!important[^}]*border:\s*1px solid var\(--ui-card-border\)!important[^}]*background:\s*var\(--ui-card-surface,var\(--ui-card-background\)\)!important/s]
   ['dashboard card sizing contract', /\.dashboard-home>\.dashboard-widget\s*\{[^}]*padding:\s*var\(--ui-card-padding\)[^}]*margin:\s*0;/s],
 ['global motion feedback token', /--ui-motion-feedback\s*:\s*120ms/i],
   ['global motion state token', /--ui-motion-state\s*:\s*190ms/i],
