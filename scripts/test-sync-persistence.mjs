@@ -11,7 +11,7 @@ assert.ok(match, 'syncPersist() must remain extractable from the application sou
 const functionSource = match[0].slice(0, match[0].lastIndexOf('function syncPersistOrThrow'));
 const storageErrorMessage = 'Não foi possível gravar a fila de sincronização neste aparelho. Mantenha o aplicativo aberto e tente novamente.';
 
-function createHarness({ failWrite = false, existingValue = null } = {}) {
+function createHarness({ failWrite = false, writeErrorName = 'QuotaExceededError', existingValue = null } = {}) {
   const values = new Map();
   if (existingValue !== null) values.set('st_cloud_sync_v1:org:user', existingValue);
   let writes = 0;
@@ -28,7 +28,7 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
         writes++;
         if (failWrite) {
           const error = new Error('storage quota exceeded');
-          error.name = 'QuotaExceededError';
+          error.name = writeErrorName;
           throw error;
         }
         values.set(key, value);
@@ -73,6 +73,19 @@ function createHarness({ failWrite = false, existingValue = null } = {}) {
   assert.equal(h.writes, 1, 'blocked retry must not call localStorage again');
   assert.equal(h.statusUpdates, 1, 'blocked retry must not report a new storage operation');
   console.log('PASS - QuotaExceededError preserva a fila anterior e bloqueia novas tentativas de gravação');
+}
+
+{
+  const previousQueue = JSON.stringify({ owner: 'org:user', queue: [{ client_id: 'security-preserved-op' }] });
+  const h = createHarness({ failWrite: true, writeErrorName: 'SecurityError', existingValue: previousQueue });
+  assert.equal(h.persist(), false, 'SecurityError while writing localStorage must fail persistence');
+  assert.equal(h.sandbox.syncStorageLoadFailed, true, 'SecurityError while writing must pause sync for this session');
+  assert.equal(h.sandbox.syncReady, false);
+  assert.equal(h.sandbox.syncBaseline, null);
+  assert.equal(h.values.get('st_cloud_sync_v1:org:user'), previousQueue, 'SecurityError must leave the last durable queue untouched');
+  assert.equal(h.persist(), false, 'writes must remain blocked after SecurityError');
+  assert.equal(h.writes, 1);
+  console.log('PASS - SecurityError ao gravar preserva a fila anterior e pausa sync sem novas tentativas');
 }
 
 {
