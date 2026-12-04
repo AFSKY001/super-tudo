@@ -320,3 +320,12 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 
 - Resultado final da verificação Windows/dependências: run [47375782510](https://github.com/AFSKY001/super-tudo/actions/runs/47375782510) — sucesso. Assim, todas as execuções complementares listadas acima terminaram com sucesso.
 - Último commit documental deste registro: bc5ace34b2027be7ff284868fb5f7c570bcab7d3; o HEAD da branch deve ser consultado novamente antes do próximo bloco.
+
+
+## Reconciliação da referência visual — 04/12/2026
+
+- A auditoria visual antiga ainda descrevia uma proposta vermelha (#B42332 / #EA7881), enquanto o design system e o código atual da branch usam azul-violeta. Essa divergência documental poderia provocar novas trocas isoladas de paleta.
+- Conferidos index.html e docs/UI-DESIGN-SYSTEM.md: a fonte de verdade atual é azul #315FCB no claro / #8AB4F8 no escuro, violeta #6B5CE7 / #A99BFF; vermelho fica semântico para erro/destrutivo. O degradê discreto interno dos cartões operacionais está coberto pelo contrato scripts/check-dashboard.mjs.
+- Atualizado docs/UI-VISUAL-AUDIT-2026-12.md para marcar a proposta vermelha como superada, fixar a paleta atual e registrar como aplicar hierarquia, agrupamento, divulgação progressiva e elevação tonal sem copiar literalmente Apple/Material.
+- Referências consultadas: Apple HIG Layout (https://developer.apple.com/design/human-interface-guidelines/layout), Apple Design Principles (https://developer.apple.com/design/human-interface-guidelines/design-principles) e Material Design 3 (https://developer.android.com/develop/ui/compose/designsystems/material3).
+- Isso resolve a contradição na documentação, não fecha a aprovação visual: ainda falta comparação prática Home/Avaliação/Notas em preview desktop e Android/Chrome.
