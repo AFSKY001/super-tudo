@@ -1011,7 +1011,7 @@ A Home usa uma composição por prioridade, sem mudar as fontes de dados nem os 
 A mudança é estruturalmente visual: organiza a hierarquia e a distribuição dos cartões, sem alterar regras de negócio, permissões, autenticação, sincronização ou dados.
 
 
-Novos perfis recebem os widgets padrão na sequência de leitura: Rotinas de hoje, Alertas, Procedimentos, Nota média, Hoje por setor e depois os gráficos complementares. Preferências já salvas não são reordenadas automaticamente.
+Novos perfis recebem os widgets padrão na sequência de leitura: Rotinas de hoje, Alertas, Procedimentos, Nota média, Hoje por setor e depois os gráficos complementares. Preferências personalizadas são preservadas; somente a sequência antiga idêntica ao padrão original é migrada para a nova ordem.
 
 
 ## 11. Editor do Bloco de Notas — versão 3.75.40
