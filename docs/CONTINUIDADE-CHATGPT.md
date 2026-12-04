@@ -352,3 +352,18 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Workflows complementares: Node.js [47378073452](https://github.com/AFSKY001/super-tudo/actions/runs/47378073452), Windows [47378073415](https://github.com/AFSKY001/super-tudo/actions/runs/47378073415), auditoria de dependências [47378073456](https://github.com/AFSKY001/super-tudo/actions/runs/47378073456), remediação [47378073401](https://github.com/AFSKY001/super-tudo/actions/runs/47378073401) e login/sessão [47378073406](https://github.com/AFSKY001/super-tudo/actions/runs/47378073406) — todos sucesso.
 - O teste é de renderização/escape e rótulos, não substitui teste manual Android/Chrome, nem altera comportamento funcional, dados, permissões ou armazenamento.
 - Commit do teste: `c397374e4c820afe8708948879ca17bdc63d7e79`. Preview isolado atualizado pelo run 47378073531; produção permaneceu protegida.
+
+
+### CI final da documentação de identidade e Notas — 04/12/2026
+
+- Commit documental: 01ef24ee4807590844426768e63f381de57c9c64.
+- Build protegido + publicação da prévia isolada: [run 47378345171](https://github.com/AFSKY001/super-tudo/actions/runs/47378345171) — sucesso.
+- Contrato do Bloco de Notas: 106 verificações, incluindo renderização segura de noteCard(); passou no run 47378059584 e novamente no build 47378345171.
+- Node.js 22/24: [run 47378345882](https://github.com/AFSKY001/super-tudo/actions/runs/47378345882) — sucesso.
+- Windows: [run 47378345208](https://github.com/AFSKY001/super-tudo/actions/runs/47378345208) — sucesso.
+- Auditoria de dependências: [run 47378345206](https://github.com/AFSKY001/super-tudo/actions/runs/47378345206) — sucesso.
+- Remediação de dependências: [run 47378345352](https://github.com/AFSKY001/super-tudo/actions/runs/47378345352) — sucesso.
+- Login/restauração de sessão: [run 47378345180](https://github.com/AFSKY001/super-tudo/actions/runs/47378345180) — sucesso.
+- O deploy protegido de produção permaneceu skipped; somente a prévia isolada foi atualizada.
+- A PR #369 continua aberta e draft, sem merge. A comparação com main permanece sem commits pendentes de main na branch (behind 0).
+- Próxima etapa: redesign comparativo real Home/Avaliação/Notas e teste manual Android/Chrome; para Rotina/sync, reprodução controlada com conta de teste continua necessária. Nenhum dado real ou permissão foi alterado.
