@@ -82,6 +82,12 @@ function installRoutineStyles(){
  const style=root.document.createElement('style');style.id='st-routine-checkbox-styles';
  style.textContent=`
  .rt-assigned-model-copy{min-width:0;flex:1}
+ .page-content #employeeRoutineModelList{display:grid;gap:8px;margin-top:10px}
+ .page-content #employeeRoutineModelList>.it[data-model-id]{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--ui-card-divider);border-radius:var(--ui-card-inner-radius);background:var(--cd)}
+ .page-content #employeeRoutineModelList>.it[data-model-id]>span{flex:1;min-width:0;overflow-wrap:anywhere}
+ .page-content #employeeRoutineModelList>.it[data-model-id]>.bt.d{flex:0 0 38px;min-width:38px;min-height:38px;padding:0;border-color:transparent;background:transparent;color:var(--no);box-shadow:none}
+ .page-content #employeeRoutineModelList>.it[data-model-id]>.bt.d:hover{background:color-mix(in srgb,var(--no) 10%,var(--cd))}
+ .page-content #employeeRoutineModelEmpty{margin:0;padding:10px 2px}
  .rt-activity-accordion{display:block;box-sizing:border-box;padding:0;margin:10px 0;overflow:hidden;border:1px solid var(--ui-card-border);border-radius:14px;background:var(--ui-card-surface,var(--cd))}.rt-activity-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;min-height:54px;cursor:pointer;list-style:none}.rt-activity-accordion>summary::-webkit-details-marker{display:none}.rt-activity-accordion[open]>summary{border-bottom:1px solid var(--ui-card-divider);background:var(--sf)}.rt-activity-editor{padding:12px}.rt-activity-accordion:not([open])>summary>span:last-child{color:var(--mu)}.rt-activity-accordion[open]>summary>span:last-child{color:var(--pr)}.rt-activity-editor .row{flex-wrap:wrap}
 \n .rt-model-card{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
  .rt-model-notice{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
