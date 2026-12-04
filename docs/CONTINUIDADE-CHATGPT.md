@@ -479,3 +479,15 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A Home mantém dados reais, widgets reordenáveis e composição atual em grid; os critérios da #371 continuam exigindo comparativo visual real e mudança perceptível de composição. A auditoria estática não autoriza declarar o redesign aceito.
 - Não foi feita alteração funcional nesta passada porque o próximo critério restante é observação no navegador real (Android/Chrome), que não pode ser substituída por CSS adicional ou por CI. Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev.
 - PR #369 permanece draft, sem merge; `main`, produção, banco, permissões e dados reais permanecem intocados.
+
+
+## Verificação de continuidade — 04/12/2026, CI da PR #369
+
+- Conferido o HEAD real da PR #369: `0b5bb413e8a7355d67d51a27f0eccacac6ba70bc`, branch `integration/mainline-ui-notes-20261203`, base `main`, PR aberta em draft, 21 arquivos alterados e sem merge.
+- Workflows do HEAD concluídos com sucesso nos eventos `push` e `pull_request`: preparação da distribuição, compatibilidade Node.js, auditoria e remediação de dependências, validação de login/sessão e Windows. Total: seis verificações da PR e uma preparação de distribuição no push.
+- Reconfirmado que a issue de Rotina já contém a correção preventiva para IDs de checklist inexistentes, com testes automatizados para encerrar atribuições inválidas sem apagar histórico nem atribuições manuais. A auditoria do código confirma o filtro dos IDs no cadastro e na sincronização.
+- Revisada a conclusão de atividades: o fluxo faz snapshot anterior, salva antes de atualizar a interface, restaura o estado se a persistência falhar e preserva o arquivo remoto quando a conclusão é desfeita. Isso é evidência estática; não comprova RPC aplicada, permissões reais ou sincronização entre sessões.
+- Pendências que continuam abertas: teste real em Android/Chrome para atribuir/remover/recarregar Rotina; confirmar resultado por operação da RPC `sync_push`; troca de usuário, duas abas e concorrência; quota/falhas reais do navegador; validação visual Home/Avaliação/Notas.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
+- Nenhum dado real foi alterado; nenhuma migration, permissão, secret, merge ou publicação em produção foi executada.
+- Próxima etapa: avançar apenas com correções sustentadas por reprodução/teste; não improvisar coordenação entre abas usando `localStorage` nem declarar sincronização concluída com base apenas em HTTP 200.
