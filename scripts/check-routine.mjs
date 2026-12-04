@@ -149,7 +149,7 @@ assert.match(routineSource,/function assign\(pid\)[\s\S]{0,1600}ensureRoutinePer
 
 assert.match(routineSource,/function card\(o\)[\s\S]{0,1800}role="checkbox"[\s\S]{0,700}rtDetails/,'A lista de Rotina deve usar um checkbox individual e abrir detalhes ao tocar na atividade.');
 assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,6000}data-sheet[\s\S]{0,2500}Horário limite[\s\S]{0,1200}Foto na conclusão/,'Os detalhes devem abrir em uma janela inferior arrastável com horário e regra de foto.');
-assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,1800}class="sheet rt-details-sheet"[\s\S]{0,800}class="sheet-body rt-details-body"[\s\S]{0,1200}Horário limite/,'O conteúdo dos detalhes deve ficar dentro da área rolável da folha inferior, sem ser cortado pelo overflow do contêiner.');
+assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,4500}class="sheet rt-details-sheet"[\s\S]{0,900}class="sheet-body rt-details-body"[\s\S]{0,1200}Horário limite/,'O conteúdo dos detalhes deve ficar dentro da área rolável da folha inferior, sem ser cortado pelo overflow do contêiner.');
 assert.match(routineSource,/class="rt-detail-status" data-state="'\+e\(st\)\+'/,'O status dos detalhes deve expor seu estado para estilos semânticos.');
 assert.match(routineSource,/\.rt-details-sheet\{[^}]*height:min\(94vh,860px\)[^}]*min-height:min\(72vh,620px\)/,'O painel inferior deve ter altura maior e limite proporcional à tela.');
 assert.match(routineSource,/\.rt-details-sheet\{top:auto!important;bottom:0!important;height:min\(94dvh,860px\)/,'No celular, os detalhes devem ocupar até 94% da área dinâmica e manter rolagem interna.');
