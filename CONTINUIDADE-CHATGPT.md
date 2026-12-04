@@ -353,3 +353,10 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Commit: d1d4cc87696d01d896015194e7039ef3c7cde0e9.
 - As duas regex de regressão agora usam a mesma sintaxe correta da main para localizar .c .c, validando raio derivado e borda translúcida. O CSS e os requisitos do teste não foram alterados.
 - Aguardar novo CI do HEAD atualizado antes de criar o commit de integração com a main.
+
+
+### CI após corrigir regex — 04/12/2026
+
+- HEAD atual da PR: d1d4cc87696d01d896015194e7039ef3c7cde0e9.
+- Run 47425333617 (Prepare deployment distribution) iniciou para este HEAD e está em andamento.
+- A última falha foi isolada às duas regex com escape duplicado; ambas foram corrigidas sem alterar os requisitos. Aguardar o novo resultado completo.
