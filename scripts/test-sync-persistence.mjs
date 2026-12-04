@@ -416,3 +416,86 @@ console.log('Cenários de rollback da Rotina aprovados: 3 cenários.');
   console.log('PASS - troca de usuário na mesma página invalida a geração e restaura somente a fila da identidade ativa');
 }
 
+
+
+const syncCanWriteSource = extractRoutineFunction(html, 'function syncCanWrite(kind,module)');
+const routineCanMarkSource = extractRoutineFunction(routineSourceRuntime, 'function canMark(o)');
+function createRoutinePermissionHarness({ role, identityPerm = [], profilePerm = [], personId = 'employee-1', visible = [] }) {
+  const sandbox = {
+    V: {
+      cloudIdentity: { id: 'auth-user', role, perm: identityPerm },
+      me: { id: personId, role, perm: profilePerm },
+    },
+    currentPerson: () => ({ id: personId }),
+    visibleTeam: () => visible,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(syncCanWriteSource + '\\n' + routineCanMarkSource, sandbox);
+  return sandbox;
+}
+
+{
+  const own = createRoutinePermissionHarness({
+    role: 'encarregado',
+    identityPerm: [],
+    profilePerm: ['r:rot'],
+  });
+  assert.equal(own.canMark({ executorId: 'employee-1', status: 'pending', viaSystem: false }), true,
+    'an employee may mark their own assigned occurrence with the profile permission');
+  assert.equal(own.syncCanWrite('r:rot', 'routineOccurrences'), true,
+    'the sync queue must accept the same own-occurrence permission');
+  console.log('PASS - funcionário com r:rot no perfil pode marcar e enfileirar a própria ocorrência');
+}
+
+{
+  const leader = createRoutinePermissionHarness({
+    role: 'encarregado',
+    identityPerm: ['r:rot', 'r:eqp'],
+    personId: 'leader-1',
+    visible: [{ id: 'employee-2' }],
+  });
+  assert.equal(leader.canMark({ executorId: 'employee-2', status: 'pending', viaSystem: false }), true,
+    'a leader with both permissions may mark a visible team member');
+  assert.equal(leader.syncCanWrite('r:rot', 'routineOccurrences'), true,
+    'the queue must accept an occurrence that passed the UI authorization');
+  console.log('PASS - encarregado com r:rot e r:eqp pode marcar atividade de pessoa visível da equipe');
+}
+
+{
+  const outsideTeam = createRoutinePermissionHarness({
+    role: 'encarregado',
+    identityPerm: ['r:rot', 'r:eqp'],
+    personId: 'leader-1',
+    visible: [{ id: 'employee-2' }],
+  });
+  assert.equal(outsideTeam.canMark({ executorId: 'employee-3', status: 'pending', viaSystem: false }), false,
+    'a leader must not mark a person outside the visible team');
+  assert.equal(outsideTeam.syncCanWrite('r:rot', 'routineOccurrences'), true,
+    'the generic queue permission is not a substitute for team-scope authorization; the server remains authoritative');
+  console.log('PASS - encarregado não pode marcar pessoa fora da equipe, mesmo com permissão genérica de envio');
+}
+
+{
+  const noRoutinePermission = createRoutinePermissionHarness({
+    role: 'encarregado',
+    identityPerm: ['r:eqp'],
+    personId: 'leader-1',
+    visible: [{ id: 'employee-2' }],
+  });
+  assert.equal(noRoutinePermission.canMark({ executorId: 'leader-1', status: 'pending', viaSystem: false }), false);
+  assert.equal(noRoutinePermission.syncCanWrite('r:rot', 'routineOccurrences'), false);
+  console.log('PASS - sem r:rot a marcação individual e o envio ficam bloqueados');
+}
+
+for (const role of ['master', 'admin', 'gerente']) {
+  const management = createRoutinePermissionHarness({
+    role,
+    identityPerm: ['r:rot', 'r:eqp'],
+    profilePerm: ['r:rot', 'r:eqp'],
+  });
+  assert.equal(management.canMark({ executorId: 'employee-1', status: 'pending', viaSystem: false }), false,
+    role + ' must remain read-only for employee occurrences');
+  assert.equal(management.syncCanWrite('r:rot', 'routineOccurrences'), false,
+    role + ' must not enqueue employee occurrence marks');
+}
+console.log('PASS - Master, Admin e Gerência acompanham a Rotina sem marcar ocorrências individuais');
