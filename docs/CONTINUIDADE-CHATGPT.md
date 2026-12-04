@@ -1,0 +1,113 @@
+# Continuidade do desenvolvimento — Super Tudo
+
+> Documento de passagem de contexto para qualquer nova conversa do ChatGPT.
+> **Regra principal:** antes de alterar código, leia este arquivo, confira o estado real do GitHub e atualize este documento ao concluir cada bloco de trabalho.
+
+## Fonte de verdade
+
+- Repositório: `AFSKY001/super-tudo`
+- Branch de trabalho atual: `integration/mainline-ui-notes-20261203`
+- Pull request principal em andamento: [#369 — identidade visual, Notas e Rotina](https://github.com/AFSKY001/super-tudo/pull/369)
+- Branch de produção: `main`
+- **Não fazer merge, deploy em produção, migrations ou alterações de dados reais sem aprovação explícita do usuário.**
+- Nunca considerar uma alteração salva só porque foi escrita no chat ou no ambiente temporário: ela precisa estar commitada e enviada ao GitHub.
+
+## Estado confirmado na última atualização
+
+- PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
+- HEAD registrado ao criar este documento: `4a579409a4f06a26dd4d6e5967d737d86c45fd14`.
+- A PR contém 17 arquivos alterados (1.343 adições / 226 remoções, no momento da consulta).
+- A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
+- A PR declara não alterar autenticação, banco, migrations ou secrets.
+- Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev
+- Workflows automatizados foram reportados como aprovados anteriormente; isso **não** substitui validação visual e funcional manual em Android/Chrome.
+- Não foi feito merge da PR #369 para `main`.
+
+> O HEAD acima é o ponto de referência no momento da criação deste documento. Sempre consultar o HEAD atual antes de continuar; ele pode ter avançado.
+
+## Próximo trabalho — blocos grandes
+
+1. **Painel + identidade visual + Avaliação** (issues #350 e #371)
+   - Confirmar redesign real, hierarquia visual, cartões, indicadores e responsividade.
+   - Aproveitar dados/componentes existentes; evitar sobreposição de implementações.
+   - Remover pictogramas/emoji usados como ícones funcionais e padronizar ícones de linha/SVG.
+   - Preservar cálculos, gráficos, permissões e fluxos existentes.
+
+2. **Rotina + cadastro + permissões + sincronização** (issue #370)
+   - Validar atribuir/remover modelo, salvar, atualizar a página e entrar como funcionário: atribuições removidas não podem reaparecer.
+   - Validar atividades individuais, encarregado/subordinados, visão Master/Admin, expansão compacta por pessoa e painel de detalhes no celular.
+   - Verificar isolamento de ocorrências por funcionário, permissões, fila offline e atualização entre usuários.
+   - Não reconstruir o motor já coberto por testes sem evidência de necessidade.
+
+3. **Notas + editor + offline** (issue #358 e validação #184)
+   - Validar mural compacto, título/edição em Android, toolbar, paleta, checklist/desenho, filtros, FAB e navegação.
+   - Testar criar, editar, salvar, fechar, reabrir, falha inicial, offline/retorno e sincronização entre usuários/dispositivos.
+   - Corrigir regressões sem duplicar recursos já implementados.
+
+4. **Motor de sincronização e estabilidade** (issue #351)
+   - Tratar quota cheia, SecurityError, JSON inválido, falhas de persistência, fila, reconexão, troca de usuário e duas abas concorrentes.
+   - Não apagar filas ou dados automaticamente em falha; não sobrescrever estado mais recente.
+   - Resolver concorrência com testes reproduzíveis.
+
+5. **Setores/subsetores** (issue #349)
+   - Tri-state, seleção em cascata, persistência após editar/atualizar e cálculos sem duplicidade.
+   - Manter para depois dos blocos prioritários, salvo dependência técnica.
+
+6. **Calendário, notificações e navegação**
+   - Validar o calendário semanal/mensal já existente; não reconstruir do zero.
+   - Verificar indicadores por dia, navegação, detalhes e criação de atividade.
+   - Preservar animação discreta de sincronização e feedback do sino; corrigir navegação inferior.
+
+7. **Auditoria final e publicação**
+   - Revisar regressões, acessibilidade, responsividade, dependências, build e testes.
+   - Separar claramente: implementado, testado automaticamente, validado manualmente, aprovado pelo usuário e publicado.
+   - Só integrar/publicar após aprovação explícita do usuário.
+
+## Fora do escopo por decisão do usuário
+
+- Estoque: não fazer agora.
+- Proteção contra senhas vazadas: adiada.
+- White Label: adiado.
+- Renomear o projeto: não fazer; manter “Super Tudo”.
+- Protótipo de armazenamento durável da PR #212: não integrar sem decisão arquitetural.
+- Revisão de token de relatórios (#359): tratar separadamente, sem expor secrets.
+- Não executar migrations nem alterar dados reais sem autorização.
+
+## Preferências permanentes do usuário
+
+- Responder em português brasileiro.
+- Agrupar tarefas relacionadas em blocos grandes para acelerar, sem sacrificar segurança.
+- Fazer pesquisa de referências visuais e aproveitar o código existente.
+- Visual profissional, coerente com identidade azul/violeta, sem aparência genérica de IA.
+- Evitar gambiarra, código redundante, camadas desnecessárias e implementações duplicadas.
+- Não trocar um módulo por outro sem verificar o que deixará de funcionar.
+- Fornecer link de preview quando houver um preview funcional.
+- Não parar para pedir decisões pequenas; pedir somente quando houver risco, ambiguidade relevante ou decisão de produto/arquitetura.
+- Não fazer merge em `main`, deploy em produção, migrations ou mudanças em dados reais sem aprovação explícita.
+
+## Protocolo obrigatório ao iniciar qualquer chat novo
+
+1. Abrir este arquivo na branch ativa e ler também as instruções do repositório (`AGENTS.md`, quando existir).
+2. Consultar GitHub: branch/HEAD atual, PRs abertas, issues abertas, comentários recentes, workflows e diffs. Não confiar cegamente nos números deste documento.
+3. Comparar o estado real do código com as tarefas acima; marcar o que já foi concluído e o que continua pendente para não repetir trabalho.
+4. Retomar do primeiro bloco prioritário ainda pendente, na branch de trabalho apropriada — nunca presumir que `main` é a branch de edição.
+5. Antes de encerrar uma etapa ou conversa:
+   - salvar alterações em commits pequenos e coerentes na branch de trabalho;
+   - enviar os commits ao GitHub;
+   - atualizar este documento com o que foi feito, testes e resultados, links, HEAD atual e próximo passo;
+   - atualizar a issue/PR relacionada com evidências relevantes.
+6. Se não for possível fazer commit/push, declarar explicitamente quais alterações ficaram apenas no ambiente temporário e não afirmar que estão salvas.
+7. Nunca marcar como concluído algo que só foi planejado, nem confundir CI verde com validação manual.
+
+## Modelo de registro por etapa
+
+- Data:
+- Bloco:
+- Arquivos/módulos:
+- Alterações efetivamente commitadas:
+- Commit/HEAD:
+- Testes executados e resultado:
+- Validação manual (dispositivo/navegador):
+- Preview:
+- Pendências/bloqueios:
+- Próxima ação:
