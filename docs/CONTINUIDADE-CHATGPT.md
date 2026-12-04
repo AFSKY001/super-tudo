@@ -447,3 +447,17 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Workflows concluídos com sucesso: build/preview [47383810228](https://github.com/AFSKY001/super-tudo/actions/runs/47383810228), Node.js 22/24 [47383810231](https://github.com/AFSKY001/super-tudo/actions/runs/47383810231), Windows [47383810330](https://github.com/AFSKY001/super-tudo/actions/runs/47383810330), auditoria [47383810253](https://github.com/AFSKY001/super-tudo/actions/runs/47383810253), remediação [47383810337](https://github.com/AFSKY001/super-tudo/actions/runs/47383810337) e login/sessão [47383812426](https://github.com/AFSKY001/super-tudo/actions/runs/47383812426).
 - Prévia isolada atualizada: https://super-tudo-pr369.josealissondos.workers.dev.
 - PR #369 continua draft; main e produção não foram alteradas. Próxima tarefa de redesign continua sendo a composição real da Home, alinhamento de Avaliação/Notas e comparação visual antes/depois da issue #371.
+
+
+## Retomada e verificação do HEAD — 04/12/2026, 14:21 (BRT)
+
+- Releitura de `docs/CONTINUIDADE-CHATGPT.md` e `AGENTS.md`; confirmadas as regras de padrão global, preservação de contratos, sem migrations/dados reais e sem merge/deploy de produção sem aprovação.
+- Consultado o estado real da PR #369: aberta, draft, base `main`, branch `integration/mainline-ui-notes-20261203`, HEAD `36caf48a58bfa6505065cbbf327d5deac2cf1240`, 21 arquivos alterados; a base da PR permanece atualizada e mergeável.
+- Os seis workflows do HEAD atual concluíram com sucesso: distribuição protegida/preview (47384107290), login/sessão (47384106893), Node.js 22/24 (47384106690), Windows (47384106660), auditoria de dependências (47384106670) e remediação (47384106636).
+- Confirmado `package.json` em 3.75.50 e que o build protegido inclui os contratos de Home, UI global, Rotina, calendário, Notas, sync, navegação e Service Worker.
+- Revalidadas as pendências abertas #350, #358, #370, #371, #184 e #351. Não repetir os ajustes de cartões, bordas translúcidas, cantos concêntricos e superfícies globais já cobertos pelos contratos.
+- Inspecionada a composição atual da Home no código: cabeçalho contextual, progresso, alertas, indicadores, setores, séries e ranking já existem. A issue #371 continua correta ao exigir redesign perceptível de hierarquia/composição e comparativo visual Home/Avaliação/Notas; o CSS atual não deve ser rotulado como redesign concluído.
+- Inspecionada a marca real `logo.webp`: vermelho predominante, branco e detalhes amarelos. Não fixar HEX oficial sem amostragem instrumental; manter vermelho de marca separado do vermelho semântico destrutivo e não substituir a logo.
+- A PR continua sem merge; nenhum deploy de produção, migration, alteração de dados reais, permissão ou secret foi realizado.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev. A validação visual manual em Android/Chrome e a aprovação do usuário continuam pendentes; CI verde não substitui essa etapa.
+- Próximo bloco de implementação: desenvolver a proposta estrutural de Home e harmonização de Avaliação/Notas na branch de preview, preservando os dados, widgets configuráveis, navegação, ações e estados existentes; comparar visualmente antes/depois antes de solicitar aprovação.
