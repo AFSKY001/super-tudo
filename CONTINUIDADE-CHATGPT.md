@@ -213,3 +213,19 @@ A auditoria encontrou um segundo arquivo de continuidade dentro da branch da PR:
 5. Manter #351 (duas abas/quota real), #349 (tri-state), #359 (ações no painel/secrets), #364 (adiado), Estoque (adiado) e prevenção de perdas (contexto operacional) nas respectivas condições já documentadas.
 
 **Registro desta etapa:** recuperado o histórico do checkpoint duplicado da PR e incorporados os resumos de Home, CSS, Avaliação/Notas, Rotina, Gestão e Conferências ao checkpoint oficial. Nenhuma alteração funcional foi feita. O estado e os testes foram lidos do GitHub; não foram executados localmente nesta etapa.
+
+
+## 11. Divergência visual concreta entre main e PR #369 — 04/12/2026
+
+A comparação dos três arquivos tocados tanto pela main quanto pela PR confirmou que a reconciliação não é apenas de documentação.
+
+- **index.html / main:** o contrato mais recente usa seletor global .c .c, padding var(--ui-card-nested-padding), raio max(0px, calc(var(--ui-card-radius) - var(--ui-card-nested-padding))) e borda translúcida color-mix(in srgb, var(--bd) 58%, transparent). A regra está depois das regras antigas, portanto redefine raio/borda/padding nos cartões internos.
+- **index.html / branch #369:** o padrão visual anterior usa seletores mais específicos .page-content .c .c:not(...) e .sheet > .c .c:not(...), token --ui-card-inner-radius (calculado com padding e largura da borda), borda transparente e superfície interna neutra. O teste da branch ainda exige esse contrato e exclusões específicas para o Dashboard.
+- **docs/UI-DESIGN-SYSTEM.md:** main documenta o raio como raio externo menos padding e a borda translúcida. A branch documenta contratos anteriores para cartão interno e também cartões de folhas/submenus. É necessário harmonizar texto e exceções, sem deixar dois padrões globais concorrentes.
+- **scripts/check-ui-standards.mjs:** main exige diretamente o seletor .c .c, raio derivado e borda translúcida; a branch tem verificações mais extensas do sistema v5, incluindo token --ui-card-inner-radius e seletores de exceção. Os testes precisam convergir para o padrão da main e preservar apenas exceções de contexto realmente necessárias.
+- **Interpretação:** o conflito não deve ser resolvido simplesmente adicionando o CSS da main no final da branch. É preciso identificar a ordem efetiva, a especificidade e os contextos de .page-content, .sheet, Dashboard e forced-colors. A preferência do usuário registrada é uma regra global única, cartões internos neutros, raio concêntrico e borda translúcida; não empilhar overrides.
+- **Ação segura seguinte:** consolidar a regra de cartões na branch para que .c .c seja a fonte canônica conforme main, preservar superfície neutra e sem sombra somente se isso for parte do padrão de hierarquia já aprovado e não contradisser o novo contrato; alinhar documentação e testes; executar workflows. Não alterar os dados, renderizadores, navegação ou regras de negócio.
+- **Estado de merge:** PR #369 continua mergeable_state=dirty. A comparação da main desde a base 679868ff contém 7 commits em 4 arquivos (checkpoint raiz novo, design system, index e verificador). O ponto de cartões é uma sobreposição confirmada; outros conflitos precisam ser consultados depois de corrigir/validar este bloco.
+- O checkpoint oficial da raiz foi atualizado e relido após a recuperação do histórico duplicado; commit documental mais recente antes desta seção: 4cb877f1ab8880d58b95e833026365c277e8d909.
+
+**Registro desta etapa:** conflito de contrato visual identificado em código, documentação e testes. Ainda não houve alteração na branch #369; nenhuma mesclagem, rebase ou publicação foi feita. Próximo bloco é a reconciliação do contrato de cartões na branch e sua validação automatizada.
