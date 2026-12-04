@@ -15,12 +15,12 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- HEAD registrado nesta atualização: `8e9658b29f6e0118f15a12efdfbbd4db98be47dc`.
+- HEAD registrado nesta atualização: `ec1356c06a5f72a71fcf8ab3e37e00fb6342906e`.
 - A PR contém 18 arquivos alterados; conferir totais atuais na API do GitHub, pois novos commits foram adicionados.
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
 - Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev
-- Workflows do HEAD `8e9658b29f6e0118f15a12efdfbbd4db98be47dc` estão em execução após a correção de sintaxe; consultar novamente antes de declarar CI aprovado. A validação visual e funcional manual em Android/Chrome continua pendente.
+- Workflows do HEAD `ec1356c06a5f72a71fcf8ab3e37e00fb6342906e` passaram: compatibilidade Node.js 22/24, auditoria de dependências, remediação de dependências, validação de login/sessão, Windows e preparação da distribuição. A validação visual e funcional manual em Android/Chrome continua pendente.
 - Não foi feito merge da PR #369 para `main`.
 
 > O HEAD acima é o ponto de referência no momento da criação deste documento. Sempre consultar o HEAD atual antes de continuar; ele pode ter avançado.
@@ -139,3 +139,13 @@
 - Workflows do push e da PR foram iniciados para o novo HEAD e estavam `in_progress` na última consulta. Não declarar CI verde até consultar os resultados finais.
 - Não houve merge, deploy em produção, migration nem alteração de dados reais.
 - Próxima ação: acompanhar todos os workflows do commit; corrigir falhas adicionais com causa comprovada, rodar novamente os checks, atualizar PR/issue e só então retomar o bloco visual.
+
+
+## Registro de continuidade — 04/12/2026, CI verde após correção do anel
+
+- Correção final da função `ring` aplicada na declaração correta do painel; o fluxo `watchCloudAuth` e a variável `restoring` foram preservados. Commit: `9385116bd4abd26855c863f8eeb0eed982eeae8a`.
+- O teste do painel foi ajustado para validar o SVG legível e o rótulo acessível dinâmico, sem depender da antiga forma escapada/obfuscada. Commit: `ec1356c06a5f72a71fcf8ab3e37e00fb6342906e`.
+- Validação final no CI para HEAD `ec1356c06a5f72a71fcf8ab3e37e00fb6342906e`: os seis workflows da PR passaram, incluindo Node 22 e 24, auditoria e remediação de dependências, login/sessão, Windows e preparação de distribuição.
+- Os testes de sincronização passaram no HEAD corrigido; as falhas vistas no commit intermediário eram consequência de uma versão temporária incorreta do HTML, que foi substituída pela versão original recuperada e corrigida com limites de script verificados.
+- PR #369 permanece aberta e draft; nenhuma alteração foi mesclada em `main`, e não houve deploy em produção ou migrations.
+- Próximo passo: revisar o preview gerado pelo workflow e avançar na auditoria visual/funcional do Painel, Avaliação, Rotina e Notas, sem reconstruir módulos já implementados.
