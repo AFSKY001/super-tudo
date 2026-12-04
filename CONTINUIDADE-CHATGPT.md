@@ -287,3 +287,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Nenhum código funcional da aplicação foi alterado nesta etapa; foi feita auditoria do estado das PRs e dos riscos de integração.
 - Manter #369 e #212 abertas como drafts; não mesclar, não fechar, não alterar base e não publicar em produção.
 - Próxima ação de implementação: criar uma linha de trabalho nova sobre a `main` atual e fazer a reconciliação seletiva, preservando os commits recentes de cartões aninhados e as regras de `AGENTS.md`. Antes de transplantar qualquer mudança de interface, mapear os seletores/tokens atuais e validar os testes de UI disponíveis.
+
+
+### Diagnóstico da primeira rodada de CI da regra de cartões — 04/12/2026
+
+- Runs 47424225633 e 47424318617 falharam no check-ui porque o teste ainda exigia o contrato anterior de cartões; após a atualização de scripts/check-ui-standards.mjs, o check-ui passou no run 47424445704.
+- O run 47424445704 avançou além do check-ui e revelou uma segunda asserção desatualizada em scripts/check-routine.mjs:30. Ela ainda exigia raio interno calculado por raio externo menos padding principal e espessura da borda. A regra atual aprovada é raio externo menos padding aninhado (16px - 12px = 4px).
+- A falha é do contrato de teste desatualizado, não evidência de quebra funcional da Rotina. O teste deve ser alinhado à regra global e manter o teste de superfície neutra do painel de atribuições.
+- A validação do CI atual não concluiu o build; os passos seguintes foram skipped. Nenhuma publicação ou alteração de dados ocorreu.
