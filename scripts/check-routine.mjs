@@ -29,6 +29,7 @@ for (const selector of [
 
 assert.ok(indexSource.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)))'),
   'Nested cards must derive their radius from the outer radius minus padding and border thickness.');
+assert.match(routineSource,/\.page-content \.c \.rt-assignment-panel\{background:var\(--cd\);border-color:var\(--ui-card-divider\);border-radius:var\(--ui-card-inner-radius\)!important;box-shadow:none\}/,'O painel de atribuições aninhado deve usar superfície neutra, divisor translúcido, raio interno e nenhuma sombra concorrente.');
 assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
 assert.match(indexSource,/const pExtra=[\s\S]{0,500}selectedRaw=Array\.isArray\([\s\S]{0,120}selectedRaw\.filter\(id=>!!CK\[id\]\)/,'IDs de checklists removidos não podem reaparecer como modelos selecionados no cadastro do funcionário.');
