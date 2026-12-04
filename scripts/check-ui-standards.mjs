@@ -567,6 +567,8 @@ requireCheck(html.includes(':where(input,select,textarea)[aria-invalid="true"]{'
 requireCheck(!html.includes('--borda-controle'),
   'Do not reintroduce the obsolete --borda-controle token from the historical branch.');
 
+requireCheck(!html.includes('/* Acabamento visual dos componentes — etapa isolada */'), 'The obsolete isolated finishing layer must stay removed; shared v5 component rules own cards, controls, focus and reduced-motion behavior.');
+
 const mainStyleStart = html.indexOf('<style>');
 const mainStyleEnd = html.indexOf('</style>', mainStyleStart);
 const mainStyles = mainStyleStart >= 0 && mainStyleEnd > mainStyleStart ? html.slice(mainStyleStart, mainStyleEnd) : '';
