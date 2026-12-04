@@ -692,6 +692,20 @@ requireCheck(
   'The internal Evaluation screen must render its full-width team summary with a distinct, responsive hierarchy.'
 );
 
+requireCheck(
+  publicEvaluation.includes('--eval-border:color-mix(in srgb,var(--eval-text) 14%,transparent);') &&
+  publicEvaluation.includes('--eval-border-divider:color-mix(in srgb,var(--eval-text) 10%,transparent);') &&
+  publicEvaluation.includes('border:1px solid color-mix(in srgb,#9B1C24 24%,transparent)') &&
+  publicEvaluation.includes('border:1px solid color-mix(in srgb,#176334 25%,transparent)'),
+  'Public Evaluation surfaces must use theme-derived translucent borders while keeping semantic error/success states distinct.'
+);
+requireCheck(
+  html.includes('.nt-editor-tools button{') &&
+  html.includes('border:1px solid var(--ui-card-border)') &&
+  html.includes('border-bottom:1px solid var(--ui-card-divider)'),
+  'Notes controls and separators must use the shared subtle border and divider tokens.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
