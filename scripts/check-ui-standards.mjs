@@ -57,7 +57,7 @@ requireCheck(
   html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
   html.includes('box-shadow:var(--ui-card-shadow)!important;') &&
   html.includes('padding:var(--ui-card-nested-padding)!important;') &&
-  (html.match(/\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{/g)||[]).length===1 &&
+  (html.match(/\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{/g)||[]).length===2 && html.includes('padding:13px!important;border-radius:14px!important') &&
   html.includes('border-radius:var(--ui-card-inner-radius)!important;') &&
   html.includes('@media(forced-colors:active)'),
   'The effective global card rule must use the shared translucent border/surface, exclude nested cards, and preserve concentric radii plus high-contrast boundaries.'
