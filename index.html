@@ -1492,8 +1492,10 @@ select{min-height:var(--ui-field-height)}
   background:var(--ui-card-background)!important;
   box-shadow:var(--ui-card-shadow)!important;
 }
-.page-content .c .c{
+.c .c{
   padding:var(--ui-card-nested-padding)!important;
+  border-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))!important;
+  border:1px solid color-mix(in srgb,var(--bd) 58%,transparent)!important;
 }
 /* Ação compacta do painel — ícone alinhado ao extremo direito */
 .chs>.dashboard-edit-icon{
