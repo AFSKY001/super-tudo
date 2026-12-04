@@ -809,6 +809,19 @@ requireCheck(itRules.length === 1 &&
 );
 
 
+const equipmentSaveStart = html.indexOf('function saveEq(){');
+const equipmentSaveEnd = html.indexOf('async function delEq', equipmentSaveStart);
+const equipmentSave = equipmentSaveStart >= 0 && equipmentSaveEnd > equipmentSaveStart
+  ? html.slice(equipmentSaveStart, equipmentSaveEnd)
+  : '';
+const toleranceValidation = "if(_0x5edb3c<=_0x2a9a29)return window.stAlert('O\\x20valor\\x20tolerável\\x20deve\\x20ser\\x20maior\\x20que\\x20o\\x20ideal.');";
+requireCheck(
+  equipmentSave.includes(toleranceValidation) &&
+  equipmentSave.indexOf(toleranceValidation) < equipmentSave.indexOf("S['equip']=S['equip']||[]"),
+  'Equipment temperature limits must reject a tolerable threshold equal to or below the ideal threshold before changing stored equipment.'
+);
+
+
 const configProfileRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-head\{([^}]*)\}/)?.[1] || '';
 const configProfileSyncRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-sync\{([^}]*)\}/)?.[1] || '';
 requireCheck(configProfileRule.includes('border:1px solid var(--ui-card-border)') &&
