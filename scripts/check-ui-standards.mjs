@@ -595,7 +595,7 @@ requireCheck(globalLabelRules.length === 1 &&
   globalLabelRules[0][0].includes('font:600 12px var(--fn)'),
   'Global form labels must have one consolidated typography rule; scoped component labels may override it intentionally.');
 requireCheck(rules.includes('## 15. Contrato global de campos e foco') &&
-  rules.includes('versão '+pkg.version),
+  rules.includes('versão '+pkg.version) && rules.includes('Menus Gestão e Ajustes'),
   'The design-system document must describe the current field contract and current app baseline.');
 requireCheck(html.includes('--cor-primaria:#315FCB;--cor-primaria-hover:#274BA8;') &&
   (html.match(/--cor-primaria:#8AB4F8;--cor-primaria-hover:#A6C7FF;/g)||[]).length===2 &&
