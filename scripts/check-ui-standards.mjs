@@ -611,6 +611,15 @@ requireCheck(
   'Evaluation progress indicators must use the shared line-icon system instead of functional emoji glyphs.'
 );
 
+
+const evaluationStart=html.indexOf('function rAva(){');
+const evaluationEnd=html.indexOf('function evalGroupLabel',evaluationStart);
+const evaluationSource=evaluationStart>=0&&evaluationEnd>evaluationStart?html.slice(evaluationStart,evaluationEnd):'';
+requireCheck(
+  evaluationSource.includes('class="evaluation-dashboard"')&&evaluationSource.includes('class="g2 eval-overview"')&&html.includes('.evaluation-dashboard .eval-overview>.c{')&&html.includes('grid-template-areas:"label score" "count score"'),
+  'The internal Evaluation screen must render its full-width team summary with a distinct, responsive hierarchy.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
