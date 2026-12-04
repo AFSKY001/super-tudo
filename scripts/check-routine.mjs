@@ -13,7 +13,11 @@ for (const selector of [
   '.rt-history-metric{',
   '.rt-history-person{',
   '.rt-calendar{',
-  '.rt-calendar-preview{'
+  '.rt-calendar-preview{',
+  '.rt-model-card{',
+  '.rt-model-notice{',
+  '.rt-model-empty{',
+  '.rt-assignment-panel{'
 ]) {
   const start=routineSource.indexOf(selector);
   const end=routineSource.indexOf('}',start);
@@ -659,3 +663,6 @@ function extractRoutineFunction(source, signature) {
 }
 
 assert.doesNotMatch(indexSource,/rot-task-detail-scroll/,'O CSS antigo de rolagem que não corresponde ao renderer atual deve permanecer removido.');
+
+assert.match(routineSource,/function modelPage\(\)[\s\S]{0,2600}rt-model-card[\s\S]{0,900}rt-model-empty/,'Os cartões da lista de modelos devem usar o padrão global de superfície, borda, raio e sombra.');
+assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}rt-assignment-panel/,'O painel de atribuições deve ser identificado para compartilhar a geometria dos cartões globais.');
