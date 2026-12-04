@@ -106,7 +106,7 @@ Os seletores abaixo já aparecem no CSS da aplicação. São referências existe
 
 | Elemento | Padrão existente / regra |
 |---|---|
-| Cartão | `.c`; superfície `--cd`, borda `--bd`, raio global e sombra discreta |
+| Cartão principal | `.c`; superfície `--ui-card-surface` (degradê azul-violeta discreto), borda `--bd`, raio global e sombra discreta |
 | Botão principal | `.bt`; cor `--pr`, texto `--on`, alvo confortável |
 | Botão secundário | `.bt.g`; superfície neutra e texto principal |
 | Ação destrutiva | `.bt.d`; usar `--no`, sem competir visualmente com a ação primária |
@@ -122,6 +122,8 @@ Os seletores abaixo já aparecem no CSS da aplicação. São referências existe
 | Feedback | toast, mensagem inline e diálogo central, conforme a gravidade e a necessidade de interromper |
 
 Se um componente compartilhado não atender a uma necessidade real, primeiro evoluir o componente-base e seus estados. Só criar uma variante quando houver diferença funcional ou semântica clara.
+
+**Hierarquia de superfícies:** cartões principais dos menus e submenus compartilham `--ui-card-surface`. Cartões internos permanecem neutros (`--sf`) para evitar caixas aninhadas; progresso, alertas e estados semânticos preservam seus tratamentos próprios. O degradê é uma assinatura sutil de superfície, não um fundo obrigatório para campos, tabelas ou conteúdo de notas.
 
 ## 4. Regras de comportamento
 
