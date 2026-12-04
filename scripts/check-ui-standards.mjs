@@ -621,7 +621,7 @@ const emojiHelperEnd=html.indexOf('function ',emojiHelperStart+24);
 const emojiHelper=emojiHelperStart>=0&&emojiHelperEnd>emojiHelperStart?html.slice(emojiHelperStart,emojiHelperEnd):'';
 requireCheck(
   emojiHelper.includes("'💼':'eq'")&&emojiHelper.includes("IC(")&&
-  emojiHelper.includes(".nt-card-main,.nt-body,[contenteditable=\\"true\\"]")&&
+  emojiHelper.includes(".nt-card-main,.nt-body,[contenteditable=\"true\"]")&&
   html.includes('MutationObserver')&&html.includes('enhEmojiIcons();'),
   'Functional emoji prefixes must resolve to the shared SVG icon set while note content and editable text remain untouched.'
 );
