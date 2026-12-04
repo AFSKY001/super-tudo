@@ -1126,3 +1126,8 @@ Os tokens acima descrevem a **implementação visual atual da branch**, não uma
 
 - Regras mobile que ajustam o raio dos cartões externos devem excluir explicitamente cartões internos; o raio concêntrico calculado não pode ser sobrescrito por um raio genérico de breakpoint.
 - Tiles de menus, data contextual e cartões de alerta usam a borda global translúcida, preservando acentos semânticos/seleção.
+
+
+## Consolidação do contrato de cartões — 04/12/2026
+
+O seletor global de cartões principais tem uma única regra canônica. Ela consome os tokens `--ui-card-padding`, `--ui-card-margin`, `--ui-card-radius`, `--ui-card-border`, `--ui-card-background` e `--ui-card-shadow`. Cartões internos usam `--ui-card-nested-padding` e o raio concêntrico calculado; não recebem uma segunda declaração global de cartão principal. Exceções do Dashboard, detalhes expansíveis, hover, alto contraste e a redução de padding/raio em telas estreitas permanecem explícitas.
