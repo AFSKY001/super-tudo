@@ -491,3 +491,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Nenhum dado real foi alterado; nenhuma migration, permissão, secret, merge ou publicação em produção foi executada.
 - Próxima etapa: avançar apenas com correções sustentadas por reprodução/teste; não improvisar coordenação entre abas usando `localStorage` nem declarar sincronização concluída com base apenas em HTTP 200.
+
+
+## Auditoria de filas de sincronização e isolamento — 04/12/2026
+
+- O commit `e91bf401798c52d4d6f23532c6749c155cd69aa5` concluiu com sucesso os seis workflows da PR #369 (incluindo Windows, Node.js, segurança de dependências, login/sessão e distribuição protegida) e a preparação da distribuição no evento push.
+- A inspeção de `scripts/test-sync-persistence.mjs` confirma testes isolados para quota cheia, SecurityError de leitura/gravação, JSON/estrutura corrompidos, recuperação após recarga, rejeição de fila com proprietário divergente e isolamento de filas entre usuários diferentes.
+- A identidade da fila usa a chave `st_cloud_sync_v1:<org_id>:<user_id>`; o teste confirma que duas identidades distintas não compartilham operações.
+- A revisão também confirmou que o flush interrompe ao detectar mudança de identidade/geração e que operações rejeitadas pelo servidor permanecem registradas para revisão, em vez de serem removidas silenciosamente.
+- Lacuna importante: os testes atuais não simulam duas abas simultâneas do mesmo usuário, eventos `storage`, concorrência de edição entre abas ou atualização do painel de gestão a partir de outra sessão real. Não adicionar `BroadcastChannel` ou listeners especulativos sem desenhar e testar o protocolo de concorrência; isso pode duplicar envios ou sobrescrever dados.
+- A issue #370 permanece aberta. O código cobre vários contratos estáticos e testes VM, mas a validação prática com contas distintas, Android/Chrome, troca de sessão e RPC real ainda é necessária. Nenhuma fila real foi limpa e nenhum dado/permissão de produção foi alterado.
