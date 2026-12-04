@@ -43,7 +43,7 @@ const contrastRatio = (foreground, background) => {
 requireCheck(
   html.includes('--ui-card-surface:var(--ui-dashboard-card-surface);') &&
   html.includes(':not(.page-content .c .c)') &&
-  html.includes('background:var(--ui-card-surface,var(--cd))!important;') &&
+  html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
   html.includes('.page-content .c .c:not(.dashboard-home .c .c)') &&
   html.includes('background:var(--sf)!important;'),
   'Primary cards across menus and submenus must share the subtle blue-violet surface while nested cards remain neutral.'
@@ -237,7 +237,7 @@ const requiredPatterns = [
   ['global card margin token', /--ui-card-margin\s*:\s*9px/i],
   ['global card shadow token', /--ui-card-shadow\s*:\s*var\(--sh1\)/i],
   ['global card surface token', /--ui-card-background\s*:\s*var\(--ui-card-surface,var\(--cd\)\)/i],
-  ['global card sizing contract', /\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),\s*\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{[^}]*padding:\s*var\(--ui-card-padding\)!important[^}]*border:\s*1px solid var\(--ui-card-border\)!important[^}]*background:\s*var\(--ui-card-surface,var\(--ui-card-background\)\)!important/s],
+  ['global card sizing contract', /\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{[^}]*padding:\s*var\(--ui-card-padding\)!important[^}]*border:\s*1px solid var\(--ui-card-border\)!important[^}]*background:\s*var\(--ui-card-surface,var\(--ui-card-background\)\)!important/s],
   ['dashboard card sizing contract', /\.dashboard-home>\.dashboard-widget\s*\{[^}]*padding:\s*var\(--ui-card-padding\)[^}]*margin:\s*0;/s],
 ['global motion feedback token', /--ui-motion-feedback\s*:\s*120ms/i],
   ['global motion state token', /--ui-motion-state\s*:\s*190ms/i],
