@@ -236,3 +236,13 @@
 - O teste evita regressão em uma parte visual que já existe no preview, sem alterar dados, lógica operacional, permissões ou layout.
 - Commit: `9b1aeb6f6d58b9becdd123d97c5a1a4266fc3a94`. Aguardando o workflow disparado por este commit antes de declarar validação.
 - PR #369 segue draft, sem merge; `main` e produção permanecem intocadas.
+
+
+### Resultado da validação do contrato do cabeçalho — 04/12/2026
+
+- O contrato novo passou no workflow completo da PR para o commit de código/teste `9b1aeb6f6d58b9becdd123d97c5a1a4266fc3a94`.
+- `Prepare deployment distribution` run 47372772537: sucesso; contrato do Painel, build protegido, configuração de deploy e prévia isolada passaram. Deploy do Worker oficial ficou `skipped`.
+- Compatibilidade Node.js 22/24 (run 47372772516): sucesso. Verificação Windows/dependências (run 47372772450): sucesso. Auditoria de dependências e validação de login/sessão também passaram.
+- Prévia isolada atualizada: https://super-tudo-pr369.josealissondos.workers.dev. O commit documental atual da branch é `0ec7fcb505a7f17401a7b34ed82c572bc5974b38`; ele não altera código.
+- O erro de sintaxe mencionado em conversa anterior não se reproduz no código da branch: o build protegido analisa/minifica os scripts inline e valida o JavaScript gerado; as execuções atuais passaram.
+- PR #369 continua aberta e draft, sem merge. `main` e produção permanecem intactas.
