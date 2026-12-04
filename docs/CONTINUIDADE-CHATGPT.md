@@ -1209,3 +1209,36 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - A auditoria ampliada encontrou outros fluxos de Conferências que ignoram o retorno booleano de save(): cfSetDirect(), cfRupDirect() e cfAssign() alteram dados e redesenham a tela mesmo quando a gravação local falha. Esses caminhos podem exibir uma marcação/atribuição que não foi persistida.
 - cfSave() já condiciona a mensagem de sucesso ao retorno de save(), mas altera S.conf, cria registros auxiliares e pode chamar notify() antes de tentar persistir. Como notify() também inicia envio remoto, um rollback simples depois da falha não seria suficiente para garantir atomicidade. Não alterar esse caminho sem separar efeitos colaterais e testar a ordem de persistência.
 - Próximo passo: corrigir os caminhos diretos com snapshot/rollback limitado aos registros da conferência e seus registros auxiliares; manter a seleção em tela se a gravação falhar; acrescentar testes de regressão para o retorno false de save(). Em seguida, tratar cfSave() separadamente, adiando notificações até a persistência local ser confirmada. Não ampliar o escopo para outras áreas.
+
+
+## Retomada — Conferências — etapa 5: rollback de gravações diretas — 04/12/2026
+
+### Correções realizadas
+
+- index.html: criado confStateSnapshot()/confStateRestore() para preservar/restaurar a conferência e os registros auxiliares de ruptura e etiquetas afetados pelos caminhos diretos.
+- cfSetDirect(): agora captura snapshot antes da marcação, restaura o estado se save() falhar e só mantém o novo status quando a persistência local confirma.
+- cfRupDirect(): agora reverte a ocorrência de ruptura e o indicador no item se save() falhar.
+- cfAssign(): agora verifica save() antes de limpar a seleção; se falhar, restaura os dados e mantém os itens selecionados para nova tentativa.
+- Após a edição, conferidas as declarações no index.html: uma ocorrência de cada função confStateSnapshot, confStateRestore, cfRupDirect, cfAssign, cfSetDirect, cfPick, csvObjs e readRows. A conferência evitou deixar definições duplicadas após a substituição dos handlers.
+
+### Testes acrescentados
+
+- Criado scripts/test-conference-persistence.mjs, com cenários de falha em cfSetDirect(), cfRupDirect() e cfAssign(), além de cenário de atribuição bem-sucedida.
+- package.json: check:imports executa agora check-imports.mjs, test-csv-import.mjs e test-conference-persistence.mjs.
+- Parser CSV teve validação isolada manual dos cinco grupos descritos na etapa 4. Os dois scripts que dependem do index.html e o conjunto completo npm ainda aguardam execução no ambiente de CI/repositório; não marcar como aprovados até obter o resultado.
+
+### Commits desta etapa
+
+- Rollback inicial e handlers diretos: 35a94743ff87b108cf6ba681644fb17f8fc431c7.
+- Remoção de duplicidade acidental durante a refatoração: 749830691a35ba3717fc01d9589fb873f1cc5bc0.
+- Restauração do handler de atribuição com rollback: 5bffcd5e9385aa74a7a017694b7bdc98bcb51e82.
+- Testes de persistência de Conferências: 19df3d64444a215f7ba4424423b257266f79605f.
+- Inclusão dos testes no comando check:imports: 94349726a38a3c588613ae02927687662d12f4ad.
+
+### Pendências que permanecem
+
+- cfSave() ainda precisa de tratamento transacional para falha de persistência, especialmente porque etqCheck() e notify() criam efeitos locais/remotos antes do save(). Não basta restaurar arrays depois que a notificação já foi enviada.
+- confListDel(), confListDelItem() e impConf() foram avaliadas quanto ao retorno de save(); impConf() já foi corrigida. Exclusões ainda precisam de snapshot/rollback e tombstone só deve ser criado/confirmado de forma coerente com a persistência.
+- A leitura XLSX/XLS e o comportamento de erro foram cobertos estaticamente, não testados com arquivos reais no Chrome/Android.
+- CI do HEAD atual ainda não retornou runs; nenhuma aprovação de pipeline ou validação móvel deve ser presumida.
+- Próximo passo: revisar exclusão de listas/produtos e a gravação em lote de cfSave(), separar notificações da persistência, acrescentar testes e só então encerrar o bloco de Conferências.
