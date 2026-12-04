@@ -1428,6 +1428,13 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .dashboard-home>.dashboard-widget-ring>.c>.bt{
  justify-self:start;min-height:38px;margin-top:2px;white-space:normal;
 }
+.dashboard-home>.dashboard-widget-ring .rg{stroke:var(--ui-dashboard-accent)}
+.dashboard-home>.dashboard-widget-ring .bt.g{
+ background:var(--ui-dashboard-hero-button-bg);
+ border:1px solid var(--ui-dashboard-hero-button-border);
+ color:var(--ui-dashboard-hero-text);
+ box-shadow:none;
+}
 @media(max-width:380px){
  .dashboard-home>.dashboard-widget-ring>.c{grid-template-columns:72px minmax(0,1fr);column-gap:11px;padding:15px}
 }
