@@ -104,38 +104,39 @@ A nova composição da Home foi aplicada na branch de validação, sobre os dado
 Os contratos check-dashboard e check-ui-standards agora verificam a composição, os breakpoints, os ícones semânticos e a identidade do formulário público. A validação visual real em Android/Chrome e a aprovação do usuário continuam obrigatórias antes de merge/publicação; esta auditoria não declara aceite visual.
 
 
-## Reconciliação da identidade visual e referências atuais — 04/12/2026
+## Estado real da identidade visual — revisão 04/12/2026
 
-### Fonte de verdade da paleta
+### O que está implementado, o que está decidido e o que continua aberto
 
-O bloco de auditoria inicial acima descreve uma proposta anterior de vermelho primário (#B42332 / #EA7881). **Essa proposta está superada e não representa o código atual da branch.** Ela não deve ser usada como referência para novas alterações.
+- **Implementado no código desta branch:** azul #315FCB no tema claro e #8AB4F8 no escuro; violeta #6B5CE7 / #A99BFF como acento; degradê interno azul-violeta discreto nos cartões operacionais do Painel. Alertas e progresso mantêm superfícies semânticas próprias.
+- **Preferência visual registrada:** o usuário gostou do degradê azul-violeta dentro dos blocos e quer uma linguagem consistente, própria e não genérica. Isso deve ser preservado como referência de composição/superfície durante os estudos.
+- **Requisito ainda aberto na issue #350:** auditar a cor real da logo e avaliar uma paleta derivada da marca vermelha, sem espalhar vermelho por todas as superfícies nem confundi-lo com estados destrutivos.
+- **Não aprovado como identidade definitiva:** nem a paleta azul-violeta atual, nem uma possível proposta com vermelho de marca podem ser declaradas como decisão final sem apresentar comparação visual completa e obter aprovação do usuário.
+- **A proposta vermelha anterior #B42332 / #EA7881 foi somente uma tentativa parcial** e o usuário já informou que a prévia pareceu essencialmente a interface antiga com vermelho. Não repetir uma troca isolada de cor como se fosse redesign.
 
-A conferência do código atual (index.html) e de docs/UI-DESIGN-SYSTEM.md confirma a direção em uso:
-- Primário claro: azul #315FCB; hover #274BA8.
-- Primário escuro: azul #8AB4F8; hover #A6C7FF.
-- Violeta complementar: #6B5CE7 no claro e #A99BFF no escuro.
-- Vermelho fica restrito ao token semântico de erro/ação destrutiva; a logo não é alterada.
-- O Painel usa o token compartilhado de degradê azul-violeta de baixa intensidade nos cartões operacionais. O cartão de progresso e os alertas mantêm superfícies próprias por hierarquia/semântica.
+### Diagnóstico da composição atual da Home
 
-Assim, o padrão vigente é azul-violeta com vermelho semântico, não vermelho como primário. Não alternar novamente entre paletas durante correções pontuais. Qualquer mudança futura precisa ser uma proposta comparativa completa e aprovada, não uma troca isolada de token.
+O renderer atual envolve a Home em `.dashboard-home`, com cabeçalho editorial “Visão de hoje” e widgets reordenáveis. A grade desktop tem 12 colunas; o progresso ocupa 4, alertas 8, indicadores compactos 3 cada, setores e gráficos 6, temperatura 5 e ranking 7. No celular, há grade de duas colunas para os indicadores curtos, com fallback para uma coluna abaixo de 360px. Os cartões internos dos widgets são achatados visualmente para evitar caixas aninhadas.
+
+Esses refinamentos corrigem hierarquia local, responsividade e sobreposição, mas **não constituem por si só a nova composição solicitada na issue #371**. O próximo redesign precisa alterar a organização da informação, o agrupamento, a densidade e os resumos — sem quebrar a ordem personalizada dos widgets, os dados, ações, permissões ou navegação.
 
 ### Referências de design consultadas
 
 - Apple Human Interface Guidelines — Layout: https://developer.apple.com/design/human-interface-guidelines/layout
   - Hierarquia por importância, alinhamento, agrupamento de conteúdo relacionado, divulgação progressiva e adaptação real ao espaço disponível.
 - Apple Human Interface Guidelines — Design principles: https://developer.apple.com/design/human-interface-guidelines/design-principles
-  - Simplicidade sem minimalismo artificial, consistência entre componentes, feedback claro e decisões visuais justificadas pelo propósito.
+  - Simplicidade sem minimalismo artificial, consistência entre componentes e feedback claro.
 - Material Design 3 — Design systems: https://developer.android.com/develop/ui/compose/designsystems/material3
-  - Diferenciação de superfícies por elevação tonal e sobreposições de cor, sem depender somente de sombras fortes.
+  - Diferenciação de superfícies por elevação tonal e sobreposições de cor, sem depender apenas de sombras.
 
-### Aplicação ao Super Tudo
+### Direção para a próxima proposta comparativa
 
-1. Manter a composição de 12 colunas em telas amplas e duas colunas no celular, com reordenação responsiva sem mudar a função dos widgets.
-2. Preservar o degradê interno suave que o usuário aprovou como referência visual; ele é uma textura de superfície, não uma nova cor de estado nem um efeito aplicado indiscriminadamente.
-3. Manter contraste de cartões e textos, com alertas semânticos e progresso em superfícies distintas. Não aninhar cartões visuais dentro de cartões quando a informação puder ser agrupada por espaço, alinhamento ou divisores.
-4. Usar divulgação progressiva para detalhes secundários e manter os dados prioritários visíveis primeiro.
-5. Não copiar a interface da Apple, Duolingo ou Material; adaptar princípios de hierarquia e feedback ao contexto operacional do Super Tudo.
+1. Home: substituir a leitura atual de “muitos widgets equivalentes” por uma hierarquia operacional clara: resumo do dia, ações/pendências prioritárias e indicadores secundários agrupados. Reutilizar renderizadores e IDs atuais; não criar dados fictícios nem descartar a ordenação personalizada.
+2. Avaliação: preservar o formulário público e os resultados, mas alinhar títulos, filtros, resumo da média, agrupamento por setor e progresso por tipo à mesma hierarquia visual da Home.
+3. Notas: manter a lista compacta já implementada, refinando densidade, prévia, autor/data, menu de ações e editor sem tocar em salvamento, compartilhamento, cores escolhidas pelo usuário ou armazenamento.
+4. Cores: preparar comparação com a logo e os temas claro/escuro; manter o azul-violeta atual como candidato e explorar a cor de marca com moderação. Não trocar tokens antes da comparação.
+5. Componentes: reaproveitar os SVGs de linha e tokens existentes; evitar novas bibliotecas, cartões aninhados e camadas paralelas de CSS.
 
-### Limites da validação
+### Limites de validação
 
-Esta reconciliação corrige a documentação conflitante e fixa a referência técnica da branch. Não representa aprovação visual final: a comparação real entre Home, Avaliação e editor de Notas continua pendente de inspeção do preview em desktop e Android/Chrome e da aprovação do usuário.
+A documentação agora separa corretamente implementação atual, preferência registrada e decisões pendentes. Ainda falta inspeção visual real do preview em desktop e Android/Chrome, além da aprovação do usuário. Os testes estáticos e o build protegido não substituem essa validação.
