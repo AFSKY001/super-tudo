@@ -940,3 +940,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Versão/cache alinhados para 3.75.60 em package.json, package-lock.json, index.html e sw.js.
 - A versão 3.75.59 passou nos workflows e na prévia isolada; produção não foi publicada.
 - Próximo passo: validar CI e prévia 3.75.60; depois revisar superfícies de Equipamentos e Conferências.
+
+
+### Validação concluída — versão 3.75.60
+
+- Código validado no HEAD `593bbd740d3131d46df5e7815a01150fa1751de6`.
+- A primeira tentativa de CI apontou apenas escapes incorretos no teste novo de seletores; as expressões foram corrigidas antes da execução final. A implementação CSS consolidada não precisou de alteração.
+- Todos os workflows concluíram com sucesso: build/prévia (run 47408886088), Node.js 22/24 (47408886001), Windows (47408886194), login/sessão (47408886009), árvore de dependências corrigida (47408886091) e auditoria de dependências (47408886158).
+- Verificação global de UI, Rotina, navegação, sincronização, Notas, notificações, consistência de versão e build protegido passaram.
+- Prévia isolada publicada: https://super-tudo-pr369.josealissondos.workers.dev.
+- Deploy protegido em produção: **skipped**.
+- Próximo passo: continuar auditoria dos formulários e cartões de Equipamentos e Conferências. Até agora, os componentes examinados reutilizam os campos e superfícies globais; não foram encontradas outras declarações redundantes seguras para remover nesse trecho.
