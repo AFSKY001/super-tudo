@@ -844,3 +844,15 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A primeira execução do workflow após a limpeza encontrou uma falha no contrato de UI porque o cabeçalho da nova seção documental registrava a versão sem a palavra literal `versão`, exigida pela asserção de baseline. A falha foi documental, não uma falha de renderização ou do CSS.
 - Corrigido o cabeçalho para declarar explicitamente **versão 3.75.55** e fortalecido o teste para exigir que a auditoria de Gestão/Ajustes esteja documentada.
 - O HEAD da branch foi atualizado para `4fa89912ce7fee60532a5bc461149793bd9b8175`. Até este registro, não há nova execução de CI associada a esse HEAD; portanto, a versão 3.75.55 permanece **aguardando validação automatizada final**. Não declarar preview atualizada ou CI aprovado para este HEAD.
+
+
+## Continuidade — 04/12/2026 — Ajustes 3.75.56
+
+- Confirmado por consulta direta ao histórico de Actions que o HEAD `2e99b1a64e2662f68d7943aab55cd864bd0f45fd` (versão 3.75.55) passou nos workflows: preparação da distribuição, compatibilidade Node.js 22/24, validação Windows, login/sessão, auditoria de dependências e teste da árvore de dependências corrigida. Os jobs terminaram com sucesso.
+- Na auditoria de interação de Ajustes, identificado que `.config-menu-card:active` sobrescrevia o feedback global de toque (`translateY(1px)`) com escala própria, e `.config-menu-card:focus-visible` sobrescrevia a cor/offset do foco global.
+- Removidos apenas esses dois overrides. Cartões mantêm dimensões compactas, espaçamento, ícones, tipografia, cor específica de Sair, regras responsivas e movimento reduzido; toque e foco agora seguem o contrato compartilhado.
+- Teste automatizado adicionado em `scripts/check-ui-standards.mjs`.
+- Versão/cache alinhados para **3.75.56** em `package.json`, `package-lock.json`, `index.html` e `sw.js`; histórico e URLs cacheadas de módulos atualizados.
+- Alterações registradas em `docs/UI-DESIGN-SYSTEM.md`.
+- Próximo passo: aguardar CI e prévia isolada da versão 3.75.56; depois continuar a inspeção dos submenus internos, sobretudo navegação e superfícies de formulários. Sem merge, produção, mudanças em dados ou permissões.
+- Limitação: auditoria por código e contratos; aparência ainda precisa ser conferida visualmente em dispositivos reais.
