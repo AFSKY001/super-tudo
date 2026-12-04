@@ -367,3 +367,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - No run 47425333617, os contratos até o fim de check:imports passaram: sync, setores, Progresso, Home, navegação, notificações, UI global, Rotina/calendário, Service Worker, pickers, receitas, Notas, importações CSV, consistência de versão e build protegido.
 - A configuração Cloudflare foi validada sem publicar e a distribuição protegida foi verificada. A implantação da prévia isolada estava em andamento na última consulta.
 - Aguardar o resultado final do preview e confirmar que o deploy protegido de produção permaneceu skipped.
+
+
+### CI final aprovado após alinhamento das regex — 04/12/2026
+
+- Run 47425333617 do HEAD d1d4cc87696d01d896015194e7039ef3c7cde0e9 concluiu com sucesso.
+- Todos os contratos, build protegido, verificação da configuração Cloudflare, verificação da distribuição e preview isolado passaram.
+- Deploy protegido de produção ficou skipped. A prévia técnica foi atualizada; validação visual manual e aprovação do usuário continuam pendentes.
+- A regra global de cartões, os testes de UI e o contrato de raio da Rotina passaram juntos no build final.
