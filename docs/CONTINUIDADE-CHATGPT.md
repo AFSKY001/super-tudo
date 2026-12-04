@@ -386,3 +386,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Blocos internos de detalhes, dias do calendário, avisos de foto e estados de conclusão/pendência mantêm suas superfícies e cores semânticas próprias.
 - `scripts/check-routine.mjs` agora verifica esses cinco componentes para evitar divergência visual futura.
 - Nenhuma lógica de ocorrência, recorrência, marcação, atribuição, permissão, foto ou sincronização foi alterada.
+
+
+### Validação da expansão visual global — 04/12/2026
+
+- Commit de código/testes validado: `1112b89fbdfa6d3f1c2bb6d2728f44c18f4eb460` (versão 3.75.48).
+- O contrato global de UI passou, incluindo a aplicação de `--ui-card-surface` aos cartões principais de menus/submenus e a preservação de superfícies internas neutras.
+- O contrato da Rotina passou com a verificação dos cinco componentes próprios alinhados ao token global: acordeão de atividades, métricas e pessoas do histórico, calendário e prévias de atividades.
+- Build protegido e distribuição concluídos com sucesso; preview isolado atualizado: https://super-tudo-pr369.josealissondos.workers.dev. Artefato de distribuição protegido gerado.
+- Node.js 22/24, auditoria de dependências, remediação de dependências, Windows e login/restauração de sessão concluíram com sucesso. Execuções: build [47380685970](https://github.com/AFSKY001/super-tudo/actions/runs/47380685970), Node [47380686141](https://github.com/AFSKY001/super-tudo/actions/runs/47380686141), Windows [47380686044](https://github.com/AFSKY001/super-tudo/actions/runs/47380686044), auditoria [47380686006](https://github.com/AFSKY001/super-tudo/actions/runs/47380686006), remediação [47380685991](https://github.com/AFSKY001/super-tudo/actions/runs/47380685991) e login [47380685974](https://github.com/AFSKY001/super-tudo/actions/runs/47380685974).
+- Nenhuma regra de negócio, navegação, permissão, armazenamento, autenticação, sincronização ou dado real foi alterado. PR #369 segue draft, sem merge ou deploy de produção.
