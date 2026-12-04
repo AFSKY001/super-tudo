@@ -501,3 +501,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - A revisão também confirmou que o flush interrompe ao detectar mudança de identidade/geração e que operações rejeitadas pelo servidor permanecem registradas para revisão, em vez de serem removidas silenciosamente.
 - Lacuna importante: os testes atuais não simulam duas abas simultâneas do mesmo usuário, eventos `storage`, concorrência de edição entre abas ou atualização do painel de gestão a partir de outra sessão real. Não adicionar `BroadcastChannel` ou listeners especulativos sem desenhar e testar o protocolo de concorrência; isso pode duplicar envios ou sobrescrever dados.
 - A issue #370 permanece aberta. O código cobre vários contratos estáticos e testes VM, mas a validação prática com contas distintas, Android/Chrome, troca de sessão e RPC real ainda é necessária. Nenhuma fila real foi limpa e nenhum dado/permissão de produção foi alterado.
+
+
+## Retomada — confirmação da CI do HEAD 3232af2 (04/12/2026)
+
+- PR #369 permanece aberta em draft, base `main`; HEAD verificado: `3232af22b599030f4249ea6bff38d5939e3c974f`.
+- Os seis workflows do evento `pull_request` concluíram com sucesso: auditoria de dependências, login/restauração de sessão, remediação de dependências, compatibilidade Node.js, validação Windows e preparação da distribuição. O workflow `push` de preparação da distribuição também concluiu com sucesso.
+- Reconfirmada a atualização da issue #184 com o filtro preventivo de IDs de checklist inexistentes; isso não deve ser refeito.
+- Reconfirmada a lacuna de concorrência: os testes atuais isolam filas por organização/usuário e cobrem falhas de persistência, mas não simulam duas abas do mesmo usuário editando simultaneamente. Não alterar sincronização, banco, RLS ou permissões sem teste específico e aprovação quando envolver produção.
+- A issue #371 continua exigindo proposta visual perceptível e comparação real Home/Avaliação/Notas. O documento de design define os padrões compartilhados, mas não substitui screenshots/validação em navegador.
+- Preview: https://super-tudo-pr369.josealissondos.workers.dev
+- Nenhum merge, deploy de produção ou alteração de dados reais executado.
