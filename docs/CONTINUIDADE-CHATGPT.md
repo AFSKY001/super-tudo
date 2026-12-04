@@ -367,3 +367,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - O deploy protegido de produção permaneceu skipped; somente a prévia isolada foi atualizada.
 - A PR #369 continua aberta e draft, sem merge. A comparação com main permanece sem commits pendentes de main na branch (behind 0).
 - Próxima etapa: redesign comparativo real Home/Avaliação/Notas e teste manual Android/Chrome; para Rotina/sync, reprodução controlada com conta de teste continua necessária. Nenhum dado real ou permissão foi alterado.
+
+
+## Identidade visual compartilhada entre menus e submenus — 04/12/2026
+
+- Confirmado no renderer central `R0()` que as rotas autenticadas são apresentadas dentro do mesmo `.page-shell`, `.page-heading` e `.page-content`; a hierarquia de títulos e os controles globais já são compartilhados.
+- Evoluído o token de superfície para `--ui-card-surface`, como alias da composição azul-violeta suave já aprovada como referência visual pelo usuário.
+- Cartões principais dos menus e submenus passam a usar o mesmo degradê interno discreto. Cartões aninhados continuam neutros (`--sf`), e widgets de progresso, alertas e estados semânticos mantêm seus tratamentos específicos.
+- A alteração é centralizada no seletor global existente; não duplica CSS em cada tela e não altera renderizadores, ações, dados ou permissões.
+- Acrescentado contrato em `scripts/check-ui-standards.mjs` para proteger a aplicação do padrão global e a hierarquia de superfícies.
+- Versão do artefato atualizada de 3.75.47 para 3.75.48, incluindo compatibilidade de sessão anterior, histórico, módulos cache-busted e Service Worker.
+- PR #369 permanece draft; sem merge e sem deploy de produção. A validação automatizada deste novo HEAD será registrada após a conclusão dos workflows.
