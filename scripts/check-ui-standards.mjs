@@ -608,7 +608,7 @@ requireCheck(html.includes("'camera':'<path") && html.includes("'bread':'<path")
 
 
 const navStart = html.indexOf('/* Navegação inferior — vidro do tema');
-const navEnd = html.indexOf('/* Detalhes da Rotina', navStart);
+const navEnd = html.indexOf('/* Refinamento visual do mural e do editor de notas', navStart);
 const navStyles = navStart >= 0 && navEnd > navStart ? html.slice(navStart, navEnd) : '';
 requireCheck(navStyles.includes('background:rgba(17,24,39,.96)') && navStyles.includes('border:1px solid #35445A'),
   'The mobile bottom navigation must keep its dark navy surface and border in both light and dark app themes.');
