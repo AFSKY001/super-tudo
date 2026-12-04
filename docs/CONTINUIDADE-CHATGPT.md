@@ -758,3 +758,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - O primeiro CI após o refinamento visual falhou em `check:routine` porque o contrato legado incluía `.rt-task-row` entre as superfícies principais e exigia degradê/sombra nessa classe. O erro foi localizado no início de `scripts/check-routine.mjs`; a checagem geral de UI passou.
 - Corrigido o contrato: a lista de superfícies principais continua exigindo os tokens globais para cartões de modelo, pessoa e progresso, enquanto verificações específicas exigem superfície neutra e sem sombra nas linhas de atividade. Não foi removida a cobertura; ela foi separada por hierarquia visual.
 - Commit da correção: `6d37f0ee720ffd9c32ff072732d3d4ce497e7d4c`. O CI do novo HEAD precisa concluir para confirmar a correção.
+
+### Continuação — lista de atribuições no cadastro da equipe
+
+- Refinada a lista `#employeeRoutineModelList` renderizada pelo cadastro de funcionários: linhas em grade vertical, superfície neutra `--cd`, divisor translúcido, raio interno concêntrico e texto com quebra segura em nomes longos.
+- O controle × de remoção agora é compacto e neutro, mantendo cor semântica de erro e rótulo acessível, sem transformar cada remoção em um botão vermelho dominante.
+- A alteração é apenas visual; seleção, remoção, sincronização das atribuições e salvamento permanecem no fluxo existente.
+- Testes adicionados em `scripts/check-routine.mjs`. Commits: `4481c0fdc8438596130e310752457d928716165b` (estilo) e `e551f55ef2b95b2db62b4761454cacfcf68d2f52` (testes).
