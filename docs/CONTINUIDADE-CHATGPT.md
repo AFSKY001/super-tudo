@@ -837,3 +837,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Padrão registrado em `docs/UI-DESIGN-SYSTEM.md`.
 - Próximo passo: aguardar CI e preview isolada no novo HEAD. Depois continuar a auditoria dos conteúdos internos dos submenus de Gestão e Ajustes, sem alterar permissões, autenticação, dados, sincronização, RLS ou produção.
 - Limitação: inspeção por código e contratos automatizados; ainda falta validação visual real no Android/Chrome e desktop.
+
+
+### Acompanhamento da validação 3.75.55
+
+- A primeira execução do workflow após a limpeza encontrou uma falha no contrato de UI porque o cabeçalho da nova seção documental registrava a versão sem a palavra literal `versão`, exigida pela asserção de baseline. A falha foi documental, não uma falha de renderização ou do CSS.
+- Corrigido o cabeçalho para declarar explicitamente **versão 3.75.55** e fortalecido o teste para exigir que a auditoria de Gestão/Ajustes esteja documentada.
+- O HEAD da branch foi atualizado para `4fa89912ce7fee60532a5bc461149793bd9b8175`. Até este registro, não há nova execução de CI associada a esse HEAD; portanto, a versão 3.75.55 permanece **aguardando validação automatizada final**. Não declarar preview atualizada ou CI aprovado para este HEAD.
