@@ -172,3 +172,5 @@
 - Comentário da PR #369 atualizado com os commits, escopo visual, resultados do CI e ressalva de que não houve inspeção visual Android/Chrome.
 - PR #369 permanece aberta, draft e sem merge. O preview isolado conhecido permanece https://super-tudo-pr369.josealissondos.workers.dev; confirmar a versão servida visualmente antes de aprovar.
 - Não houve merge, deploy em produção, migrations, alteração de dados reais ou secrets.
+
+- HEAD atual após esta atualização documental: a57ca84535984dc2017a8de645bf71af908c902d. Nenhum workflow foi disparado para este commit documental; a validação do código/teste e a preparação da distribuição estão registradas nos commits anteriores acima.
