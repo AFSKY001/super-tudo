@@ -1178,3 +1178,7 @@ A referência de composição segue o princípio de consistência com propósito
 ### Cabeçalhos internos da Rotina — versão 3.75.51
 
 As telas **Rotina de hoje**, **Desempenho da equipe** e **Modelos de Rotina** reutilizam o cabeçalho global `.page-heading`, com título semântico de primeiro nível, descrição contextual e ações agrupadas. Em telas de até 520px, título e ações passam para linhas separadas; os botões podem ocupar a largura disponível sem sobrepor o conteúdo. Não criar cabeçalhos locais com outra tipografia ou divisor quando o padrão global já atende ao fluxo.
+
+### Calendário da Rotina em telas estreitas — versão 3.75.52
+
+Em larguras de até 520px, o título do calendário fica em sua própria linha e os quatro controles passam para uma grade compacta de quatro colunas: navegação anterior/próxima com largura fixa e ações Hoje/Ver mês com espaço flexível. O conteúdo não deve ultrapassar o cartão nem reduzir a área útil dos dias. O breakpoint de 380px apenas ajusta o espaçamento, sem reintroduzir controles em uma única linha.
