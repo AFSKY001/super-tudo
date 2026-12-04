@@ -68,7 +68,8 @@ for(const [label,rule] of [
 const introStart=cssEnd,introEnd=html.indexOf('/* Acabamento visual dos componentes',introStart);
 assert.ok(introEnd>introStart,'The Home editorial header styles must remain in the shared stylesheet.');
 const introCss=html.slice(introStart,introEnd);
-assert.ok(introCss.includes('.dashboard-intro::before{')&&introCss.includes('radial-gradient(circle')&&introCss.includes('border-radius:24px'),'The Home header must have a distinctive branded treatment, not just a color swap.');
+assert.ok(introCss.includes('border-left:3px solid var(--ui-dashboard-accent)')&&introCss.includes('background:var(--cd)')&&introCss.includes('border-radius:16px'),'The Home header must use the restrained editorial surface from the shared design system.');
+assert.ok(introCss.includes('.dashboard-date')&&introCss.includes('box-shadow:none'),'The Home date must remain a compact, low-emphasis context control.');
 assert.ok(introCss.includes('.dashboard-date')&&introCss.includes('text-transform:capitalize'),'The local date chip must remain legible and contextual.');
 
 assert.ok(html.includes('@media(max-width:920px)')&&dashboardCss.includes('.dashboard-home>.dashboard-widget-ring{grid-column:span 5}'),'Tablet Home layout must rebalance the progress hero and alerts.');
