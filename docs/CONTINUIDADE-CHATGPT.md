@@ -664,3 +664,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - A composição está implementada e protegida por testes, mas ainda precisa de inspeção visual real em Android/Chrome e desktop, com ordem padrão e ordem personalizada. A aprovação visual do usuário continua necessária antes de merge.
 - Próxima ação: comparar a prévia da Home com a Avaliação e o editor de Notas, refinando a composição sem alterar fluxos; depois retomar a validação funcional da issue #370 com uma conta de teste para capturar a resposta real da RPC.
+
+
+### Complemento da auditoria de Avaliação e Notas — 04/12/2026
+
+- Avaliação pública já compartilha os acentos do sistema: azul/violeta `#315FCB`/`#6B5CE7` no tema claro e `#8AB4F8`/`#A99BFF` no escuro. Os estados de erro/sucesso continuam semânticos. Foco, anúncios de status/erro e movimento reduzido estão presentes.
+- Avaliação interna já utiliza os tokens globais de superfície, borda translúcida, raio e sombra no resumo da equipe.
+- Notas já usam os tokens compartilhados nos controles e divisórias; cores do papel são preservadas como conteúdo do usuário. Não foi necessária outra camada CSS.
+- Os contratos existentes em `scripts/check-ui-standards.mjs` e `scripts/check-notes.mjs` já cobrem essas integrações; nenhum código de Avaliação/Notas foi alterado neste bloco.
+- Pesquisa de referência aplicada à composição: Duolingo documenta consistência com propósito e tipografia/espaçamento compartilhados; Apple HIG recomenda ordenar por importância, alinhar e agrupar conteúdo; Material 3 recomenda não forçar cartões quando títulos e divisórias organizam melhor.
+- Limitação da validação: o preview isolado foi compilado e publicado com sucesso, mas não foi possível capturar screenshots reais nesta sessão porque não havia contexto de navegador conectado. Não alegar inspeção visual Android/Chrome/desktop. A prévia deve ser aberta pelo usuário para aceite visual e para decidir ajustes.
+- Documentação do padrão: `docs/UI-DESIGN-SYSTEM.md`, commit `cfb9cb3b9415e406c027d5e194b8eebdb7777157`; continuidade desta etapa em commit documental posterior.
