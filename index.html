@@ -2305,7 +2305,7 @@ html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
 .nt-page{position:relative;min-height:65vh;padding:4px 0 88px;overflow-x:clip;overscroll-behavior-x:contain;animation:nt-fade .22s ease both}
 .nt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 2px 14px}
 .nt-head h2{margin:8px 0 2px;font-size:clamp(21px,4vw,27px);letter-spacing:-.04em}
-.nt-back{min-height:44px;padding:7px 11px;border:1px solid var(--ui-card-border);border-radius:12px;background:var(--superficie);color:var(--texto);font:600 13px system-ui}.nt-editor .nt-back{background:#ffffffa8;color:#202938;border-color:#20293833}
+.nt-back{min-height:44px;padding:7px 11px;border:1px solid var(--ui-card-border);border-radius:12px;background:var(--superficie);color:var(--texto);font:600 13px system-ui}.nt-editor .nt-back{background:#ffffffa8;color:#202938;border-color:var(--ui-card-border)}
 .nt-more{width:44px;height:44px;border:1px solid var(--ui-card-border);border-radius:50%;background:var(--superficie);color:var(--texto);font-size:25px;line-height:1}
 .nt-tabs{display:flex;gap:5px;padding:4px;background:var(--superficie-2);border-radius:14px;margin:12px 0}
 .nt-tabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--texto-suave);font:600 12px system-ui}
@@ -2512,8 +2512,8 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 
 
 /* Bloco de Notas: lista compacta, sem cartões em grade. */
-.nt-list{display:flex;flex-direction:column;gap:0;align-items:stretch;border-top:1px solid var(--bd)}
-.nt-list .nt-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:0;padding:11px 4px;border:0;border-bottom:1px solid var(--bd);border-left:3px solid var(--nt-bg);border-radius:0;background:transparent;color:var(--tx);box-shadow:none;cursor:pointer;transition:background .16s}
+.nt-list{display:flex;flex-direction:column;gap:0;align-items:stretch;border-top:1px solid var(--ui-card-divider)}
+.nt-list .nt-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:0;padding:11px 4px;border:0;border-bottom:1px solid var(--ui-card-divider);border-left:3px solid var(--nt-bg);border-radius:0;background:transparent;color:var(--tx);box-shadow:none;cursor:pointer;transition:background .16s}
 .nt-list .nt-row:active,.nt-list .nt-row:hover{background:var(--sf)}
 .nt-list .nt-card-main{min-width:0}
 .nt-list .nt-card-heading{display:flex;align-items:center;gap:8px;min-width:0}
