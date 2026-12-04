@@ -1002,3 +1002,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - CI do HEAD `8d0bfe20c460aa5edc15c3369f71fc167490da68` confirmado: seis workflows concluídos com sucesso (distribuição protegida/preview, Node.js 22/24, Windows, login/sessão, auditoria de dependências e remediação). Isso não equivale à validação manual em Android/Chrome.
 - Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev. Deploy de produção continua skipped; nenhum merge, migration, alteração de dados reais, permissões ou secrets.
 - Próxima ação: inspeção dirigida dos formulários renderizados de Equipamentos, Conferências e Estoque, incluindo estados vazio/erro, campos de data/valor, listas longas e largura mobile; só alterar quando houver problema reproduzível e cobrir com contrato de regressão. Em paralelo, manter pendentes os testes reais de Rotina/sincronização e a validação visual de Home/Avaliação/Notas.
+
+
+## Gestão — validação de limites de temperatura dos equipamentos — versão 3.75.63
+
+- A auditoria funcional do formulário de equipamento identificou uma condição de integridade: era possível salvar a temperatura tolerável igual ou inferior à ideal, apesar de o texto da tela definir a faixa tolerável como acima da ideal.
+- `saveEq()` agora bloqueia esse caso antes de alterar `S.equip` e informa claramente que o limite tolerável deve ser maior que o ideal. O limite igual também é rejeitado porque não cria uma faixa tolerável válida.
+- Adicionado teste de regressão em `scripts/check-ui-standards.mjs`, verificando a condição e sua execução antes de qualquer mutação.
+- Versão/cache alinhados para 3.75.63 em `package.json`, `package-lock.json`, `index.html` e `sw.js`; histórico interno atualizado.
+- Não houve alteração de permissões, registros existentes, dados reais, produção ou `main`. Aguardar workflows da PR #369 antes de considerar a correção validada.
+- Próxima inspeção: confirmar a mesma coerência de limites no cadastro/edição e nos alertas gerados a partir dos registros de temperatura; depois seguir para formulários de Conferências e Estoque.
