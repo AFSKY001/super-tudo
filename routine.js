@@ -83,7 +83,16 @@ function installRoutineStyles(){
  style.textContent=`
  .rt-assigned-model-copy{min-width:0;flex:1}
  .rt-activity-accordion{display:block;box-sizing:border-box;padding:0;margin:10px 0;overflow:hidden;border:1px solid var(--ui-card-border);border-radius:14px;background:var(--ui-card-surface,var(--cd))}.rt-activity-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;min-height:54px;cursor:pointer;list-style:none}.rt-activity-accordion>summary::-webkit-details-marker{display:none}.rt-activity-accordion[open]>summary{border-bottom:1px solid var(--ui-card-divider);background:var(--sf)}.rt-activity-editor{padding:12px}.rt-activity-accordion:not([open])>summary>span:last-child{color:var(--mu)}.rt-activity-accordion[open]>summary>span:last-child{color:var(--pr)}.rt-activity-editor .row{flex-wrap:wrap}
-\n .rt-task-row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:68px;transition:background .25s ease,border-color .25s ease}\n .rt-task-row.is-completing{background:color-mix(in srgb,var(--ok) 9%,var(--cd));border-color:color-mix(in srgb,var(--ok) 38%,var(--bd))}\n .rt-task-row.is-unchecking{background:color-mix(in srgb,var(--ok) 5%,var(--cd));border-color:var(--bd)}
+\n .rt-model-card,.rt-model-notice,.rt-model-empty,.rt-assignment-panel{background:var(--ui-card-surface,var(--ui-card-background));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-model-card{padding:14px;margin:10px 0}
+ .rt-model-card .row{align-items:center;gap:10px}
+ .rt-model-card .mu{line-height:1.5}
+ .rt-assignment-panel{padding:14px}
+ .rt-assigned-model{gap:10px;padding:10px 0;border-bottom:1px solid var(--ui-card-divider)}
+ .rt-assigned-model:last-of-type{border-bottom:0}
+ .page-content .c .rt-assignment-panel{border-radius:var(--ui-card-inner-radius)!important}
+ @media(forced-colors:active){.rt-model-card,.rt-model-notice,.rt-model-empty,.rt-assignment-panel{border-color:CanvasText}}
+ .rt-task-row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:68px;transition:background .25s ease,border-color .25s ease}\n .rt-task-row.is-completing{background:color-mix(in srgb,var(--ok) 9%,var(--cd));border-color:color-mix(in srgb,var(--ok) 38%,var(--bd))}\n .rt-task-row.is-unchecking{background:color-mix(in srgb,var(--ok) 5%,var(--cd));border-color:var(--bd)}
  .rt-task-check{position:relative;isolation:isolate;width:28px;height:28px;min-width:28px;border:2px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--texto-inverso);display:grid;place-items:center;font:800 19px/1 system-ui;padding:0;touch-action:manipulation;transition:background .25s ease,border-color .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)}\n .rt-task-check::after{content:"";position:absolute;inset:-5px;border:2px solid var(--ok);border-radius:10px;opacity:0;pointer-events:none}\n .rt-task-row.is-completing .rt-task-check{animation:rt-check-pop .42s cubic-bezier(.2,.8,.2,1) both}\n .rt-task-row.is-completing .rt-task-check::after{animation:rt-check-wave .95s ease-out 2 both}\n .rt-task-row.is-unchecking .rt-task-check::after{animation:rt-uncheck-wave .72s ease-out both}
  .rt-task-check.is-checked{background:var(--ok);border-color:var(--ok)}
  .rt-task-check:disabled{opacity:.65}
@@ -238,8 +247,8 @@ function modelPage(){
  if(V.rotChecklistHub&&canEdit&&typeof bridge.rRotChecklistHub==='function')return bridge.rRotChecklistHub();
  generateDay();syncFunctions();
  const header='<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">'+(canEdit?'Modelos reutilizáveis e atribuições por pessoa.':'Modelos disponíveis para atribuição à sua equipe.')+'</p></div>'+(canEdit?'<div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()"><svg class="rt-checklist-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/></svg> Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div>':'')+'</div>';
- const notice=canEdit?'':'<div class="c mu">Você pode atribuir modelos existentes às pessoas da sua equipe pelo cadastro delas. Criar, editar, duplicar e arquivar modelos é permitido somente a Master, Admin e Gerência.</div>';
- const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';
+ const notice=canEdit?'':'<div class="c mu rt-model-notice">Você pode atribuir modelos existentes às pessoas da sua equipe pelo cadastro delas. Criar, editar, duplicar e arquivar modelos é permitido somente a Master, Admin e Gerência.</div>';
+ const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c rt-model-card"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu rt-model-empty">Nenhum modelo cadastrado.</div>';
  return header+notice+rows;
 }
 function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},sectorId:'',functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
@@ -342,7 +351,7 @@ function personSection(p){
   return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leaders.length?leaders.map(item=>item.n||item.name||'Liderança').join(', '):'Liderança não definida em Dados')+'</div></div>'+(canAssign?'<button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button>':'')+'</div>';
  }).join('');
  const models=db().models.filter(m=>!m.archivedAt);
- return '<div class="c"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
+ return '<div class="c rt-assignment-panel"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
  (rows||'<p class="mu">Nenhum modelo atribuído.</p>')+
  (canAssign?'<div class="u-mt8"><label>Modelo de rotina<select id="rt-assign-'+e(pid)+'"><option value="">Selecione um modelo</option>'+models.map(m=>'<option value="'+e(m.id)+'">'+e(m.name)+'</option>').join('')+'</select></label>'+
  '<button type="button" class="bt u-mt6" onclick="rtAssign(\''+e(pid)+'\')">+ Adicionar modelo</button></div>':'')+
