@@ -337,3 +337,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Run 47425111743 (Prepare deployment distribution) está em andamento; o run intermediário 47425104934 para o commit apenas documental anterior foi cancelado automaticamente após novo push.
 - A última rodada completa aprovada permanece a 47424635247 no HEAD 6c6207957450f63b0e328e151c575db2e02a7acf.
 - Aguardar a conclusão do run 47425111743 antes de criar o commit de integração com a main.
+
+
+### Diagnóstico da rodada de CI 47425111743 — regex de regressão — 04/12/2026
+
+- O build avançou pelos contratos de sync, setores, Home, navegação e demais verificações até check:ui, onde falhou em dois novos padrões: raio derivado e borda translúcida.
+- Causa confirmada por leitura do arquivo: os padrões regex adicionados ao scripts/check-ui-standards.mjs foram gravados com barras invertidas duplicadas (\\\\.) e por isso procuravam uma barra literal, não os seletores CSS .c .c. O CSS está presente e os checks diretos já o validam.
+- Correção necessária: alinhar a sintaxe das duas regex ao padrão já usado na main; não alterar CSS nem reduzir a exigência do teste.
+- O workflow falhou antes de Rotina/build protegido/preview. Nenhuma publicação ocorreu.
