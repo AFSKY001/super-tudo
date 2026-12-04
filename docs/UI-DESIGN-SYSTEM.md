@@ -1269,3 +1269,8 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 Os campos de texto, seletores e áreas de texto do aplicativo seguem o contrato global já aplicado: altura mínima de 44px, superfície e cores semânticas do tema, raio compartilhado `--ui-radius-control`, borda padrão discreta e halo de foco `--ui-focus`. O estado inválido usa `aria-invalid="true"` e mensagem `.field-error`; o foco por teclado permanece visível.
 
 Em Gestão e Ajustes, formulários e filtros devem reutilizar esse contrato, sem criar bordas, alturas, tipografia ou estados de foco concorrentes. Validações de domínio acontecem antes de persistir alterações. Para equipamentos, o limite tolerável de temperatura deve ser estritamente maior que o ideal.
+
+
+### Validação de lançamentos de temperatura
+
+- Um novo lançamento de temperatura exige equipamento existente e valor numérico finito. A validação ocorre antes da criação do registro. A edição de registros históricos não vinculados não é bloqueada por esta regra de criação.
