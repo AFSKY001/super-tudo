@@ -1086,3 +1086,14 @@ Essas referências orientam hierarquia, simplicidade, familiaridade, agrupamento
 - O princípio adotado para o Super Tudo é “consistência com propósito”: os widgets preservam o caráter operacional próprio, enquanto cabeçalho, tipografia, espaçamento, superfícies e feedback seguem uma linguagem comum.
 - O protótipo não introduz personagens, mascotes, pontos, streaks ou gamificação artificial. O que se aproveita do Duolingo é clareza, feedback útil e pequenos sinais de progresso, sempre subordinados à função de gestão.
 
+
+
+## Status de aprovação da identidade — 04/12/2026
+
+Os tokens acima descrevem a **implementação visual atual da branch**, não uma aprovação final da identidade da marca.
+
+- O azul-violeta e o degradê interno suave dos cartões foram registrados como referência visual apreciada pelo usuário.
+- A issue #350 continua exigindo auditoria da logo vermelha e comparação de uma paleta derivada da marca, com vermelho usado com moderação e sem confusão com estados destrutivos.
+- A issue #371 exige uma mudança real de composição da Home; trocar apenas cor, fonte ou ícones não satisfaz o aceite.
+- Portanto, não considerar azul-violeta ou uma proposta vermelha como decisão final antes de apresentar comparação Home/Avaliação/Notas em claro e escuro e receber aprovação.
+- Durante a proposta, manter os tokens atuais como baseline técnica e criar variantes isoladas apenas na branch de preview. Não modificar a logo, navegação, dados, permissões ou produção.
