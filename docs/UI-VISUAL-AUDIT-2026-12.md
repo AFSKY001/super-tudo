@@ -102,3 +102,40 @@ A nova composição da Home foi aplicada na branch de validação, sobre os dado
 - O formulário público de Avaliação foi alinhado à identidade azul/violeta em claro e escuro; vermelho permanece reservado aos estados de erro.
 
 Os contratos check-dashboard e check-ui-standards agora verificam a composição, os breakpoints, os ícones semânticos e a identidade do formulário público. A validação visual real em Android/Chrome e a aprovação do usuário continuam obrigatórias antes de merge/publicação; esta auditoria não declara aceite visual.
+
+
+## Reconciliação da identidade visual e referências atuais — 04/12/2026
+
+### Fonte de verdade da paleta
+
+O bloco de auditoria inicial acima descreve uma proposta anterior de vermelho primário (#B42332 / #EA7881). **Essa proposta está superada e não representa o código atual da branch.** Ela não deve ser usada como referência para novas alterações.
+
+A conferência do código atual (index.html) e de docs/UI-DESIGN-SYSTEM.md confirma a direção em uso:
+- Primário claro: azul #315FCB; hover #274BA8.
+- Primário escuro: azul #8AB4F8; hover #A6C7FF.
+- Violeta complementar: #6B5CE7 no claro e #A99BFF no escuro.
+- Vermelho fica restrito ao token semântico de erro/ação destrutiva; a logo não é alterada.
+- O Painel usa o token compartilhado de degradê azul-violeta de baixa intensidade nos cartões operacionais. O cartão de progresso e os alertas mantêm superfícies próprias por hierarquia/semântica.
+
+Assim, o padrão vigente é azul-violeta com vermelho semântico, não vermelho como primário. Não alternar novamente entre paletas durante correções pontuais. Qualquer mudança futura precisa ser uma proposta comparativa completa e aprovada, não uma troca isolada de token.
+
+### Referências de design consultadas
+
+- Apple Human Interface Guidelines — Layout: https://developer.apple.com/design/human-interface-guidelines/layout
+  - Hierarquia por importância, alinhamento, agrupamento de conteúdo relacionado, divulgação progressiva e adaptação real ao espaço disponível.
+- Apple Human Interface Guidelines — Design principles: https://developer.apple.com/design/human-interface-guidelines/design-principles
+  - Simplicidade sem minimalismo artificial, consistência entre componentes, feedback claro e decisões visuais justificadas pelo propósito.
+- Material Design 3 — Design systems: https://developer.android.com/develop/ui/compose/designsystems/material3
+  - Diferenciação de superfícies por elevação tonal e sobreposições de cor, sem depender somente de sombras fortes.
+
+### Aplicação ao Super Tudo
+
+1. Manter a composição de 12 colunas em telas amplas e duas colunas no celular, com reordenação responsiva sem mudar a função dos widgets.
+2. Preservar o degradê interno suave que o usuário aprovou como referência visual; ele é uma textura de superfície, não uma nova cor de estado nem um efeito aplicado indiscriminadamente.
+3. Manter contraste de cartões e textos, com alertas semânticos e progresso em superfícies distintas. Não aninhar cartões visuais dentro de cartões quando a informação puder ser agrupada por espaço, alinhamento ou divisores.
+4. Usar divulgação progressiva para detalhes secundários e manter os dados prioritários visíveis primeiro.
+5. Não copiar a interface da Apple, Duolingo ou Material; adaptar princípios de hierarquia e feedback ao contexto operacional do Super Tudo.
+
+### Limites da validação
+
+Esta reconciliação corrige a documentação conflitante e fixa a referência técnica da branch. Não representa aprovação visual final: a comparação real entre Home, Avaliação e editor de Notas continua pendente de inspeção do preview em desktop e Android/Chrome e da aprovação do usuário.
