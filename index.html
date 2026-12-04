@@ -933,7 +933,7 @@ h3,.page-content h3{color:var(--tx)!important;font-size:14px!important;font-weig
 h4{color:var(--pr)!important;font-size:11px!important;font-weight:750!important;letter-spacing:.055em!important;text-transform:uppercase}
 
 /* Cartões: superfícies discretas, sem excesso de caixas e sombras */
-.c:not(.dashboard-home .c .c),details,.page-content .c:not(.dashboard-home .c .c){
+.c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget>.c),details,.page-content .c:not(.dashboard-home .c .c){
   min-width:0;
   margin:9px 0!important;
   padding:16px!important;
@@ -1217,7 +1217,7 @@ details[open]>summary{margin-bottom:10px}
   .g2{gap:8px!important}
   .g2>.c{padding:12px!important}
   .big{font-size:24px!important}
-  .c:not(.dashboard-home .c .c),details,.page-content .c:not(.dashboard-home .c .c){padding:13px!important;border-radius:14px!important}
+  .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget>.c),details,.page-content .c:not(.dashboard-home .c .c){padding:13px!important;border-radius:14px!important}
   .reg-menu-grid{gap:8px!important}
   .reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{min-height:76px!important;padding:10px!important}
 }
@@ -1393,7 +1393,7 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .dashboard-home h2{margin:8px 2px 10px;font-size:clamp(14px,1.4vw,17px);letter-spacing:-.025em}
 .dashboard-home .big{font-size:clamp(23px,3vw,32px);letter-spacing:-.045em}
 .dashboard-home .mu{line-height:1.45}
-.dashboard-home>.dashboard-widget>.c{box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:auto!important;flex:0 0 auto;align-self:stretch;}.dashboard-home>.dashboard-widget>.c .c{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}.dashboard-home>.dashboard-widget .row{min-width:0;flex-wrap:wrap}.dashboard-home>.dashboard-widget .big{overflow-wrap:anywhere}.dashboard-home>.dashboard-widget .sc{min-width:0;max-width:100%}
+.dashboard-home>.dashboard-widget>.c{box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:auto!important;flex:0 0 auto;align-self:stretch;padding:var(--ui-card-padding,16px)!important;border-radius:var(--ui-card-radius,16px)!important;margin:0!important;border:1px solid var(--bd)!important;background:var(--ui-card-background,var(--cd))!important;box-shadow:var(--ui-card-shadow,var(--sh1))!important;}.dashboard-home>.dashboard-widget>.c .c{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}.dashboard-home>.dashboard-widget .row{min-width:0;flex-wrap:wrap}.dashboard-home>.dashboard-widget .big{overflow-wrap:anywhere}.dashboard-home>.dashboard-widget .sc{min-width:0;max-width:100%}
 .dashboard-home>.dashboard-widget-ring .c{position:relative;min-height:156px;overflow:hidden;align-items:center}
 .dashboard-home>.dashboard-widget-ring .c::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(118deg,color-mix(in srgb,var(--ui-dashboard-accent) 14%,transparent),transparent 72%);pointer-events:none}
 .dashboard-home>.dashboard-widget-ring .c>*{position:relative;z-index:1}
@@ -1420,7 +1420,7 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .dashboard-date svg{width:16px;height:16px;color:var(--ui-dashboard-accent)}
 .dashboard-home>.chs{margin:0 0 2px}
 .dashboard-home>.dashboard-widget{gap:10px}
-.dashboard-home>.dashboard-widget .c{margin:0!important}
+.dashboard-home>.dashboard-widget>.c{margin:0!important}
 @media(max-width:680px){
  .dashboard-intro{align-items:flex-start;flex-direction:column;gap:12px;padding:17px;border-radius:17px}
  .dashboard-intro p{font-size:12px}
@@ -1501,8 +1501,8 @@ select{min-height:var(--ui-field-height)}
   --ui-card-shadow:var(--sh1);
   --ui-card-background:var(--cd);
 }
-.c:not(.dashboard-home .c .c),
-.page-content .c:not(.dashboard-home .c .c),
+.c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget>.c),
+.page-content .c:not(.dashboard-home .c .c):not(.dashboard-home>.dashboard-widget>.c),
 .dashboard-home>.dashboard-widget>.c{
   padding:var(--ui-card-padding)!important;
   border-radius:var(--ui-card-radius)!important;
