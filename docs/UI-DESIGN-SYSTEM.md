@@ -1138,3 +1138,16 @@ O seletor global de cartões principais tem uma única regra canônica. Ela cons
 - O resumo principal da Avaliação interna mantém sua hierarquia em grade, mas usa os mesmos tokens de superfície, borda translúcida, raio e sombra dos cartões principais. O destaque vem da composição e da escala tipográfica, não de um contorno azul concorrente.
 - No editor de Notas, o contêiner da linha de formatação é neutro e sem borda própria; a barra horizontal é a única superfície elevada. O botão de fechar permanece fixo à direita enquanto os comandos rolam horizontalmente.
 - Não foram alterados comandos de edição, seleção de cor, desenho, checklist, persistência ou sincronização.
+
+
+## Hierarquia de leitura da Home — 04/12/2026
+
+A Home organiza os widgets em grupos operacionais, sem transformar todos em cartões iguais nem remover a personalização da pessoa:
+
+- **Resumo de hoje:** progresso das Rotinas e alertas que pedem atenção.
+- **Indicadores da equipe:** procedimentos preenchidos, nota média e visão por setor.
+- **Acompanhamento da operação:** tendências de sete dias, temperaturas e ranking.
+
+Os títulos de seção são elementos editoriais de largura total, não cartões aninhados. Usam tipografia e divisor translúcido compartilhados, com um acento vertical discreto derivado dos tokens de destaque do Painel. Cada grupo aparece quando a sequência de widgets muda de categoria; assim, a ordem salva pelo usuário permanece intacta e a hierarquia se adapta caso ele reordene os widgets. Em telas estreitas, os títulos continuam em uma coluna e os widgets mantêm seus próprios breakpoints.
+
+A referência de composição segue o princípio de consistência com propósito: grupos e cabeçalhos ajudam a entender o que é resumo, prioridade e análise, mas não impõem o mesmo tratamento a todos os widgets. A superfície é reservada aos dados e ações que realmente precisam de agrupamento.
