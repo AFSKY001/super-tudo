@@ -822,6 +822,21 @@ requireCheck(
 );
 
 
+const temperatureSaveStart = html.indexOf('function addL(){');
+const temperatureSaveEnd = html.indexOf('function editL', temperatureSaveStart);
+const temperatureSave = temperatureSaveStart >= 0 && temperatureSaveEnd > temperatureSaveStart
+  ? html.slice(temperatureSaveStart, temperatureSaveEnd)
+  : '';
+const temperatureEquipmentGuard = "if(_0x571d06&&'temp'===_0x7c8c8d){const selectedTempEquipment=(S['equip']||[]).find(item=>item.id===_0x3680ae['eq']);if(!selectedTempEquipment)return window.stAlert('Selecione um equipamento cadastrado.');";
+const temperatureValueGuard = "if(''===String(_0x3680ae['t']??'').trim()||!Number.isFinite(Number(_0x3680ae['t'])))return window.stAlert('Informe uma temperatura válida.');";
+requireCheck(
+  temperatureSave.includes(temperatureEquipmentGuard) &&
+  temperatureSave.includes(temperatureValueGuard) &&
+  temperatureSave.indexOf(temperatureEquipmentGuard) < temperatureSave.indexOf("if('fita'===_0x7c8c8d)"),
+  'New temperature entries must select an existing equipment and provide a finite numeric temperature before creating a record.'
+);
+
+
 const configProfileRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-head\{([^}]*)\}/)?.[1] || '';
 const configProfileSyncRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-sync\{([^}]*)\}/)?.[1] || '';
 requireCheck(configProfileRule.includes('border:1px solid var(--ui-card-border)') &&
