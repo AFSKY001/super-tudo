@@ -18,7 +18,7 @@ const source=html.slice(helperStart,helperEnd)+'\n'+html.slice(listStart,listEnd
 const createSandbox=saveResult=>{
  const conference={id:'conf-1',t:'ruptura',items:[{id:'item-1',p:'Produto'}]};
  const sandbox={
-  S:{conf:[conference],log:{rup:[],etna:[],dl:[]}},
+  S:{conf:[conference],pdc:[],log:{rup:[],etna:[],dl:[]}},
   V:{cfO:'conf-1',clo:'conf-1'},
   window:{stConfirm:async()=>true,stAlert:()=>{}},
   tomb:(kind,id)=>sandbox.S.log.dl.push({id:'d_'+id,k:kind,i:id}),
