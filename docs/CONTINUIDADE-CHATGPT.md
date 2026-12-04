@@ -1352,3 +1352,12 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Causa observada no log: o snapshot foi corretamente ampliado para incluir S.pdc e S.log.dl, mas os fixtures antigos do teste de rollback direto não inicializavam esses campos. Após o rollback, o helper restaurava pdc:[]/dl:[], enquanto a expectativa comparava com um estado de teste sem essas propriedades. É uma divergência do fixture, não evidência de perda de dados em produção.
 - Node.js 24 também falhou/cancelou o build protegido por causa do mesmo erro no comando check:imports; Node.js 22 foi cancelado durante a matriz. A validação Windows ainda estava em andamento na consulta.
 - Próximo passo: alinhar os fixtures de teste à estrutura persistida real (pdc, dl, rup e etna inicializados), executar novamente a suíte e confirmar que todos os testes novos passam. Não enfraquecer o snapshot nem remover os campos protegidos para fazer o teste passar.
+
+
+## Retomada — Conferências — etapa 13: ajuste dos fixtures e nova rodada de CI — 04/12/2026
+
+- Corrigidos os fixtures de scripts/test-conference-persistence.mjs, scripts/test-conference-deletions.mjs e scripts/test-conference-save.mjs para inicializar explicitamente pdc e as filas rup/etna/dl usadas pelo snapshot completo.
+- O snapshot de produção foi mantido intacto; não foi removida a cobertura de pedidos vinculados nem de tombstones.
+- Commits dos fixtures: 53eb7b5177b0612497fd81fd7d081e3bfad4e652, 3832b18b0a452f4c1a63fdfec5e6219dcdd674f1 e 23b0cb3d862c32b4766e1ccdcbdb202599d7ce5c.
+- Uma nova rodada de seis workflows foi iniciada para o HEAD 23b0cb3d862c32b4766e1ccdcbdb202599d7ce5c. No momento da consulta, o build de distribuição e os testes Node/Windows ainda estavam em andamento; os workflows de auditoria de dependências, segurança de dependências e contrato de login já haviam concluído com sucesso.
+- Resultado dos testes de Conferências permanece pendente até o passo check:imports concluir no build e nas matrizes Node.
