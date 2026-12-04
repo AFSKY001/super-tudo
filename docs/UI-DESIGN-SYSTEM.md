@@ -1022,3 +1022,11 @@ Novos perfis recebem os widgets padrão na sequência de leitura: Rotinas de hoj
 - O compartilhamento e os metadados ficam abaixo do conteúdo da nota, deixando o título e a escrita como foco principal.
 - A sanitização permite somente as novas tags semânticas H1/H2 além da lista segura já existente; não libera estilos ou atributos arbitrários.
 - Ícones de áreas de Registro usam o catálogo vetorial existente; os rótulos de ajuda não dependem de emojis.
+
+
+## 12. Detalhes da Rotina — versão 3.75.41
+
+- O painel inferior de detalhes ocupa até 94% da altura dinâmica disponível no celular, com altura mínima proporcional e rolagem interna para conteúdo extenso.
+- O conteúdo continua separado em blocos de horário, foto, obrigatoriedade, responsável, frequência, instruções e registro; as ações ficam no final do painel.
+- Cada atividade do modelo gera uma ocorrência independente por atribuição, atividade e data; horário e exigência de foto permanecem no snapshot individual.
+- Ícones funcionais de foto e checklist usam SVG, sem emojis.

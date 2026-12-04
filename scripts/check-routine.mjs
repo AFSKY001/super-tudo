@@ -132,6 +132,9 @@ assert.match(routineSource,/function assign\(pid\)[\s\S]{0,1600}ensureRoutinePer
 
 assert.match(routineSource,/function card\(o\)[\s\S]{0,1800}role="checkbox"[\s\S]{0,700}rtDetails/,'A lista de Rotina deve usar um checkbox individual e abrir detalhes ao tocar na atividade.');
 assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,6000}data-sheet[\s\S]{0,2500}Horário limite[\s\S]{0,1200}Foto na conclusão/,'Os detalhes devem abrir em uma janela inferior arrastável com horário e regra de foto.');
+assert.match(routineSource,/\.rt-details-sheet\{[^}]*height:min\(94vh,860px\)[^}]*min-height:min\(72vh,620px\)/,'O painel inferior deve ter altura maior e limite proporcional à tela.');
+assert.match(routineSource,/\.rt-details-sheet\{top:auto!important;bottom:0!important;height:min\(94dvh,860px\)/,'No celular, os detalhes devem ocupar até 94% da área dinâmica e manter rolagem interna.');
+assert.doesNotMatch(routineSource,/📷|☑/,'Ícones funcionais da Rotina devem usar pictogramas vetoriais, não emojis.');
 assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,800}status:'pending'[\s\S]{0,500}forgetLocalPhoto\(photoId\)/,'Desmarcar uma conclusão deve voltar para pendente e remover somente a cópia local da comprovação.');
 assert.match(routineSource,/async function savePhoto\(file,occurrenceId\)[\s\S]{0,1500}stRoutinePhotoUpload\(path,blob\)[\s\S]{0,300}return\{id,path\}/,'A comprovação deve ser comprimida, enviada ao Storage e associada à ocorrência.');
 assert.match(routineSource,/photoId:null,photoPath:null/,'Novas ocorrências devem iniciar sem caminho de foto na nuvem.');
@@ -306,6 +309,19 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   const individualOccurrences=Core.generate(individualAssignmentDb,'2026-11-30').created;
   assert.equal(individualOccurrences.length,1,'Após atribuir o modelo, a atividade individual deve ser gerada imediatamente.');
   assert.equal(individualOccurrences[0].executorId,'employee-1','A ocorrência deve pertencer exclusivamente ao funcionário selecionado.');
+  const multiActivityDb={models:[{id:'model-multi',activities:[
+   {id:'activity-open',title:'Abrir setor',time:'07:00',photo:'required',recurrence:{type:'daily',startDate:'2026-11-30'}},
+   {id:'activity-close',title:'Fechar setor',time:'18:00',photo:'none',recurrence:{type:'daily',startDate:'2026-11-30'}}
+  ]}],assignments:[{id:'assignment-multi',modelId:'model-multi',executorId:'employee-2',from:'2026-11-30',active:true}],occurrences:{}};
+  const multiOccurrences=Core.generate(multiActivityDb,'2026-11-30').created;
+  assert.equal(multiOccurrences.length,2,'Cada atividade do modelo deve gerar sua própria ocorrência individual.');
+  assert.deepEqual(multiOccurrences.map(item=>item.activityId).sort(),['activity-close','activity-open'],'As ocorrências devem manter o identificador da atividade correspondente.');
+  assert.equal(new Set(multiOccurrences.map(item=>item.id)).size,2,'Atividades diferentes não podem compartilhar o mesmo identificador de ocorrência.');
+  assert.equal(multiOccurrences.every(item=>item.executorId==='employee-2'),true,'Todas as atividades devem pertencer somente à pessoa atribuída.');
+  const openActivity=multiOccurrences.find(item=>item.activityId==='activity-open');
+  assert.equal(openActivity.snapshot.time,'07:00','O horário individual deve ser preservado no snapshot.');
+  assert.equal(openActivity.snapshot.photo,'required','A exigência individual de foto deve ser preservada no snapshot.');
+
   const sharedModelDb={models:[{id:'shared-model',name:'Modelo compartilhado',activities:[{id:'shared-activity',title:'Conferir área',recurrence:{type:'daily',startDate:'2026-11-30'},time:'08:00'}]}],assignments:[{id:'shared-a1',modelId:'shared-model',executorId:'employee-1',from:'2026-11-30',active:true},{id:'shared-a2',modelId:'shared-model',executorId:'employee-2',from:'2026-11-30',active:true}],occurrences:{}};
   const sharedDay=Core.generate(sharedModelDb,'2026-11-30');
   assert.equal(sharedDay.created.length,2,'O mesmo modelo atribuído a duas pessoas deve gerar uma ocorrência independente para cada atribuição.');
