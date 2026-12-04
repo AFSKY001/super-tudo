@@ -15,8 +15,8 @@
 ## Estado confirmado na última atualização
 
 - PR #369: aberta, em rascunho (draft), base `main`, branch `integration/mainline-ui-notes-20261203`.
-- HEAD registrado ao criar este documento: `4a579409a4f06a26dd4d6e5967d737d86c45fd14`.
-- A PR contém 17 arquivos alterados (1.343 adições / 226 remoções, no momento da consulta).
+- HEAD registrado nesta atualização: `47044591dfcb4e681f9ea9c2e56ee93a8d0d21a7`.
+- A PR contém 18 arquivos alterados (1.457 adições / 226 remoções, após a criação deste documento e a primeira melhoria de acessibilidade).
 - A PR integra identidade visual/tokens claro-escuro/tipografia/design system, refinamentos de Avaliação, mural/editor de Notas, ícones de linha, atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
 - A PR declara não alterar autenticação, banco, migrations ou secrets.
 - Preview isolado conhecido: https://super-tudo-pr369.josealissondos.workers.dev
@@ -24,6 +24,18 @@
 - Não foi feito merge da PR #369 para `main`.
 
 > O HEAD acima é o ponto de referência no momento da criação deste documento. Sempre consultar o HEAD atual antes de continuar; ele pode ter avançado.
+
+## Registro de continuidade — 04/12/2026, após abertura do novo chat
+
+- Lido `AGENTS.md`, `docs/UI-DESIGN-SYSTEM.md`, auditoria visual e contratos do Painel.
+- Confirmado que a correção de sobreposição dos cartões internos foi aceita pelo usuário; isso encerra somente esse defeito, não o redesign completo.
+- A Home já possui composição operacional com progresso de Rotina, alertas semânticos, indicadores, setores, gráficos, temperaturas, ranking e breakpoints responsivos. Não reconstruir esses módulos.
+- Implementação nova commitada: o anel SVG de progresso diário agora tem `role="img"` e rótulo acessível dinâmico com a porcentagem atual para leitores de tela.
+- Teste de regressão ampliado em `scripts/check-dashboard.mjs` para exigir o rótulo acessível do anel.
+- Commits da etapa: `8b953eb20c31ce0a63ea4c6b755664dba6767b1c` (Home) e `47044591dfcb4e681f9ea9c2e56ee93a8d0d21a7` (teste).
+- O workflow para o último commit ainda não retornou execuções na consulta feita; não declarar CI aprovado até verificar novamente.
+- Validação visual manual em Android/Chrome ainda pendente; a prévia é `https://super-tudo-pr369.josealissondos.workers.dev`.
+- Referências consultadas: Apple HIG recomenda hierarquia por importância, alinhamento, agrupamento e tipografia legível; princípios do Duolingo defendem feedback/hábitos de longo prazo sem depender de excesso de notificações. Adaptar esses princípios sem copiar padrões de jogo nem introduzir pressão, sequências obrigatórias ou rankings punitivos.
 
 ## Próximo trabalho — blocos grandes
 
@@ -98,6 +110,11 @@
    - atualizar a issue/PR relacionada com evidências relevantes.
 6. Se não for possível fazer commit/push, declarar explicitamente quais alterações ficaram apenas no ambiente temporário e não afirmar que estão salvas.
 7. Nunca marcar como concluído algo que só foi planejado, nem confundir CI verde com validação manual.
+
+## Referências de produto para próximas iterações
+
+- Apple Human Interface Guidelines — [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) e [Design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles): priorizar conteúdo, alinhamento, agrupamento, simplicidade, feedback claro e legibilidade.
+- Duolingo — [Product principles](https://blog.duolingo.com/product-principles/): considerar motivação e retorno sustentável, evitando excesso de notificações. No Super Tudo, progresso e reconhecimento devem respeitar escalas, folgas e metas flexíveis; não criar pressão ou sequência obrigatória.
 
 ## Modelo de registro por etapa
 
