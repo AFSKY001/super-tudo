@@ -18,7 +18,7 @@
     "check:notification-sounds": "node scripts/check-notification-sounds.mjs",
     "check:notification-reliability": "node scripts/check-notification-reliability.mjs",
     "check:navigation": "node scripts/check-navigation-contract.mjs",
-    "check:imports": "node scripts/check-imports.mjs",
+    "check:imports": "node scripts/check-imports.mjs && node scripts/test-csv-import.mjs",
     "check:performance": "node scripts/check-performance.mjs",
     "check:version": "node scripts/check-version-consistency.mjs",
     "check:dashboard": "node scripts/check-dashboard.mjs"
