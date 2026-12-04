@@ -378,3 +378,11 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Acrescentado contrato em `scripts/check-ui-standards.mjs` para proteger a aplicação do padrão global e a hierarquia de superfícies.
 - Versão do artefato atualizada de 3.75.47 para 3.75.48, incluindo compatibilidade de sessão anterior, histórico, módulos cache-busted e Service Worker.
 - PR #369 permanece draft; sem merge e sem deploy de produção. A validação automatizada deste novo HEAD será registrada após a conclusão dos workflows.
+
+
+### Extensão do padrão às superfícies próprias da Rotina — 04/12/2026
+
+- Além dos cartões globais `.c`, os componentes próprios da Rotina também foram alinhados ao token `--ui-card-surface`: acordeões de atividades, métricas e pessoas do histórico, calendário e prévias de atividades.
+- Blocos internos de detalhes, dias do calendário, avisos de foto e estados de conclusão/pendência mantêm suas superfícies e cores semânticas próprias.
+- `scripts/check-routine.mjs` agora verifica esses cinco componentes para evitar divergência visual futura.
+- Nenhuma lógica de ocorrência, recorrência, marcação, atribuição, permissão, foto ou sincronização foi alterada.
