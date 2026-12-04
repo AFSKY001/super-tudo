@@ -468,3 +468,14 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - O commit documental `210f3952b601cd871984bfa22e88695ed4d51e0f` foi validado pelo workflow `Prepare deployment distribution` [run 47386771534](https://github.com/AFSKY001/super-tudo/actions/runs/47386771534) — sucesso.
 - O workflow executou o build protegido, os contratos do projeto e atualizou a prévia isolada; deploy de produção não foi solicitado.
 - A validação visual manual em Android/Chrome e a aprovação do usuário continuam pendentes, conforme a issue #371.
+
+
+### Auditoria adicional de Notas e critérios de aceite — 04/12/2026
+
+- Reabertas as issues #350, #358, #371 e #184 e conferidos os arquivos reais `index.html`, `notes.js`, `avaliacao.html`, `scripts/check-dashboard.mjs` e `docs/UI-DESIGN-SYSTEM.md` na branch atual.
+- Confirmado que o mural já usa `.nt-list` em linhas compactas, prévia de uma linha, autor/data e menu de ações com rótulos. A cor escolhida para cada nota permanece apenas como acento lateral; não alterar as cores persistidas.
+- Confirmado que o editor já possui um único campo `#nt-title` com `appearance:none`, fundo transparente, placeholder/foco e refinamento específico `.nt-editor .nt-title`. Não acrescentar uma terceira regra concorrente: a questão restante é observar o comportamento efetivo no Chrome/Android.
+- O contrato de Notas atual contempla escaping e renderizador real; a CI anterior registrou 106 verificações aprovadas. Ainda não há evidência de execução prática em navegador Android, offline ou sincronização entre dispositivos.
+- A Home mantém dados reais, widgets reordenáveis e composição atual em grid; os critérios da #371 continuam exigindo comparativo visual real e mudança perceptível de composição. A auditoria estática não autoriza declarar o redesign aceito.
+- Não foi feita alteração funcional nesta passada porque o próximo critério restante é observação no navegador real (Android/Chrome), que não pode ser substituída por CSS adicional ou por CI. Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev.
+- PR #369 permanece draft, sem merge; `main`, produção, banco, permissões e dados reais permanecem intocados.
