@@ -125,6 +125,8 @@ Se um componente compartilhado não atender a uma necessidade real, primeiro evo
 
 **Hierarquia de superfícies:** cartões principais dos menus e submenus compartilham `--ui-card-surface`. Cartões internos permanecem neutros (`--sf`) para evitar caixas aninhadas; progresso, alertas e estados semânticos preservam seus tratamentos próprios. O degradê é uma assinatura sutil de superfície, não um fundo obrigatório para campos, tabelas ou conteúdo de notas.
 
+O resumo diário, os cartões compactos de progresso por pessoa e as atividades individuais também seguem esse contrato. Quando atividades aparecem dentro do cartão de uma pessoa, a superfície interna muda para `--sf`, usa divisor translúcido e aplica `--ui-card-inner-radius`, evitando competir com o cartão externo.
+
 As listas de modelos e atribuições da Rotina usam o mesmo contrato de cartão principal (`.rt-model-card`, `.rt-model-notice`, `.rt-model-empty` e `.rt-assignment-panel`): superfície azul-violeta discreta, borda translúcida, raio e sombra globais. Quando o painel de atribuições estiver dentro de outro cartão, usa `--ui-card-inner-radius` para respeitar a geometria concêntrica. Linhas de modelos atribuídos usam apenas divisórias discretas, sem criar cartões aninhados desnecessários.
 
 Os atalhos de navegação em formato de cartão (`.reg-menu-tile`, inclusive os usados em Gestão e Ajustes) também são cartões principais: devem consumir `--ui-card-padding`, `--ui-card-radius`, `--ui-card-border`, `--ui-card-surface` e `--ui-card-shadow`. Em telas estreitas, podem reduzir o recuo interno e o raio para 13px/14px, mas não devem voltar a uma superfície sólida independente nem criar uma segunda linguagem visual.
