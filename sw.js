@@ -1,4 +1,4 @@
-const CACHE_NAME='super-tudo-v3.75.55';
+const CACHE_NAME='super-tudo-v3.75.56';
 const APP_CACHE_PREFIX = 'super-tudo-';
 self.addEventListener('install', event => {
   self.skipWaiting();
