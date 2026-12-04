@@ -264,3 +264,92 @@ function createIdentityHarness({ raw = null, failWrite = false, failRead = false
 }
 
 console.log('Cenários adicionais de estrutura, recuperação e isolamento aprovados: 5 cenários.');
+
+
+const routineSourceRuntime = fs.readFileSync(path.join(root, 'routine.js'), 'utf8');
+function extractRoutineFunction(source, signature) {
+  const start = source.indexOf(signature);
+  assert.notEqual(start, -1, signature + ' must exist in routine.js');
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === String.fromCharCode(92)) escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error('Unclosed routine function: ' + signature);
+}
+
+function createRoutineRollbackHarness(initialOccurrence) {
+  const occurrence = { ...initialOccurrence };
+  const original = JSON.stringify(occurrence);
+  let renders = 0, rowRefreshes = 0, photoForgetCalls = 0;
+  const sandbox = {
+    root: { stConfirm: async () => true, confirm: () => true, stAlert() {} },
+    V: { me: { id: 'employee-1', n: 'Funcionário' }, sh: '' },
+    db: () => ({ occurrences: { task: occurrence } }),
+    canMark: () => true,
+    save: () => false,
+    who: () => ({ n: 'Funcionário' }),
+    $: () => ({ files: [] }),
+    savePhoto: async () => ({ id: 'photo', path: 'org/photo.jpg' }),
+    deletePhoto: async () => {},
+    forgetLocalPhoto: async () => { photoForgetCalls++; },
+    refreshTaskRow: () => { rowRefreshes++; return true; },
+    R: () => { renders++; },
+    console: { warn() {} },
+  };
+  vm.createContext(sandbox);
+  const functions = [
+    extractRoutineFunction(routineSourceRuntime, 'function restoreOccurrence('),
+    extractRoutineFunction(routineSourceRuntime, 'async function dismiss('),
+    extractRoutineFunction(routineSourceRuntime, 'async function complete('),
+    extractRoutineFunction(routineSourceRuntime, 'async function undoComplete('),
+  ];
+  vm.runInContext(functions.join(String.fromCharCode(10)), sandbox);
+  return {
+    sandbox, occurrence, original,
+    get renders() { return renders; },
+    get rowRefreshes() { return rowRefreshes; },
+    get photoForgetCalls() { return photoForgetCalls; },
+  };
+}
+
+{
+  const h = createRoutineRollbackHarness({ id: 'task', status: 'pending', snapshot: { photo: 'none' }, updatedAt: 10 });
+  await h.sandbox.complete('task');
+  assert.equal(JSON.stringify(h.occurrence), h.original, 'failed completion must restore all occurrence fields');
+  assert.equal(h.renders, 0, 'failed completion must not render a success state');
+  assert.equal(h.rowRefreshes, 0);
+  console.log('PASS - falha ao marcar atividade reverte dados e não anuncia sucesso visual');
+}
+
+{
+  const h = createRoutineRollbackHarness({ id: 'task', status: 'done', snapshot: { photo: 'none' }, madeAt: 12, photoId: 'photo', photoPath: 'org/photo.jpg' });
+  await h.sandbox.undoComplete('task');
+  assert.equal(JSON.stringify(h.occurrence), h.original, 'failed unmark must restore completion and photo metadata');
+  assert.equal(h.photoForgetCalls, 0, 'local evidence must not be removed before persistence succeeds');
+  assert.equal(h.renders, 0);
+  assert.equal(h.rowRefreshes, 0);
+  console.log('PASS - falha ao desmarcar restaura conclusão e preserva a evidência local');
+}
+
+{
+  const h = createRoutineRollbackHarness({ id: 'task', status: 'pending', snapshot: { photo: 'none' }, updatedAt: 10 });
+  await h.sandbox.dismiss('task');
+  assert.equal(JSON.stringify(h.occurrence), h.original, 'failed dismissal must restore pending status');
+  assert.equal(h.renders, 0, 'failed dismissal must not render a dismissed state');
+  console.log('PASS - falha ao dispensar restaura o estado pendente');
+}
+
+console.log('Cenários de rollback da Rotina aprovados: 3 cenários.');
