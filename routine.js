@@ -165,7 +165,7 @@ function installRoutineStyles(){
  .rt-calendar-preview-copy small{color:var(--mu);font-size:11px}
  .rt-calendar-empty{padding:18px 12px;text-align:center;border:1px dashed var(--bd);border-radius:12px;color:var(--mu);font-size:13px}
  .rt-calendar-create{width:100%;min-height:46px;margin-top:10px}
- @media(max-width:380px){.rt-calendar{padding:11px}.rt-calendar-day{min-height:53px}.rt-calendar-head-actions .bt{padding:0 8px;font-size:12px}.rt-calendar-grid{gap:2px}}
+ @media(max-width:520px){.rt-calendar-head{align-items:flex-start;flex-direction:column;gap:10px}.rt-calendar-head-actions{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 40px;width:100%;gap:6px}.rt-calendar-head-actions .bt{min-width:0;padding:0 6px;white-space:nowrap}.rt-calendar-month{font-size:15px}}@media(max-width:380px){.rt-calendar{padding:11px}.rt-calendar-day{min-height:53px}.rt-calendar-head-actions .bt{padding:0 4px;font-size:12px}.rt-calendar-grid{gap:2px}}
  @media(prefers-reduced-motion:reduce){.rt-calendar-day{transition:none!important}}
  .rt-details-sheet{display:flex;flex-direction:column;align-items:stretch;gap:18px;box-sizing:border-box;width:100%;height:min(94vh,860px);max-height:94vh;min-height:min(72vh,620px);overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));}
  .rt-details-sheet>*{flex:0 0 auto;min-width:0}
