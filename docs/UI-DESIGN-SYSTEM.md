@@ -1012,3 +1012,13 @@ A mudança é estruturalmente visual: organiza a hierarquia e a distribuição d
 
 
 Novos perfis recebem os widgets padrão na sequência de leitura: Rotinas de hoje, Alertas, Procedimentos, Nota média, Hoje por setor e depois os gráficos complementares. Preferências já salvas não são reordenadas automaticamente.
+
+
+## 11. Editor do Bloco de Notas — versão 3.75.40
+
+- Um único controle alterna entre seleção de texto para checklist, desenho e edição normal; o estado ativo é anunciado por acessibilidade.
+- A paleta de cores é um painel inferior compacto, com área externa para fechar e respeito à safe area do celular.
+- A formatação mantém a barra horizontal e o botão de fechar sempre visível; agora oferece títulos H1/H2 além de negrito, itálico, sublinhado, listas e cores.
+- O compartilhamento e os metadados ficam abaixo do conteúdo da nota, deixando o título e a escrita como foco principal.
+- A sanitização permite somente as novas tags semânticas H1/H2 além da lista segura já existente; não libera estilos ou atributos arbitrários.
+- Ícones de áreas de Registro usam o catálogo vetorial existente; os rótulos de ajuda não dependem de emojis.
