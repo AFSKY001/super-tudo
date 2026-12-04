@@ -71,3 +71,84 @@ Retomar pela auditoria visual dos módulos e submenus da branch `main`, usando `
 - Commit `aaf018040caa6ade4822baf0e6d218047a1ef937`: adicionadas verificações estáticas para impedir regressão do raio derivado e da borda translúcida.
 - Os três arquivos foram relidos na branch `main` após as gravações. **Ainda não foi executado o pipeline npm nem uma validação visual em navegador**; não declarar a mudança como testada visualmente ou publicada.
 - Próxima ação: validar `npm run check:ui` e `npm run build:deploy` em ambiente com dependências instaladas; depois conferir cartões aninhados em módulos diferentes, tema claro/escuro, celular e desktop. Só então seguir para o próximo grupo de CSS.
+
+
+## 8. Revisão ampliada das conversas e do GitHub — 2026-12-04
+
+Esta seção corrige a primeira versão do checkpoint, que não continha toda a situação operacional. A revisão cruzou o contexto recuperável das conversas anteriores, as issues abertas e as PRs do repositório. O conteúdo abaixo distingue implementação em código, validação automatizada, teste manual e decisão adiada.
+
+### 8.1 Situação real de branches e PRs
+
+- **PR #369 — aberta, draft:** `integration/mainline-ui-notes-20261203`, baseada no commit `679868ff2c58ad50a0343d5df38fb28b13f336e6`. É a linha de integração das mudanças de identidade visual, Avaliação, Bloco de Notas e atribuições individuais da Rotina. Não está integrada à main. O corpo da PR exige workflows novamente contra a main, preview isolado e testes práticos da issue #184; não publicar em produção.
+- PRs #368, #367 e #366 foram fechadas sem merge; suas mudanças foram portadas/reconciliadas na #369. Não reabrir nem tentar mesclar o histórico divergente antigo.
+- PR #363 (fallback runtime de Notas), #362 (consolidação de testes da Rotina) e #360 (type-check da Edge Function bug-reports) estão integradas à main.
+- A PR experimental #365 de identidade dinâmica por organização foi fechada sem merge. White Label continua adiado.
+- A main recebeu, depois do commit-base da #369, commits diretos de documentação e cartões aninhados em 04/12/2026: `75dc33d6d898226a72798cb53668b804aa343333`, `f7a0e04b151f17176cde3e3e1d9c545832d9d377`, `6842f033c57cb2e90efd083b4d2e729de343077`, `aaf018040caa6ade4822baf0e6d218047a1ef937`, `10778be626dea7c871860dc74acd3969cfabf006`. Antes de atualizar a PR #369 ou criar outra integração, comparar novamente sua base com a main atual e evitar sobrescrever estes commits.
+
+### 8.2 Issues abertas confirmadas (04/12/2026)
+
+1. **#371 — Redesign da tela inicial e experiência dos módulos.** A tela inicial precisa mudar de composição/hierarquia, não apenas de cor. Entregar comparativo real antes/depois da Home, Avaliação e editor de Notas; preservar navegação, dados, ações e permissões. Preview Android/Chrome e desktop, contraste e aprovação do usuário antes de merge/publicação.
+2. **#? — Rotina: atribuições individuais, persistência e sincronização.** Issue aberta identificada pela busca com título `[Rotina] Corrigir atribuições e atividades individuais, persistência e sincronização`; manter referência pelo título até confirmar seu número. Testar atribuir/remover modelos no cadastro, salvar/recarregar/login, funcionário vê somente suas atividades, líderes marcam subordinados, progresso Master/Admin, detalhes com foto/prazo/instruções, atualização entre usuários, offline/online, fila antiga e troca de usuário. A branch #369 já contém parte da implementação e testes; isso não prova a operação real.
+3. **#350 — Identidade visual global.** Continua aberta. A paleta, fonte e alguns ícones não bastam; é necessário demonstrar composição e linguagem visual coerentes em Home, Avaliação e Notas. Vermelho da marca usado com moderação; estados semânticos independentes. Não remover emojis que sejam conteúdo do usuário. A contagem preliminar de 283 caracteres Extended_Pictographic em `index.html` não equivale à contagem final de ícones funcionais; classificar por uso/arquivo/módulo. Antes de publicar, apresentar resumo visual e aguardar aprovação.
+4. **#358 — Redesign do Bloco de Notas.** PR #369 implementa parte do mural compacto, título/prévia/metadados, ações rotuladas e filtro discreto. Falta validar em Android/Chrome o campo de título, editor, safe-area/FAB, rolagem, teclado, temas e telas estreitas; preservar busca, filtros, ordenação, fixar, arquivar, lixeira, compartilhamento, salvamento e permissões. Não fechar #184 por CI.
+5. **#? — Sync: persistência local sob quota cheia e falhas reais do navegador.** Issue aberta identificada pelo título `[Sync] Testar persistência local sob quota cheia e falhas reais do navegador`; manter referência pelo título até confirmar o número. Testes automatizados recentes cobrem QuotaExceededError e SecurityError, preservação da fila e pausa de sync. Run 47359353108 passou e houve preview isolado. Ainda falta teste real no navegador/Android, recuperação após restaurar armazenamento, rollback visual/dados, duas abas e troca de usuário. Auditoria não encontrou listener `storage` nem `BroadcastChannel`; não improvisar concorrência em localStorage sem decisão arquitetural.
+6. **#184 — Notas: validar abertura, fallback e recuperação offline no Android/Chrome.** Main possui fallback, 62 contratos, testes runtime integrados (#363) e suporte a rascunhos offline via IndexedDB. Ainda falta abrir/editar/salvar/voltar/reabrir, navegar entre telas, simular falha da primeira carga, criar/editar offline, fechar/reabrir, restaurar conexão e sincronizar entre usuários/dispositivos. Registrar versão, navegador e resultado. Não alterar banco/permissões nem publicar produção para esse teste.
+7. **#? — Cadastro: checkbox tri-state e seleção em cascata.** Issue aberta identificada pelo título `[Cadastro] Checkbox tri-state e seleção em cascata de setores e subsetores`; manter referência pelo título até confirmar o número. Não iniciar antes das pendências prioritárias. Base de dados já suporta múltiplos setores/subsetores por qualquer função; cálculos de subtotal/total e deduplicação já existem. Escopo restante é experiência pai/filho marcada/desmarcada/indeterminada, persistência e validação dos indicadores no navegador. Não reimplementar modelagem nem cálculos sem bug reproduzível.
+8. **White Label / multiempresa:** issue aberta, mas explicitamente **ADIADA**. Não implementar identidade dinâmica, renomeação comercial do app nem personalização por organização até solicitação expressa. O nome Super Tudo permanece por enquanto.
+9. **Segurança — token de relatórios e senhas vazadas:** issue aberta. Revisar token GitHub `GITHUB_TOKEN` da Edge Function `bug-reports` (histórico 403; escopo Issues read/write + Metadata read) e proteção contra senhas vazadas no Auth do projeto Supabase de teste. São ações de painel/secrets e exigem autorização explícita; nunca expor token. Não alterar permissões de `sync_pull`/`sync_push` sem auditoria própria.
+
+### 8.3 Requisitos recuperados das conversas que precisam permanecer no backlog
+
+**Rotina — comportamento e interface**
+- Modelos são atribuídos no cadastro do funcionário como chips/linhas removíveis; o funcionário vê atividades individuais, não o modelo inteiro.
+- Detalhe da atividade em painel inferior com instruções, foto obrigatória e horário/prazo limite.
+- Líderes/encarregados e níveis superiores podem marcar atividades dos subordinados conforme a hierarquia; repositor não deve marcar a própria atividade quando a regra de negócio exige validação do líder.
+- Visão Master/Admin compacta por pessoa (nome + concluídas/total), uma pessoa expandida por vez; lista clara e painel de detalhes confortável.
+- Um usuário pode ter múltiplos setores principais e subsetores; totais dos filhos sobem ao pai sem duplicidade. O tri-state é derivado, não persistido.
+- Editor de checklist em acordeão na mesma folha, somente um aberto; após salvar, abrir o próximo automaticamente.
+- Seletor de horário precisa ter ação visível “Salvar”; conferir horário inicial indevido 08:00.
+- Preservar rolagem ao copiar/selecionar atividades de modelos.
+- Calendário em folha inferior: semana compacta domingo–sábado, pontos de status vermelho/azul/verde, ação Hoje e Nova atividade; manter atividades após atualizações e expansão com ponto de parada em torno de 92%.
+- Marcação deve atualizar progresso sem recarregar/piscar a tela; feedback discreto de sincronização, conclusão e desfazer.
+- Corrigir divergência histórica de 22 atividades exibidas para pessoa que deveria ver 16, sendo as 22 de outro funcionário.
+- Não permitir que atribuições excluídas reapareçam após refresh/login; filas antigas de outro usuário não podem contaminar sessão atual.
+- Problemas históricos para reproduzir com diagnóstico, não presumir ainda ativos: `routineModels`, `legacy-assigned-checklist`, `forbidden`, `ck|pad`, erros de permissão 15/16/48 e alterações pendentes quando Master e funcionário usam o mesmo aparelho.
+- A revisão de 04/12 confirmou que `pExtra()` é chamada em `rPes()` no formulário com acesso total; não tratar a antiga suspeita de ausência dessa chamada como bloqueador atual.
+
+**Navegação e módulos**
+- Repetir toque no item da barra inferior deve resetar pilha/tela interna antiga e voltar ao início daquele módulo.
+- Padronizar rótulos: Avaliação → Avaliações; Desempenho pode usar rótulo compacto; revisar ícones e navegação inferior sem alterar estrutura aprovada.
+- Gestão deve manter acesso claro a Estoque/histórico de itens; históricos de vencidos e avariados permanecem em Gestão. Não há issue de Estoque identificada na lista aberta atual; transformar em item rastreável antes de iniciar.
+- Remover Configuração duplicada em Ajustes e todas as referências residuais a Cronograma; o conceito vigente é Rotina.
+- Login não deve entrar em loop de “verificando sessão/entrando” nem exibir tela intermediária “Bem-vindo”; manter restauração de sessão.
+- Rodapé não deve expor crédito público ao autor conforme pedido anterior, preservando avisos legais necessários.
+- Evitar flashes de tela em sincronização periódica; existe commit `a055485` na main para evitar reconstruções desnecessárias, mas confirmar comportamento real.
+- Não desativar nem remover a função remota `criar-usuario` como efeito colateral; commit de remoção do código local legado não removeu a função remota, mas preservar e testar o fluxo de criação de usuários.
+
+**Visual / CSS**
+- A proposta do Painel com degradê discreto dentro dos blocos foi aprovada como referência; reaproveitar com moderação nos demais módulos, sem copiar literalmente.
+- Unificar todos os menus/submenus com a mesma identidade: cabeçalhos, cartões, campos, botões, filtros, espaçamentos, ícones e estados; auditar antes de adicionar novas regras.
+- Evitar camadas CSS em cascata e overrides tardios. Corrigir a regra original e remover somente duplicações comprovadas no mesmo contexto de cascata.
+- Cartões aninhados: raio interno derivado de raio externo menos padding e borda translúcida; regra já implementada/documentada/testada estaticamente nos commits de 04/12.
+- Não afirmar identidade visual concluída até o usuário aprovar comparativo real de Home, Avaliação e Notas.
+
+### 8.4 Itens antigos com status que não pode ser confundido
+
+- **Setores/subsetores e hierarquia:** commits e testes indicam que suporte multi-setor, subtotais, totais e deduplicação já existem; falta validação de interface tri-state e casos reais no preview.
+- **Flashes de sincronização:** há correção integrada em commit `a055485`; confirmar no dispositivo, não reimplementar sem reproduzir.
+- **Rotina:** há consolidação de testes (#362) e commits recentes de hierarquia/setores/autorizações. Isso não equivale a aprovação dos testes reais de atribuição individual, sessão, offline e sincronização.
+- **Bloco de Notas:** correção histórica do erro `document` na versão 3.74.67; fallback/runtime e IndexedDB estão presentes. Testes reais da issue #184 continuam pendentes.
+- **Estoque:** requisito de Gestão lembrado das conversas, mas não foi encontrado como issue aberta nem incluído na PR #369. Criar/confirmar escopo antes de executar.
+- **PRs #342/#345 e tarefas antigas de Gestão/Relatórios/Avaliações:** referências de contexto histórico; não assumir que ainda estão abertas. Reconciliar com a main atual e issues vigentes antes de repetir trabalho.
+
+### 8.5 Próxima ordem de execução sugerida (sem exigir nova decisão do usuário agora)
+
+1. Atualizar/reconciliar a PR #369 com a main atual e conferir seus workflows; manter draft.
+2. Concluir revisão da composição visual da Home e módulos (#371/#350), preparar preview comparativo real e pedir aprovação antes de merge/publicação.
+3. Executar roteiro de Rotina individual e sync no preview com contas de teste e registrar resultado por perfil; não alterar dados de produção.
+4. Executar roteiro Android/Chrome das Notas (#184) e concluir conferência visual do mural/editor.
+5. Executar testes reais de persistência local e concorrência de abas; não adicionar mecanismo paralelo sem desenho técnico.
+6. Só depois avançar para tri-state, Estoque e segurança operacional conforme escopos e autorizações.
+7. White Label permanece pausado até solicitação explícita.
+
+**Regra de manutenção:** toda sessão que fizer progresso deve acrescentar data, commit/PR, arquivos, testes realmente executados, resultado e pendências restantes neste documento. Não marcar teste visual, teste de navegador, migração, deploy ou aprovação como concluídos sem evidência verificável.
