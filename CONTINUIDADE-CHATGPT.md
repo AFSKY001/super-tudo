@@ -399,3 +399,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O commit de merge foi construído sobre a árvore da branch, adicionando o checkpoint oficial da main e arquivando o documento duplicado. Pais: branch anterior d1d4cc87696d01d896015194e7039ef3c7cde0e9 e main 8e732ea0cd9073567a69e29875e881dbc0d57643.
 - Não houve merge da PR #369 para main, deploy de produção, migration, alteração de dados ou permissões.
 - Próxima etapa: confirmar que o GitHub reconhece a branch como atualizada/sem conflitos, conferir o diff final e aguardar CI do commit de merge.
+
+
+### Resultado da reconciliação do histórico — 04/12/2026
+
+- Após o commit 51f85878b4e6317ab52f6de036e00a03acb95ea7, o GitHub passou a informar mergeable=true e mergeable_state=unstable (checks ainda em andamento), deixando de reportar dirty/conflito.
+- O merge-base da PR agora é o commit main 8e732ea0cd9073567a69e29875e881dbc0d57643; a comparação não indica mais divergência textual que impeça mesclagem. A main avançou mais dois commits documentais depois desse ponto; a branch está apenas atrás desses registros recentes.
+- Confirmado na árvore do commit: o checkpoint oficial CONTINUIDADE-CHATGPT.md está presente na raiz; o antigo docs/CONTINUIDADE-CHATGPT.md não existe mais; o histórico foi preservado em docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md.
+- Checks do commit de integração: auditoria de dependências, login/sessão e remediação de dependências já passaram; Node.js 22/24, Windows e distribuição/preview estavam em andamento na última consulta.
+- PR #369 permanece aberta e draft. Nenhum merge para main nem deploy de produção foi executado.
