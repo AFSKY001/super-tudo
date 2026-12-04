@@ -972,3 +972,10 @@ Esta revisão aplica somente ajustes de tipografia que não alteram o contrato f
 - Os contratos existentes de botões `.bt`, chips `.ch`, cartões `.c`, raios e espaçamento são preservados.
 
 Não aplicar seletores universais para todos os elementos `button`, `section` ou filhos diretos de contêineres. Ícones, controles compactos, navegação, checklists, calendários e painéis inferiores mantêm seus tamanhos e formatos próprios. Esta etapa não altera JavaScript, dados, permissões, autenticação, sincronização ou regras de negócio.
+
+
+### Cartões aninhados — raio e borda
+
+- Cartões internos devem acompanhar a geometria do cartão externo: o raio interno é calculado como `max(0px, raio externo − padding do cartão interno)`, usando `--ui-card-radius` e `--ui-card-nested-padding`. Com os valores atuais (16px e 12px), o raio interno resulta em 4px.
+- A borda do cartão interno deve ser translúcida (`color-mix` com `transparent`) para separar superfícies sem competir com o fundo. Não usar uma borda sólida de alto contraste como decoração.
+- Aplicar o contrato globalmente em `.c .c`; não criar exceções por tela. Se os tokens globais mudarem, o raio interno deve continuar derivado deles.
