@@ -407,3 +407,11 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Alto contraste preserva limite visível com `CanvasText`; foco, seleção e estados semânticos não foram suavizados.
 - Contratos automatizados adicionados/atualizados em `scripts/check-ui-standards.mjs` e `scripts/check-routine.mjs`.
 - Versão atualizada para 3.75.49; sem alteração de dados, autenticação, permissões, navegação, atribuições ou sincronização.
+
+
+### Validação da regra de cantos e bordas — 04/12/2026
+
+- Build protegido e preview isolado concluídos com sucesso na execução [47381487809](https://github.com/AFSKY001/super-tudo/actions/runs/47381487809); os passos de validação global de UI, contrato de Rotina e build protegido passaram.
+- Compatibilidade Node.js 22/24, auditoria de dependências, remediação da árvore de dependências e contrato de login/restauração de sessão concluíram com sucesso nas execuções [47381487812](https://github.com/AFSKY001/super-tudo/actions/runs/47381487812), [47381487833](https://github.com/AFSKY001/super-tudo/actions/runs/47381487833), [47381487775](https://github.com/AFSKY001/super-tudo/actions/runs/47381487775) e [47381487869](https://github.com/AFSKY001/super-tudo/actions/runs/47381487869).
+- A verificação de dependências no Windows ainda estava em andamento ao registrar esta nota ([47381487871](https://github.com/AFSKY001/super-tudo/actions/runs/47381487871)); sem falhas reportadas até aqui.
+- O preview isolado usa a URL de PR #369: https://super-tudo-pr369.josealissondos.workers.dev. O PR continua draft e não foi integrado à main nem publicado em produção.
