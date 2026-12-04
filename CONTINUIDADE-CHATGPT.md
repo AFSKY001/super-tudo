@@ -360,3 +360,10 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - HEAD atual da PR: d1d4cc87696d01d896015194e7039ef3c7cde0e9.
 - Run 47425333617 (Prepare deployment distribution) iniciou para este HEAD e está em andamento.
 - A última falha foi isolada às duas regex com escape duplicado; ambas foram corrigidas sem alterar os requisitos. Aguardar o novo resultado completo.
+
+
+### Progresso parcial do CI — HEAD d1d4cc8 — 04/12/2026
+
+- No run 47425333617, os contratos até o fim de check:imports passaram: sync, setores, Progresso, Home, navegação, notificações, UI global, Rotina/calendário, Service Worker, pickers, receitas, Notas, importações CSV, consistência de versão e build protegido.
+- A configuração Cloudflare foi validada sem publicar e a distribuição protegida foi verificada. A implantação da prévia isolada estava em andamento na última consulta.
+- Aguardar o resultado final do preview e confirmar que o deploy protegido de produção permaneceu skipped.
