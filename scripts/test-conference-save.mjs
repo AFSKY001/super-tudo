@@ -11,7 +11,7 @@ const source=html.slice(start,end)+'\nthis.saveConference=cfSave;';
 
 const createSandbox=saveResult=>{
  const sandbox={
-  S:{conf:[{id:'conf-1',t:'ruptura',d:'2026-12-01',u:1,sent:true,items:[{id:'item-1',p:'Produto',ok:null,fu:'',rp:false}]}],team:[{id:'person-1',n:'Responsável'}],log:{rup:[],etna:[],dl:[],nt:[]}},
+  S:{conf:[{id:'conf-1',t:'ruptura',d:'2026-12-01',u:1,sent:true,items:[{id:'item-1',p:'Produto',ok:null,fu:'',rp:false}]}],team:[{id:'person-1',n:'Responsável'}],pdc:[],log:{rup:[],etna:[],dl:[],nt:[]}},
   V:{cfO:'conf-1',cfD:{id:'conf-1',ops:[{k:'fu',i:0,v:'Responsável'}]}},
   confNotificationBuffer:null,
   sends:[],
