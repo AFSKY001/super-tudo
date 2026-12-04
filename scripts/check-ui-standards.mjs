@@ -6,14 +6,15 @@ const root = process.cwd();
 const read = file => fs.readFile(path.join(root, file), 'utf8');
 const failures = [];
 
-const [html, rules, agent, sw, packageJson, packageLock, routine] = await Promise.all([
+const [html, rules, agent, sw, packageJson, packageLock, routine, publicEvaluation] = await Promise.all([
   read('index.html'),
   read('docs/UI-DESIGN-SYSTEM.md'),
   read('AGENTS.md'),
   read('sw.js'),
   read('package.json'),
   read('package-lock.json'),
-  read('routine.js')
+  read('routine.js'),
+  read('avaliacao.html')
 ]);
 
 const pkg = JSON.parse(packageJson);
@@ -614,6 +615,25 @@ requireCheck(
   'Evaluation progress indicators must use the shared line-icon system instead of functional emoji glyphs.'
 );
 
+
+const alertStart=html.indexOf('function alerts(){');
+const alertEnd=html.indexOf('const secOf',alertStart);
+const dashboardAlerts=alertStart>=0&&alertEnd>alertStart?html.slice(alertStart,alertEnd):'';
+requireCheck(
+  dashboardAlerts.includes("type:'temperature'")&&dashboardAlerts.includes("type:'checklist'")&&
+  dashboardAlerts.includes("type:'refrigeration'")&&dashboardAlerts.includes("type:'rating'")&&
+  !/\p{Extended_Pictographic}/u.test(dashboardAlerts)&&
+  html.includes('function dashboardAlertMarkup(item){')&&html.includes('function dashboardAlertEmpty(){'),
+  'Home operational alerts must use semantic alert types and accessible SVG icons instead of functional emoji prefixes.'
+);
+requireCheck(
+  publicEvaluation.includes('content="#315FCB"')&&publicEvaluation.includes('--eval-primary:#315FCB;')&&
+  publicEvaluation.includes('--eval-accent:#6B5CE7;')&&publicEvaluation.includes('--eval-primary:#8AB4F8;')&&
+  publicEvaluation.includes('--eval-accent:#A99BFF;')&&publicEvaluation.includes('background:var(--eval-gradient)')&&
+  !/--eval-primary:#B42332|--eval-primary:#EA7881/.test(publicEvaluation)&&
+  !/\p{Extended_Pictographic}/u.test(publicEvaluation),
+  'The public Evaluation form must share the blue-violet brand in light/dark themes and keep red reserved for semantic error states.'
+);
 
 const evaluationStart=html.indexOf('function rAva(){');
 const evaluationEnd=html.indexOf('function evalGroupLabel',evaluationStart);
