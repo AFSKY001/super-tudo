@@ -523,3 +523,13 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Padrões mantidos: superfícies principais com degradê azul-violeta sutil; cartões internos neutros e raios concêntricos; bordas derivadas com transparência; cores de estado semânticas; navegação e dados intocados.
 - Nenhuma alteração funcional ou visual foi aplicada nesta auditoria. Nenhum dado real, permissão, migration, produção ou `main` foi alterado.
 - Preview isolado para validação: https://super-tudo-pr369.josealissondos.workers.dev
+
+
+## Registro de continuidade — 04/12/2026, primeira consolidação da cascata CSS
+
+- Retomada na branch `integration/mainline-ui-notes-20261203`, PR #369 aberta/draft e sem merge.
+- Removida de `index.html` a seção redundante `Acabamento visual dos componentes — etapa isolada` (aprox. 1,5 KB). Ela reaplicava bordas, sombras, foco, transições e raios mobile sobre cartões/campos/botões já governados pelo sistema visual global v5, criando uma segunda linguagem e exceções de 520px.
+- Mantidos os contratos de dimensões e cartões porque são usados por outros módulos e por testes explícitos; também foram mantidos os refinamentos exclusivos da Home, Notas, Rotina, navegação e janelas. Não foi feita remoção por contagem de seletores.
+- Adicionado teste de regressão em `scripts/check-ui-standards.mjs` para impedir que a camada isolada volte.
+- Ainda não foi alegado teste visual ou CI aprovado. Próximo passo: executar os checks da PR, revisar eventuais falhas e continuar consolidando somente regras comprovadamente substituídas pelo padrão v5.
+- Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev. Nenhum merge, deploy em produção, migration ou alteração de dados reais.
