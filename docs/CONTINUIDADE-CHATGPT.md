@@ -1242,3 +1242,11 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - A leitura XLSX/XLS e o comportamento de erro foram cobertos estaticamente, não testados com arquivos reais no Chrome/Android.
 - CI do HEAD atual ainda não retornou runs; nenhuma aprovação de pipeline ou validação móvel deve ser presumida.
 - Próximo passo: revisar exclusão de listas/produtos e a gravação em lote de cfSave(), separar notificações da persistência, acrescentar testes e só então encerrar o bloco de Conferências.
+
+
+## Retomada — Conferências — etapa 6: auditoria de exclusões e tombstones — 04/12/2026
+
+- Inspecionados confListDel(), confListDelItem() e delConf(), além da implementação real de tomb().
+- Confirmado que tomb() acrescenta um registro em S.log.dl (fila de exclusão lógica). confListDel() e delConf() removem a conferência e criam o tombstone antes de save(); se a persistência local falhar, o código antigo não restaura a conferência nem remove o tombstone. confListDelItem() também altera a lista em memória antes do save() e não restaura o item se a gravação falhar.
+- A auditoria também confirmou que as exclusões usam a mesma fila/tombstone da sincronização; portanto, rollback precisa incluir S.log.dl, além da conferência. Não apagar tombstones antigos nem alterar o mecanismo global.
+- Próximo passo: ampliar o snapshot local de Conferências para incluir dl e aplicar rollback aos três caminhos de exclusão, mantendo a tela/seleção no estado anterior quando save() falhar; adicionar cenários de regressão para lista, produto e exclusão da conferência.
