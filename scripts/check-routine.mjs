@@ -17,7 +17,10 @@ for (const selector of [
   '.rt-model-card{',
   '.rt-model-notice{',
   '.rt-model-empty{',
-  '.rt-assignment-panel{'
+  '.rt-assignment-panel{',
+  '.rt-person-card{',
+  '.rt-progress-card{',
+  '.rt-task-row{'
 ]) {
   const start=routineSource.indexOf(selector);
   const end=routineSource.indexOf('}',start);
@@ -666,3 +669,5 @@ assert.doesNotMatch(indexSource,/rot-task-detail-scroll/,'O CSS antigo de rolage
 
 assert.match(routineSource,/function modelPage\(\)[\s\S]{0,2600}rt-model-card[\s\S]{0,900}rt-model-empty/,'Os cartões da lista de modelos devem usar o padrão global de superfície, borda, raio e sombra.');
 assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}rt-assignment-panel/,'O painel de atribuições deve ser identificado para compartilhar a geometria dos cartões globais.');
+
+assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,2600}rt-progress-card[\s\S]{0,1000}rt-person-card[\s\S]{0,1000}rt-task-row/,'Progresso, resumo por pessoa e atividades da Rotina devem declarar os cartões compartilhados.');
