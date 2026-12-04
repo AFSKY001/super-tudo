@@ -295,3 +295,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O run 47424445704 avançou além do check-ui e revelou uma segunda asserção desatualizada em scripts/check-routine.mjs:30. Ela ainda exigia raio interno calculado por raio externo menos padding principal e espessura da borda. A regra atual aprovada é raio externo menos padding aninhado (16px - 12px = 4px).
 - A falha é do contrato de teste desatualizado, não evidência de quebra funcional da Rotina. O teste deve ser alinhado à regra global e manter o teste de superfície neutra do painel de atribuições.
 - A validação do CI atual não concluiu o build; os passos seguintes foram skipped. Nenhuma publicação ou alteração de dados ocorreu.
+
+
+### Correção do contrato de teste da Rotina — 04/12/2026
+
+- Atualizado scripts/check-routine.mjs na branch integration/mainline-ui-notes-20261203.
+- Commit: 6c6207957450f63b0e328e151c575db2e02a7acf.
+- A asserção que exigia subtrair o padding principal e a espessura da borda foi atualizada para exigir o token --ui-card-inner-radius calculado por raio externo menos padding aninhado.
+- A validação específica de superfície neutra/divisor do painel de atribuições da Rotina foi mantida; somente a fórmula obsoleta do teste foi corrigida.
+- Aguardando nova execução de CI; nenhum teste foi executado localmente nesta etapa.
