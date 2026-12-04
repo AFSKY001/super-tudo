@@ -708,3 +708,10 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Validação visual real Android/Chrome e desktop ainda não realizada nesta etapa. Preview isolado: https://super-tudo-pr369.josealissondos.workers.dev
 - Próxima ação: verificar CI; depois seguir para a composição de cabeçalhos, filtros e painéis da Rotina, sem misturar correções funcionais de sincronização. Na sequência, revisar Desempenho, Atribuições/Equipe, Gestão e Ajustes.
 - Restrições preservadas: sem alterações em autenticação, permissões/RLS, sincronização, dados, migrations, secrets ou `main`; sem merge e sem deploy de produção.
+
+
+### Ajuste do contrato de teste da Rotina — 04/12/2026
+
+- O primeiro CI do bloco visual detectou incompatibilidade entre o formato agrupado dos seletores CSS e o contrato de teste, que verifica cada cartão individualmente. O teste falhou antes de qualquer distribuição; a falha não indicou erro de execução do aplicativo.
+- Corrigido o CSS para declarar separadamente `.rt-model-card`, `.rt-model-notice`, `.rt-model-empty` e `.rt-assignment-panel`, cada um com `--ui-card-surface`, `--ui-card-border`, `--ui-card-radius` e `--ui-card-shadow`, conforme o contrato existente. Fallback alinhado a `var(--cd)`.
+- Commit de correção: `f1328c57c881707c34267732961c5a54bb39da73`. Aguardando nova execução do CI nesse HEAD; não declarar aprovação até consultar os jobs.
