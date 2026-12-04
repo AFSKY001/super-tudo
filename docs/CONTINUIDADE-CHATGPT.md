@@ -1274,3 +1274,27 @@ Esta seção foi acrescentada após pedido explícito do usuário para recuperar
 - Testes foram adicionados, mas ainda não executados pelo pipeline do GitHub Actions; não marcar como aprovados.
 - cfSave() continua como o maior ponto pendente: mudanças em lote podem alterar conferência, registros de ruptura/etiqueta e notificações antes de save(). A próxima etapa deve separar a criação das notificações do envio remoto e só dispará-las depois de persistência local confirmada.
 - Nenhum registro real foi excluído; as exclusões descritas foram apenas revisadas no código e cobertas por testes isolados planejados.
+
+
+## Retomada — Conferências — etapa 8: persistência em lote e notificações diferidas — 04/12/2026
+
+### Alteração realizada
+
+- index.html: cfSave() agora captura snapshot dos registros de Conferências e dos registros auxiliares (ruptura, etiquetas e tombstones) antes de aplicar o lote.
+- index.html: foi introduzido um buffer temporário de notificações durante cfSave(). As chamadas de notify() feitas pela criação de ruptura e por etqCheck() ficam em memória durante a montagem do lote; não criam registros locais de notificação nem iniciam envio remoto antes da confirmação de save().
+- Se save() falhar, os registros afetados são restaurados, o rascunho V.cfD permanece disponível para nova tentativa e as notificações pendentes são descartadas. Se a gravação for confirmada, o buffer é liberado e as notificações são criadas/enviadas depois.
+- Erros inesperados durante a montagem do lote também restauram o snapshot e mantêm o rascunho; o erro é registrado no console e uma mensagem orienta a nova tentativa.
+- Criado scripts/test-conference-save.mjs para cobrir rollback do lote, retenção do rascunho, ausência de notificações em falha e criação das notificações somente após sucesso.
+- package.json: check:imports inclui também test-conference-save.mjs.
+
+### Commit
+
+- Persistência em lote e notificações diferidas: 8bf3e6512a7496ba853c73f95962637c7071741c.
+- Teste de lote: 671775b20b907448ad17fed4aeee012ef389e13f.
+- Inclusão do teste no comando check:imports: 69543e8c84b3fa90c17f6fb69815f03693b6fcc2.
+
+### Estado de validação
+
+- A alteração e o teste estão salvos na branch. Ainda não há execução confirmada dos scripts no GitHub Actions nem em navegador; não declarar o bloco aprovado.
+- O parser CSV já teve sua lógica exercitada isoladamente em Node; os novos testes de rollback, exclusão e lote ainda aguardam execução no ambiente do repositório.
+- Próximo passo: revisão estática final de todas as operações de Conferências que chamam save(), checagem de sintaxe/build e consulta de CI. Depois, se CI passar, documentar que a validação real XLSX/XLS/CSV e Android/Chrome ainda depende de teste manual.
