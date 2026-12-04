@@ -433,3 +433,9 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O checkpoint oficial da raiz foi incorporado à árvore da branch. O documento antigo foi movido para docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md como histórico, sem perder os registros.
 - Nenhuma mesclagem da PR para main foi feita. A PR continua draft porque falta validação visual manual e aprovação do usuário para Home, Avaliações, Notas e identidade global.
 - Próxima ação pendente: abrir a prévia em celular/desktop e conferir tema claro/escuro, composição da Home, Avaliações, editor/mural de Notas, cartões internos, navegação e responsividade. Registrar a versão/dispositivo e a aprovação ou defeitos encontrados. Não promover a PR a ready, mesclar ou publicar antes disso.
+
+
+### Limitação da validação visual nesta sessão — 04/12/2026
+
+- A prévia técnica está disponível e o CI confirmou a publicação isolada, mas não foi possível abrir a URL em um navegador conectado nesta sessão nem obter uma captura real da interface pelo leitor web.
+- Portanto, não declarar a Home, Avaliações, Notas ou identidade visual aprovadas visualmente. A revisão manual em aparelho/navegador continua explicitamente pendente; o usuário pode abrir o preview acima e enviar uma captura ou confirmar o que observou.
