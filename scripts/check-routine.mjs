@@ -8,6 +8,19 @@ import Core from '../routine.js';
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
+for (const selector of [
+  '.rt-activity-accordion{',
+  '.rt-history-metric{',
+  '.rt-history-person{',
+  '.rt-calendar{',
+  '.rt-calendar-preview{'
+]) {
+  const start=routineSource.indexOf(selector);
+  const end=routineSource.indexOf('}',start);
+  assert.ok(start>=0&&end>start&&routineSource.slice(start,end).includes('background:var(--ui-card-surface,var(--cd))'),
+    'Routine primary surfaces must share the global blue-violet card treatment: '+selector);
+}
+
 assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
 assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
 assert.match(indexSource,/const pExtra=[\s\S]{0,500}selectedRaw=Array\.isArray\([\s\S]{0,120}selectedRaw\.filter\(id=>!!CK\[id\]\)/,'IDs de checklists removidos não podem reaparecer como modelos selecionados no cadastro do funcionário.');
