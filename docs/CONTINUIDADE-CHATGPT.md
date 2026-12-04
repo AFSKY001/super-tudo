@@ -1012,3 +1012,11 @@ Varredura da branch `integration/mainline-ui-notes-20261203` com Unicode `Extend
 - Versão/cache alinhados para 3.75.63 em `package.json`, `package-lock.json`, `index.html` e `sw.js`; histórico interno atualizado.
 - Não houve alteração de permissões, registros existentes, dados reais, produção ou `main`. Aguardar workflows da PR #369 antes de considerar a correção validada.
 - Próxima inspeção: confirmar a mesma coerência de limites no cadastro/edição e nos alertas gerados a partir dos registros de temperatura; depois seguir para formulários de Conferências e Estoque.
+
+
+### Ajustes pós-CI — versão 3.75.63
+
+- A primeira execução revelou três contratos a corrigir antes da validação: o lockfile tinha versão divergente no pacote raiz, o design system não declarava a versão/campo contratual exigidos pelo verificador e a lista de sessões compatíveis perdeu 3.75.62 ao atualizar o APP_VERSION.
+- Corrigido o pacote raiz do `package-lock.json` para 3.75.63, mantida a aceitação explícita de sessões autenticadas 3.75.62, e completada a seção 15 do design system com o contrato de campos/foco e baseline 3.75.63.
+- A falha de navegação era exclusivamente o teste de compatibilidade de sessão anterior; não foi alterada a lógica de autenticação nem o formato de sessão.
+- Aguardar nova execução dos workflows no HEAD atualizado. Nenhuma publicação em produção.
