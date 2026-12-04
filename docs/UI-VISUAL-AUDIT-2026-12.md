@@ -90,3 +90,15 @@ Nenhuma regra de salvamento, sincronização, compartilhamento, permissão, lixe
 - Não fazer migração global de CSS, troca de framework ou instalação de biblioteca de ícones.
 - Não publicar em produção nem integrar a PR sem aprovação explícita.
 - A validação manual Android/Chrome da issue #184 permanece aberta.
+
+## Proposta de composição operacional — 04/12/2026
+
+A nova composição da Home foi aplicada na branch de validação, sobre os dados e renderizadores já existentes:
+- Progresso de Rotinas recebe o destaque principal, em superfície azul-marinho com anel violeta.
+- Alertas passam a ter tipos semânticos e ícones SVG próprios; os prefixos funcionais de emoji foram removidos da apresentação.
+- Indicadores de procedimentos e nota média recebem tratamento compacto e diferenciado.
+- Setores, séries de sete dias, temperaturas e ranking passam a ocupar larguras proporcionais e responsivas.
+- Cabeçalho contextual, data local e acento violeta reforçam a hierarquia sem alterar a navegação inferior.
+- O formulário público de Avaliação foi alinhado à identidade azul/violeta em claro e escuro; vermelho permanece reservado aos estados de erro.
+
+Os contratos check-dashboard e check-ui-standards agora verificam a composição, os breakpoints, os ícones semânticos e a identidade do formulário público. A validação visual real em Android/Chrome e a aprovação do usuário continuam obrigatórias antes de merge/publicação; esta auditoria não declara aceite visual.
