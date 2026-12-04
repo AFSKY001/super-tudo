@@ -1198,3 +1198,11 @@ Foram removidas declarações compactas antigas que sobrescreviam os cartões de
 - Removida a participação de `.reg-menu-tile` no seletor genérico que reaplicava borda, raio, fundo e sombra de cartão comum antes da regra oficial. Isso elimina uma camada sem efeito visual próprio e deixa a identidade visual com uma única fonte para esses cartões.
 - Preservados os estilos de cursor, transição, foco, hover, toque, tamanhos responsivos e as variações específicas de Ajustes.
 - O contrato `check-ui-standards` protege a separação entre cartões genéricos e os cartões de menu baseados nos tokens oficiais.
+
+
+### Cartões de Ajustes — interação e foco compartilhados — versão 3.75.56
+
+- Os cartões de Ajustes continuam usando as dimensões compactas próprias do menu, mas agora herdam o mesmo feedback de toque e o mesmo contorno de foco visível dos demais botões e cartões navegáveis.
+- Removidos os overrides locais `.config-menu-card:active` e `.config-menu-card:focus-visible`, que aplicavam escala e cor de foco diferentes das regras globais.
+- Mantidas as regras de tamanho, espaçamento, ícones, tipografia, estado de saída, responsividade e movimento reduzido.
+- O teste de UI garante que os overrides isolados não retornem e que o foco global acessível continue presente.
