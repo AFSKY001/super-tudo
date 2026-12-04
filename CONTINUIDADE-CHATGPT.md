@@ -304,3 +304,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A asserção que exigia subtrair o padding principal e a espessura da borda foi atualizada para exigir o token --ui-card-inner-radius calculado por raio externo menos padding aninhado.
 - A validação específica de superfície neutra/divisor do painel de atribuições da Rotina foi mantida; somente a fórmula obsoleta do teste foi corrigida.
 - Aguardando nova execução de CI; nenhum teste foi executado localmente nesta etapa.
+
+
+### CI após o ajuste do contrato de Rotina — 04/12/2026
+
+- Novo HEAD da PR #369: 6c6207957450f63b0e328e151c575db2e02a7acf.
+- Workflow de distribuição/build run 47424635247 foi iniciado e estava em andamento na última consulta. Dependências, lockfile, Wrangler, sync, hierarquia de setores e Progresso passaram; a verificação da Home estava em andamento; ainda não havia resultado para UI global, Rotina, Notas, importações, build protegido e preview.
+- Não declarar a rodada aprovada até o run terminar. O run anterior 47424445704 falhou apenas na asserção antiga da Rotina, depois de o check-ui passar.
+- Checkpoint atualizado na main; nenhuma alteração em produção.
