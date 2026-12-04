@@ -769,8 +769,8 @@ requireCheck(configSearchRule.includes('display:block') &&
 );
 
 
-const launchCardRules = [...mainStyles.matchAll(/\\.launch-card\\{([^}]*)\\}/g)].map(match => match[1]);
-const launchPrimaryRule = mainStyles.match(/\\.launch-primary\\{([^}]*)\\}/)?.[1] || '';
+const launchCardRules = [...mainStyles.matchAll(/\.launch-card\{([^}]*)\}/g)].map(match => match[1]);
+const launchPrimaryRule = mainStyles.match(/\.launch-primary\{([^}]*)\}/)?.[1] || '';
 requireCheck(launchCardRules.length === 1 &&
   launchCardRules[0].includes('padding:14px 16px') &&
   launchCardRules[0].includes('border-radius:18px!important') &&
