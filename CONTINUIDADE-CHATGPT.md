@@ -543,3 +543,14 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Preview isolado foi atualizado com sucesso no Worker super-tudo-pr369: https://super-tudo-pr369.josealissondos.workers.dev. Deploy protegido de produção ficou skipped.
 - PR #369 segue aberta e draft, com mergeable=true na última consulta. Não foi mesclada nem promovida a ready; a aprovação visual do usuário ainda é necessária.
 - O checkpoint oficial da raiz foi atualizado e verificado após a gravação. A branch da PR contém a versão do checkpoint sincronizada até a seção 20, sem criar outro commit somente para este resultado de CI.
+
+
+## 21. Revalidação da continuidade e divergência da PR #369 — 05/12/2026
+
+- Retomada feita a partir do arquivo oficial da branch `main`, além de `AGENTS.md`, `docs/UI-DESIGN-SYSTEM.md`, `scripts/check-ui-standards.mjs` e `package.json`.
+- A main está no commit `602639155cde00894c7bf5454882f81faa251c42`. A última versão da PR #369 continua aberta e draft; a prévia documentada é `https://super-tudo-pr369.josealissondos.workers.dev`. A PR #372 continua aberta/draft, com CI e preview isolado registrados em sua descrição.
+- Nova comparação direta `main...integration/mainline-ui-notes-20261203` retornou `status=diverged`, `ahead_by=525`, `behind_by=16`, merge-base `8e732ea0cd9073567a69e29875e881dbc0d57643`. A lista de arquivos mostra mudanças em código, documentação e workflows dos dois lados. Isso substitui a observação anterior de que a diferença era somente documental; aquela conclusão não deve ser usada para decidir merge/rebase.
+- A PR #369 contém a versão `3.75.64`, com `minimatch 11.0.10`; a main ainda declara `3.75.36` e override `minimatch 11.0.8`. Portanto, a correção de dependência e o incremento de versão estão na linha da PR, não na main. Não portar parcialmente nem tentar sincronizar refs sem reconciliar o histórico e repetir todos os testes.
+- As regras globais obrigatórias permanecem: reutilizar tokens/componentes, não empilhar overrides, preservar claro/escuro e mobile/desktop, respeitar movimento reduzido e não alterar lógica funcional em tarefa visual.
+- Nenhuma alteração de código, merge, force push, deploy de produção, mudança de dados, migration, permissão ou secret foi executada nesta retomada. Foi apenas revalidado o estado remoto.
+- Próximo passo seguro: manter #369/#372 isoladas até a inspeção visual humana e aprovação do usuário. Em paralelo, pode-se continuar auditoria estática/documental sem editar a linha divergente. Depois da aprovação, reconciliar a PR com a main por revisão explícita de arquivos e histórico; não usar merge automático baseado apenas em `mergeable`.
