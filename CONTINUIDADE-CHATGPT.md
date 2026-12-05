@@ -1620,3 +1620,22 @@ Consulta em 2026-12-05:
 - Item 4 (datas): `routine.js` já usa `toLocaleDateString('pt-BR')` e a função `calendarDateLabel` também usa locale pt-BR. O cabeçalho recebe texto nativo `dezembro de 2026`; capitalização “Dezembro De” pode vir de `text-transform:capitalize` aplicado por CSS. Investigar o seletor exato antes de mexer; a exibição ISO precisa localizar o componente específico que imprime a data crua.
 - Itens 5 e 6 (versão em Gestão e placeholder “—”): funções de navegação/menu em `index.html` são parcialmente ofuscadas; localizar os pontos exatos e cobrir com checker antes de alteração. Não fazer substituição textual em massa.
 - Nesta etapa, nenhum código de UI adicional foi modificado. Decisão deliberada para evitar duplicar padding ou corrigir seletor inexistente com base apenas em sugestão do relatório.
+
+
+## 98. Rotina — corrigir capitalização do cabeçalho do calendário (2026-12-05)
+
+### Alterações
+- `routine.js`: removido `text-transform:capitalize` de `.rt-calendar-month`, pois essa regra capitalizava cada palavra e transformava “dezembro de 2026” em “Dezembro De 2026”.
+- `routine.js`: o texto de `Intl.DateTimeFormat`/locale pt-BR agora capitaliza somente a primeira letra, resultando em “Dezembro de 2026” e preservando a preposição minúscula.
+- `scripts/check-routine.mjs`: adicionadas duas asserções para impedir regressão da regra CSS e da capitalização somente inicial.
+- Teste pontual da API de internacionalização em runtime: saída locale “dezembro de 2026”; apresentação final “Dezembro de 2026”.
+- Commits: `0e8934607171dacffe7107d43635c405b91d0613` (routine.js), `5e208e42c03ae8def9dcf511f727947f4d6ef3d6` (checker).
+
+### Pesquisa consultada antes da alteração
+- MDN — Intl.DateTimeFormat.prototype.format: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/format — o formato pt-BR gera o mês em minúscula e mantém “de” como parte literal do locale; a camada visual deve evitar capitalizar todas as palavras.
+- MDN — Intl.DateTimeFormat: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat — formatar com locale explícito em vez de montar datas por concatenação.
+- Material Design — Writing / Capitalization: https://m1.material.io/style/writing.html — títulos, cabeçalhos e rótulos devem usar capitalização de frase, sem Title Case em todas as palavras.
+- Decisão: preservar o formato pt-BR nativo e aplicar maiúscula apenas na primeira letra do cabeçalho. O restante do item 4 (datas ISO em outra área da Rotina) permanece em investigação porque ainda não foi identificado o componente exato.
+
+### Validação
+- A validação pontual do formatter passou; checker automatizado e CI da PR aguardam nova execução para estes commits.
