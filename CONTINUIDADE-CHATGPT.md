@@ -1413,3 +1413,42 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta etapa
 - Bloco visual de 12 arquivos preparado na PR draft #376; nenhuma alteração entrou na `main` além deste registro de continuidade.
 - Próxima sessão deve começar reconsultando PR #376 e CI, não refazendo a reconciliação.
+
+
+## 115. Correção das falhas de CI e resultado da primeira integração visual — 05/12/2026
+
+### Falha inicial identificada e corrigida
+- O primeiro CI da PR #376 falhou em três contratos do checker visual: contador de 420ms, animações de entrada restritas a troca real de tela e prevenção de replay durante mutações DOM.
+- A causa foi a reconciliação seletiva do `index.html`: o checker da PR #375 tinha sido trazido, mas o trecho correspondente do código de movimento não havia sido portado. Não era uma falha do design de cartões ou do cabeçalho HTTP.
+- A correção foi feita de forma localizada: portar o contador de 420ms, `routeKey`, `applyEntryMotion`, a rotina de scan sem replay, o observador que compara chave de rota e a inicialização de movimento. O trecho `rClima` mais recente da `main` foi preservado.
+- Commit de código corrigido: `46329f3d097af054c84b629fb92b77af15a85842`.
+- Depois da correção, a primeira execução dos seis workflows passou integralmente.
+
+### Resultado do CI no commit de código
+- Prepare deployment distribution: SUCCESS; build protegido concluído e artefato de distribuição de 12 arquivos gerado.
+- Dependency security audit: SUCCESS; auditoria npm sem vulnerabilidades.
+- Validate login and session restoration: SUCCESS.
+- Test dependency security remediation: SUCCESS.
+- Test Node.js compatibility: SUCCESS em Node 22 e Node 24.
+- Validate dependency remediation on Windows: SUCCESS.
+- O build protegido executou o checker novo de cabeçalhos, checker de UI, testes existentes e upload do artefato. O primeiro erro não foi ignorado: foi corrigido e os workflows foram executados novamente.
+- A execução bem-sucedida é do commit de código `46329f3`; depois dela, foi sincronizado o arquivo de continuidade para a branch em um commit documental separado `46876e0702574429906991179fb1b3f4076d1bad`. Assim, a cabeça atual da branch inclui essa atualização documental; não afirmar que os checks foram executados no commit documental mais recente.
+
+### Estado atual
+- PR #376: https://github.com/AFSKY001/super-tudo/pull/376 — continua draft e não mesclada.
+- Branch: `integration/reconciliacao-visual-mainline-20261205`.
+- Último commit da branch após sincronização documental: `46876e0702574429906991179fb1b3f4076d1bad`.
+- A comparação com a `main` após a sincronização documental mostrou 14 commits à frente e 1 atrás; a diferença para trás é o commit documental da `main` feito depois da criação da branch. Não houve atualização por merge da branch principal.
+- Não foi criada nem apresentada uma prévia visual integrada autenticada. A aprovação visual do usuário continua pendente.
+- Não mesclar ainda: checks verdes no commit de código não substituem a validação visual e a aprovação.
+
+### Próxima ação exata
+1. Inspecionar PR #369 por arquivos e patches, sem merge direto; selecionar somente correções funcionais ausentes da `main` e que não conflitem com a base visual #376.
+2. Reconciliar esse delta seletivo em outro bloco, com testes próprios, e registrar o que foi excluído como já feito, divergente ou dependente de aprovação.
+3. Depois, auditar #373 e preparar a integração dos avatares sem executar migration remota.
+4. Preparar a prévia visual integrada para inspeção manual sem ações autenticadas até comprovar isolamento do Supabase.
+5. A prevenção de perdas continua explicitamente adiada.
+
+### Resultado desta etapa
+- A falha de CI foi corrigida; seis workflows ficaram verdes no commit de código.
+- A PR #376 segue aberta em draft, sem merge e sem publicação de produção.
