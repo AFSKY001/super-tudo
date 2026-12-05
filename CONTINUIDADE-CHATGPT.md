@@ -1069,3 +1069,5 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A primeira execução do CI foi feita no commit anterior à correção e, portanto, continua registrada como falha histórica. A validação Supabase isolada passou integralmente. Um novo ciclo do CI de aplicação precisa confirmar o commit corrigido antes de qualquer merge.
 
 - O workflow de compatibilidade Node foi ajustado para também executar em push na branch de integração de avatares. Isso permite validar o SHA mais recente sem depender apenas do evento de sincronização do PR; a suíte continua apenas de build/teste e não faz deploy.
+
+- Ajuste no próprio checker: o teste de unicidade da declaração de `configProfileHeader()` foi reescrito com contagem por `split()`, evitando escape duplo em expressão regular. O CI anterior identificou esse erro de sintaxe no checker; ele será reexecutado no commit mais recente.
