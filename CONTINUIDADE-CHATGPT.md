@@ -1671,3 +1671,17 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - PR #381: https://github.com/AFSKY001/super-tudo/pull/381.
 - Primeiro CI: login/session passou; build protegido falhou somente no checker de seletores por exigir `routine.js` sem query string. O teste foi corrigido para aceitar a URL versionada, sem relaxar os demais contratos.
 - Commit do ajuste do checker: `5ad6c82606f1fa0de2195d862af644ef885a59a2`. Reexecutar CI no HEAD atual antes de qualquer merge.
+
+
+## 135. Merge do Dashboard e refinamento visual da Rotina — 05/12/2026
+
+- PR #381: https://github.com/AFSKY001/super-tudo/pull/381 — mesclada por squash após revisão do diff e confirmação de CI verde.
+- Commit de merge: `1c086943ec186173b403abc38fb5bec5c1b3891b`; HEAD validado da PR: `768e5d4cf5e6420cb23a1d0455609f884633a8c8`.
+- Entregue: cartões principais com degradê azul/violeta muito discreto baseado em token semântico; cartões internos neutros, sem sombra extra, com raio derivado do raio externo menos padding.
+- Rotina: data de hoje legível em pt-BR, mês com apenas a primeira letra em maiúscula, animação do checkbox ligada ao token global de movimento e query key `ui=20261205` para invalidar cache de `routine.js`.
+- Preservados avatares, histórico, navegação inferior, atribuições, permissões, sincronização, dados, Supabase, schema, RLS e migrations. Nenhuma regra de negócio foi alterada.
+- Check runs do HEAD final: build protegido/Workers, Node.js 22, Node.js 24 e login/session restoration — todos **success**. O preview de build foi criado pelo Cloudflare; não foi feito deploy de produção nem teste autenticado com dados reais.
+- Referências consultadas e registradas no design system: Apple HIG Layout e Pickers; Google Material 3. Princípios aplicados: hierarquia, superfícies tonais, adaptação e legibilidade.
+- A PR antiga #369 continua divergente e não deve ser mesclada; PRs antigas #372/#375/#376 também não devem ser integradas em bloco. Reaplicar somente alterações isoladas e comprovadas sobre a main.
+- Próxima frente: auditoria funcional da atribuição individual de modelos da Rotina por funcionário e dos estados de sincronização/persistência, usando os testes existentes e sem alterar backend ou permissões sem diagnóstico. Em paralelo, seguir a auditoria da identidade visual dos menus/submenus que ainda não receberam revisão, em blocos coerentes.
+- Prevenção de perdas permanece adiada.
