@@ -1587,3 +1587,14 @@ Consulta em 2026-12-05:
 - O head da PR #375 no momento da criação foi `d86bfcc86b2c8620457500a4bf64283c1ca3dd87`.
 - A consulta de workflows ainda não retornou execuções para o evento pull_request; CI permanece pendente. Não declarar o bloco aprovado.
 - Próxima etapa: confirmar se o CI inicia; se não iniciar, inspecionar configuração/eventos de Actions sem alterar permissões. Depois, auditar os itens visuais 2–6 da revisão e aplicar apenas correções com seletores e efeitos confirmados.
+
+
+## 96. Correção do CI da PR #375 — expressão regular do checker (2026-12-05)
+
+- Workflows executados no head anterior `275e91d0cfa303df5bc0736e100b782a484409ad` falharam na etapa `check:ui`.
+- Logs confirmaram erro de sintaxe JavaScript na regex da linha 199 de `scripts/check-ui-standards.mjs`: as barras invertidas foram duplicadas dentro de um literal regex, gerando `\\s` e grupo inválido em `linear-gradient\(135deg`.
+- Os contratos executados antes da etapa de UI passaram, incluindo hierarquia de setores, navegação, estado de sincronização e testes de persistência; as etapas seguintes foram interrompidas por dependência do build.
+- Corrigido o literal para `/--ui-card-background\s*:\s*linear-gradient\(135deg,/i`.
+- Commit: `8293b160b0e3dbf7674f0551af44c23759a83acb`.
+- Verificação local do texto recuperado: regex compilou e retornou `true` para o token esperado. Ainda aguardando nova execução CI para validar o checker completo e o build.
+- Referências consultadas para orientar o bloco visual: Apple HIG Layout https://developer.apple.com/design/human-interface-guidelines/layout e Tab bars https://developer.apple.com/design/human-interface-guidelines/tab-bars; MDN env() https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env. Princípios: respeitar safe areas, manter conteúdo sem obstrução e adaptar a navegação sem remover acesso sem decisão de produto.
