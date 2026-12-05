@@ -2854,21 +2854,6 @@ async function profileAvatarUploadSelected(input){
  }finally{if(input)input.value='';}
 }
 function configProfileHeader(){
- const member=(S.team||[]).find(item=>V.me&&String(item.id)===String(V.me.id));
- const name=member&&member.n?member.n:'Minha conta';
- const roles={master:'Master',admin:'Administrador',gerente:'Gerente',subgerente:'Subgerente',supervisor:'Supervisor',encarregado:'Encarregado',repositor:'Repositor'};
- const role=String(V.me&&V.me.role||'').toLowerCase(),roleLabel=roles[role]||'Conta';
- const syncButton=document.getElementById('syncStatus'),state=syncButton&&syncButton.dataset.syncState||'unknown',syncLabel=syncButton&&syncButton.title||'Aguardando estado da sincronização';
- return '<section class="config-profile-head"><button type="button" class="profile-avatar-trigger" onclick="profileAvatarEditorOpen()" aria-label="Alterar foto do perfil"><span class="config-profile-avatar" aria-hidden="true">'+profileAvatarImageMarkup(name)+'</span><span class="config-profile-copy"><strong>'+esc(name)+'</strong><span>'+esc(roleLabel)+(profileAvatarSchemaAvailable?' · Alterar foto':' · Foto em preparação')+'</span></span></button><span id="config-profile-sync" class="config-profile-sync" data-state="'+esc(state)+'" role="status" aria-live="polite">'+esc(syncLabel)+'</span></section>';
-}
-
- const member=(S.team||[]).find(item=>V.me&&String(item.id)===String(V.me.id));
- const name=member&&member.n?member.n:'Minha conta';
- const roles={master:'Master',admin:'Administrador',gerente:'Gerente',subgerente:'Subgerente',supervisor:'Supervisor',encarregado:'Encarregado',repositor:'Repositor'};
- const role=String(V.me&&V.me.role||'').toLowerCase(),roleLabel=roles[role]||'Conta';
- const syncButton=document.getElementById('syncStatus'),state=syncButton&&syncButton.dataset.syncState||'unknown',syncLabel=syncButton&&syncButton.title||'Aguardando estado da sincronização';
- return '<section class="config-profile-head"><div class="config-profile-avatar" aria-hidden="true">'+esc(String(name).trim().charAt(0).toLocaleUpperCase('pt-BR')||'•')+'</div><div class="config-profile-copy"><strong>'+esc(name)+'</strong><span>'+esc(roleLabel)+'</span></div><span id="config-profile-sync" class="config-profile-sync" data-state="'+esc(state)+'" role="status" aria-live="polite">'+esc(syncLabel)+'</span></section>';
-}
 function openConfigSchedules(){V.mn=0;V.configSchedules=null;V.configSchedulesError=null;V.sh='configschedules';rMenu();}
 function configMenuCard(icon,label,hint,action){return '<button type="button" class="reg-menu-tile config-menu-card" aria-label="'+esc(label)+'" onclick="'+action+'"><span class="reg-menu-icon">'+regMenuIcon(icon)+'</span><span class="reg-menu-copy"><span class="reg-menu-label">'+esc(label)+'</span><span class="reg-menu-hint">'+esc(hint)+'</span></span><span class="reg-menu-arrow" aria-hidden="true">›</span></button>';}
 function rConfig(){
