@@ -889,3 +889,9 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A execução CI observada até agora é o run `47515460735` (commit anterior `f2b67f0`), ainda em estado `pending`, sem jobs reportados pelo endpoint de Jobs. Não há resultado de execução disponível; não declarar a suíte aprovada. A alteração posterior do cast foi salva no GitHub, mas ainda não há confirmação de novo run para esse commit.
 - Próximo passo obrigatório: obter uma execução concluída e examinar os logs; corrigir apenas erros demonstrados pelo teste. Não abrir PR de integração nem aplicar a migration remota antes de ter resultado válido.
 - Nenhuma cobrança, conexão remota, deploy ou alteração de banco foi feita.
+
+## 52. Atualização do primeiro ciclo de CI isolado (2026-12-05)
+- Correção do estado anterior: o run `47515460735` foi cancelado automaticamente quando um commit de ajuste chegou enquanto ele estava pendente; não foi falha de SQL nem teste executado.
+- O run atual é `47515522748`, commit `bd8b118e68182f889a5e7866b10b8778c3769998`: https://github.com/AFSKY001/super-tudo/actions/runs/47515522748.
+- Etapas concluídas com sucesso: checkout, instalação do Supabase CLI 3.5.0 e preparação do projeto temporário. A etapa `supabase start` está em execução; o banco ainda não foi resetado e pgTAP ainda não rodou. Portanto, nenhum resultado de permissão foi aprovado até aqui.
+- O ambiente é descartável e sem vínculo remoto/segredos. O run usa runner padrão de repositório público; não há cobrança de minutos de Actions por esse uso. A stack temporária só existe durante o job.
