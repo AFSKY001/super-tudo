@@ -1347,3 +1347,9 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 
 O menu Gestão e Ajustes deve manter hierarquia, ícones SVG lineares e rótulos consistentes. A identidade visual aprovada permanece azul-marinho, azul e violeta, com superfícies discretas, cartões de raio consistente e bordas translúcidas.
 
+
+
+### Nome acessível dos cartões de navegação
+
+- Cartões de Gestão, Ajustes e Registro devem usar o texto visível do próprio botão como nome acessível. Não aplicar `aria-label` apenas com o título quando o cartão também apresenta uma descrição útil: esse atributo substitui o conteúdo textual e oculta a dica de leitores de tela.
+- Ícones decorativos e setas permanecem com `aria-hidden="true"`; o nome e a descrição são lidos pelo conteúdo real do botão.
