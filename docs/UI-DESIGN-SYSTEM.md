@@ -979,3 +979,13 @@ Não aplicar seletores universais para todos os elementos `button`, `section` ou
 - Cartões internos devem acompanhar a geometria do cartão externo: o raio interno é calculado como `max(0px, raio externo − padding do cartão interno)`, usando `--ui-card-radius` e `--ui-card-nested-padding`. Com os valores atuais (16px e 12px), o raio interno resulta em 4px.
 - A borda do cartão interno deve ser translúcida (`color-mix` com `transparent`) para separar superfícies sem competir com o fundo. Não usar uma borda sólida de alto contraste como decoração.
 - Aplicar o contrato globalmente em `.c .c`; não criar exceções por tela. Se os tokens globais mudarem, o raio interno deve continuar derivado deles.
+
+## Identidade de pessoas e fotos de perfil
+
+- Usar um único renderer `profileAvatarMarkup()` para diretório, detalhes de funcionários, liderança, subordinados, progresso e histórico da Rotina. O fallback por iniciais deve aparecer imediatamente, sem deslocar o conteúdo.
+- Presets oficiais são assets WebP locais. Fotos pessoais são recortadas em quadrado, redimensionadas para 128×128 e comprimidas em WebP até 100 KiB antes do envio.
+- Metadados de avatar são carregados por organização e vinculados ao ID real do funcionário; nunca associar pessoas pelo nome ou login. Buscar fotos pessoais somente para itens visíveis, deduplicar downloads e revogar Object URLs na troca de sessão/organização.
+- Preservar o `<select>` nativo para escolher funcionários. Mostrar a prévia do selecionado ao lado do campo; não construir combobox customizado só para inserir imagens.
+- O bucket `profile-avatars` deve permanecer privado, com políticas RLS para leitura na mesma organização e escrita/exclusão somente no caminho do próprio usuário. A edição fica bloqueada enquanto as colunas e políticas ainda não estiverem disponíveis.
+- Ao receber `SIGNED_OUT`, limpar imediatamente caches de metadados, downloads pendentes e Object URLs de avatares; a troca de organização deve invalidar a consulta anterior e impedir que sua conclusão sobrescreva o cache novo.
+- Referências: Apple HIG [Image views](https://developer.apple.com/design/human-interface-guidelines/image-views) (tamanho consistente e imagem não interativa por padrão); MDN [createImageBitmap](https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap) e [toBlob](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob) (processamento e WebP); Supabase [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) e [Private buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals) (acesso autenticado e RLS).

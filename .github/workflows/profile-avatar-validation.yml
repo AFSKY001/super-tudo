@@ -1,0 +1,83 @@
+name: Validate private profile avatars
+
+on:
+  push:
+    branches:
+      - integration/profile-avatars-mainline-20261205
+    paths:
+      - "supabase/migrations/20261205111637_add_private_profile_avatars.sql"
+      - "supabase/avatar-validation/**"
+      - ".github/workflows/profile-avatar-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/20261205111637_add_private_profile_avatars.sql"
+      - "supabase/avatar-validation/**"
+      - ".github/workflows/profile-avatar-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-avatar-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Prepare isolated temporary Supabase project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$RUNNER_TEMP/profile-avatar-supabase"
+          mkdir -p "$test_dir"
+          cd "$test_dir"
+          supabase init
+          mkdir -p supabase/migrations supabase/tests
+          cp "$GITHUB_WORKSPACE/supabase/avatar-validation/20261205000000_test_profile_prerequisites.sql" \
+            supabase/migrations/20261205000000_test_profile_prerequisites.sql
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261205111637_add_private_profile_avatars.sql" \
+            supabase/migrations/20261205111637_add_private_profile_avatars.sql
+          cp "$GITHUB_WORKSPACE/supabase/avatar-validation/profile_avatar_rls_test.sql" \
+            supabase/tests/profile_avatar_rls_test.sql
+
+      - name: Start isolated local Supabase stack
+        run: |
+          cd "$RUNNER_TEMP/profile-avatar-supabase"
+          supabase start
+
+      - name: Rebuild only the temporary local database
+        run: |
+          cd "$RUNNER_TEMP/profile-avatar-supabase"
+          supabase db reset
+
+      - name: Run pgTAP security and permission tests
+        run: |
+          cd "$RUNNER_TEMP/profile-avatar-supabase"
+          supabase test db
+
+      - name: Test Storage API delete permissions
+        run: |
+          cd "$RUNNER_TEMP/profile-avatar-supabase"
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY JWT_SECRET
+          node "$GITHUB_WORKSPACE/supabase/avatar-validation/storage_api_delete_test.cjs"
+
+      - name: Stop temporary Supabase stack
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/profile-avatar-supabase/supabase" ]; then
+            cd "$RUNNER_TEMP/profile-avatar-supabase"
+            supabase stop --no-backup || true
+          fi
