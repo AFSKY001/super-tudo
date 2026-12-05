@@ -571,6 +571,25 @@ requireCheck(html.includes("configMenuCard('diag','Diagnóstico do aparelho'")&&
 requireCheck(html.includes('Nenhum dado será apagado ou enviado.')&&html.includes('navigator.storage.estimate')&&html.includes('navigator.serviceWorker.controller')&&html.includes('caches.keys'), 'Device diagnostics must remain read-only and inspect storage, cache and Service Worker state.');
 requireCheck(html.includes("group('Notificações',notifications)")&&html.includes("group('Ajuda',help)"), 'Settings options must be grouped by subject rather than mixing notifications and help into account actions.');
 
+const employeeProfileStart = html.indexOf('function rPes(){');
+const employeeProfileEnd = html.indexOf('function ', employeeProfileStart + 20);
+const employeeProfile = employeeProfileStart >= 0 && employeeProfileEnd > employeeProfileStart
+  ? html.slice(employeeProfileStart, employeeProfileEnd)
+  : '';
+const leaderSummaryStart = html.indexOf('function rPaiEmp(){');
+const leaderSummaryEnd = html.indexOf('function ', leaderSummaryStart + 20);
+const leaderSummary = leaderSummaryStart >= 0 && leaderSummaryEnd > leaderSummaryStart
+  ? html.slice(leaderSummaryStart, leaderSummaryEnd)
+  : '';
+requireCheck(
+  (employeeProfile.match(/profileAvatarMarkup\(_0x34c024,_0x34c024\['n'\]\)/g) || []).length >= 2,
+  'Employee profile view and read-only detail must show the shared profile avatar.'
+);
+requireCheck(
+  leaderSummary.includes("profileAvatarMarkup(_0x4f1f99,_0x4f1f99['n'])"),
+  'Leader personal progress summary must show the shared profile avatar.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
