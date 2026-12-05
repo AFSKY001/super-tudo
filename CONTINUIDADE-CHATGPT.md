@@ -1100,3 +1100,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - **Correção aplicada em `index.html`:** substituídos os cinco atributos inline por classes compartilhadas de espaçamento/alinhamento/margem (`u-gap9`, `u-gap10`, `u-minw0`, `u-m0`, `u-mb10`). As classes foram agrupadas no bloco de utilitários existente; nenhuma camada de override foi criada.
 - **Validação local por inspeção do conteúdo:** as cinco substituições tiveram exatamente uma ocorrência cada; contagem de atributos `style` reconhecidos pela mesma expressão do CI ficou em zero.
 - **Próximo passo:** aguardar a execução do workflow disparada por este commit. Não considerar CI aprovado até o resultado final; a etapa de avatares ainda precisa executar. Nenhum deploy, merge, alteração na `main` ou migration Supabase foi realizado.
+
+## 74. CI aprovado e situação da prévia dos avatares (2026-12-05)
+
+- **Workflow:** [47524024836](https://github.com/AFSKY001/super-tudo/actions/runs/47524024836), commit `2f3ea0f68dadbef9c01852af3b6ea4cb45f41276`, branch `feature/profile-avatars` — conclusão **success**.
+- **Verificações confirmadas:** `Verify global UI standards` passou; `Verify approved profile avatar assets` passou; build protegido e verificação da distribuição passaram.
+- **Publicação:** `Deploy isolated test preview` foi `skipped`; `Deploy protected distribution to Cloudflare Workers` também foi `skipped`. Portanto, o sucesso do CI não significa que a versão foi publicada.
+- **Artefatos gerados:** `super-tudo-protegido` e `previa-visual-hierarquia-setores`. O segundo é uma prévia específica da hierarquia de setores, não um link hospedado da versão completa com avatares.
+- **Prévia antiga conhecida:** `https://super-tudo-pr372.josealissondos.workers.dev` pertence ao PR #372 e não deve ser apresentada como contendo os commits atuais da branch `feature/profile-avatars`.
+- **Estado seguro:** nenhuma alteração na `main`, nenhum merge, nenhum deploy de produção e nenhuma migration Supabase. A prévia completa atual dos avatares ainda precisa ser preparada em Worker isolado, sem operações de dados.
