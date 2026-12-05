@@ -462,3 +462,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - PR #372 permanece aberta/draft, HEAD `f5aaef1b372594f50e2d78af69bf468d74f8c68c`, base registrada `098f4d552e4f69fc6053b07b74b74795e7b8e773`. Não foi mesclada nem alterada nesta etapa.
 - Nenhuma PR foi mesclada, nenhum deploy de produção foi executado e não houve alteração de banco, migrations, permissões ou dados.
 - Próxima etapa: validar a prévia da #369 em navegador/aparelho real (Home, Avaliações, Notas, cartões em claro/escuro e responsividade). Se houver defeitos, corrigir na linha #369 com alteração localizada e nova rodada de CI. Manter #372 sem cherry-pick até revisão visual; não promover #369 para ready nem mesclar sem aprovação explícita.
+
+
+## 16. Auditoria estática adicional da autorização e sincronização da Rotina — 05/12/2026
+
+- Revistos na branch integration/mainline-ui-notes-20261203 os contratos de routine.js, scripts/check-routine.mjs, scripts/test-sync-persistence.mjs, scripts/check-sync-contract.mjs e as migrations de autorização/escopo da Rotina.
+- A cadeia de autorização do servidor está coerente no código versionado: a migration 20261202194524_enforce_routine_assignment_date_window.sql renomeia a verificação-base para can_write_routine_record_before_assignment_window e cria can_write_routine_record como wrapper, adicionando validação de data e janela da atribuição. O gatilho guard_routine_app_record_write continua chamando o wrapper, portanto também aplica a janela.
+- A migration 20261203101120_block_management_roles_from_marking_routine_occurrences.sql altera a função-base preservada pelo wrapper para impedir que Master/Admin/Gerência marquem ocorrências, mantendo esses perfis como acompanhamento. Não encontrei divergência estática entre essa regra e a matriz de autorização coberta pelos testes do cliente.
+- A permissão de gravação de ocorrências também valida vínculo entre ocorrência, atribuição, modelo, executor e equipe do encarregado; o cliente interrompe o envio quando a identidade/geração da fila muda. Os testes cobrem troca de conta na mesma instância, falhas de armazenamento, filas pertencentes a outra identidade, marcação permitida/negada e remoção/reatribuição de modelos.
+- Não foi encontrado defeito estático novo que justifique alterar código ou permissões nesta etapa. Não alterei migrations, RLS, RPCs, filas, dados ou secrets.
+- Lacunas reais continuam abertas: resposta da RPC sync_push com conta de teste autorizada, duas abas simultâneas, troca de usuário/reconexão em Android/Chrome e atualização entre dispositivos. Não simular sucesso nem alterar autorização para contornar esses testes.
+- A prévia da #369 não pôde ser aberta pelo leitor web nesta sessão; a extensão de navegador também não estava conectada ao contexto de origem. Isso não é falha do aplicativo e não equivale a teste visual. Manter a inspeção manual em Android/Chrome como pendência.
+- Próximo bloco seguro: continuar auditoria estática das Notas e dos fluxos de persistência local sem duplicar regras; em paralelo, a validação visual/funcional da prévia continua necessária antes de promover ou mesclar a PR #369.
