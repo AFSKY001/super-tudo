@@ -1740,3 +1740,12 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Teste de regressão ampliado com atribuição manual via menu de checklists; verifica preservação ao remover uma seleção e ao limpar todas as seleções no cadastro.
 - Arquivos: `routine.js`, `scripts/check-routine.mjs` e este documento. Sem alteração no Supabase, RLS, migrations, autenticação, produção ou dados reais.
 - CI do novo HEAD pendente. PR #383 continua em rascunho até CI completo, revisão visual e staging Supabase isolado.
+
+
+## 138. Foco de teclado unificado nos cartões de menu — 05/12/2026
+
+- Revisão de Gestão, Ajustes e menus de módulos encontrou uma regra antiga `.reg-menu-tile:focus-visible` com azul primário. Pela especificidade CSS, ela prevalecia sobre o foco violeta global e deixava os cartões inconsistentes com os demais controles.
+- Removida a regra local redundante. Todos os cartões de menu agora herdam o indicador global `button:focus-visible` (violeta, 2px, offset 2px), preservando foco visível, navegação por teclado e os estilos de hover/toque.
+- Acrescentado contrato em `scripts/check-ui-standards.mjs` para impedir que o override local retorne e garantir o uso do foco global.
+- Arquivos: `index.html`, `scripts/check-ui-standards.mjs` e este documento. Sem alteração funcional, autenticação, permissões, sincronização, Supabase, migrations ou produção.
+- CI do novo commit pendente. A prévia continua somente visual enquanto usar o endpoint Supabase de produção.
