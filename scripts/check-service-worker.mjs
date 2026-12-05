@@ -67,6 +67,16 @@ response=await dispatch(assetUrl);
 assert.equal(response.status,200,'Network failure must use the cached essential asset.');
 assert.equal(await response.text(),'cached pickers');
 
+const avatarUrl='https://super-tudo.test/assets/avatars/classico.webp';
+await cache.put(new MockRequest(avatarUrl),new Response('cached avatar',{status:200}));
+networkFetch=async()=>{throw new TypeError('network offline');};
+response=await dispatch(avatarUrl);
+assert.equal(response.status,200,'Offline profile avatars must use their cached copy.');
+assert.equal(await response.text(),'cached avatar');
+for(const avatarPath of ['/assets/avatars/animada.webp','/assets/avatars/classico.webp','/assets/avatars/determinado.webp','/assets/avatars/inteligente.webp','/assets/avatars/moderna.webp']){
+  assert.ok(source.includes("'"+avatarPath+"'"),'Service Worker must cache '+avatarPath+'.');
+}
+
 await cache.put('/',new Response('cached application',{status:200}));
 networkFetch=async()=>new Response('upstream error',{status:503});
 response=await dispatch('https://super-tudo.test/','navigate');
