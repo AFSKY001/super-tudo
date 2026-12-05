@@ -1808,3 +1808,29 @@ Consulta em 2026-12-05:
   - Apple HIG Layout: https://developer.apple.com/design/human-interface-guidelines/layout — adaptação de layout e hierarquia.
   - Apple HIG Scroll Views: https://developer.apple.com/design/human-interface-guidelines/scroll-views — rolagem e áreas de conteúdo.
   - Android Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout — adaptação por largura.
+
+
+## 100. Bloco B1 — cabeçalhos HTTP de segurança no Worker Assets (05/12/2026)
+
+### Alterações implementadas na branch `integration/ui-global-mainline-20261205-clean`
+- Criado `_headers` com quatro políticas conservadoras para todas as rotas de assets: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` e `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
+- A câmera permanece permitida para a própria origem para não bloquear o fluxo de foto de perfil/captura; microfone e geolocalização ficam desativados porque não foi identificado uso no app.
+- CSP não foi adicionada: os scripts inline e o CDN do Supabase exigem um plano testado de nonce/hash antes de aplicar uma política restritiva.
+- `scripts/build-protected.mjs`: `_headers` incluído na lista explícita de arquivos de runtime copiados para `dist`.
+- `scripts/check-security-headers.mjs`: criado checker dedicado para os valores dos cabeçalhos, a permissão de câmera same-origin, a ausência de CSP prematura e a integração no build.
+- `package.json`: adicionado `check:security-headers` ao comando `build:deploy`.
+- `.github/workflows/build-protected.yml`: CI executa o checker, confirma `dist/_headers` e exige 12 arquivos na distribuição (antes eram 11).
+- `docs/UI-REVIEW-2026-12-05.md`: item 18 atualizado com o resultado da implementação e suas ressalvas.
+- Nenhuma alteração em Supabase, autenticação, permissões, dados, rotas, versão do app ou produção.
+
+### Validação pendente
+- Aguardar o CI do novo HEAD: build/distribuição, Node 22/24 e login-contract.
+- Confirmar no preview que os cabeçalhos aparecem nas respostas de `/` e de um asset estático. O arquivo `_headers` só se aplica a respostas servidas como static assets; respostas geradas diretamente por código Worker exigiriam cabeçalhos no próprio `Response`.
+- Não usar login nem realizar gravações na prévia enquanto o isolamento do backend Supabase não estiver comprovado.
+
+### Referências oficiais consultadas antes da alteração
+- Cloudflare Workers Static Assets — Headers: https://developers.cloudflare.com/workers/static-assets/headers/ — sintaxe e escopo do arquivo `_headers`, inclusive a ressalva de respostas geradas por Worker.
+- MDN — HTTP Headers: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers — finalidade e semântica dos cabeçalhos de resposta.
+- MDN — X-Frame-Options: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options — prevenção de clickjacking por bloqueio de framing.
+- Cloudflare Workers Previews: https://developers.cloudflare.com/workers/previews/ — manter a validação de branch em preview separado da produção.
+
