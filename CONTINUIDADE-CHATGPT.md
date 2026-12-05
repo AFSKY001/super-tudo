@@ -533,3 +533,13 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Os arquivos foram relidos após gravação; verificações estáticas confirmaram uma única declaração base de .nt-editor e ausência dos quatro overrides removidos. A regra mobile e a regra de estado permanecem.
 - A CI da limpeza anterior e do pin minimatch 11.0.10 já passou integralmente no HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8. A consolidação do editor gera novo HEAD e precisa de nova CI antes de considerar o bloco concluído.
 - Nenhuma regra de negócio, salvamento, sincronização, compartilhamento, permissão, dado ou migration foi alterada. O preview visual precisa ser atualizado após a CI e ainda requer conferência humana em Android/Chrome e desktop.
+
+
+### CI final da consolidação do editor de Notas — 05/12/2026
+
+- HEAD validado: 9f434b5b9bd3c1b8228516d6c4863513198392e2.
+- Os seis workflows da PR passaram: build/distribuição 47505331599, remediação de dependências 47505331537, auditoria 47505331583, login/sessão 47505331538, Node.js 22/24 47505331598 e validação Windows 47505331597. O workflow de push 47505327836 também concluiu com sucesso.
+- No build principal passaram check:ui, check:notes com as novas asserções de CSS canônico, todos os contratos de sync/Rotina/setores/Home/navegação/notificações/receitas/importações, build protegido e verificação de distribuição.
+- Preview isolado foi atualizado com sucesso no Worker super-tudo-pr369: https://super-tudo-pr369.josealissondos.workers.dev. Deploy protegido de produção ficou skipped.
+- PR #369 segue aberta e draft, com mergeable=true na última consulta. Não foi mesclada nem promovida a ready; a aprovação visual do usuário ainda é necessária.
+- O checkpoint oficial da raiz foi atualizado e verificado após a gravação. A branch da PR contém a versão do checkpoint sincronizada até a seção 20, sem criar outro commit somente para este resultado de CI.
