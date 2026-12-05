@@ -68,6 +68,8 @@ jobs:
         run: npm run check:imports
       - name: Check application version consistency
         run: npm run check:version
+      - name: Check HTTP security headers for Workers Assets
+        run: npm run check:security-headers
       - name: Build protected Cloudflare distribution
         run: npm run build:protected
       - name: Validate Cloudflare deployment configuration without publishing
@@ -80,6 +82,7 @@ jobs:
           test -s dist/avaliacao.html
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
+          test -s dist/_headers
           test -s dist/logo.webp
           test -s dist/icon.svg
           test -s dist/routine.js
@@ -92,7 +95,7 @@ jobs:
           test ! -d dist/scripts
           test ! -f dist/package.json
           test ! -f dist/package-lock.json
-          test "$(find dist -type f | wc -l | tr -d ' ' )" = "11"
+          test "$(find dist -type f | wc -l | tr -d ' ' )" = "12"
           ! find dist -type f -name '*.map' | grep .
           ! grep -R -E 'sourceMappingURL=|SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+' dist
 

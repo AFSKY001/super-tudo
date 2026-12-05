@@ -172,6 +172,82 @@ requireCheck(html.includes("'rot':'<rect"), 'Registro routine menu must have its
 requireCheck(html.includes('M10 2.8h4') && html.includes('cy="11.7" r="3.1"'), 'Configuration icon must remain a recognizable gear.');
 
 
+requireCheck(
+  html.includes('--ui-card-background:linear-gradient(135deg,color-mix(in srgb,var(--cor-primaria) 8%,var(--cd)) 0%,color-mix(in srgb,var(--cor-primaria) 2%,var(--cd)) 68%,var(--cd) 100%);') &&
+  html.includes('.c .c{') &&
+  html.includes('background:var(--sf)!important;') &&
+  html.includes('box-shadow:none!important;'),
+  'Primary cards must use the shared subtle semantic gradient while nested cards remain neutral and un-elevated.'
+);
+
+requireCheck(
+  html.includes('.page-content{min-width:0}') &&
+  html.includes('@media(max-width:1023px){.page-content{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}}'),
+  'Scrollable page content must reserve room for the mobile bottom navigation and device safe area.'
+);
+requireCheck(
+  html.includes('.nt-page{position:relative;min-height:65vh;padding:4px 0 calc(168px + env(safe-area-inset-bottom,0px));') &&
+  html.includes('@media(min-width:1024px){.nt-page{padding-bottom:100px}.nt-fab{bottom:26px}}') &&
+  !html.includes('.nt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nt-page{padding-bottom:30px}.nt-fab{bottom:26px}'),
+  'Notes content must scroll clear of its fixed FAB; the desktop FAB offset must not apply while the bottom navigation is present.'
+);
+
+const equipmentFieldStart = html.indexOf("function fld(");
+const equipmentBranchStart = html.indexOf("'e'===_0x15a629['t']?", equipmentFieldStart);
+const equipmentBranchEnd = html.indexOf(":'a'===_0x15a629['t']?", equipmentBranchStart);
+const equipmentFieldMarkup = equipmentBranchStart >= 0 && equipmentBranchEnd > equipmentBranchStart
+  ? html.slice(equipmentBranchStart, equipmentBranchEnd)
+  : '';
+requireCheck(
+  html.includes("function regMenuVersion(){return'';}") &&
+  html.includes("appDiagRow('Versão do aplicativo','v'+APP_VERSION,'Versão instalada neste aplicativo.')") &&
+  !html.includes('reg-menu-version'),
+  'The app version must appear in read-only device diagnostics, not as loose text in registry menus.'
+);
+requireCheck(
+  equipmentFieldMarkup.includes("'e'===_0x15a629['t']") &&
+  equipmentFieldMarkup.includes(String.raw`'\x22><option\x20value=\x22\x22>Selecionar equipamento</option>'`) &&
+  !equipmentFieldMarkup.includes('>—</option>'),
+  'The equipment select must use an explicit empty-state label without changing other dash placeholders.'
+);
+
+const motionRouteStart = html.lastIndexOf('function routeKey()');
+const motionRouteEnd = html.indexOf('function indicator()', motionRouteStart);
+const motionRouteBlock = motionRouteStart >= 0 && motionRouteEnd > motionRouteStart
+  ? html.slice(motionRouteStart, motionRouteEnd)
+  : '';
+const motionScanStart = html.indexOf('function scan()', motionRouteEnd);
+const motionScanEnd = html.indexOf('function schedule()', motionScanStart);
+const motionScanBlock = motionScanStart >= 0 && motionScanEnd > motionScanStart
+  ? html.slice(motionScanStart, motionScanEnd)
+  : '';
+const motionInitStart = html.indexOf('function init()', motionScanEnd);
+const motionInitEnd = html.indexOf('window.addEventListener', motionInitStart);
+const motionInitBlock = motionInitStart >= 0 && motionInitEnd > motionInitStart
+  ? html.slice(motionInitStart, motionInitEnd)
+  : '';
+requireCheck(
+  motionRouteBlock.includes("String(V.sg||'')") &&
+  motionRouteBlock.includes('lastMotionScreenKey') &&
+  motionRouteBlock.includes('if(key===lastMotionScreenKey)return false') &&
+  motionRouteBlock.includes('forEach(countUp)') &&
+  html.includes('function countUp(el)') && html.includes('(now-start)/420'),
+  'Dashboard number count-up must run only once per screen entry and use the short 420ms easing.'
+);
+requireCheck(
+  motionScanBlock.includes('applyEntryMotion(root,sheet)') &&
+  !motionScanBlock.includes('forEach(countUp)') &&
+  !motionScanBlock.includes('cards(root);') &&
+  !motionScanBlock.includes('lines(root);'),
+  'Background DOM mutations must not replay card, chart-line or count-up entry animations.'
+);
+requireCheck(
+  motionInitBlock.includes('applyEntryMotion(root,sheet)') &&
+  html.includes('let lastScreenKey=routeKey()') &&
+  html.includes('if(key===lastScreenKey)return'),
+  'Initial load and true route changes must initialize motion; same-route rerenders must not trigger a screen flash.'
+);
+
 const requiredPatterns = [
   ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],
@@ -188,7 +264,7 @@ const requiredPatterns = [
   ['global card radius token', /--ui-card-radius\s*:\s*16px/i],
   ['global card margin token', /--ui-card-margin\s*:\s*9px/i],
   ['global card shadow token', /--ui-card-shadow\s*:\s*var\(--sh1\)/i],
-  ['global card surface token', /--ui-card-background\s*:\s*var\(--cd\)/i],
+  ['global card surface token', /--ui-card-background\s*:\s*linear-gradient\(135deg,/i],
   ['nested card radius derived from outer radius and padding', /\.c\s+\.c\s*\{[^}]*border-radius:max\(0px,calc\(var\(--ui-card-radius\) - var\(--ui-card-nested-padding\)\)\)!important/s],
   ['nested card translucent border', /\.c\s+\.c\s*\{[^}]*border:1px solid color-mix\(in srgb,var\(--bd\) 58%,transparent\)!important/s],
   ['global card sizing contract', /\.c,\s*\.page-content \.c,\s*\.dashboard-home \.c\s*\{[^}]*padding:\s*var\(--ui-card-padding\)!important/s],

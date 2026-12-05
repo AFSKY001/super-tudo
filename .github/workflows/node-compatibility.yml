@@ -69,5 +69,6 @@ jobs:
           test ! -d dist/scripts
           test ! -f dist/package.json
           test ! -f dist/package-lock.json
-          test "$(find dist -type f | wc -l | tr -d ' ')" = "11"
+          test -s dist/_headers
+          test "$(find dist -type f | wc -l | tr -d ' ')" = "12"
           ! find dist -type f -name '*.map' | grep .
