@@ -43,9 +43,9 @@ async function remove(userId, objectPath) {
     JSON.stringify({ prefixes: [objectPath] }), 'application/json');
 }
 
-async function listAsUser(userId) {
+async function listAsUser(userId, folderId) {
   const response = await request(userId, 'POST', '/storage/v1/object/list/profile-avatars',
-    JSON.stringify({ prefix: '', limit: 100, offset: 0, search: 'avatar.webp' }), 'application/json');
+    JSON.stringify({ prefix: folderId, limit: 100, offset: 0, search: 'avatar.webp' }), 'application/json');
   if (!response.ok) throw new Error('Storage list failed: ' + response.status + ' ' + await response.text());
   return (await response.json()).map(item => item.name);
 }
@@ -55,13 +55,17 @@ async function listAsUser(userId) {
   await upload(userB, pathB);
   const ownDelete = await remove(userA, pathA);
   if (!ownDelete.ok) throw new Error('Own deletion failed: ' + ownDelete.status + ' ' + await ownDelete.text());
-  const afterOwnDelete = await listAsUser(userA);
-  if (afterOwnDelete.includes(pathA) || !afterOwnDelete.includes(pathB)) {
-    throw new Error('Own deletion mismatch: ' + JSON.stringify(afterOwnDelete));
+  const afterOwnDelete = await listAsUser(userA, userA);
+  if (afterOwnDelete.some(item => item.name === 'avatar.webp')) {
+    throw new Error('Own avatar still exists after deletion: ' + JSON.stringify(afterOwnDelete));
+  }
+  const peerAfterOwnDelete = await listAsUser(userA, userB);
+  if (!peerAfterOwnDelete.some(item => item.name === 'avatar.webp')) {
+    throw new Error('Same-organization peer avatar should remain visible: ' + JSON.stringify(peerAfterOwnDelete));
   }
   await remove(userA, pathB);
-  const afterForeignDelete = await listAsUser(userA);
-  if (!afterForeignDelete.includes(pathB) || afterForeignDelete.includes(pathA)) {
+  const afterForeignDelete = await listAsUser(userA, userB);
+  if (!afterForeignDelete.some(item => item.name === 'avatar.webp')) {
     throw new Error('Cross-user deletion was not blocked: ' + JSON.stringify(afterForeignDelete));
   }
   console.log('Storage API delete checks passed: own object deleted; same-organization peer object preserved.');
