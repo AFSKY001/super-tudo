@@ -1044,3 +1044,240 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Compatibilidade sem migration: se `profiles.avatar_key/avatar_path` ou acesso de leitura estiver ausente, o carregamento da equipe falha uma vez por organização, registra aviso no console e mantém iniciais, sem quebrar a tela. A migration `20261205111637_add_private_profile_avatars.sql` continua não aplicada remotamente; upload/edição de fotos segue indisponível até autorização e aplicação.
 - Referências de implementação: Apple HIG Image Views (https://developer.apple.com/design/human-interface-guidelines/image-views) para imagens de tamanho consistente e não interativas; Supabase JS Storage download (https://supabase.com/docs/reference/javascript/file-buckets-download) e Storage bucket fundamentals (https://supabase.com/docs/guides/storage/buckets/fundamentals) para downloads autenticados em bucket privado; MDN lazy loading (https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading) para adiar imagens fora da tela.
 - Nenhuma alteração em login, permissões, sincronização, schema remoto ou bucket; nenhuma migration aplicada; nenhum PR, merge ou deploy; nenhum custo novo.
+
+## 107. Retomada — validação visual segura das prévias e auditoria dos próximos achados (05/12/2026)
+
+### Estado confirmado no GitHub
+- PR #373 (avatares), commit de preview 5a55b0a6119f0584e899da69b515bd7b60dd0c22: workflows de build/distribuição, login/restauração, compatibilidade Node e validação isolada da migration/Storage concluíram com sucesso. Run de avatar: 47537506972; build: 47537506991; login: 47537507057; Node: 47537506980.
+- PR #375 (cartões/identidade visual), commit de preview 93f27af59f0b5818f80cfe65f5c2f2ac9678d602: build/distribuição, login/restauração e compatibilidade Node concluíram com sucesso. Runs: 47539610047, 47539610056, 47539610072.
+- Ambas continuam abertas em draft. Nenhum merge, deploy oficial, login, gravação ou alteração no Supabase foi executado nesta etapa.
+
+### Inspeção visual somente leitura
+- Captura da prévia #375 em viewport mobile 412×915 confirmou que a rota pública carrega a tela de login, sem autenticar. O cabeçalho, marca, cartão de login e campos renderizaram; esta captura não valida cartões internos, Avaliações, Notas, Gestão ou Rotina.
+- A tentativa seguinte de captura foi limitada por HTTP 429 do Browser Rendering, que solicitou aguardar 10 segundos. Não repetir chamadas em sequência; retomar com intervalo adequado.
+- Verificação read-only do endpoint no index.html e da lista de projetos conectados do Supabase confirmou que o cliente aponta para https://xsvcjfsgkropzdfcehsh.supabase.co, projeto ativo super-tudo-teste (ref xsvcjfsgkropzdfcehsh). Portanto as prévias não apontam para produção. Atenção: os Workers são separados, mas todas as branches compartilham o mesmo backend de teste; alterações feitas em uma prévia aparecem no mesmo projeto de teste. Nenhuma ação autenticada foi executada nesta etapa.
+
+### Auditoria estática dos achados 2, 3, 5 e 6 da revisão visual
+- Achado 2 (conteúdo atrás da navegação): o CSS atual contém .page-content{min-width:0} e, em mobile, padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)). A barra inferior usa botões de 58px, padding vertical de 7px e offset inferior de 8px. A regra já reserva espaço, mas a reclamação específica da tela Avaliações ainda precisa ser reproduzida em sessão de teste; não aumentar padding global sem confirmar qual contêiner realmente rola.
+- Achado 3 (FAB sobre ações das Notas): os seletores reais são .nt-page, .nt-grid, .nt-card-actions e .nt-fab (não .notes-list/.notes-fab). A página já tem padding inferior de 168px mais safe-area; o FAB usa bottom de 94px em mobile e 26px em desktop. Não aplicar override antes de reproduzir a sobreposição no final da lista e confirmar o menu/ação que colide.
+- Achado 5 (versão solta em Gestão): a busca estática confirmou que a versão também aparece legitimamente no diagnóstico de Ajustes e no histórico de atualizações. A ocorrência reportada em Gestão não foi localizada por texto literal nesta leitura; confirmar o renderer/DOM exato antes de mover/remover qualquer rótulo.
+- Achado 6 (uso ambíguo de “—”): o select de equipamento já contém o placeholder textual “Selecionar equipamento” no código desta branch. Não remover outros travessões sem classificar cada contexto (sem avaliação, dado indisponível, valor ausente).
+
+### Decisão técnica desta retomada
+- Nenhum código funcional foi alterado: os achados dependem de reprodução visual autenticada e a inspeção disponível foi apenas da tela pública de login.
+- Próximo passo seguro: obter uma prévia com backend comprovadamente isolado ou usar capturas fornecidas pelo usuário das telas autenticadas; então corrigir em um bloco único apenas os itens 2/3/5 que forem reproduzidos. O item 6 requer apenas conferência final do placeholder já corrigido.
+- Não alterar a navegação inferior (achado 1) sem decisão expressa do usuário.
+
+### Referências consultadas antes de qualquer alteração
+- Apple HIG Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars — manter hierarquia de navegação clara e evitar excesso/overflow de abas.
+- Apple HIG Scroll views: https://developer.apple.com/design/human-interface-guidelines/scroll-views — áreas de rolagem claras e controles flutuantes sem prejudicar legibilidade.
+- Apple HIG Layout: https://developer.apple.com/design/human-interface-guidelines/layout — respeitar safe areas e evitar que controles/conteúdo sejam encobertos.
+- Android edge-to-edge: https://developer.android.com/develop/ui/views/layout/edge-to-edge — usar insets para afastar elementos interativos das barras do sistema.
+- Android FAB: https://developer.android.com/develop/ui/views/components/floating-action-button — FAB como ação primária e posicionamento com margem adequada.
+- Cloudflare Browser Rendering screenshot: https://developers.cloudflare.com/browser-run/quick-actions/screenshot-endpoint/ — captura de página renderizada para inspeção visual sem autenticação.
+
+### Segurança
+- Nenhuma alteração em main, Supabase remoto, autenticação, permissões, dados, migration, versão ou cache.
+- Nenhum deploy de produção, merge, rollback ou ação de escrita em preview.
+
+
+### Reconciliação pendente da linha de avatares
+- A branch integration/profile-avatars-mainline-20261205 está 36 commits à frente e 8 atrás da main. A comparação do merge-base até a main confirmou que os oito commits posteriores alteram somente dois arquivos: docs/UI-REVIEW-2026-12-05.md (adicionado, 223 linhas) e scripts/check-launch-consistency.mjs (adicionado, 64 linhas). Ambos não existem ainda na branch de avatares; package.json da main não chama esse checker no build:deploy, portanto ele é uma verificação manual/documental neste momento.
+- Não houve conflito funcional identificado nessa diferença, mas não criar merge commit artificial nem forçar atualização de referência. Antes de integrar a PR #373, preservar os dois arquivos da main e confirmar a comparação final/estado mergeable.
+
+
+## 108. Retomada — estado real das PRs e captura da prévia atualizada (05/12/2026)
+
+### Estado do repositório confirmado nesta retomada
+- PR #375 permanece draft. O comentário mais recente do Cloudflare aponta commit `5095f9c6d694d5dd413b875904dd3f7e17c7b180` e preview `https://f20ef655-super-tudo.josealissondos.workers.dev`.
+- Os seis workflows do commit 5095f9c estão concluídos com sucesso: distribuição/build protegido, login/restauração, Node.js, auditoria de dependências, remediação e Windows. Runs: 47545317433, 47545317395, 47545317485, 47545317388, 47545317475, 47545317460.
+- PR #373 permanece draft e tem preview `https://891eefd3-super-tudo.josealissondos.workers.dev`. Sua linha de avatares ainda está 36 commits à frente e 8 atrás da main no comparativo consultado; não fazer merge sem reconciliação dos dois arquivos adicionados posteriormente na main.
+- PR #369 permanece draft e é a linha com maior histórico de correções funcionais recentes: inclui correções de Equipamentos/temperaturas (versões 3.75.63/3.75.64) e Conferências/importações, além do trabalho anterior de identidade visual e Notas. Seus comentários confirmam seis workflows verdes no HEAD funcional/documental mencionado, preview próprio e produção ignorada.
+- A comparação de #375 contra main aponta 34 commits à frente, zero atrás e 15 arquivos no diff; a lista inclui mudanças de workflow, documentação, index.html, routine.js e checkers. A branch de #375 declara APP_VERSION 3.75.36, enquanto os comentários recentes de #369 registram 3.75.64. Isso exige reconciliar a linha funcional de #369 antes de qualquer publicação conjunta; não mesclar #375 por cima de main isoladamente e perder correções posteriores.
+- A PR #369 tem preview próprio declarado em comentário: `https://super-tudo-pr369.josealissondos.workers.dev`. É mais apropriado para futura conferência do bloco combinado, mas a separação do Worker não comprova isolamento do projeto Supabase.
+
+### Captura visual feita agora — preview #375
+- Captura sem autenticação em viewport 412×915 carregou a tela pública de login (marca, empresa, usuário, senha e botão Entrar).
+- A captura não permite validar cartões internos, Rotina, Avaliações, Gestão ou Notas. Não foi feito login nem submetido formulário.
+- A marca/cabeçalho exibem o símbolo vermelho já existente na tela de login; não concluir a partir desta captura que o restante da identidade visual foi aplicado ou aprovado. A preferência do usuário de não aceitar uma mudança que apenas acrescente vermelho permanece critério de revisão.
+- Uma captura anterior recebeu HTTP 429 do Browser Rendering; a tentativa posterior foi bem-sucedida. Evitar rajadas de capturas.
+
+### Ordem segura revisada
+1. Tratar #369 como base funcional prioritária, pois contém correções recentes que não aparecem na linha de versão 3.75.36 da #375.
+2. Comparar o HEAD atual de #369 com #375 por arquivos e contratos antes de combinar. Preservar as correções funcionais de #369 e portar somente o delta visual ainda ausente, evitando restaurar arquivos antigos.
+3. Reconciliar #373 (avatares) com a mesma base atualizada e manter fallback por iniciais até migration/schema estarem disponíveis; não aplicar migration remota.
+4. Fazer validação manual autenticada somente quando houver ambiente Supabase de teste comprovadamente isolado; caso contrário, solicitar capturas das telas internas sem dados sensíveis.
+5. Não alterar menu de seis itens, não aprovar visual por CI, não publicar em produção e não atualizar versão/cache sem mudança real validada.
+
+### Referências consultadas nesta retomada
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — hierarquia e adaptação a espaço disponível.
+- Apple HIG — Image Views: https://developer.apple.com/design/human-interface-guidelines/image-views — dimensões e tratamento coerentes de imagens.
+- Cloudflare Workers — Git integration previews: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/ — preview por PR separado da publicação de produção.
+- Supabase Storage — Access control: https://supabase.com/docs/guides/storage/security/access-control — bucket privado depende de autorização/RLS; URL de preview não prova isolamento de dados.
+
+### Alterações desta etapa
+- Somente este registro documental foi acrescentado nesta branch.
+- Nenhuma alteração de código, migration, dado, permissão, sessão, preview autenticado, merge ou deploy de produção.
+
+
+## 109. Auditoria cruzada das solicitações recuperadas de conversas — 05/12/2026
+
+### Escopo e método
+- Pedido do usuário: revisar as modificações solicitadas em todas as conversas, não confiar apenas no checkpoint existente.
+- Fontes confrontadas: memória recuperada de conversas anteriores; checkpoint da raiz em `main` (commit `e19ca0c645aa88528c426834565997f6a1c40c85`, 1.047 linhas, termina na seção 67); checkpoint da branch atual (inclui seções 107 e 108); issues abertas do GitHub; histórico de commits e branches.
+- Limite honesto: o histórico de conversas recuperável não equivale a uma exportação integral de todos os chats. Esta é a consolidação máxima das conversas recuperadas e das evidências do repositório nesta sessão. Não classificar ausência de registro como solicitação inexistente.
+- Divergência documental importante: o checkpoint atualizado está na branch `integration/ui-global-mainline-20261205-clean`, mas o arquivo da raiz em `main` permanece no estado antigo da seção 67. A main não foi alterada. Antes de encerrar futuras integrações, consolidar o histórico sem perder o registro nem manter dois arquivos concorrentes.
+
+### Inventário consolidado — produto e interface
+
+#### A. Identidade visual, cartões e navegação
+- **Solicitado:** identidade visual coesa em todo o aplicativo; linguagem limpa, moderna e consistente, sem remendos; referências azul/violeta e superfícies escuras/clara bem equilibradas; vermelho da marca com moderação; tipografia, ícones, campos, botões, cartões, filtros, espaçamento e estados padronizados.
+- **Preferências que continuam obrigatórias:** o usuário rejeitou uma atualização que praticamente só acrescentou vermelho; não mudar o nome Super Tudo; não aceitar redesign apenas por trocar cor; preservar elementos funcionais e conteúdo/emoji do usuário; mudanças visuais precisam de preview e aprovação.
+- **Já existe na branch #369/histórico:** tokens globais e contratos de cartão; regras de cartões aninhados; refinamentos de Home e seções operacionais; raios centralizados; cabeçalho compartilhado; perfil em Ajustes; refinamentos em menus, Gestão, Avaliações, Notas e Rotina; testes de dashboard/UI. Há correções CSS específicas já registradas nas seções 11–36.
+- **Pendente/sem aceite:** comparação visual real da Home e de todos os módulos, em Android/Chrome e desktop, temas claro/escuro e larguras estreitas; validação de que os primeiros cartões não estão grandes demais; aprovação do usuário. CI verde não é aprovação visual.
+- **Navegação:** manter a barra inferior de seis itens; repetir toque no item deve voltar ao início do módulo e limpar pilha interna; não mudar quantidade/ordem sem solicitação; Avaliação foi renomeada para Avaliações; revisar rótulo Desempenho para caber; remover Configuração duplicada; manter marca/sincronização/notificações no topo e dados da conta no perfil de Ajustes. Confirmar tudo visualmente na prévia.
+
+#### B. Home e cartões
+- **Solicitado:** revisar todos os cartões, não só os primeiros; cartões iniciais pareceram grandes; melhorar composição da Home, resumo/progresso, Alertas e cartões dos módulos; manter conteúdo, gráficos, CTA, hierarquia e legibilidade.
+- **Já existe:** redesign estrutural da Home, widgets responsivos, seções operacionais, progresso/alertas, testes de dashboard, tokens globais e correções de raio. Auditorias estáticas dos módulos não justificaram compactação generalizada.
+- **Pendente:** comparação real de antes/depois, especialmente primeiros cartões, Alertas e Progresso diário, mais capturas das telas internas. Não reduzir todos os cartões por igual sem evidência.
+
+#### C. Bloco de Notas
+- **Solicitado:** mural mais compacto; cartões/linhas com título, prévia e metadados; ações mais claras; filtros discretos; editor refinado; toolbar sem ocupar espaço; campo de título visualmente correto; preservar busca, filtro, ordenação, fixar, arquivar, lixeira, compartilhar, salvar e permissões.
+- **Já existe:** parte do mural compacto, ações rotuladas, título/prévia/metadados, toolbar simplificada, limpeza de CSS e testes de contrato/runtime; fallback e rascunhos offline via IndexedDB no histórico da main/branch.
+- **Pendente:** teste manual Android/Chrome de abrir, editar, salvar, voltar e reabrir; teclado; scroll; safe area; FAB no fim da lista; temas e larguras estreitas; falha de primeira carga; modo offline, fechar/reabrir, retorno da rede e sincronização entre dispositivos. Issues abertas #358 e #184.
+
+#### D. Avaliações e Desempenho
+- **Solicitado:** Avaliações no padrão visual global, cartões compactos sem prejudicar pergunta/resposta; resumo de equipe; navegação e identificação de pessoas; rótulo Avaliações.
+- **Já existe:** parte do resumo de equipe usa tokens compartilhados; cartões de pergunta e áreas de toque foram auditados; pontos de identidade de pessoas foram mapeados para avatares.
+- **Pendente:** validar fluxo e aparência em preview com conteúdo real de teste, estados vazios/erro, listas e seleção de funcionários; conferir rótulos/ícones e os avatares depois de liberar schema. Não reduzir alvos de toque para compactar.
+
+#### E. Gestão, Estoque, Equipamentos e Conferências
+- **Solicitado:** Gestão precisa oferecer acesso claro ao Estoque/histórico de itens; históricos de vencidos e avariados continuam em Gestão; Equipamentos e conferências precisam de fluxos confiáveis; corrigir limites e formulários.
+- **Já existe na linha de trabalho #369:** validação de temperatura tolerável maior que ideal; novos lançamentos exigem equipamento existente e valor numérico finito; correções de CSV, rollback de persistência, tombstones/exclusões, gravação em lote com notificações após persistência e vínculos a pedidos de compra; testes automatizados e CI registrados.
+- **Pendente:** testes manuais de arquivos XLSX/XLS/CSV reais no Android/Chrome; reproduzir e validar formulários/estados vazios/erro; confirmar se Estoque/histórico está implementado e acessível na branch consolidada. Estoque não aparece como issue aberta identificada; manter como requisito recuperado das conversas, sem presumir concluído.
+- **Atenção:** não desfazer correções recentes de Equipamentos/Conferências ao portar identidade visual. A linha #369 contém versão 3.75.64 nos registros anteriores; #375 estava em 3.75.36 no snapshot consultado. Nunca copiar versão isoladamente.
+
+#### F. Rotina — regras funcionais que devem ser preservadas
+- **Modelo de uso:** checklists/modelos são atribuídos no cadastro do funcionário como chips/linhas removíveis; a pessoa vê atividades individuais, nome e horário, não o modelo inteiro. O detalhe abre em painel inferior com instruções, foto obrigatória e prazo/horário limite.
+- **Hierarquia:** líderes/encarregados podem marcar subordinados conforme vínculo e permissão; níveis superiores acompanham progresso; Master/Admin acompanham todos e não recebem rotina própria por padrão. Preservar a regra de que certos funcionários não marcam a própria atividade quando ela exige validação do líder.
+- **Visão de gestão:** Master/Admin com painéis compactos por pessoa, nome + concluídas/total, uma pessoa expandida por vez; lista clara e detalhe confortável.
+- **Setores:** qualquer pessoa pode ter múltiplos setores principais e subsetores; filhos somam no pai sem duplicar. Tri-state pai/filho (marcado, desmarcado, indeterminado) na seleção do cadastro.
+- **Editor:** acordeão na mesma folha, só um aberto; salvar avança para o próximo; manter scroll ao copiar itens; seletor de horário com botão Salvar visível e revisar default 08:00.
+- **Calendário:** semana compacta domingo–sábado, pontos de status, Hoje e Nova atividade, folha inferior e ponto de expansão próximo de 92%. Foi aceito explicitamente deixar integração do calendário para depois; não antecipar se não for prioridade.
+- **Sincronização/UX:** progresso em tempo real, sem reload/piscar a tela; feedback discreto; não perder alterações; atribuições removidas não podem reaparecer; filas de um usuário não podem contaminar outro.
+- **Bugs históricos a verificar, não presumir ativos:** 22 atividades exibidas quando deveriam ser 16; erros de permissão 15/16/48; `routineModels`, `legacy-assigned-checklist`, `forbidden`, `ck|pad`; Master e funcionário usando o mesmo aparelho; alterações pendentes e atribuições que retornam após refresh/login.
+- **Já existe:** mudanças de reconciliação de atribuições, regras de janela temporal e vínculo, encerramento de origem person-profile ao remover checklist, testes de cliente/UI e sincronização, validação de troca de identidade/fila. Migrations e contratos estão versionados em branches; parte da lógica é estática/testada.
+- **Pendente crítico:** confirmar resposta real de `sync_push` e RLS com contas de teste, atribuição/remoção/login/refresh por perfil, duas abas, offline/online, reconexão Android/Chrome, atualização entre dispositivos e totais hierárquicos. A issue #370 continua aberta; CI não substitui estes testes. Não ampliar permissões nem aplicar migrations remotas para contornar.
+
+#### G. Sincronização, persistência e login
+- **Solicitado:** eliminar flashes/reconstruções de tela durante sincronização periódica, sobretudo ao editar formulários/Pedidos para Compras; manter fila, Service Worker e sync; login não pode ficar preso em “verificando sessão/entrando” nem mostrar “Bem-vindo”.
+- **Já existe:** commits e contratos de proteção contra reconstrução desnecessária; correções de sessão/login em workflows; testes automatizados para QuotaExceededError/SecurityError, preservação de fila e pausa do sync.
+- **Pendente:** testar em navegador/dispositivo com quota cheia, SecurityError real, restauração de armazenamento, rollback visual/dados, duas abas, troca de usuário e reconexão. Não improvisar concorrência com localStorage sem desenho técnico. Issues #351 e #370.
+- **Histórico:** houve pedido explícito em 01/12 para não prosseguir/publicar antes de verificar a correção do piscar. Manter esse critério.
+
+#### H. Avatares e fotos de perfil
+- **Solicitado/aprovado:** cinco avatares 3D oficiais (Clássico, Moderna, Inteligente, Animada, Determinado); em Ajustes/Perfil, escolher foto pessoal, avatar preset ou voltar às iniciais; a mesma identidade visual deve aparecer em qualquer ponto do app que identifique uma pessoa; fotos pequenas e muito comprimidas para reduzir custo/tráfego.
+- **Já existe:** cinco assets WebP 128×128; testes isolados de segurança 25/25; migration versionada em branch; componente compartilhado de avatar com iniciais imediatas, lazy loading, cache em memória, download autenticado privado, deduplicação e limpeza na troca de sessão/organização; integração registrada no diretório, liderança, cartões de equipe e histórico de pessoas da Rotina; 13 scripts inline e routine.js compilados estaticamente.
+- **Pendente crítico:** migration ainda não aplicada ao Supabase remoto; upload/edição de foto indisponíveis; nenhuma validação visual de navegador/dispositivo foi executada no registro; testar 32–48 px, densidade, contraste, cache após logout/troca de usuário, substituição/remoção, permissões entre organizações e fallback sem migration. Confirmar também Avaliações/Desempenho e demais componentes secundários.
+- **Segurança:** bucket privado e RLS; não persistir UUID de autenticação no cadastro/sync_pull; não usar nome/login como chave; não expor signed URLs; não fazer download por card/render; não aplicar migration remota sem autorização. PR/branch #373 continua separada até reconciliação.
+
+#### I. Prevenção de perdas — contexto operacional que não deve sumir
+- O usuário trabalha em compras e recebeu dos proprietários a solicitação de estruturar provisoriamente prevenção de perdas, sem assumir sozinho uma nova função operacional permanente.
+- Cenário recuperado: faturamento aproximado de R$3 milhões/mês; não havia setor dedicado após saída do responsável; VR Master registra perdas/avarias/trocas; controles de setores e triagem eram pouco padronizados; conferência, estoque, sangria/fechamento e devoluções de clientes tinham lacunas; o usuário tinha disponibilidade mais concentrada em quarta/sexta/sábado, segunda indisponível.
+- Necessidade discutida: processo simples, responsáveis por setor, evidência/fotos, destino das perdas, registro no VR e checklists recorrentes configuráveis na Rotina, com acompanhamento compartilhado. Devolução de cliente não tinha processo padronizado.
+- **Status:** contexto e desenho operacional recuperados; não há evidência nesta auditoria de que um módulo/processo completo de prevenção de perdas tenha sido implementado no app. Não declarar concluído. Transformar em projeto/escopo separado quando o usuário retomar, sem impor ao usuário trabalho permanente que ele disse não poder absorver.
+
+#### J. Outros itens e restrições
+- **White Label (#364):** explicitamente adiado; não renomear Super Tudo nem iniciar personalização por empresa sem nova solicitação.
+- **Calendário da Rotina:** aceito para fila futura; não iniciar agora por conta própria.
+- **Rodapé/crédito público:** pedido para retirar atribuição pública ao autor no rodapé; verificar o estado atual antes de mexer e preservar avisos legais.
+- **Função remota criar-usuario:** não remover como efeito colateral de limpeza de código legado; preservar e testar fluxo de cadastro.
+- **Histórico antigo de PRs #189/#190/#191:** em 24/11 havia autorização de publicação em conversa e relato de migrações #190/#191 aplicadas ao projeto `super-tudo-teste`, enquanto PRs ainda estavam abertas. Isso é histórico e não comprova o estado atual; revalidar migrations/PRs antes de qualquer ação. Não repetir publicação com base nesse registro antigo.
+- **PR #345 / janela temporal da Rotina:** histórico de 02/12 registrou 11/11 CI e 7/7 cenários simulados, 248 ocorrências auditadas e 45 ocorrências posteriores ao fim da janela que não deveriam ser apagadas. Migration de janela temporal não estava aplicada nem autorizada naquele registro. Preservar ocorrências e triggers; revalidar estado atual antes de alterar.
+- **Não apagar dados reais:** em conversas anteriores o usuário disse que ainda não havia dados cadastrados no sistema naquele momento e autorizou remover bloqueadores legados se necessário; essa condição é temporal e não deve ser presumida hoje.
+
+### Issues abertas que mantêm rastreabilidade
+- #371 redesign Home/experiência dos módulos — implementação parcial existente; aceite visual pendente.
+- #370 atribuições individuais/persistência/sync da Rotina — implementação e testes parciais; validação real pendente.
+- #350 identidade visual global — tokens e refinamentos existem; consistência e aprovação visual pendentes.
+- #358 redesign do Bloco de Notas — implementação parcial; teste Android/Chrome pendente.
+- #351 persistência local/quota/falhas — testes automatizados; teste real e concorrência pendentes.
+- #184 fallback/recuperação offline de Notas — runtime/fallback/IndexedDB existem; roteiro manual pendente.
+- #349 tri-state/cascata de setores — suporte de dados/totais existe; interface e teste real pendentes.
+- #364 White Label — adiado expressamente.
+- #359 token de relatórios/proteção de senhas vazadas — ação operacional de segurança exige autorização e auditoria.
+- Estoque/histórico de itens e prevenção de perdas são requisitos recuperados, mas sem issue aberta confirmada nesta busca.
+
+### Regras para não perder trabalho nem repetir mudanças
+1. Antes de alterar código, pesquisar fontes atuais específicas — priorizar Apple HIG, Google/Android e documentação oficial da tecnologia envolvida; registrar links e princípios aplicados.
+2. Consultar main, branch e PR atuais; comparar arquivo a arquivo. Não confiar em números de versão isolados nem em branch antiga.
+3. Reutilizar correções existentes; só reimplementar quando houver defeito reproduzido ou teste demonstrando regressão.
+4. Agrupar mudanças relacionadas em blocos grandes, mas com testes claros e commits rastreáveis.
+5. Cada etapa deve registrar data, branch/commit, arquivos, testes realmente executados, resultados e pendências no checkpoint.
+6. Não declarar teste visual por CI, nem teste real por simulação; não declarar preview isolado do Supabase sem comprovação.
+7. Não aplicar migrations, alterar RLS/permissões, dados reais, autenticação ou produção sem autorização explícita.
+8. Manter PRs em draft e sem merge/publicação até reconciliação, validação visual e aprovação do usuário.
+9. Não remover funções remotas, histórico, triggers ou ocorrências por limpeza especulativa.
+10. Não mudar nome do app, estrutura de seis itens da navegação, nem iniciar White Label/calendário adiado sem nova autorização.
+
+### Lacunas documentais identificadas nesta auditoria
+- O arquivo da raiz em `main` termina na seção 67 e não contém as seções 107–109 adicionadas à branch de trabalho. A atualização da continuidade não foi integrada à main.
+- O documento da raiz possui numeração repetida e saltos de seções (ex.: duas seções 9, duas 13, seção 58 duplicada). Não renumerar em massa agora; preservar referências históricas e fazer uma consolidação editorial planejada.
+- Issues #370, #351 e #349 foram anteriormente referidas por título enquanto a numeração não estava confirmada; a busca atual confirma seus números.
+- A busca de issues retornou nove abertas prioritárias; itens operacionais como Estoque e prevenção de perdas não aparecem nelas e precisam de rastreabilidade própria antes de implementação.
+- A auditoria não prova que cada mensagem de todos os chats foi recuperada integralmente. Se aparecer uma solicitação antiga adicional, acrescentar sem apagar decisões já registradas.
+
+### Próxima sequência recomendada
+1. Consolidar a linha #369 (correções funcionais e versão 3.75.64) com o delta visual de #375 sem perder nenhum arquivo/teste.
+2. Reconciliar #373 sobre essa base, mantendo fallback de iniciais até a migration ser autorizada/aplicada.
+3. Preparar preview integrado e roteiro de validação visual completo em mobile/desktop e claro/escuro; não pedir ao usuário para testar funcionalidades internas até confirmar backend de teste isolado.
+4. Executar roteiro funcional de Rotina/sync e Notas em ambiente isolado com contas de teste; registrar cada perfil/cenário.
+5. Depois concluir tri-state, Estoque e prevenção de perdas por escopos separados; White Label e calendário permanecem adiados.
+
+### Registro desta auditoria
+- Nenhum código funcional, migration, permissão, dado, sessão, versão, cache ou configuração de produção foi alterado.
+- Foi feito apenas o levantamento cruzado e este acréscimo documental na branch `integration/ui-global-mainline-20261205-clean`.
+
+
+## 110. Protocolo obrigatório de continuidade entre chats — 05/12/2026
+
+### Fonte única da verdade
+- O arquivo canônico é `CONTINUIDADE-CHATGPT.md` na raiz da branch `main` do repositório `AFSKY001/super-tudo`.
+- Todo chat novo que continuar o Super Tudo deve primeiro ler este arquivo na `main`, verificar o HEAD atual, branches, PRs e commits recentes. Não começar por memória resumida, branch antiga ou suposição.
+- A branch de trabalho pode conter notas provisórias durante uma etapa, mas ao concluir cada bloco o checkpoint deve ser sincronizado com a fonte canônica na `main`. Se a atualização da `main` não puder ser feita, registrar claramente que existe uma atualização pendente e nunca apresentar a branch provisória como fonte única.
+- O checkpoint deve manter um resumo inicial de estado atual e um histórico append-only. Não apagar decisões antigas nem substituir o histórico por um resumo curto.
+
+### Rotina obrigatória ao iniciar qualquer chat
+1. Abrir `CONTINUIDADE-CHATGPT.md` na `main` e ler o resumo de estado atual, a última seção e as pendências.
+2. Conferir o HEAD de `main`, branch ativa, PRs abertas, commits recentes e diferenças entre branches. Identificar o último commit realmente concluído.
+3. Ler instruções do repositório (`AGENTS.md` e documentos de arquitetura/testes pertinentes) antes de editar.
+4. Recuperar decisões e solicitações anteriores quando o checkpoint indicar lacunas; não perguntar ao usuário algo já registrado.
+5. Responder com o ponto exato onde parou e a próxima ação segura. Não repetir tarefas concluídas nem alegar que algo foi feito sem commit/teste verificável.
+
+### Rotina obrigatória durante o trabalho
+1. Antes de alterar código, consultar documentação atual e fontes oficiais relevantes, priorizando Apple HIG, Google/Android e documentação da tecnologia.
+2. Planejar blocos grandes e coerentes, mas preservar commits e testes rastreáveis.
+3. Depois de cada bloco, registrar: data, branch, commit base e novo, arquivos, motivo, testes realmente executados, resultado, riscos, pendências e próxima ação.
+4. Atualizar o checkpoint canônico na `main` após cada bloco concluído. Quando houver conflito ou risco de integrar código, atualizar primeiro apenas o registro documental de forma segura; não mesclar código para conseguir sincronizar notas.
+5. Se não for possível atualizar `main`, manter o registro na branch de trabalho, marcar explicitamente `NÃO SINCRONIZADO COM MAIN`, e começar o próximo chat verificando essa divergência.
+6. Não confundir workflow verde com teste manual, preview com backend isolado, implementação parcial com conclusão ou recomendação com decisão aprovada.
+
+### Rotina obrigatória ao encerrar cada chat
+- Registrar o que foi feito, o que não foi feito, o estado de cada PR/branch, hashes dos commits e resultados dos testes.
+- Escrever uma seção “PRÓXIMA AÇÃO EXATA” com arquivo/área a abrir, objetivo e critérios de conclusão.
+- Registrar decisões do usuário como regras permanentes e separar claramente itens adiados, rejeitados, aprovados e aguardando validação.
+- Conferir que o arquivo foi realmente atualizado no GitHub e informar o link e commit. Não dizer “salvo” se a operação não retornou sucesso.
+- Não encerrar uma etapa deixando o único checkpoint atualizado em branch que o próximo chat não foi instruído a consultar.
+
+### Regras de segurança e autoridade
+- O checkpoint orienta continuidade, mas não substitui confirmação do estado real do GitHub nem autorização do usuário.
+- Nenhum merge, deploy, migration remota, alteração de RLS/permissões, dados reais ou produção sem autorização explícita e validações exigidas.
+- Se houver divergência entre checkpoint e código, prevalece o código confirmado para descrever o estado técnico; registrar e corrigir o checkpoint, sem descartar decisões do usuário.
+- Nunca presumir que abrir chat novo significa começar tarefa nova ou redefinir prioridades.
+
+### Estado no momento da criação deste protocolo
+- O arquivo da raiz em `main` estava desatualizado (seção 67), enquanto a branch `integration/ui-global-mainline-20261205-clean` continha as seções 107–109 e o commit de auditoria `79022158937e04a19fbded779c5a13db027cf38e`.
+- As seções 107–109 foram copiadas integralmente para a `main` antes deste protocolo, preservando o texto e o histórico.
+- Este commit é documental; não contém alteração funcional do aplicativo.
+- A próxima ação do projeto continua sendo a sequência definida na seção 109: consolidar #369 com o delta visual de #375, reconciliar #373 e produzir uma preview integrada, sem perder correções funcionais e sem publicar em produção.
