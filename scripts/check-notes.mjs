@@ -12,14 +12,29 @@ let checkCount=0;
 const check=(ok,message)=>{checkCount++;if(!ok)failures.push(message);};
 try{new Function(notes);console.log('PASS - sintaxe do módulo de notas');}catch(error){failures.push('notes.js syntax: '+error.message);}
 check(/<script src="\/notes\.js(?:\?[^" ]*)?"><\/script>/.test(html),'index must load the notes module.');
-check(html.includes('<script src="/notes.js?v='+pkg.version+'"></script>'),'notes module cache key must match the application version.');
+check(html.includes('<script src="/notes.js?v='+pkg.version+'&ui=20261205"></script>'),'notes module cache key must match the application version.');
 check(build.includes("'notes.js'"),'protected build must include notes.js.');
 check(sw.includes("'/notes.js'")&&sw.includes('super-tudo-v'+pkg.version),'service worker must cache the notes module under the current version.');
 check(pkg.version===lock.version&&lock.packages?.['']?.version===pkg.version,'package versions must be aligned.');
 check(html.includes("const APP_VERSION='"+pkg.version+"'")&&html.includes("'v':'"+pkg.version+"'"),'application version and release history must match.');
 check(html.includes("['Bloco de notas',[['r:notes'")&&html.includes("['l:notes'")&&html.includes("['m:notes'"),'notes permissions must be exposed in the existing permission editor.');
 check(html.includes('nt-page')&&html.includes('nt-card')&&html.includes('nt-editor')&&html.includes('prefers-reduced-motion:reduce){.nt-page'),'notes styles must use the shared design tokens and reduced-motion support.');
-check(html.includes('overflow-x:clip;overscroll-behavior-x:contain')&&html.includes('.nt-editor{display:flex;flex-direction:column;min-height:calc(100dvh - 150px);margin:-4px -2px 0;padding:12px 14px;overflow-x:clip;overscroll-behavior-x:contain'),'notes screens must contain horizontal overscroll and prevent accidental sideways navigation.');
+check(html.includes('color:var(--tx);box-shadow:var(--ui-shadow-card')&&html.includes('color-mix(in srgb,var(--nt-bg) 24%,var(--cd))'),'the note editor must inherit light/dark theme surfaces instead of forcing a white page.');
+check(html.includes('background:color-mix(in srgb,var(--cd) 88%,transparent)')&&html.includes('border-bottom:1px solid color-mix(in srgb,var(--tx) 14%,var(--bd))'),'the note toolbar and editor dividers must remain legible in both themes.');
+check(html.includes('outline:none;color:var(--tx);font:16px/1.55 system-ui')&&html.includes('.nt-body:empty:before{content:attr(data-placeholder);color:var(--mu);opacity:.85;pointer-events:none}'),'note body text and empty-state placeholder must follow the active theme.');
+check(html.includes('.nt-title::placeholder{color:var(--mu);opacity:.85}')&&html.includes('box-shadow:none;color:var(--tx);font:700 23px/1.2 var(--fn,system-ui)'),'the note title and placeholder must remain readable in light and dark themes.');
+check(html.includes('background:var(--sf);color:var(--tx);font:650 12px system-ui')&&html.includes('background:color-mix(in srgb,var(--pr) 10%,var(--cd));color:var(--pr)'),'note editor tools must use semantic surfaces and selected states instead of fixed white backgrounds.');
+check(html.includes('background:color-mix(in srgb,var(--cd) 92%,transparent);box-shadow:var(--sh1)')&&html.includes('.nt-toolbar button:active{background:var(--sf)}')&&html.includes('background:var(--bd);margin:0 2px'),'formatting toolbar controls and separators must retain contrast in both themes.');
+check(html.includes('.nt-editor-head #nt-status{flex:1;text-align:center;font-size:11px;color:var(--mu)}')&&html.includes('background:var(--sf);color:var(--mu);font-size:11px'),'editor status and read-only notice must inherit semantic theme colors.');
+check(html.includes('border:1px solid var(--ui-card-border);border-radius:12px;background:var(--sf);color:var(--mu);font-size:10px')&&html.includes('margin:0;color:var(--tx);font-size:12px'),'editor footer and sharing controls must use theme-aware text and surfaces.');
+
+check(notes.includes('class="nt-list"')&&notes.includes('class="nt-card nt-row"')&&!notes.includes('nt-grid'),'the notes board must render compact list rows instead of a post-it grid.');
+check(notes.includes('nt-row-menu-panel')&&notes.includes('Mais ações da nota')&&notes.includes('Fixar nota')&&notes.includes('Arquivar nota')&&notes.includes('Excluir nota'),'note actions must remain clearly labeled in an accessible per-row menu.');
+check(html.includes('.nt-list .nt-row{')&&html.includes('.nt-list .nt-row-menu-panel')&&!html.includes('.nt-grid{'),'responsive note styles must preserve the compact list layout without legacy grid overrides.');
+check(!html.includes('.nt-list{grid-template-columns:repeat(auto-fit')&&!html.includes('.nt-card{position:relative;min-height:126px')&&!html.includes('.nt-card-actions')&&!html.includes('@media(max-width:560px){.nt-list{grid-template-columns:minmax(0,1fr);'),'obsolete post-it grid/card declarations must not remain after the compact list redesign.');
+
+check(html.includes('overflow-x:clip;overscroll-behavior-x:contain')&&html.includes('.nt-editor{position:relative;display:flex;flex-direction:column;min-height:calc(100dvh - 150px);margin:-4px -2px 0;padding:14px clamp(14px,3vw,22px);overflow-x:clip;overscroll-behavior-x:contain'),'notes screens must contain horizontal overscroll and prevent accidental sideways navigation.');
+check(html.includes('.nt-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:11px;')&&!html.includes('.nt-editor-head{padding-bottom:11px;')&&html.includes('.nt-title{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:58px;')&&!html.includes('.nt-editor .nt-title{')&&html.includes('.nt-editor-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;')&&!html.includes('.nt-editor-tools{flex-wrap:wrap;padding:5px;'),'note editor styling must have one canonical base rule per component instead of layered overrides.');
 check(html.includes('html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}'),'the viewport must contain browser edge-swipe navigation while notes are open.');
 check(html.includes("))+(isFullAccess()||can('r:notes')")&&html.includes("</button>':'')+_0x3ac14e(0x59a)+regMenuVersion()")&&html.includes('data-notes-tile')&&html.includes('Bloco de Notas')&&html.includes('stNotesOpen()'),'notes tile must be inside the registry grid and before its closing tag.');
 check(html.includes('data-st-notes-fallback')&&html.includes('window.stNotesOpen=fallback')&&html.includes('script.onerror')&&html.includes('script.onload'),'notes access must recover when the module did not register its global open handler.');
@@ -55,8 +70,13 @@ check(notes.includes('!!n.shared&&canModerate()')&&notes.includes("n.shared&&(al
 check(notes.includes('canToggleShare=!n.id||isOwner(n)')&&notes.includes("readOnly||!canToggleShare?'disabled':''"),'only the note author may change its sharing state.');
 check(notes.includes("b.classList.toggle('on',selected)")&&notes.includes("b.setAttribute('aria-checked',String(selected))"),'selected note color must update both visual and accessible selected states.');
 check(!notes.includes('<input <div id="nt-toolbar"')&&notes.indexOf('id="nt-format-panel"')<notes.indexOf('id="nt-toolbar"')&&notes.includes('id="nt-format-close"'),'formatting controls must stay inside a valid collapsible panel with a persistent close control.');
-check(notes.indexOf('class="nt-editor-footer"')<notes.indexOf('id="nt-title"'),'note sharing controls must stay above the note content and be immediately accessible.');
-check(notes.indexOf('id="nt-toolbar"')<notes.indexOf('id="nt-title"')&&html.includes('.nt-toolbar{position:relative;display:flex;')&&html.includes('overflow-x:auto')&&html.includes('.nt-format-close{flex:0 0 38px'),'formatting controls must form a horizontally scrollable row with a fixed close control.');
+const editorMarkup=notes.slice(notes.indexOf('function editorHtml()'),notes.indexOf('function bindEditor()'));check(editorMarkup.indexOf('id="nt-body"')<editorMarkup.lastIndexOf('footer'),'note sharing controls must stay below the content and remain accessible.');
+check(notes.indexOf('id="nt-toolbar"')<notes.indexOf('id="nt-title"')&&html.includes('.nt-format-panel{display:flex;align-items:center;gap:7px;min-width:0;margin:0 0 8px;padding:0;border:0;background:transparent}')&&html.includes('.nt-toolbar{position:sticky;top:0;bottom:auto;z-index:5;display:flex;align-items:center;flex:1 1 auto;')&&html.includes('overflow-x:auto')&&html.includes('.nt-format-close{flex:0 0 38px;width:38px;')&&(html.match(/\.nt-toolbar\{/g)||[]).length===1,'formatting controls must use one horizontal toolbar surface with a fixed close control and no nested panel surface.');
+check(notes.includes('id="nt-mode-toggle"')&&!notes.includes('id="nt-select-mode"')&&!notes.includes('id="nt-draw-open"')&&!notes.includes('selectMode')&&notes.includes("mode==='draw'")&&notes.includes("state.mode==='select'"),'checklist, drawing and writing modes must share one clear mode control.');
+check(notes.includes("'H1','H2'")&&notes.includes('data-value="H1"')&&notes.includes('data-value="H2"')&&notes.includes('function command(name,value)')&&notes.includes('document.execCommand(name,false,value||null)'),'the editor must support semantic H1 and H2 formatting without stripping the tags during sanitization.');
+check(notes.includes('id="nt-palette-scrim"')&&notes.includes("paletteScrim?.addEventListener('click',closePalette)"),'the color palette must open as a dismissible bottom sheet.');
+const rsecStart=html.indexOf('RSEC=['),rsecEnd=html.indexOf('],LANC_KEYS=',rsecStart);check(rsecStart>=0&&!/\p{Extended_Pictographic}/u.test(html.slice(rsecStart,rsecEnd)),'Registry area icons must not use emoji glyphs.');const registryHelpStart=html.indexOf('Use\\x20a\\x20opção');const registryHelp=registryHelpStart>=0?html.slice(registryHelpStart,registryHelpStart+240):'';check(registryHelpStart>=0&&!registryHelp.includes('📝')&&!html.includes("['📝\\x20Seus\\x20lançamentos'"),'Registry help text must use words, not emoji icons.');
+
 check(sql.includes("shared = true\n    and public.notas_has_permission('m:notes', org_id)"),'database moderation policies must not expose or mutate private notes.');
 check(sql.includes('alter publication supabase_realtime add table public.notas'),'notes must be enabled for Realtime.');
 check(hardening.includes('create schema if not exists private')&&hardening.includes('create or replace function private.notas_has_permission'),'permission helper must live in a non-exposed schema.');
@@ -73,7 +93,7 @@ check(notes.includes('state.formatOpen')&&notes.includes("formatOpen?.addEventLi
 check(notes.includes('nt-empty-note-float')&&html.includes('.nt-empty-icon.nt-empty-note-float{animation:nt-note-float')&&html.includes('@keyframes nt-note-float')&&html.includes('prefers-reduced-motion:reduce){.nt-empty-icon.nt-empty-note-float{animation:none!important;'),'the empty personal notes icon must float gently and respect reduced-motion preferences.');
 check(notes.includes("child.tagName==='IMG'&&c==='nt-drawing-image'")&&notes.includes('safeImageSrc'),'only bounded PNG drawings may survive note sanitization.');
 check(html.includes('.nt-draw-panel')&&html.includes('#nt-draw-canvas')&&html.includes('.nt-body .nt-drawing-image'),'drawing controls and responsive image styles must exist.');
-check(html.includes('.nt-editor-tools')&&html.includes('.nt-palette-grid')&&html.includes('.nt-palette{position:sticky;bottom:8px')&&html.includes('.nt-check-item[data-checked="true"]'),'palette must appear as a compact lower panel and checklist styles must exist.');
+check(html.includes('.nt-editor-tools')&&html.includes('.nt-palette-grid')&&html.includes('.nt-palette{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--nt-kb,0px) + 12px)')&&html.includes('.nt-palette-scrim')&&html.includes('.nt-palette-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:var(--tx)')&&html.includes('background:var(--sf);color:var(--tx);font-size:22px')&&html.includes('.nt-check-item[data-checked="true"]'),'palette must appear as a compact lower panel and checklist styles must exist.');
 check(notes.includes('let notesLoadGeneration=0')&&notes.includes('const generation=++notesLoadGeneration')&&notes.includes('if(generation!==notesLoadGeneration)return')&&notes.includes('if(generation===notesLoadGeneration)state.error=')&&notes.includes('if(generation===notesLoadGeneration){state.loading=false;render();}'),'respostas antigas do mural não podem substituir o resultado da consulta mais recente nem encerrar seu estado de carregamento.');
 check(notes.includes("root.requestAnimationFrame(()=>{if(V.rs==='notes')render();});"),'the notes board must render after its route host is mounted.');
 check(notes.includes('query.abortSignal(loadController.signal)')&&notes.includes('15000')&&notes.includes('O carregamento das notas demorou demais'),'the notes board must leave its loading state with a retryable error if the server does not respond.');
@@ -120,6 +140,47 @@ if(fallbackMatch){
   check(h.alerts.some(message=>message.includes('Não foi possível carregar')),'a failed fallback network load must report a recoverable loading error.');
  }
 }
+
+check(notes.includes("style=\"--nt-dot:'+colors[c]+'\">'+c+'</button>'")&&!notes.includes('nt-palette-swatch"><span>')&&html.includes('.nt-palette-swatch::before{content:""'),'each palette option must render exactly one CSS color dot, without an extra DOM dot that can accumulate after selection.');
+check(notes.includes("fab.id='nt-fab-global'")&&notes.includes("root.document.body.append(fab)")&&notes.includes("getElementById('nt-fab-global')?.remove()")&&!notes.includes('class="nt-fab" aria-label="Nova nota" onclick='),'the new-note action must live directly under document.body, outside the scrolling notes list, and be removed when the editor or notes module closes.');
+check(notes.includes('function noteCard(n){')&&notes.includes("replace(/\\s+/g,' ').trim()")&&notes.includes('class="nt-action"'),'note cards must render escaped text previews and clearly labelled actions.');
+
+const noteCardMatch=notes.match(/function noteCard\(n\)\{[\s\S]*?\n\}/);
+check(!!noteCardMatch,'noteCard renderer must remain extractable for isolated runtime tests.');
+if(noteCardMatch){
+ const renderCard=vm.runInNewContext('('+noteCardMatch[0]+')',{
+  escHtml:value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  textOf:value=>String(value||'').replace(/<[^>]*>/g,''),
+  isOwner:note=>note.author_id==='owner-1',
+  dateLabel:()=> '04 dez. 2026',
+  canEdit:()=>true,
+  noteColor:()=> '#FFF1A6',
+  state:{tab:'minhas'}
+ });
+ const card=renderCard({id:'note-1',title:'<img src=x onerror=alert(1)>',body:'Olá <script>alert(1)</script><b>equipe</b>',author_id:'owner-1',pinned:true,color:'amarelo'});
+ check(card.includes('&lt;img src=x onerror=alert(1)&gt;')&&!card.includes('<img src=x')&&!card.includes('<script>'),'note titles and HTML-derived previews must be escaped before insertion into the compact row.');
+ check(card.includes('Olá alert(1)equipe')&&!card.includes('<script>')&&card.includes('Você · 04 dez. 2026'),'the row preview must contain text only and retain author/date metadata.');
+ check(card.includes('aria-label="Mais ações da nota"')&&card.includes('Desafixar nota')&&card.includes('Arquivar nota')&&card.includes('Excluir nota'),'pinned notes must expose the matching unpin, archive and delete actions in the row menu.');
+ const unpinnedCard=renderCard({id:'note-3',title:'Nota',body:'Conteúdo',author_id:'owner-1',pinned:false,color:'amarelo'});
+ check(unpinnedCard.includes('Fixar nota'),'unpinned notes must expose the matching pin action.');
+ const trashCard=vm.runInNewContext('('+noteCardMatch[0]+')',{
+  escHtml:value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  textOf:value=>String(value||'').replace(/<[^>]*>/g,''),
+  isOwner:()=>true,dateLabel:()=>'',canEdit:()=>true,noteColor:()=> '#FFF1A6',state:{tab:'lixeira'}
+ })({id:'note-2',title:'Nota',body:'Conteúdo',author_id:'owner-1'});
+ check(trashCard.includes('Restaurar nota')&&trashCard.includes('Excluir nota definitivamente')&&!trashCard.includes('Arquivar nota'),'trash rows must expose restore and permanent-delete actions instead of active-note actions.');
+}
+
+check(notes.includes('aria-pressed')&&html.includes('.nt-colors{display:flex;align-items:center;gap:6px'),'note color filters must expose their selected state and use compact controls.');
+check(!notes.includes('nt-current-color')&&!html.includes('.nt-current-color{')&&!notes.includes("querySelector('.nt-current-color')"),'the note editor toolbar must not add a second color dot beside the selected palette swatch.');
+check(html.includes('.nt-color-dot::before,.nt-color-dot::after{content:none!important;display:none!important}')&&html.includes('.nt-color-dot.on,.nt-color-dot:focus,.nt-color-dot:focus-visible{border-color:var(--pr);outline:0;box-shadow:inset 0 0 0 1px #0002}'),'note color filters must show one swatch only, without duplicate pseudo-elements or offset focus rings.');
+check(html.includes('.nt-list .nt-row{')&&html.includes('.nt-list .nt-row-menu-panel button.nt-action')&&!html.includes('.nt-grid{'),'the note board must use compact list rows with accessible responsive action controls.');
+check(html.includes('.nt-title{-webkit-appearance:none;appearance:none;')&&html.includes('.nt-title:focus-visible'),'the note title field must suppress native browser styling and retain a visible keyboard focus.');
+check(notes.includes('nt-tool-icon')&&html.includes('.nt-editor-tools .nt-tool-icon')&&notes.includes('id=\"nt-palette-open\"')&&notes.includes('id=\"nt-format-open\"')&&notes.includes('id=\"nt-make-checklist\"')&&notes.includes('data-cmd=\"insertUnorderedList\"'),'note editor selection, drawing, palette, formatting, checklist and list actions must use consistent line SVG icons.');
+check(notes.includes('id="nt-mode-toggle"')&&notes.includes("state.mode==='write'?'Checklist'")&&notes.includes("state.mode==='select'?'Desenhar'")&&notes.includes(":'Texto'"),'note editor tool labels must be clear text and not depend on emoji glyphs.');
+
+
+check(!/\p{Extended_Pictographic}/u.test(notes),'the notes module must use line SVG icons and keep user-entered emoji only in note content, not functional UI.');
 
 if(failures.length){console.error('FAIL - notes contract');failures.forEach(x=>console.error(' - '+x));process.exit(1);}
 console.log('PASS - contrato do Bloco de notas ('+checkCount+' verificações, incluindo fallback em runtime isolado)');
