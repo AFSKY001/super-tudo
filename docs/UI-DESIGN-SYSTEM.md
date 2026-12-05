@@ -989,3 +989,24 @@ Não aplicar seletores universais para todos os elementos `button`, `section` ou
 - O bucket `profile-avatars` deve permanecer privado, com políticas RLS para leitura na mesma organização e escrita/exclusão somente no caminho do próprio usuário. A edição fica bloqueada enquanto as colunas e políticas ainda não estiverem disponíveis.
 - Ao receber `SIGNED_OUT`, limpar imediatamente caches de metadados, downloads pendentes e Object URLs de avatares; a troca de organização deve invalidar a consulta anterior e impedir que sua conclusão sobrescreva o cache novo.
 - Referências: Apple HIG [Image views](https://developer.apple.com/design/human-interface-guidelines/image-views) (tamanho consistente e imagem não interativa por padrão); MDN [createImageBitmap](https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap) e [toBlob](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob) (processamento e WebP); Supabase [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) e [Private buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals) (acesso autenticado e RLS).
+
+
+## Bloco de Notas — mural compacto e editor contextual (05/12/2026)
+
+A interface do Bloco de Notas passa a priorizar leitura rápida e ações explícitas, sem alterar o modelo de dados ou as permissões do módulo:
+
+- **Mural em lista compacta:** cada nota mostra título, prévia em texto simples, autor e data; ações ficam agrupadas em menu acessível por nota. A lista evita cartões post-it grandes que aumentavam a rolagem.
+- **Editor com hierarquia clara:** cabeçalho com voltar/status/concluir; ferramentas agrupadas em modos de texto, checklist e desenho; paleta em painel inferior dispensável; formatação em uma única barra horizontal.
+- **Acessibilidade:** nomes de ações claros, estados ARIA de seleção/expansão, foco visível, rótulos textuais junto aos ícones SVG e respeito a movimento reduzido.
+- **Tema:** superfícies, bordas e textos usam tokens semânticos do tema atual; não há fundos brancos fixos no editor. O conteúdo interno continua editável e sanitizado.
+- **Persistência e segurança:** mantém Supabase, permissões, rascunhos IndexedDB, autosave, detecção de conflito e compartilhamento. A mudança de renderização não altera schema nem RLS.
+- **Cache:** a URL do módulo usa query key `ui=20261205`; o Service Worker já faz cache por URL completa e busca primeiro na rede, sem exigir incremento do app shell nesta alteração.
+
+### Princípios de referência
+
+- Apple HIG — Layout: hierarquia visual, agrupamento, divulgação progressiva e adaptação a diferentes larguras.
+- Apple HIG — Typography: legibilidade e hierarquia consistente.
+- Apple HIG — Dark Mode: superfícies e contraste adequados em ambos os temas.
+- Google Material 3: escala tipográfica, papéis de cor e estados acessíveis.
+
+A implementação mantém a identidade Super Tudo em azul/violeta e prioriza a densidade útil da lista, sem copiar literalmente componentes de terceiros.
