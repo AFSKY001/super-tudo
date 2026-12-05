@@ -28,8 +28,8 @@ select is(has_column_privilege('authenticated', 'public.profiles', 'display_name
 
 select is((select public from storage.buckets where id = 'profile-avatars'),
           false, 'avatar bucket is private');
-select is((select file_size_limit from storage.buckets where id = 'profile-avatars'),
-          102400, 'avatar bucket has a 100 KiB upload limit');
+select is((select file_size_limit::bigint from storage.buckets where id = 'profile-avatars'),
+          102400::bigint, 'avatar bucket has a 100 KiB upload limit');
 select is((select allowed_mime_types from storage.buckets where id = 'profile-avatars'),
           array['image/webp']::text[], 'avatar bucket accepts WebP only');
 
