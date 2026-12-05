@@ -1489,3 +1489,13 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta auditoria
 - Foram lidos os arquivos alterados e patches de #369 e #373 e identificados candidatos seletivos.
 - Nenhuma mudança dessas duas PRs foi copiada para #376 nesta etapa; evita-se trazer lógica antiga junto com a UI.
+
+
+## 125. Reaplicação seletiva dos avatares sobre a main atual — 05/12/2026
+
+- A comparação exata entre o merge-base antigo `f7a81b206130bcb12b7d7c23c8ac1f62d2beacbc` e a `main` atual `7708cb1bb509eea4e2ee7c98ffe0cbc2468b24bb` confirmou que os 15 commits de diferença alteraram somente `CONTINUIDADE-CHATGPT.md`, `docs/UI-REVIEW-2026-12-05.md` e `scripts/check-launch-consistency.mjs`; não alteraram `index.html`, `routine.js`, workflows, assets nem migration.
+- Criada branch nova diretamente sobre a `main` atual: `integration/profile-avatars-mainline-current-20261205`.
+- Reaplicados nessa branch, por referência aos blobs já revisados da PR #373, os 15 arquivos funcionais da implementação: `index.html`, `routine.js`, cinco WebP, workflows, design system, checker, testes locais/pgTAP e migration. A documentação de continuidade foi deliberadamente preservada da `main` e atualizada separadamente.
+- Commit de reaplicação: `8e9ee69b5e4450e2a1b8d838d8811dcc33160541`, pai direto da `main` `7708cb1bb509eea4e2ee7c98ffe0cbc2468b24bb`. A `main` não foi alterada.
+- A branch antiga/PR #373 permanece intacta até a nova PR ser criada e CI reexecutado; não foi feito merge nem deploy.
+- Próximo: abrir PR draft da branch nova contra `main`, confirmar que o diff contém somente os 15 arquivos previstos + este checkpoint, aguardar CI, revisar possíveis falhas. Migration continua apenas no repositório e nos testes locais efêmeros; não aplicar no Supabase remoto.
