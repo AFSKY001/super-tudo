@@ -1595,3 +1595,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A eficácia dos cabeçalhos em HTTP real ainda depende de deploy autorizado e inspeção no domínio; nenhum deploy foi feito nesta etapa.
 - Nenhuma migration, alteração de Supabase, autenticação com usuário real ou modificação de dados foi executada.
 - Prevenção de perdas continua adiada; próxima frente é reaplicação seletiva das melhorias visuais da PR #369/#376 sobre uma branch limpa, preservando os avatares.
+
+
+## 130. Port seletivo do formulário público de Avaliações — 05/12/2026
+
+- Criada branch limpa `integration/avaliacoes-form-mainline-20261205` baseada na main pós-#378; nenhuma parte do histórico divergente da PR #369 foi mesclada.
+- Portada apenas a atualização visual/acessível de `avaliacao.html` da linha de trabalho #369. A comparação confirmou que o bloco JavaScript do formulário permanece byte a byte igual ao da main: endpoint público, envio anônimo, token, respostas e observação não foram alterados.
+- A atualização adiciona tema claro/escuro pelo esquema do sistema, superfícies e hierarquia mais claras, cartões de pergunta, estados de foco, alvos de toque maiores, layout mobile e respeito a movimento reduzido; loading, erro e sucesso passam a ser anunciados com regiões ARIA.
+- Criado `scripts/check-public-evaluation.mjs` com verificações de acessibilidade, responsividade, envio anônimo e integridade básica do fluxo. Integrado a `build:deploy` e ao workflow de build protegido.
+- Não foi alterada a versão do app nem o Service Worker: `avaliacao.html` é um formulário público standalone e não faz parte da lista de recursos cacheados pelo Service Worker. Não houve mudança de lógica ou cache do app shell.
+- Referências: Apple HIG Layout (safe areas/adaptação), Buttons (alvos de toque e estado de foco), Typography (legibilidade) e Google Material 3 Foundations/Buttons (tokens, hierarquia, estados e botões).
+- CI e revisão do diff ainda pendentes. Nenhum deploy, alteração de Supabase ou teste com respostas reais foi executado.
+- Prevenção de perdas permanece adiada; avatares e cabeçalhos de segurança da main devem ser preservados.
