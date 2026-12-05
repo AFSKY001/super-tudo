@@ -826,7 +826,7 @@ requireCheck(
   html.includes('function configMenuCard(icon,label,hint,action){') &&
   html.includes('function rRegMenuCard(key,label,action){') &&
   !html.includes('class="reg-menu-tile config-menu-card" aria-label=') &&
-  !html.includes('class="reg-menu-tile" data-reg-area=') ,
+  !html.includes('data-reg-area="'+esc(key)+'" aria-label=') ,
   'Menu cards must expose their visible title and hint as their accessible name instead of replacing them with a title-only aria-label.'
 );
 
