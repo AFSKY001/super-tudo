@@ -1721,3 +1721,13 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - CI do commit `a6d14f95b2479eac6353e2dfa4b8cc21d6dc145f` aprovado: build protegido, Node 22, Node 24, Windows, auditoria de dependências, árvore de dependências corrigida, login/sessão e Workers Builds.
 - A prévia continua ligada ao endpoint Supabase de produção: somente inspeção visual, sem login e sem gravação. A validação funcional requer staging Supabase.
 
+
+
+## 136. Revisão de segurança da ponte Cadastro → Rotina — 05/12/2026
+
+- Na revisão da integração consolidada, foi identificado um caso que os testes anteriores não cobriam: uma atribuição criada manualmente no menu Rotina usa a origem `person-profile`; se o modelo tivesse sido criado a partir de um checklist, a sincronização do cadastro poderia encerrá-la ao remover o checklist do perfil.
+- Correção aplicada na branch `integration/consolidated-ui-routine-20261205`: a sincronização do cadastro agora encerra somente atribuições explicitamente gerenciadas por `employee-profile-model` ou `checklist-model`. A origem genérica `person-profile` permanece intacta, evitando remover atribuições manuais legítimas.
+- Teste de regressão atualizado para cobrir atribuição manual de modelo derivado de checklist, tanto ao remover uma seleção quanto ao limpar todas as seleções. Os testes continuam cobrindo remoção/reatribuição, preservação de histórico concluído, IDs inválidos, autorização e rollback.
+- Arquivos alterados: `routine.js`, `scripts/check-routine.mjs` e este documento. Nenhuma alteração em autenticação, permissões, sincronização remota, schema, RLS, migration, Supabase ou produção.
+- Validação automatizada da nova revisão: pendente de CI no novo HEAD. A prévia consolidada permanece apenas para inspeção visual; não usar login nem gravar dados enquanto o backend apontar para produção.
+- Próximo passo: aguardar CI completo no HEAD atualizado e manter a PR em draft até validação visual aprovada e ambiente de staging isolado para testes funcionais.
