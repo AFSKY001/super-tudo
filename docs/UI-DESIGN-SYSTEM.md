@@ -1291,3 +1291,13 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 - Cartões internos continuam usando `max(0px, calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))`, com superfície neutra e borda translúcida. Campos, chips, botões, datas e folhas mantêm tokens próprios por semântica.
 - Cartões de navegação `.reg-menu-tile` conservam somente estrutura e tipografia na regra histórica. Altura, padding, gap, borda, raio, superfície e sombra pertencem ao contrato global posterior; regras antigas que apenas repetiam valores substituídos foram removidas. Breakpoints que ainda alteram a grade foram preservados.
 - O teste `check-dashboard` acompanha o token do cabeçalho, não um valor literal, para que futuras mudanças globais válidas não provoquem falso negativo.
+
+
+## Cabeçalho compartilhado dos módulos e identidade da conta
+
+- Todas as áreas autenticadas reutilizam o mesmo cabeçalho de módulo: identificação discreta “ÁREA ATUAL”, título e descrição. O cabeçalho não exibe dados pessoais da sessão.
+- A identidade da pessoa conectada fica em Ajustes, no cartão de perfil: nome, usuário (`@usuário` quando disponível), tipo/função da conta e estado de sincronização.
+- O nome identifica a pessoa; Master, Administrador, Gerente e demais rótulos identificam o tipo/função da conta. Não misturar os dois conceitos.
+- A marca, o estado global de sincronização e as notificações permanecem na faixa superior do aplicativo. Não duplicar esses indicadores em cada módulo.
+- O contrato é compartilhado por Painel, Rotina, Avaliações, Desempenho, Equipe, Gestão e Ajustes; telas internas podem ter subtítulos próprios sem substituir o cabeçalho comum.
+- Mobile-first: o título e a descrição mantêm uma coluna legível; informações de conta não disputam largura com o título do módulo. Preservar tema claro/escuro, foco, leitores de tela e os tokens globais.
