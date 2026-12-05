@@ -1732,3 +1732,37 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A busca no código da `main` por `stProfileAvatarMarkup` e pelos campos `avatar_key`/`avatar_path` retornou somente registros do arquivo de continuidade; não há confirmação de que a implementação de avatares já esteja na `main`. A PR #373 continua sendo a linha de implementação a integrar.
 - O HEAD da PR #376 após este registro é `d1293e7aa25fe8a911365313d4263abec661fb9a`; a PR permanece aberta, draft e `mergeable=false`. A ausência de workflow runs observada anteriormente refere-se ao HEAD imediatamente anterior; não foi disparado novo workflow nesta sessão.
 - Ordem de trabalho mantida: (1) reconciliar a #373 sobre a `main` atual sem merge amplo, (2) executar CI e revisão de fluxo com Supabase isolado, (3) corrigir o pipeline/CI da #376, (4) só então liberar uma prévia visual segura. Não alterar `main`, produção ou Supabase remoto e não publicar migrations.
+
+
+## 125. PR #377 — avatares reaplicados sobre a main e correção do build — 05/12/2026
+
+### Reconciliação da branch
+- A comparação do merge-base antigo `f7a81b206130bcb12b7d7c23c8ac1f62d2beacbc` com a `main` atual `7708cb1bb509eea4e2ee7c98ffe0cbc2468b24bb` mostrou que os 15 commits posteriores alteraram somente `CONTINUIDADE-CHATGPT.md`, `docs/UI-REVIEW-2026-12-05.md` e `scripts/check-launch-consistency.mjs`; `index.html`, `routine.js`, assets, workflows e migration não mudaram nesse intervalo.
+- Criada a branch `integration/profile-avatars-mainline-current-20261205` diretamente sobre a `main` atual. Os 15 arquivos funcionais da implementação foram reaplicados por blob; a continuidade atual da `main` foi preservada e registrada separadamente.
+- Aberta a PR draft #377: https://github.com/AFSKY001/super-tudo/pull/377. Base `main` em `7708cb1`; branch atualizada para o commit `8666713f7310edadf7c80f0856ad82382bbd8a9c`. A comparação permanece somente à frente, sem commits atrás; GitHub informou `mergeable=true` antes da última atualização.
+
+### Correção descoberta na distribuição
+- A auditoria do `scripts/build-protected.mjs` revelou que os cinco arquivos `assets/avatars/*.webp` não eram copiados para `dist`, embora `index.html` os referencie. Isso faria os presets sumirem na distribuição protegida.
+- Corrigido o build para copiar exatamente os cinco WebP e validar a lista; a distribuição passa a conter 16 arquivos (11 runtime + 5 avatares).
+- Atualizados os workflows `build-protected.yml` e `node-compatibility.yml` para verificar os cinco assets e a contagem 16.
+- Atualizado `sw.js` para aplicar cache de rede com fallback offline aos cinco presets; `scripts/check-service-worker.mjs` agora testa o fallback offline e a presença de todos os caminhos.
+- Referências consultadas: Cloudflare Workers Static Assets (https://developers.cloudflare.com/workers/static-assets/) e Configuration and Bindings (https://developers.cloudflare.com/workers/static-assets/binding/) confirmam que a pasta configurada como `assets.directory` é a origem dos arquivos estáticos publicados; MDN Service Workers (https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers) orienta cache de recursos essenciais no ciclo de instalação/fetch.
+
+### CI observado no HEAD `8666713`
+- `Validate login and session restoration`: success.
+- `Test Node.js compatibility`: success em Node 22 e 24, incluindo build protegido e verificação dos 16 arquivos.
+- `Prepare deployment distribution`: success; build protegido, verificações UI/funcionais, dry-run Wrangler e artefato concluídos sem deploy.
+- `Validate private profile avatars`: ainda in progress no momento do registro, aguardando `supabase start` na stack local efêmera; ainda não declarar os 25 testes pgTAP e Storage API aprovados neste novo HEAD.
+- O workflow não publica preview nesta branch; a etapa de preview é condicionada a outra branch. O deploy de produção exige `workflow_dispatch` explícito e confirmação `yes` na `main`.
+
+### Segurança e pendências
+- A migration `20261205111637_add_private_profile_avatars.sql` permanece apenas no repositório e nos testes locais; não foi aplicada no Supabase conectado.
+- O cliente já usa `download(..., {}, {cache:'no-store'})` e upload com `cacheControl:'0'`, além de revogar Object URLs na troca de identidade. Ainda assim, a documentação Supabase atualizada em 04/11/2026 alerta que o CDN de endpoint autenticado pode servir resposta em cache até o JWT expirar; `no-store` evita cache do navegador, mas não garante revogação imediata no CDN. Para revogação imediata seria necessário proxy/Edge Function que revalide sessão e acesso. Não afirmar revogação instantânea.
+- Supabase refs consultadas: Storage private-bucket cache behavior (https://supabase.com/kb/troubleshooting/storage-private-bucket-files-still-accessible-after-remove-access-or-logout), Smart CDN (https://supabase.com/docs/guides/storage/cdn/smart-cdn), JavaScript download (https://supabase.com/docs/reference/javascript/file-buckets-download).
+- Não fechar a PR #373 antiga até a #377 terminar o CI; não mesclar a #377 nem alterar `main`, produção ou Supabase remoto. Preview autenticado continua bloqueado até provar isolamento de backend.
+- Prevenção de perdas segue adiada.
+
+### Resultado desta etapa
+- Reconciliada a implementação de avatares sobre a `main` atual em nova PR draft #377.
+- Corrigida a omissão dos cinco presets no build protegido e no cache offline.
+- Três workflows passaram no HEAD `8666713`; a validação de banco/Storage local permanece em andamento.
