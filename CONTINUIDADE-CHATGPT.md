@@ -1670,3 +1670,30 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Confirmado que a divergência de três commits é documental e já está reconciliada em conteúdo.
 - Auditoria read-only de privilégios do projeto de teste foi registrada na seção 120.
 - Nenhuma alteração foi feita na `main`, no banco remoto ou na produção.
+
+
+## 122. Retomada e rechecagem do estado atual — 05/12/2026
+
+### Estado confirmado nesta sessão
+- PR #376 continua aberta, em draft e sem merge. HEAD consultado: `808e451f72ef243c1a4abfce3340a0310bdaea02`.
+- Comparação com `main`: `diverged`, 35 commits à frente e 3 atrás; 16 arquivos no diff. A PR continua sem condição de merge confirmada (`mergeable=false`).
+- Os três commits exclusivos da `main` já foram examinados no registro 121 e são apenas documentais; o conteúdo das seções 114–116 está presente no checkpoint da branch. Não fazer merge/rebase só para igualar ancestralidade.
+- A consulta de workflow runs para o HEAD `808e451f72ef243c1a4abfce3340a0310bdaea02` no evento `pull_request` retornou lista vazia. Não declarar CI verde no HEAD atual. Os seis workflows verdes do commit `46329f3` e a validação da #373 não substituem CI do HEAD atual.
+
+### Confirmação do conteúdo integrado na #376
+- `notes.js` da #376 já contém o redesign seletivo descrito no registro 118: lista compacta, títulos/prévias escapados, ações acessíveis, editor com escrita/checklist/desenho, H1/H2 sanitizados e FAB global removido ao entrar no editor/voltar ao Registro. Portanto, não copiar novamente o patch da #369.
+- A comparação dos patches `notes.js` #369 e #376 confirmou que o bloco de redesign está presente na #376. O CSS e os contratos associados também aparecem no delta da PR #376 (`index.html` e `scripts/check-notes.mjs`).
+- O registro 119 já documenta a integração seletiva de `syncEmployeeProfileRoutineAssignments`, o seletor de modelos no cadastro, preservação de `ckModels` sem seletor e rollback de equipe/tarefas/modelos/atribuições/ocorrências. Não substituir `routine.js` inteiro nem repetir esse trabalho.
+- A versão registrada para esse bloco é `3.75.38`. Testes locais/simulação isolada foram descritos no registro 119; CI no HEAD atual e teste real de sincronização no aparelho continuam pendentes.
+
+### Próximos passos seguros
+1. Não criar commit funcional fictício para forçar Actions. Investigar por que o HEAD atual não tem workflow runs/status checks e usar somente um mecanismo legítimo de execução/revisão quando disponível.
+2. Antes de qualquer preview, verificar workflow de build/deploy, URL Supabase incorporada e isolamento do backend; não autenticar nem gravar dados.
+3. Depois de CI e segurança confirmados, preparar preview somente visual e validar Android/Chrome e desktop, claro/escuro. A aprovação visual do usuário continua pendente.
+4. Manter #373 separada; migration remota de avatares não aplicada e nenhuma alteração no Supabase conectado.
+5. Avaliação pública permanece bloco separado; não importar `avaliacao.html` da #369 sem auditar o contrato anônimo.
+6. Prevenção de perdas continua adiada e fora do escopo.
+
+### Resultado desta retomada
+- Rechecados PR, comparação, workflows e patches de Notas; confirmado que os blocos de Notas e atribuições da Rotina já estão na #376 e não devem ser repetidos.
+- Nenhum código funcional, dado, permissão, migration, produção ou `main` foi alterado nesta sessão. Este registro é documental e foi gravado apenas na branch da PR #376.
