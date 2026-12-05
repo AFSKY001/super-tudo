@@ -170,6 +170,7 @@ if(noteCardMatch){
   isOwner:()=>true,dateLabel:()=>'',canEdit:()=>true,noteColor:()=> '#FFF1A6',state:{tab:'lixeira'}
  })({id:'note-2',title:'Nota',body:'Conteúdo',author_id:'owner-1'});
  check(trashCard.includes('Restaurar nota')&&trashCard.includes('Excluir nota definitivamente')&&!trashCard.includes('Arquivar nota'),'trash rows must expose restore and permanent-delete actions instead of active-note actions.');
+}
 check(notes.includes('aria-pressed')&&html.includes('.nt-colors{display:flex;align-items:center;gap:6px'),'note color filters must expose their selected state and use compact controls.');
 check(!notes.includes('nt-current-color')&&!html.includes('.nt-current-color{')&&!notes.includes("querySelector('.nt-current-color')"),'the note editor toolbar must not add a second color dot beside the selected palette swatch.');
 check(html.includes('.nt-color-dot::before,.nt-color-dot::after{content:none!important;display:none!important}')&&html.includes('.nt-color-dot.on,.nt-color-dot:focus,.nt-color-dot:focus-visible{border-color:var(--pr);outline:0;box-shadow:inset 0 0 0 1px #0002}'),'note color filters must show one swatch only, without duplicate pseudo-elements or offset focus rings.');
