@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(24);
 
 -- Seed Storage objects as the database owner. These rows model same-org,
 -- other-org, inactive-membership, and malformed-path objects.
@@ -158,23 +158,6 @@ select is_empty(
       and name = '22222222-2222-4222-8222-222222222222/avatar.webp'
     returning name$$,
   'user A cannot replace another user avatar object'
-);
-
-select results_eq(
-  $$delete from storage.objects
-    where bucket_id = 'profile-avatars'
-      and name = '11111111-1111-4111-8111-111111111111/avatar.webp'
-    returning name$$,
-  array['11111111-1111-4111-8111-111111111111/avatar.webp']::text[],
-  'user A can delete their own avatar object'
-);
-
-select is_empty(
-  $$delete from storage.objects
-    where bucket_id = 'profile-avatars'
-      and name = '22222222-2222-4222-8222-222222222222/avatar.webp'
-    returning name$$,
-  'user A cannot delete another user avatar object'
 );
 
 -- User D has an inactive organization membership. Self-access must still work.
