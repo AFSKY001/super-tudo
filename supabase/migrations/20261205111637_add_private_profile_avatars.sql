@@ -45,6 +45,15 @@ grant update (avatar_key, avatar_path)
   on table public.profiles
   to authenticated;
 
+-- Keep self-service available even when the account has no active organization membership.
+-- The existing profiles_select policy continues to govern every other profile.
+drop policy if exists profiles_select_own_avatar on public.profiles;
+create policy profiles_select_own_avatar
+  on public.profiles
+  for select
+  to authenticated
+  using ((select auth.uid()) = id);
+
 drop policy if exists profiles_update_own_avatar on public.profiles;
 create policy profiles_update_own_avatar
   on public.profiles
@@ -104,6 +113,18 @@ create policy profile_avatars_select_same_org
       then private.can_view_profile(((storage.foldername(name))[1])::uuid)
       else false
     end
+  );
+
+-- A user can always read their own photo, even if their organization membership is inactive.
+-- Other users remain governed by the same-organization policy above.
+drop policy if exists profile_avatars_select_own on storage.objects;
+create policy profile_avatars_select_own
+  on storage.objects
+  for select
+  to authenticated
+  using (
+    bucket_id = 'profile-avatars'
+    and name = (select auth.uid())::text || '/avatar.webp'
   );
 
 -- Each user can create, replace, and remove only their own deterministic object.
