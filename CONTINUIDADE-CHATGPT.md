@@ -1581,8 +1581,8 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - **Passaram:** Prepare deployment distribution (run 47560314882), Node.js 22/24 (run 47560316084), Dependency security audit (run 47560314807), Validate dependency remediation on Windows (run 47560314790), Validate login and session restoration (run 47560314926).
 - O checker `check:security-headers` passou; build protegido incluiu `dist/_headers`, os cinco avatares e validou a distribuição com 17 arquivos. Wrangler dry-run e audit high/critical passaram.
 - Deploy de preview foi ignorado pela condição de branch; deploy de produção foi ignorado pela condição de evento/confirmacão. Nenhuma publicação ocorreu.
-- **Falha separada:** `Test dependency security remediation` (run 47560314995) falhou na etapa `npm audit fix`, pois o override existente `minimatch@11.0.8` mantém a dependência dentro de advisory de baixa severidade. Não é falha do código da PR #378 nem dos workflows de build/Node; abrir correção de dependência isolada e regenerar lockfile em etapa própria.
-- Decisão: manter #378 aberta, não forçar merge enquanto o conjunto de checks e a falha independente não forem reconciliados. Não aplicar migration, não alterar Supabase remoto e não publicar.
+- **Falha inicial resolvida:** o workflow `Test dependency security remediation` havia apontado a advisory em `minimatch@11.0.8`; a PR atualizou override e lockfile para `11.0.10`, e o workflow passou no HEAD final.
+- PR #378 foi mesclada por squash após todos os checks relevantes ficarem verdes. Nenhuma migration, alteração remota do Supabase ou publicação foi executada.
 
 
 ## 129. Correção de minimatch e merge da PR #378 — 05/12/2026
