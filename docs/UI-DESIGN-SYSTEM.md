@@ -979,3 +979,10 @@ Não aplicar seletores universais para todos os elementos `button`, `section` ou
 - Cartões internos devem acompanhar a geometria do cartão externo: o raio interno é calculado como `max(0px, raio externo − padding do cartão interno)`, usando `--ui-card-radius` e `--ui-card-nested-padding`. Com os valores atuais (16px e 12px), o raio interno resulta em 4px.
 - A borda do cartão interno deve ser translúcida (`color-mix` com `transparent`) para separar superfícies sem competir com o fundo. Não usar uma borda sólida de alto contraste como decoração.
 - Aplicar o contrato globalmente em `.c .c`; não criar exceções por tela. Se os tokens globais mudarem, o raio interno deve continuar derivado deles.
+
+
+## 16. Identidade visual em seletores de funcionários
+- Manter o elemento nativo `<select>` como controle de escolha para preservar teclado, foco, semântica e suporte assistivo.
+- Como opções nativas não oferecem uma apresentação de avatar confiável entre navegadores, mostrar a identidade visual da pessoa selecionada em uma prévia compacta adjacente ao campo.
+- A prévia deve reutilizar `profileAvatarMarkup()`, manter o nome textual e respeitar o fallback por iniciais. Não criar uma segunda consulta nem um componente de lista customizado apenas para inserir imagens.
+- O padrão é progressivo: a seleção continua funcional sem foto, sem conexão ou sem os metadados opcionais de avatar.
