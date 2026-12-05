@@ -375,3 +375,151 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Todos os contratos, build protegido, verificação da configuração Cloudflare, verificação da distribuição e preview isolado passaram.
 - Deploy protegido de produção ficou skipped. A prévia técnica foi atualizada; validação visual manual e aprovação do usuário continuam pendentes.
 - A regra global de cartões, os testes de UI e o contrato de raio da Rotina passaram juntos no build final.
+
+
+## 13. Superfície global dos cartões — PR #372 em validação (2026-12-04)
+
+- Criada branch `integration/global-card-surface-mainline-20261204` para trabalhar sobre a main e aberta PR #372 como draft: https://github.com/AFSKY001/super-tudo/pull/372.
+- Alteração limitada ao token global `--ui-card-background` em `index.html`: degradê sutil derivado da cor primária (8% no início, 2% no trecho intermediário) e da superfície atual do tema. Não foi criada camada CSS nova nem regra por módulo.
+- Cartões internos continuam com a superfície neutra `--sf`, raio concêntrico derivado e borda translúcida; a regra existente foi preservada.
+- `docs/UI-DESIGN-SYSTEM.md` documenta o contrato e `scripts/check-ui-standards.mjs` protege o degradê e a neutralidade dos cartões internos.
+- Commits de conteúdo: `bdd55c5719d94e64416e1b0779d81e1dd79478de`, `e257bc7f47c985276b3a19e1a66c474a2424ec0a`, `9025f0800debc1c7f3f27e0c79c73443ab5c412d`; checkpoint da branch: `bc6e1c420e48119cde6d3ac0cfbae6813db956c8`; commit de alinhamento com a main na hora da criação: `9b559a0db114b6713aa3851ca3ad9034b92c7c44`.
+- Verificação estática direta dos arquivos confirmou: token exato presente, regra neutra dos cartões internos presente e regex do novo teste corresponde ao CSS.
+- Ainda não foi possível executar `npm run check:ui` nem o build completo localmente (ambiente sem acesso de rede para clonar o repositório). A consulta aos Actions não mostrou execução de PR para o HEAD da #372; não declarar CI aprovado.
+- A main continuou recebendo commits documentais de outra etapa enquanto esta branch era preparada, por isso #372 aparece temporariamente atrás da main e mergeable=false. Não forçar merge nem sobrescrever os commits concorrentes; alinhar novamente após estabilização da main.
+- Nenhuma publicação em produção foi executada. O degradê ainda depende de prévia visual real em tema claro/escuro, celular e desktop e de aprovação do usuário.
+
+
+## 13. Reconciliação do histórico com a main — commit de integração na branch #369 — 04/12/2026
+
+- Criado commit de merge com dois pais, mantendo a PR branch como primeiro pai e a main atual como segundo pai: 51f85878b4e6317ab52f6de036e00a03acb95ea7.
+- Atualizada a referência integration/mainline-ui-notes-20261203 por fast-forward com expected_sha, sem force push. A main não foi alterada por esta operação.
+- O commit de integração incorpora o checkpoint oficial da raiz da main e preserva os ajustes de cartões, design system e verificadores já reconciliados na branch.
+- O arquivo duplicado docs/CONTINUIDADE-CHATGPT.md foi movido para docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md, com aviso explícito de arquivo histórico e link para a fonte oficial da raiz. O histórico de 164.979 caracteres foi preservado; não será mais atualizado.
+- O commit de merge foi construído sobre a árvore da branch, adicionando o checkpoint oficial da main e arquivando o documento duplicado. Pais: branch anterior d1d4cc87696d01d896015194e7039ef3c7cde0e9 e main 8e732ea0cd9073567a69e29875e881dbc0d57643.
+- Não houve merge da PR #369 para main, deploy de produção, migration, alteração de dados ou permissões.
+- Próxima etapa: confirmar que o GitHub reconhece a branch como atualizada/sem conflitos, conferir o diff final e aguardar CI do commit de merge.
+
+
+### Resultado da reconciliação do histórico — 04/12/2026
+
+- Após o commit 51f85878b4e6317ab52f6de036e00a03acb95ea7, o GitHub passou a informar mergeable=true e mergeable_state=unstable (checks ainda em andamento), deixando de reportar dirty/conflito.
+- O merge-base da PR agora é o commit main 8e732ea0cd9073567a69e29875e881dbc0d57643; a comparação não indica mais divergência textual que impeça mesclagem. A main avançou mais dois commits documentais depois desse ponto; a branch está apenas atrás desses registros recentes.
+- Confirmado na árvore do commit: o checkpoint oficial CONTINUIDADE-CHATGPT.md está presente na raiz; o antigo docs/CONTINUIDADE-CHATGPT.md não existe mais; o histórico foi preservado em docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md.
+- Checks do commit de integração: auditoria de dependências, login/sessão e remediação de dependências já passaram; Node.js 22/24, Windows e distribuição/preview estavam em andamento na última consulta.
+- PR #369 permanece aberta e draft. Nenhum merge para main nem deploy de produção foi executado.
+
+
+### CI completo do commit de integração — 04/12/2026
+
+- Para HEAD 51f85878b4e6317ab52f6de036e00a03acb95ea7, todos os seis workflows de PR concluíram com sucesso:
+  - Prepare deployment distribution — run 47425624510.
+  - Validate dependency remediation on Windows — run 47425624605.
+  - Test Node.js compatibility (Node.js 22 e 24) — run 47425624593.
+  - Dependency security audit — run 47425624492.
+  - Validate login and session restoration — run 47425624579.
+  - Test dependency security remediation — run 47425624534.
+- O build/distribuição do evento push também passou no run 47425614936.
+- O workflow de distribuição da PR passou por contratos, build protegido, configuração Cloudflare, verificação do artefato e preview isolado. Deploy protegido de produção permaneceu skipped.
+- Não houve teste manual em Android/Chrome nem aprovação visual do usuário; esses pontos continuam pendentes.
+
+
+## 14. Estado final da reconciliação — PR #369 limpa e CI verde — 04/12/2026
+
+- PR #369 permanece aberta e draft, HEAD 51f85878b4e6317ab52f6de036e00a03acb95ea7, base registrada 8e732ea0cd9073567a69e29875e881dbc0d57643.
+- GitHub agora confirma mergeable=true e mergeable_state=clean. O estado anterior dirty foi resolvido pelo commit de integração com a main; não há conflito bloqueando o merge.
+- Todos os checks do HEAD 51f85878b4e6317ab52f6de036e00a03acb95ea7 passaram: Workers Build, Node.js 22 e 24, Windows, build protegido, login-contract, teste de dependências e auditoria npm. O build do push e da PR passou.
+- Preview isolado disponível em https://super-tudo-pr369.josealissondos.workers.dev. O deploy de preview foi concluído; deploy de produção permaneceu skipped.
+- O checkpoint oficial da raiz foi incorporado à árvore da branch. O documento antigo foi movido para docs/archive/CONTINUIDADE-CHATGPT-PR369-2026-12-04.md como histórico, sem perder os registros.
+- Nenhuma mesclagem da PR para main foi feita. A PR continua draft porque falta validação visual manual e aprovação do usuário para Home, Avaliações, Notas e identidade global.
+- Próxima ação pendente: abrir a prévia em celular/desktop e conferir tema claro/escuro, composição da Home, Avaliações, editor/mural de Notas, cartões internos, navegação e responsividade. Registrar a versão/dispositivo e a aprovação ou defeitos encontrados. Não promover a PR a ready, mesclar ou publicar antes disso.
+
+
+### Limitação da validação visual nesta sessão — 04/12/2026
+
+- A prévia técnica está disponível e o CI confirmou a publicação isolada, mas não foi possível abrir a URL em um navegador conectado nesta sessão nem obter uma captura real da interface pelo leitor web.
+- Portanto, não declarar a Home, Avaliações, Notas ou identidade visual aprovadas visualmente. A revisão manual em aparelho/navegador continua explicitamente pendente; o usuário pode abrir o preview acima e enviar uma captura ou confirmar o que observou.
+
+
+### PR #372 — CI e preview isolado concluídos (04/12/2026)
+
+- Após adicionar etapa exclusiva de prévia para a PR #372, o HEAD `1113efd6ab6fb045a6bc6ec2f3df7f5332bd9b2e` passou novamente por build e testes.
+- Run de build `47425913694`: **success**. Passaram dependências/lockfile/Wrangler, sync, hierarquia de setores, Progresso, navegação, sons, padrões globais de UI, notificações, Rotina, Service Worker, pickers, receitas, Notas, importações, versão, build protegido, configuração Cloudflare e verificação da distribuição.
+- Runs de compatibilidade `47425913693`: **success** em Node 22 e Node 24. Run de contrato de login/sessão `47425913803`: **success**.
+- A etapa **Deploy PR 372 isolated visual preview** concluiu com sucesso e publicou somente o Worker isolado `super-tudo-pr372`: https://super-tudo-pr372.josealissondos.workers.dev
+- O deploy protegido de produção ficou **skipped**. A etapa antiga de preview também ficou skipped; a nova etapa exclusiva da #372 foi a que publicou a prévia.
+- A prévia foi confirmada pelos logs do workflow. Ainda falta inspeção visual humana em claro/escuro, celular e desktop; o endpoint não pôde ser aberto pelo leitor web desta sessão. Não declarar aprovação visual final.
+- PR #372 permanece draft e não foi mesclada. Próxima etapa: inspecionar a prévia em navegador real, registrar diferenças e ajustar somente se necessário; depois aguardar aprovação do usuário antes de qualquer merge/publicação.
+
+
+## 15. Reconciliação visual das PRs #369 e #372 — 05/12/2026
+
+- Releitura das duas PRs e comparação dos arquivos efetivos confirmou que a #369 é a linha visual que deve ser preservada. Ela já define `--ui-dashboard-card-surface` como degradê azul-violeta discreto (7% de acento no início e 5% no final, com superfície do tema no meio), liga `--ui-card-surface` a esse token e usa `--ui-card-background:var(--ui-card-surface,var(--cd))` como fallback global.
+- O portal administrativo também consome `--ui-card-background`; portanto, na árvore da #369 ele já recebe a superfície global sem precisar copiar a declaração literal de degradê proposta pela #372.
+- A #372 foi criada sobre uma árvore anterior da main e muda diretamente `--ui-card-background` para um segundo degradê, além de alterar documentação e verificadores. Essa implementação não deve ser aplicada por cherry-pick sobre a #369: seria redundante para os cartões gerais e poderia criar duas fontes de verdade para a superfície global.
+- O contrato de cartões internos da #369 permanece correto: superfície neutra contextual, padding de 12px, raio derivado de 16px − 12px = 4px e borda translúcida. Não alterar essa regra.
+- Estado consultado: PR #369 aberta/draft, HEAD informado pelo GitHub `51f85878b4e6317ab52f6de036e00a03acb95ea7`, mergeable=true; seis workflows associados a esse HEAD concluídos com sucesso. Preview isolado informado na discussão da PR: https://super-tudo-pr369.josealissondos.workers.dev. CI verde não substitui revisão visual manual.
+- PR #372 permanece aberta/draft, HEAD `f5aaef1b372594f50e2d78af69bf468d74f8c68c`, base registrada `098f4d552e4f69fc6053b07b74b74795e7b8e773`. Não foi mesclada nem alterada nesta etapa.
+- Nenhuma PR foi mesclada, nenhum deploy de produção foi executado e não houve alteração de banco, migrations, permissões ou dados.
+- Próxima etapa: validar a prévia da #369 em navegador/aparelho real (Home, Avaliações, Notas, cartões em claro/escuro e responsividade). Se houver defeitos, corrigir na linha #369 com alteração localizada e nova rodada de CI. Manter #372 sem cherry-pick até revisão visual; não promover #369 para ready nem mesclar sem aprovação explícita.
+
+
+## 16. Auditoria estática adicional da autorização e sincronização da Rotina — 05/12/2026
+
+- Revistos na branch integration/mainline-ui-notes-20261203 os contratos de routine.js, scripts/check-routine.mjs, scripts/test-sync-persistence.mjs, scripts/check-sync-contract.mjs e as migrations de autorização/escopo da Rotina.
+- A cadeia de autorização do servidor está coerente no código versionado: a migration 20261202194524_enforce_routine_assignment_date_window.sql renomeia a verificação-base para can_write_routine_record_before_assignment_window e cria can_write_routine_record como wrapper, adicionando validação de data e janela da atribuição. O gatilho guard_routine_app_record_write continua chamando o wrapper, portanto também aplica a janela.
+- A migration 20261203101120_block_management_roles_from_marking_routine_occurrences.sql altera a função-base preservada pelo wrapper para impedir que Master/Admin/Gerência marquem ocorrências, mantendo esses perfis como acompanhamento. Não encontrei divergência estática entre essa regra e a matriz de autorização coberta pelos testes do cliente.
+- A permissão de gravação de ocorrências também valida vínculo entre ocorrência, atribuição, modelo, executor e equipe do encarregado; o cliente interrompe o envio quando a identidade/geração da fila muda. Os testes cobrem troca de conta na mesma instância, falhas de armazenamento, filas pertencentes a outra identidade, marcação permitida/negada e remoção/reatribuição de modelos.
+- Não foi encontrado defeito estático novo que justifique alterar código ou permissões nesta etapa. Não alterei migrations, RLS, RPCs, filas, dados ou secrets.
+- Lacunas reais continuam abertas: resposta da RPC sync_push com conta de teste autorizada, duas abas simultâneas, troca de usuário/reconexão em Android/Chrome e atualização entre dispositivos. Não simular sucesso nem alterar autorização para contornar esses testes.
+- A prévia da #369 não pôde ser aberta pelo leitor web nesta sessão; a extensão de navegador também não estava conectada ao contexto de origem. Isso não é falha do aplicativo e não equivale a teste visual. Manter a inspeção manual em Android/Chrome como pendência.
+- Próximo bloco seguro: continuar auditoria estática das Notas e dos fluxos de persistência local sem duplicar regras; em paralelo, a validação visual/funcional da prévia continua necessária antes de promover ou mesclar a PR #369.
+
+
+## 17. Limpeza de CSS legado do Bloco de Notas — 05/12/2026
+
+- Na branch integration/mainline-ui-notes-20261203, a auditoria confirmou que o mural já renderiza .nt-list como lista flexível compacta, mas ainda carregava declarações antigas de grade/post-its (.nt-list com grid-template, .nt-card com min-height/borda superior/fundo de cartão, estilos de ações antigas e breakpoints correspondentes). A nova lista já sobrescrevia essas regras, tornando-as CSS sem efeito ou fonte de cascata desnecessária.
+- Removidas apenas as declarações comprovadamente obsoletas do mural em grade. Preservados: classe .nt-card como hook de marcação/animação, estilos de prévia e destaques do conteúdo, animação de exclusão, menu atual de ações, editor, título, paleta, desenho, toolbar, safe-area e responsividade do editor.
+- A regra de espaço inferior do mural foi consolidada no seletor original .nt-page, eliminando o override posterior duplicado. A regra de movimento reduzido manteve todos os componentes ativos e deixou de citar .nt-card como bloco animado independente; a lista compacta já possui sua própria regra de movimento reduzido.
+- Arquivos: index.html (remoção de 1.399 caracteres de CSS legado; commit 78ac440cd50afa861ac0cd470a926ae603f1db3f) e scripts/check-notes.mjs (assertion para impedir o retorno do CSS antigo; commit 47eba4009f5679f6fd39a70832ecd4dde87450cd).
+- Os dois arquivos foram buscados novamente após gravação e comparados integralmente com o conteúdo enviado. Verificações de leitura confirmaram ausência dos antigos seletores de grade/cartão e presença da lista compacta, do editor e do título com appearance/-webkit-appearance normalizados.
+- CI disparado para o HEAD 47eba4009f5679f6fd39a70832ecd4dde87450cd: seis workflows da PR em andamento (distribuição, auditoria, remediação, login/sessão, Node.js e Windows), além do build de push. Não declarar aprovação até todos concluírem; não houve deploy de produção.
+- A PR #369 permanece draft. O GitHub reportou mergeable=false logo após os dois commits, possivelmente por atualização concorrente da main; não foi feito force push nem tentativa de merge. Reavaliar a base e o estado de conflito após a CI.
+- Nenhuma lógica de salvamento, sincronização, compartilhamento, permissões, tabela, migration, dados ou secrets foi alterada. A validação visual Android/Chrome da issue #184 e a inspeção da prévia continuam pendentes.
+
+
+## 18. Correção da dependência minimatch identificada pelo CI — 05/12/2026
+
+- A falha do workflow Test dependency security remediation não foi causada pela limpeza de CSS. O log identificou a versão fixada minimatch 11.0.8, dependência transitiva de javascript-obfuscator 5.11.0, dentro da faixa afetada pelo advisory GHSA-3924-r96c-gp9w / CVE-2026-141514 (11.0.6 a 11.0.9; correção publicada em 11.0.10).
+- Atualizado o override de desenvolvimento em package.json de 11.0.8 para 11.0.10 (commit a2c7333771d65835ce49ea1c56c1b908ad056094).
+- Atualizado o único pacote minimatch do package-lock.json para 11.0.10, com URL e integrity do tarball correspondente; dependências transitivas e demais pacotes foram mantidos (commit 1d89a1b734163ba7996ca5439515be42a51c7da8).
+- Os dois arquivos foram relidos após gravação. O lock contém uma única entrada node_modules/minimatch e ela aponta para 11.0.10; package.json e lockfile estão alinhados quanto ao override. A validação definitiva depende de npm ci, auditoria e build no CI.
+- A versão corrigida é apenas ferramenta de desenvolvimento/build; não altera o código servido nem a versão do aplicativo. Não houve mudança de autenticação, dados, permissões ou deploy.
+- Próxima etapa: confirmar que npm ci instala minimatch 11.0.10 e que o workflow de remediação conclui; depois conferir check:notes, UI global, build protegido e preview da PR #369. Se restar vulnerabilidade baixa sem correção, ajustar a política do workflow sem esconder ou rebaixar o alerta.
+
+
+### CI parcial após corrigir minimatch e limpar o mural — 05/12/2026
+
+- No HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8, o workflow Test dependency security remediation (run 47505097729) concluiu com sucesso: npm ci, npm audit fix, verificação de vulnerabilidades high/critical, contrato de sync, padrões globais de UI e upload do manifesto candidato passaram.
+- Dependency security audit (run 47505097720) também concluiu com sucesso.
+- No build principal da PR (run 47505097704), passaram todos os contratos até o build protegido: sync, setores, Progresso, Home, navegação, sons, UI global, confiabilidade de notificações, Rotina/calendário, Service Worker, pickers, receitas/Lançamentos, Notas e segurança, importações CSV, versão, configuração Cloudflare e verificação da distribuição.
+- A etapa de preview isolado estava em andamento na última consulta. Ainda não declarar o workflow completo nem a publicação da prévia até confirmar o resultado final. O deploy protegido de produção segue condicionado e não foi autorizado.
+
+
+### Preview da #369 atualizado após a limpeza das Notas — 05/12/2026
+
+- No HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8, o workflow Prepare deployment distribution (run 47505097704) concluiu com sucesso, incluindo todos os contratos e build protegido.
+- A prévia isolada foi implantada com sucesso no Worker super-tudo-pr369: https://super-tudo-pr369.josealissondos.workers.dev. O log confirma o deploy do HEAD atualizado.
+- O deploy protegido de produção ficou skipped. O artefato protegido foi gerado e enviado como artefato de CI, não publicado em produção.
+- Node.js 22/24, auditoria, remediação, login/sessão e distribuição já passaram. A validação Windows ainda estava em andamento na última consulta.
+- PR #369 continua draft. O campo mergeable voltou a false na consulta, apesar da comparação da branch com a main atual indicar ausência de commits pendentes da main; não forçar atualização nem tentar merge enquanto o GitHub não esclarecer o estado. A inspeção visual humana da prévia continua pendente.
+
+
+## 19. CI completo aprovado para a limpeza das Notas e correção de minimatch — 05/12/2026
+
+- No HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8, os seis workflows de PR concluíram com sucesso: Prepare deployment distribution (47505097704), Test dependency security remediation (47505097729), Dependency security audit (47505097720), Validate login and session restoration (47505097721), Test Node.js compatibility (47505097771) e Validate dependency remediation on Windows (47505097749).
+- O build principal passou por todos os contratos, inclusive check:ui e check:notes, e pelo build protegido. O preview isolado também passou e foi atualizado no Worker super-tudo-pr369. O deploy de produção ficou skipped.
+- O teste de remediação confirmou npm ci, npm audit fix, auditoria high/critical, contratos de sync/UI e manifesto candidato. A versão minimatch 11.0.10 está efetivamente instalada/aceita pelo pipeline.
+- A comparação do HEAD da PR com a main mais recente (commit de referência bfec315a46083be880ba86962a4b3976548c6e41) informa 13 commits de diferença desde a base comum, mas os únicos arquivos modificados pela main nesse intervalo são as 138 linhas novas de CONTINUIDADE-CHATGPT.md; não há alteração de código concorrente da main. Ainda assim, a API da PR continua reportando mergeable=false e sua base_sha exibida permanece antiga (8e732ea0cd9073567a69e29875e881dbc0d57643). Não fazer force push, merge, mudança de base ou fechamento automático; manter draft e investigar o estado do GitHub antes de promover.
+- Preview atual: https://super-tudo-pr369.josealissondos.workers.dev. Continua sem inspeção visual humana em Android/Chrome/desktop. O usuário precisa conferir a prévia visualmente antes de aprovar qualquer integração.
+- Nenhuma publicação em produção, mudança de dados, migração, permissão ou configuração de autenticação ocorreu nesta etapa.
