@@ -187,9 +187,9 @@ requireCheck(
 );
 requireCheck(
   html.includes('.nt-page{position:relative;min-height:65vh;padding:4px 0 calc(168px + env(safe-area-inset-bottom,0px));') &&
-  html.includes('@media(min-width:1024px){.nt-page{padding-bottom:100px}.nt-fab{bottom:26px}}') &&
-  !html.includes('.nt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nt-page{padding-bottom:30px}.nt-fab{bottom:26px}'),
-  'Notes content must scroll clear of its fixed FAB; the desktop FAB offset must not apply while the bottom navigation is present.'
+  html.includes('.nt-fab{position:fixed;right:max(20px,calc((100vw - 760px)/2 + 22px));bottom:calc(94px + env(safe-area-inset-bottom,0px));') &&
+  !html.includes('.nt-page{padding-bottom:30px}.nt-fab{bottom:26px}'),
+  'Notes content must reserve the bottom-navigation and safe-area space at every width, keeping the fixed FAB above navigation.'
 );
 
 const equipmentFieldStart = html.indexOf("function fld(");
