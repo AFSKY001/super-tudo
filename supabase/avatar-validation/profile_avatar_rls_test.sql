@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(26);
 
 -- Seed Storage objects as the database owner. These rows model same-org,
 -- other-org, inactive-membership, and malformed-path objects.
@@ -132,7 +132,7 @@ select throws_ok(
   $$insert into storage.objects (bucket_id, name, owner_id, owner, metadata)
     values (
       'profile-avatars',
-      '22222222-2222-4222-8222-222222222222/avatar.webp',
+      '55555555-5555-4555-8555-555555555555/avatar.webp',
       '11111111-1111-4111-8111-111111111111',
       '11111111-1111-4111-8111-111111111111',
       '{"mimetype":"image/webp","size":12000}'::jsonb
