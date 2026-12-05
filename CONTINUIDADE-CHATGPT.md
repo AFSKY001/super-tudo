@@ -673,3 +673,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Auditoria estática anterior: tokens globais definem raio 16px, padding 16px, nested padding 12px e raio interno calculado; cartões `.c .c` usam a fórmula concêntrica. Mantidos estados e exceções responsivas que não contradizem o contrato.
 - Próxima etapa: confirmar disparo/conclusão do CI e validar visualmente a Home em viewport mobile; depois revisar os mesmos tokens em superfícies de introdução, menus e cartões de módulos, sem padronizar elementos semanticamente diferentes como campos, chips e botões.
 - Sem merge, rebase, force-push ou publicação oficial.
+
+
+## 34. Centralização dos raios restantes da Home — 05/12/2026
+
+- Na revisão dos seletores da Home, foram encontrados mais dois raios literais de `16px` em cartões: `.dashboard-home>.dashboard-widget` e `.dashboard-intro`.
+- Ambos já tinham o mesmo valor do token global, portanto não havia diferença visual naquele momento; ainda assim, eram fontes paralelas que poderiam divergir em uma futura atualização.
+- Substituídos os dois valores literais por `var(--ui-card-radius)`, mantendo o resultado visual atual e centralizando a geometria na fonte de verdade.
+- Commit em `integration/mainline-ui-notes-20261203`: `c31a8a7c02c8831c73dcd254ca4296b3896f5dc0`.
+- O commit anterior `8f04c84` teve o contrato de login/sessão aprovado (`Validate login and session restoration`), mas os workflows de distribuição e compatibilidade foram cancelados pelo fluxo de execução. Para `c31a8a7`, a consulta de workflows ainda não retornou execução. Não declarar CI completo nem validação visual.
+- Auditoria da Home: cartões de conteúdo, cartão principal do progresso e cabeçalho editorial passam a derivar o raio do mesmo token. Cartões internos, campos, chips, botões, sheets e menus flutuantes mantêm raios próprios por diferença semântica/funcional.
+- Sem mudança de versão, pois a atualização é CSS em branch de validação. Sem merge, rebase, force-push ou deploy oficial.
+- Próxima etapa: conferir status dos workflows da PR #369, revisar a prévia visual em mobile/desktop e tema claro/escuro. Só depois avançar para eventuais limpezas de CSS histórico, preservando cascata e estados legados.
