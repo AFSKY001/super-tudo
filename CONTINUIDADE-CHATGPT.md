@@ -1682,3 +1682,36 @@ Consulta em 2026-12-05:
 - Item 3: o FAB/grade de Notas já têm espaçamento inferior, mas sobreposição precisa ser reproduzida visualmente para evitar adicionar padding duplicado ou deslocar o editor.
 - Item 2: contrato de espaço inferior e safe-area já passou; falta validação visual na tela Avaliações.
 - Não foi feita alteração em dados, Supabase remoto, autenticação, permissões ou produção. A prévia interativa continua bloqueada até provar isolamento do backend.
+
+
+## 94. Retomada e reconciliação do Bloco A — estado confirmado em 05/12/2026
+
+### Estado do GitHub verificado nesta retomada
+- A fonte atual de continuidade é esta branch de trabalho, não a cópia antiga da `main`. O arquivo foi lido integralmente até a seção 93.1 antes de continuar.
+- PR #375 — `style(ui): consolidar superfícies dos cartões globais`: aberta, draft, branch `integration/ui-global-mainline-20261205-clean`, HEAD `93f27af59f0b5818f80cfe65f5c2f2ac9678d602`. Alterações existentes: token global de superfície dos cartões com degradê azul-violeta sem HEX local; cartões internos neutros e sem sombra; checker atualizado; datas da Rotina em pt-BR e preposição “de” em minúscula. Não repetir essas alterações.
+- CI do HEAD da #375: `Prepare deployment distribution`, `Validate login and session restoration` e `Test Node.js compatibility` concluíram com sucesso. O build protegido e os checkers incluídos passaram. A PR permanece draft e sem merge.
+- Preview técnico publicado para a #375: https://97be6416-super-tudo.josealissondos.workers.dev (commit `93f27af`). A URL é acessível, mas o cliente ainda usa a configuração Supabase do aplicativo; não realizar login, gravação, exclusão ou testes que alterem dados. A prévia de Worker não é isolamento de backend.
+- PR #373 — avatares: aberta e draft, branch `integration/profile-avatars-mainline-20261205`, HEAD `5a55b0a6119f0584e899da69b515bd7b60dd0c22`. Os quatro workflows (build/distribuição, Node.js, login/sessão e validação RLS/Storage local) foram aprovados em SHA validado. A prévia publicada é https://891eefd3-super-tudo.josealissondos.workers.dev, mas também não deve ser usada para gravações no Supabase conectado. A migration de avatar permanece não aplicada remotamente.
+- PR #374 foi encerrada/sucedida pela linha limpa #375; não continuar nela. PRs #369 e #372 continuam sem merge. PR #375 está 18 commits à frente e 1 atrás da main na comparação consultada; GitHub informa mergeable=true. Antes de qualquer merge, reconciliar o único commit mais novo da main e revalidar o diff; não mesclar automaticamente.
+- A `main` não foi modificada nesta retomada. Nenhum merge, migration remota, alteração de dados/permissões, deploy de produção ou publicação funcional isolada foi executado.
+
+### Próximos achados visuais — não tratados como concluídos
+- Item 2 da revisão `docs/UI-REVIEW-2026-12-05.md`: conteúdo de Avaliações parcialmente escondido pela navegação inferior. A regra atual `.page-content` não reserva explicitamente altura do menu + safe-area; confirmar a geometria/contêiner de rolagem antes de alterar para não duplicar o espaço que já existe no body.
+- Item 3: o FAB do Bloco de Notas pode encostar na ação “Mais” do cartão inferior. Seletores reais confirmados: `.nt-page`, `.nt-grid`, `.nt-card-actions` e `.nt-fab`; a página já possui padding inferior de 88px e o FAB usa bottom de 94px no mobile. A sugestão antiga `.notes-list` não existe. Medir a área reservada atual e ajustar o contêiner real, sem adicionar seletor inventado nem duplicar padding.
+- Item 5: a versão do aplicativo é gerada por `regMenuVersion()` em trecho JavaScript ofuscado do `index.html`; há diagnóstico local somente leitura em Ajustes (`openAppDiagnostics()`). A mudança de local exige alteração delimitada do template ofuscado e checker específico; não substituir blocos grandes nem mexer em versão/cache do Service Worker.
+- Item 6: o traço “—” aparece em contextos semanticamente diferentes. Não fazer substituição global. Localizar o select de equipamento e seu renderer; mudar somente a opção sem seleção para “Selecionar equipamento”, preservando valores reais e outros significados de “—”.
+- Item 1 (seis itens na navegação inferior): a Opção A muda a navegação conhecida. Continua aguardando decisão explícita do usuário; não retirar Avaliações da barra nem movê-la para Gestão.
+
+### Pesquisa oficial consultada nesta retomada
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — hierarquia, agrupamento, adaptação de layout e respeito a safe areas.
+- Apple HIG — Scroll views: https://developer.apple.com/design/human-interface-guidelines/scroll-views — conteúdo rolável precisa ficar perceptível; evitar rolagem aninhada no mesmo eixo e rolar somente o necessário.
+- Android Developers — Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout — breakpoints por largura, reflow e limites de largura; não esticar componentes.
+- Android Developers — Layout basics: https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-basics — safe areas, barras do sistema e teclado não devem cobrir ações.
+- MDN — Intl.DateTimeFormat: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat — formatação de datas dependente do locale; compatibilidade ampla.
+- Princípios para esta rodada: ajustar o contêiner real, reservar espaço conforme a altura efetiva da navegação e safe-area, não duplicar padding, não mexer em rotas sem decisão e não alterar dados/regras de negócio em correção visual.
+
+### Próxima execução
+1. Concluir o Bloco A com correções pontuais dos itens 2, 3, 5 e 6 somente após localizar os renderers e os contêineres reais; para os itens que dependem do JavaScript ofuscado, criar testes de contrato e evitar regex ampla.
+2. Rodar `npm run build:deploy` e todos os workflows aplicáveis no HEAD atualizado; manter a PR draft.
+3. Fazer inspeção visual em Android/Chrome e desktop, claro/escuro, sem login ou gravação no backend conectado. O usuário ainda precisa confirmar a aparência real; CI verde não substitui validação visual.
+4. Somente após o Bloco A validado, seguir para o Bloco B (Rotina) sem reimplementar o trabalho de datas já concluído.
