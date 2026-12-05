@@ -1636,3 +1636,18 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Validação CI ainda pendente. Não há preview autenticado isolado; nenhum deploy, login real, alteração remota do Supabase ou teste com dados reais foi executado.
 - PR #380 será criada após revisão do diff e checker; não mesclar até CI verde.
 - Prevenção de perdas continua adiada.
+
+
+## 133. PR #380 — mural compacto e editor de Notas integrado à main — 05/12/2026
+
+- PR #380: https://github.com/AFSKY001/super-tudo/pull/380 — squash merge concluído.
+- Merge commit: `c1750d2bea006b2981181e70020b097840c3a422`.
+- Branch: `integration/notes-board-editor-mainline-20261205`; head validado: `265768613aff80101969a10be1e81e5d00cb2fb6`.
+- Entregue: mural em lista compacta, prévia textual escapada, autor/data, ações agrupadas por nota, FAB global com ciclo de vida, editor com ferramentas agrupadas, SVGs, paleta inferior, barra de formatação sticky, tema claro/escuro, foco/ARIA, teclado e safe-area.
+- Preservados dados e backend de Notas: tabela/endpoint, permissões/RLS, IndexedDB, autosave, conflitos e compartilhamento. Nenhuma migration nem escrita remota no Supabase.
+- Portadas também as strings de ajuda de Registro e rótulos das áreas sem emoji, para manter o sistema de ícones vetoriais e satisfazer os contratos. O contrato de navegação do Estoque foi ajustado para aceitar rótulo sem emoji, mantendo as verificações de catálogo/histórico e funções existentes.
+- Durante a validação, a primeira tentativa revelou CSS desbalanceado por extração parcial de um `@media`; corrigido isolando o bloco completo. A segunda revelou contratos de emoji de Registro e um contrato de Estoque não relacionado; ambos foram reconciliados com a intenção visual sem trazer mudanças de funcionalidades de estoque.
+- CI final do head `265768613aff80101969a10be1e81e5d00cb2fb6`: login/session restoration **success**; Node.js 22 **success**; Node.js 24 **success**; protected deployment distribution/build **success**. Deploy preview/prod não foi executado pelos workflows protegidos. Um preview Cloudflare automático chegou a ser criado para commit anterior da branch; não usar para login ou dados reais porque a página ainda aponta para o backend Supabase de produção.
+- Main agora contém o merge acima. Não houve deploy de produção, migração remota, login real ou teste com dados reais.
+- Próximo bloco: revisar Dashboard e Rotina em branch nova sobre a main atual; reaplicar apenas alterações visuais comprovadas, sem copiar arquivos inteiros de branches divergentes. Consultar Apple HIG e Google Material 3 antes de cada bloco visual e registrar fontes/princípios.
+- Prevenção de perdas continua adiada.
