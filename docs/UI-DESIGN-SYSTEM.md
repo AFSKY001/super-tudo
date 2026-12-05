@@ -1030,3 +1030,22 @@ Referências consultadas em 05/12/2026:
 - Apple Human Interface Guidelines — Menus: https://developer.apple.com/design/human-interface-guidelines/menus — recomenda priorizar ações frequentes, agrupar comandos relacionados, manter rótulos claros e limitar menus longos.
 - Android Developers — Layouts and navigation patterns: https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns — recomenda manter o FAB fixo quando representa a ação primária e reservar ações secundárias em menus de overflow.
 - Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — orienta descrições de controles, legibilidade, contraste e alvos de toque adequados.
+
+
+
+## 19. Atribuição de modelos de Rotina no cadastro de funcionário (05/12/2026)
+
+- Para perfis com acesso de gestão, o cadastro exibe a seção “Rotinas atribuídas” dentro dos dados do funcionário. A pessoa escolhe um modelo/checklist, adiciona à lista e pode retirar a seleção com um controle explícito.
+- A seleção só é sincronizada quando o contêiner do seletor está presente. Em telas sem permissão para editar modelos, o valor `ckModels` já existente é preservado; não interpretar a ausência do controle como uma seleção vazia.
+- Ao salvar, os modelos selecionados são convertidos em atribuições individuais da Rotina. Um modelo baseado em checklist é reutilizado quando já existe; caso contrário, é criado a partir de um snapshot dos itens, turnos e exigência de foto do checklist.
+- Retirar um modelo encerra a atribuição na data anterior ao ajuste. Não apagar atribuições antigas, ocorrências concluídas, dispensas nem histórico. Se o mesmo modelo for selecionado novamente, criar uma nova atribuição ativa sem sobrescrever a antiga.
+- A sincronização preserva atribuições manuais que não tenham vínculo com checklist. A seleção do cadastro é a fonte de verdade para atribuições derivadas de checklist.
+- O salvamento captura snapshots de equipe, modelos, atribuições e ocorrências. Se a sincronização da Rotina falhar, o helper não estiver carregado ou a persistência local falhar, restaurar todos os snapshots antes de retornar erro.
+- Não alterar o schema remoto nem executar migrations para esta funcionalidade. A sincronização segue o contrato existente de dados e permissões.
+- O seletor usa uma lista curta de itens com ações explícitas de adicionar/remover, sem exigir digitação de IDs.
+
+Referências consultadas em 05/12/2026:
+- Apple Human Interface Guidelines — Toggles: https://developer.apple.com/design/human-interface-guidelines/toggles — usar checkbox para seleção múltipla e hierarquia; distinguir estado selecionado, não selecionado e misto.
+- Apple Human Interface Guidelines — Lists and tables: https://developer.apple.com/design/human-interface-guidelines/lists-and-tables — usar linhas para conteúdo textual escaneável e feedback claro ao selecionar/remover.
+- Android Developers — Material Components: https://developer.android.com/design/ui/mobile/guides/components/material-overview — agrupar opções e controles de seleção de forma consistente.
+- Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — rótulos de controles, legibilidade e alvos de toque acessíveis.
