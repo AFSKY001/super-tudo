@@ -1156,3 +1156,10 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O run `47525631728` executou os contratos de sincronização, setores, desempenho, navegação e sons com sucesso; `check:ui` detectou que a nova guarda procurava o atributo `onchange` sem considerar as aspas escapadas necessárias dentro do template JavaScript. O HTML renderizado estava correto; a falha estava na própria expressão de teste.
 - A guarda foi simplificada para confirmar a presença do handler, do helper e do contêiner, sem exigir uma representação textual específica das aspas. O teste continua protegendo o comportamento sem acoplar-se à forma de escape do template.
 - Próximo passo: novo CI completo. Não publicar prévia até os checks passarem e a estratégia de atualização para a versão integrada atual estar definida.
+
+
+## 79. Proteção da prévia até a reconciliação com a versão atual (2026-12-05)
+- A comparação de branches confirmou que `feature/profile-avatars` está 75 commits à frente e 24 atrás de `main`. O Worker exclusivo dessa branch representa a linha de avatares, mas ainda não é a versão integrada mais atual que o usuário deseja validar.
+- Para não publicar outra prévia isolada baseada numa linha antiga e induzir a uma validação equivocada, `.github/workflows/build-protected.yml` deixou de fazer deploy automático do Worker `super-tudo-profile-avatars` em pushes dessa branch. Os checks e o build protegido continuam executando normalmente; o deploy de produção continua restrito a `workflow_dispatch` em `main` com confirmação `yes`.
+- O deploy de preview existente para a branch de integração continua habilitado. A prévia só deve ser reativada para uma branch baseada na versão atual, depois de reconciliar e revisar as alterações de interface, avatares e documentação.
+- Não houve merge, force push, alteração na `main`, publicação em produção, migration Supabase ou mudança de dados. A prévia antiga não será apresentada como versão atual.
