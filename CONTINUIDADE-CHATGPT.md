@@ -1648,3 +1648,10 @@ Consulta em 2026-12-05:
 - Commits: `b70e33eb799787acd052da0e7f8dfb78ebc1127d` (routine.js) e `0558770f4829d6848e3e4addc561517213d03c81` (checker).
 - Referência adicional: MDN Intl.DateTimeFormat — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat — uso do locale pt-BR para apresentação de datas. O helper existente foi reutilizado para manter consistência, sem criar novo formatador.
 - A capitalização do cabeçalho e a data do dia agora usam o mesmo helper pt-BR; checker e CI da última revisão aguardam execução.
+
+
+### 98.2 Ajuste de alcance do checker da data
+- A execução CI confirmou que a correção de UI estava no código, mas a nova asserção tinha janela de 500 caracteres curta demais para alcançar o subtítulo dentro da função `todayScreen()`.
+- Ampliado o contexto da regex de 500 para 1000 caracteres; nenhuma lógica de produto foi alterada neste ajuste.
+- Commit do checker: `2ab2eff1aa70fe3a6f994fa7c0ffbc5aec66a766`.
+- Aguardar nova execução de `check:routine` para confirmar o resultado.
