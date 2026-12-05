@@ -1370,3 +1370,46 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta leitura
 - Revisão técnica e visual lida; decisões do usuário preservadas.
 - Nenhum código funcional foi alterado nesta etapa.
+
+
+## 114. Bloco de integração visual preparado na PR #376 — 05/12/2026
+
+### Branch e revisão
+- Branch criada a partir do HEAD atual da `main`: `integration/reconciliacao-visual-mainline-20261205`.
+- PR draft aberta: https://github.com/AFSKY001/super-tudo/pull/376
+- Commit HEAD da PR: `280265da246a9ac9ff919e261b36cc57a325f976`.
+- Comparação com `main`: 12 commits à frente, 0 atrás; 12 arquivos alterados, 187 adições e 19 remoções.
+- PR #376 está em draft, não mesclada. O GitHub retornou `mergeable:false` na criação e ainda não apresentou checks/status no momento do registro; isso não foi interpretado como aprovação nem como conflito resolvido. Reconsultar o estado de merge e CI antes de qualquer conclusão.
+
+### Alterações preparadas
+- `index.html`: token único de superfície de cartão com degradê azul-violeta discreto; cartões internos neutros e sem sombra; reserva inferior de navegação com safe area; espaço de rolagem para o FAB do Bloco de Notas; breakpoint desktop corrigido para o FAB; remoção da versão solta dos menus e exibição no diagnóstico em Ajustes; placeholder “Selecionar equipamento”.
+- A reconciliação do `index.html` foi seletiva sobre a versão atual de `main`: preservou a implementação de `rClima` já existente na `main`, sem substituir o arquivo inteiro da PR #375.
+- `routine.js`: data legível pt-BR na tela de hoje, mês com apenas a primeira letra maiúscula e movimento do checkbox usando o token global de movimento.
+- `scripts/check-ui-standards.mjs` e `scripts/check-routine.mjs`: contratos de teste para cartões, espaço inferior, notas, diagnóstico, select de equipamento, datas e animação sem duração rígida.
+- `_headers` e `scripts/check-security-headers.mjs`: cabeçalhos HTTP conservadores para Workers Assets e checker dedicado. Câmera permanece permitida apenas na própria origem para o fluxo de foto; microfone e geolocalização ficam desativados. CSP permanece adiada.
+- `scripts/build-protected.mjs`, `package.json`, `package-lock.json` e workflows: cópia do arquivo de cabeçalhos na distribuição, checker incluído no build, minimatch atualizado para 11.0.10 e contagem da distribuição ajustada de 11 para 12 arquivos.
+- `docs/UI-DESIGN-SYSTEM.md`: documentadas superfícies, rolagem/FAB, versão e estado vazio de equipamento.
+
+### Decisões preservadas e limites
+- Navegação inferior continua com seis itens. Não aplicar a sugestão da revisão #375 de mover Avaliações para Gestão ou fundir com Desempenho.
+- Não houve alterações em autenticação, sessão, dados, regras de negócio, sincronização, permissões, RLS, banco remoto, migrations ou produção.
+- Nenhum login ou ação autenticada foi executado na prévia. O isolamento do Supabase não foi comprovado.
+- Prevenção de perdas continua adiada.
+- PR #372 não foi integrada em separado; seu degradê está contemplado no mesmo token da linha #375. PR #369 e #373 continuam para extração funcional seletiva em blocos posteriores.
+
+### Validação no momento deste registro
+- Foram verificadas as presenças dos sete resultados de reconciliação do `index.html`: degradê, neutralidade dos cartões internos, safe area da navegação, reserva do FAB, remoção da versão solta, diagnóstico da versão e placeholder de equipamento.
+- A comparação da PR #376 com `main` confirmou 0 commits atrás e 12 arquivos no delta.
+- A PR foi criada como draft para disparar revisão e CI. Na primeira consulta, a API ainda retornou zero workflow runs e nenhum status check; portanto, build, testes e auditoria ainda estão **pendentes de CI**.
+- Não há validação visual autenticada Android/Chrome ou desktop, claro/escuro. A revisão da PR não equivale a aprovação visual.
+
+### Próxima ação exata
+1. Reconsultar PR #376, mergeability, workflow runs e checks; corrigir qualquer falha antes de avançar.
+2. Confirmar em diff que os seis itens da navegação permanecem e que nenhuma alteração não relacionada foi trazida.
+3. Quando CI estiver verde, preparar prévia de inspeção somente visual, sem login ou gravação, e validar cartões, Notas/FAB, Rotina, select e diagnóstico em celular/desktop e claro/escuro.
+4. Só depois de aprovação visual do usuário, marcar a PR como pronta; não mesclar sem autorização expressa.
+5. Em bloco posterior, extrair da #369 apenas as correções funcionais ausentes da `main`; depois reconciliar #373 sem aplicar migration remota.
+
+### Resultado desta etapa
+- Bloco visual de 12 arquivos preparado na PR draft #376; nenhuma alteração entrou na `main` além deste registro de continuidade.
+- Próxima sessão deve começar reconsultando PR #376 e CI, não refazendo a reconciliação.
