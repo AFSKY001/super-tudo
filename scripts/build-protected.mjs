@@ -15,6 +15,7 @@ const runtimeFiles = [
   'avaliacao.html',
   'sw.js',
   'manifest.webmanifest',
+  '_headers',
   'logo.webp',
   'icon.svg',
   'LICENSE'
