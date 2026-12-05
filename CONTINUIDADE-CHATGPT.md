@@ -1766,3 +1766,35 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Reconciliada a implementação de avatares sobre a `main` atual em nova PR draft #377.
 - Corrigida a omissão dos cinco presets no build protegido e no cache offline.
 - Três workflows passaram no HEAD `8666713`; a validação de banco/Storage local permanece em andamento.
+
+
+## 126. Revisão da PR #377, segurança dos logs de CI e encaminhamento da #376 — 05/12/2026
+
+### Estado confirmado da PR #377
+- PR #377 permanece aberta e draft, base `main`, head atual no momento deste registro `123552e84ad024b03dd4ff590e5ba4d50f7d4f31`, GitHub `mergeable=true`; comparação com `main`: 9 commits à frente, 0 atrás.
+- No HEAD anterior `8666713f7310edadf7c80f0856ad82382bbd8a9c`, os quatro workflows concluíram com sucesso: login/restauração, compatibilidade Node 22/24, build protegido e validação de avatares.
+- Inspecionados os logs reais do workflow de avatares: stack Supabase local efêmera iniciou, a migration foi aplicada somente nessa stack, pgTAP concluiu `Files=1, Tests=25, Result: PASS`; Storage API rejeitou upload acima de 100 KiB e confirmou exclusão do próprio objeto preservando o objeto de outro integrante da mesma organização; `supabase stop --no-backup` encerrou a stack.
+- No mesmo log, a saída padrão do `supabase start` exibiu credenciais geradas para a stack local (chaves S3 temporárias). Não eram segredos do projeto hospedado; a stack do runner foi encerrada. Mesmo assim, por higiene, foi corrigido o workflow para redirecionar a saída de inicialização para arquivo temporário não publicado e mascarar `ANON_KEY`, `SERVICE_ROLE_KEY`, `JWT_SECRET` e `SECRET_KEY` antes dos testes.
+- Corrigido também o filtro de push do workflow para incluir a branch real `integration/profile-avatars-mainline-current-20261205` (o filtro anterior apontava para o nome antigo da branch). A mudança gerou novos runs; no momento deste registro, login passou e build protegido, Node 22/24 e validação Supabase local ainda estavam em andamento. Não declarar esses novos runs aprovados até concluírem.
+
+### Revisão funcional e visual da implementação de avatares
+- Renderer compartilhado usa iniciais como fallback, dimensões explícitas 36×36, imagens lazy e carregamento de fotos privadas somente quando o avatar entra na área próxima da tela; os perfis são associados pelo vínculo `org_members.user_id`/`team_member_id`, não por nome/login.
+- Foto pessoal fica em bucket privado, é convertida no dispositivo para WebP 128×128 e limite 100 KiB; cache Blob é em memória e URLs são revogadas ao limpar identidade/organização. Presets ficam como assets locais e foram incluídos no build protegido e no cache offline.
+- Avatares em cartões com nome textual adjacente são marcados como decorativos para leitor de tela (`alt=""`/`aria-hidden`), evitando duplicar o nome. Se algum avatar vier a ser clicável sem nome textual adjacente, deverá receber nome acessível próprio.
+- Pesquisa de design antes desta revisão: Apple HIG — Image Views (https://developer.apple.com/design/human-interface-guidelines/image-views) recomenda escala consistente e pré-dimensionamento; Apple HIG — Images (https://developer.apple.com/design/human-interface-guidelines/images) recomenda resolução apropriada e teste em dispositivos reais; Google Material — Imagery (https://m1.material.io/style/imagery.html) orienta avatares circulares, personalização e defaults; Google Developer Style — Images (https://developers.google.com/style/images) orienta alt text conciso e alternativo vazio para imagens decorativas. Princípios aplicados: recorte circular consistente, dimensão fixa, fallback por iniciais, lazy loading, WebP pequeno e texto acessível sem duplicação.
+- Ainda não houve validação visual em aparelho real nem em preview isolado. Não usar o preview antigo de Cloudflare para login/dados: `index.html` mantém endpoint Supabase fixo e não há backend de teste isolado comprovado.
+
+### Encaminhamento da PR #376
+- PR #376 permanece aberta/draft, head `8829d3e511e3c942a2118496aa84288945f00a53`, GitHub `mergeable=false`; comparação atual com `main`: 39 commits à frente e 3 atrás.
+- A auditoria dos 3 commits entre a base antiga `fb5aaba511e24f793ab73cfb2624ef74f400e298` e a `main` atual `7708cb1bb509eea4e2ee7c98ffe0cbc2468b24bb` confirmou que são exclusivamente atualizações de `CONTINUIDADE-CHATGPT.md`; não são alterações funcionais.
+- A #376 altera em paralelo arquivos que também foram modificados na #377: `index.html`, `routine.js`, `.github/workflows/build-protected.yml`, `.github/workflows/node-compatibility.yml`, `scripts/build-protected.mjs` e `sw.js`. Portanto não atualizar/mesclar cegamente as branches nem fechar nenhuma PR. A #376 deve ser transplantada seletivamente para uma branch baseada no HEAD validado da #377, preservando o código de avatar e as verificações de 16 arquivos.
+- `build-protected.yml` na #376 ainda contém contagem antiga de 12 arquivos e não contém a cópia dos cinco assets de avatar; isso precisa ser reconciliado com a versão corrigida da #377.
+- Não criar preview Cloudflare usando o endpoint Supabase de produção. Para validar visualmente, primeiro preparar ambiente Supabase isolado e configuração de ambiente explícita, ou testar build estático sem autenticação nem chamadas de escrita.
+
+### Regra permanente de pesquisa antes de mudanças
+- Reforçada: antes de cada bloco de modificação, pesquisar as melhores práticas atuais na internet; priorizar Apple HIG/Apple Developer e Google Android Developers/Material Design, além da documentação oficial da tecnologia específica. Registrar links, data, princípios e aplicação neste documento. Não tratar como regra apenas visual: vale também para segurança, acessibilidade, desempenho, arquitetura e CI.
+
+### Segurança e limites
+- Nenhuma alteração foi feita em `main`, produção ou Supabase remoto. A migration de avatar continua apenas na PR e nos testes efêmeros.
+- PR #377 continua draft; não mesclar sem validação visual real e revisão final. PR #376 continua draft e sem rebase/merge nesta etapa.
+- Prevenção de perdas segue fora do escopo, conforme decisão do usuário.
