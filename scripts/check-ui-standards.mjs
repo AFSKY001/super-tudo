@@ -172,6 +172,14 @@ requireCheck(html.includes("'rot':'<rect"), 'Registro routine menu must have its
 requireCheck(html.includes('M10 2.8h4') && html.includes('cy="11.7" r="3.1"'), 'Configuration icon must remain a recognizable gear.');
 
 
+requireCheck(
+  html.includes('--ui-card-background:linear-gradient(135deg,color-mix(in srgb,var(--cor-primaria) 8%,var(--cd)) 0%,color-mix(in srgb,var(--cor-primaria) 2%,var(--cd)) 68%,var(--cd) 100%);') &&
+  html.includes('.c .c{') &&
+  html.includes('background:var(--sf)!important;') &&
+  html.includes('box-shadow:none!important;'),
+  'Primary cards must use the shared subtle semantic gradient while nested cards remain neutral and un-elevated.'
+);
+
 const requiredPatterns = [
   ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],
@@ -188,7 +196,7 @@ const requiredPatterns = [
   ['global card radius token', /--ui-card-radius\s*:\s*16px/i],
   ['global card margin token', /--ui-card-margin\s*:\s*9px/i],
   ['global card shadow token', /--ui-card-shadow\s*:\s*var\(--sh1\)/i],
-  ['global card surface token', /--ui-card-background\s*:\s*var\(--cd\)/i],
+  ['global card surface token', /--ui-card-background\\s*:\\s*linear-gradient\\(135deg,/i],
   ['nested card radius derived from outer radius and padding', /\.c\s+\.c\s*\{[^}]*border-radius:max\(0px,calc\(var\(--ui-card-radius\) - var\(--ui-card-nested-padding\)\)\)!important/s],
   ['nested card translucent border', /\.c\s+\.c\s*\{[^}]*border:1px solid color-mix\(in srgb,var\(--bd\) 58%,transparent\)!important/s],
   ['global card sizing contract', /\.c,\s*\.page-content \.c,\s*\.dashboard-home \.c\s*\{[^}]*padding:\s*var\(--ui-card-padding\)!important/s],
