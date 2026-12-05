@@ -1355,3 +1355,53 @@ Princípios extraídos para orientar as próximas mudanças:
 - Atualizada a regra de trabalho e documentação; nenhuma alteração no código do aplicativo foi feita nesta etapa.
 - Nenhum PR foi mesclado, nenhum deploy foi realizado e nenhuma migration remota foi aplicada.
 - Esta regra passa a valer para todos os blocos A–E e para correções futuras, inclusive quando o usuário disser apenas “Continue”.
+
+
+## 89. Revalidação da PR #373 e reconciliação inicial das linhas visuais #369/#372 (2026-12-05)
+
+### 89.1 PR #373 — avatares: validação automatizada concluída
+- Conferido o HEAD atual da PR #373: branch `integration/profile-avatars-mainline-20261205`, SHA `b6b0eaa28de68c4dced4d4aa5c5d794b18ca0010`; base `main` em `f7a81b206130bcb12b7d7c23c8ac1f62d2beacbc`.
+- PR #373 permanece aberta, draft, mergeable e sem merge. O número de arquivos alterados é 16.
+- Os quatro workflows associados ao SHA atual terminaram com sucesso:
+  - `Prepare deployment distribution`: run 47533916915 — sucesso; build protegido, verificações de contratos, UI, Rotina, Notas, dependências, dry-run do Wrangler e artefato.
+  - `Test Node.js compatibility`: run 47533917085 — sucesso.
+  - `Validate login and session restoration`: run 47533916995 — sucesso.
+  - `Validate private profile avatars`: run 47533916938 — sucesso; job local completou criação de stack temporária, reset somente do banco descartável, pgTAP, teste HTTP Storage e parada da stack.
+- O resultado verde confirma o CI automatizado no SHA atual; não substitui teste humano de telas, teste Android/Chrome/desktop ou autorização para aplicar migration remota.
+
+### 89.2 Preview da PR #373 — implantado, mas não seguro para testes com gravação
+- O comentário do Cloudflare na PR indica deployment do commit `b6b0eaa` e URL única `https://dd375021-super-tudo.josealissondos.workers.dev`. Isso é uma implantação de preview, não uma publicação de produção.
+- A inspeção de `wrangler.jsonc` mostra apenas `"previews": {}`; não há configuração explícita de recursos de backend de teste nesse arquivo.
+- A inspeção do HTML entregue pela branch confirmou que o cliente Supabase do navegador continua usando uma URL de projeto Supabase fixa no próprio frontend. Portanto, separar o Worker não isola automaticamente o banco: a aplicação no preview continua apontando para o projeto Supabase configurado no código.
+- Decisão: não orientar login para teste funcional, cadastro, edição, marcação, upload ou exclusão nessa URL enquanto não houver bloqueio comprovado de mutações ou backend descartável. A URL pode ser usada, no máximo, para inspeção visual sem autenticar e sem interagir com controles; mesmo assim, não é a prévia interativa segura solicitada para testes completos.
+- A documentação atual do Cloudflare distingue Version URLs, que usam os recursos de produção da versão, de Previews, que podem ter variáveis, secrets, bindings e URL próprios; também informa que URLs de preview são públicas por padrão. Isso não altera a conclusão acima, porque a URL Supabase está embutida no cliente web e não depende apenas dos bindings do Worker.
+- Referências oficiais consultadas nesta etapa:
+  - Apple HIG — Image views: https://developer.apple.com/design/human-interface-guidelines/image-views (imagens de perfil com tamanho consistente e sem comportamento interativo acidental).
+  - Apple HIG — Privacy: https://developer.apple.com/design/human-interface-guidelines/privacy (proteção e transparência sobre dados pessoais).
+  - Supabase JS — onAuthStateChange: https://supabase.com/docs/reference/javascript/auth-onauthstatechange (evento SIGNED_OUT e ciclo de sessão).
+  - Supabase JS — signOut: https://supabase.com/docs/reference/javascript/auth-signout (efeitos do encerramento de sessão).
+  - Cloudflare — Version URLs: https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/ (diferença entre URL de versão e preview isolado).
+  - Cloudflare — Workers Previews: https://developers.cloudflare.com/workers/previews/get-started/ (preview público por padrão e configuração própria).
+  - Google Android — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility (contraste, descrição de ícones/imagens, TalkBack e alvos de toque de 48dp).
+  - Google Android — Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout (reflow, limites de largura e layouts adaptáveis).
+- Nenhuma configuração de Cloudflare/Supabase foi alterada; nenhum teste de escrita foi executado no projeto conectado.
+
+### 89.3 PR #369 — conteúdo visual e Notas: linha histórica divergente
+- Estado conferido: PR #369 aberta e draft, branch `integration/mainline-ui-notes-20261203`, HEAD `b422836b22d5bbf2a2590c12e7986d60edf722e9`; base informada na PR `8e732ea0cd9073567a69e29875e881dbc0d57643).
+- Comparação da branch com a `main` atual (`f7a81b206130bcb12b7d7c23c8ac1f62d2beacbc)): histórico divergente, 582 commits à frente e 66 atrás; merge-base antigo `8e732ea0cd9073567a69e29875e881dbc0d57643`.
+- Diff funcional reporta 27 arquivos, 4.945 adições e 435 remoções. Inclui alterações de identidade/tokens, Home/dashboard, menus e cartões, Notas, Avaliação, Rotina/atribuições individuais, CSS compartilhado, Service Worker e vários testes/checadores.
+- A comparação mostra que o conteúdo útil não deve ser descartado, mas o histórico da PR não deve ser mesclado integralmente na main atual. A integração deve ser seletiva, em branch nova baseada na main atual, após revisar cada fluxo e resolver os contratos com o código que já evoluiu.
+- O diff de `index.html` é muito grande e o patch por arquivo não foi retornado pelo endpoint de patch; o diff completo foi consultado e os hunks relevantes foram inspecionados. A revisão de detalhes por componente ainda não está concluída.
+
+### 89.4 PR #372 — degradê global: alteração pequena e complementar, também com base antiga
+- Estado conferido: PR #372 aberta e draft, branch `integration/global-card-surface-mainline-20261204`, HEAD `f5aaef1b372594f50e2d78af69bf468d74f8c68c`; comparação com a main atual mostra 8 commits à frente e 59 atrás, merge-base `0f6f944c9815a7bb31c8e69253b6e75ae1f42026`.
+- Diff efetivo contém quatro arquivos: workflow, design system, `index.html` e checker de UI; 141 adições e 2 remoções.
+- A alteração funcional central é substituir o valor neutro de `--ui-card-background` por um degradê sutil baseado em `--cor-primaria` e `--cd`; o checker exige o token e mantém cartões aninhados neutros.
+- Há sobreposição direta de `index.html`, `docs/UI-DESIGN-SYSTEM.md` e `scripts/check-ui-standards.mjs` entre #369 e #372. O código de #369 já usa `--ui-card-surface` com fallback para `--ui-card-background`, então o token de #372 é potencialmente complementar, mas a documentação e as asserções precisam ser unificadas para não criar dois nomes concorrentes para a mesma superfície.
+- A branch #372 não deve ser mesclada diretamente por também estar 59 commits atrás. Portar apenas a mudança de token, sua documentação e teste para a nova branch de integração visual, após verificar o contrato final do #369.
+
+### 89.5 Decisão de integração e próximo passo
+- Não mesclar #369 nem #372 como estão. Não descartar suas alterações.
+- Próximo passo técnico: abrir uma branch limpa a partir da main atual para a integração visual; reconciliar primeiro o contrato de tokens e a camada global de cartões; depois portar por partes as alterações de Home, navegação, menus, Notas, Avaliação e Rotina que passarem na comparação com o código atual.
+- A prévia visual integrada deverá ter uma barreira de escrita comprovável ou backend descartável antes de ser usada para testes funcionais. Não reutilizar a URL da PR #373 para gravação.
+- Nesta etapa não houve mudança no código do app, não foi criada branch nova, não houve merge, migration remota, gravação no Supabase, alteração de secrets/permissões ou deploy de produção. Este registro documenta a validação e a decisão de integração.
