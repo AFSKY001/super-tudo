@@ -1961,3 +1961,37 @@ Consulta em 2026-12-05:
 ### Reconciliação pendente da linha de avatares
 - A branch integration/profile-avatars-mainline-20261205 está 36 commits à frente e 8 atrás da main. A comparação do merge-base até a main confirmou que os oito commits posteriores alteram somente dois arquivos: docs/UI-REVIEW-2026-12-05.md (adicionado, 223 linhas) e scripts/check-launch-consistency.mjs (adicionado, 64 linhas). Ambos não existem ainda na branch de avatares; package.json da main não chama esse checker no build:deploy, portanto ele é uma verificação manual/documental neste momento.
 - Não houve conflito funcional identificado nessa diferença, mas não criar merge commit artificial nem forçar atualização de referência. Antes de integrar a PR #373, preservar os dois arquivos da main e confirmar a comparação final/estado mergeable.
+
+
+## 108. Retomada — estado real das PRs e captura da prévia atualizada (05/12/2026)
+
+### Estado do repositório confirmado nesta retomada
+- PR #375 permanece draft. O comentário mais recente do Cloudflare aponta commit `5095f9c6d694d5dd413b875904dd3f7e17c7b180` e preview `https://f20ef655-super-tudo.josealissondos.workers.dev`.
+- Os seis workflows do commit 5095f9c estão concluídos com sucesso: distribuição/build protegido, login/restauração, Node.js, auditoria de dependências, remediação e Windows. Runs: 47545317433, 47545317395, 47545317485, 47545317388, 47545317475, 47545317460.
+- PR #373 permanece draft e tem preview `https://891eefd3-super-tudo.josealissondos.workers.dev`. Sua linha de avatares ainda está 36 commits à frente e 8 atrás da main no comparativo consultado; não fazer merge sem reconciliação dos dois arquivos adicionados posteriormente na main.
+- PR #369 permanece draft e é a linha com maior histórico de correções funcionais recentes: inclui correções de Equipamentos/temperaturas (versões 3.75.63/3.75.64) e Conferências/importações, além do trabalho anterior de identidade visual e Notas. Seus comentários confirmam seis workflows verdes no HEAD funcional/documental mencionado, preview próprio e produção ignorada.
+- A comparação de #375 contra main aponta 34 commits à frente, zero atrás e 15 arquivos no diff; a lista inclui mudanças de workflow, documentação, index.html, routine.js e checkers. A branch de #375 declara APP_VERSION 3.75.36, enquanto os comentários recentes de #369 registram 3.75.64. Isso exige reconciliar a linha funcional de #369 antes de qualquer publicação conjunta; não mesclar #375 por cima de main isoladamente e perder correções posteriores.
+- A PR #369 tem preview próprio declarado em comentário: `https://super-tudo-pr369.josealissondos.workers.dev`. É mais apropriado para futura conferência do bloco combinado, mas a separação do Worker não comprova isolamento do projeto Supabase.
+
+### Captura visual feita agora — preview #375
+- Captura sem autenticação em viewport 412×915 carregou a tela pública de login (marca, empresa, usuário, senha e botão Entrar).
+- A captura não permite validar cartões internos, Rotina, Avaliações, Gestão ou Notas. Não foi feito login nem submetido formulário.
+- A marca/cabeçalho exibem o símbolo vermelho já existente na tela de login; não concluir a partir desta captura que o restante da identidade visual foi aplicado ou aprovado. A preferência do usuário de não aceitar uma mudança que apenas acrescente vermelho permanece critério de revisão.
+- Uma captura anterior recebeu HTTP 429 do Browser Rendering; a tentativa posterior foi bem-sucedida. Evitar rajadas de capturas.
+
+### Ordem segura revisada
+1. Tratar #369 como base funcional prioritária, pois contém correções recentes que não aparecem na linha de versão 3.75.36 da #375.
+2. Comparar o HEAD atual de #369 com #375 por arquivos e contratos antes de combinar. Preservar as correções funcionais de #369 e portar somente o delta visual ainda ausente, evitando restaurar arquivos antigos.
+3. Reconciliar #373 (avatares) com a mesma base atualizada e manter fallback por iniciais até migration/schema estarem disponíveis; não aplicar migration remota.
+4. Fazer validação manual autenticada somente quando houver ambiente Supabase de teste comprovadamente isolado; caso contrário, solicitar capturas das telas internas sem dados sensíveis.
+5. Não alterar menu de seis itens, não aprovar visual por CI, não publicar em produção e não atualizar versão/cache sem mudança real validada.
+
+### Referências consultadas nesta retomada
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — hierarquia e adaptação a espaço disponível.
+- Apple HIG — Image Views: https://developer.apple.com/design/human-interface-guidelines/image-views — dimensões e tratamento coerentes de imagens.
+- Cloudflare Workers — Git integration previews: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/ — preview por PR separado da publicação de produção.
+- Supabase Storage — Access control: https://supabase.com/docs/guides/storage/security/access-control — bucket privado depende de autorização/RLS; URL de preview não prova isolamento de dados.
+
+### Alterações desta etapa
+- Somente este registro documental foi acrescentado nesta branch.
+- Nenhuma alteração de código, migration, dado, permissão, sessão, preview autenticado, merge ou deploy de produção.
