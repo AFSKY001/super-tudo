@@ -231,7 +231,7 @@ requireCheck(
   motionRouteBlock.includes('lastMotionScreenKey') &&
   motionRouteBlock.includes('if(key===lastMotionScreenKey)return false') &&
   motionRouteBlock.includes('forEach(countUp)') &&
-  motionRouteBlock.includes('(now-start)/420'),
+  html.includes('function countUp(el)') && html.includes('(now-start)/420'),
   'Dashboard number count-up must run only once per screen entry and use the short 420ms easing.'
 );
 requireCheck(

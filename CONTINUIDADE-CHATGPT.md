@@ -1897,3 +1897,10 @@ Consulta em 2026-12-05:
 - Android Developers — Motion: https://developer.android.com/develop/ui/views/animations — animações de transição e propriedades.
 - MDN MutationObserver: https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver — observação de alterações do DOM; separar mutação de conteúdo de mudança real de navegação.
 - MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion — respeitar preferências de movimento reduzido.
+
+
+## 105. Ajuste do teste do contador no Bloco B2 (05/12/2026)
+
+- O primeiro CI do commit `1206826` falhou no novo teste estático de UI em todas as matrizes Node e no login-contract porque a asserção procurava `(now-start)/420` dentro do bloco `routeKey/applyEntryMotion`, enquanto a função `countUp()` fica imediatamente antes dele.
+- O código de animação não falhou em sintaxe; a checagem de segurança HTTP passou. Corrigido o teste para verificar a duração de 420ms na função `countUp()` no HTML completo e manter as demais asserções de escopo por rota.
+- O erro foi do teste que acabamos de adicionar, não um motivo para reverter a proteção contra replay. Aguardar novo CI para validar.
