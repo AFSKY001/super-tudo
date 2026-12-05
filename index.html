@@ -2538,6 +2538,7 @@ function watchCloudAuth(){
       const restoring=V.authRestoring;
       Promise.resolve().then(()=>{
         stopCloudSync();
+        profileAvatarClearCache();
         if(V.cloudIdentity){
           V.cloudIdentity=null;V.me=null;V.wel=null;
           localStorage.removeItem('st_auth_state');
@@ -2722,22 +2723,21 @@ function profileAvatarClearCache(){
 }
 async function profileAvatarLoadTeamMeta(){
  const org=String(V.cloudIdentity&&V.cloudIdentity.org_id||'').trim();if(!org||!supa)return false;
- if(profileAvatarTeamOrg===org&&profileAvatarTeamLoaded)return true;
- if(profileAvatarTeamOrg===org&&profileAvatarTeamFailed)return false;
+ if(profileAvatarTeamOrg!==org){profileAvatarClearTeamCache();profileAvatarTeamOrg=org;}
+ if(profileAvatarTeamLoaded)return true;
+ if(profileAvatarTeamFailed)return false;
  if(profileAvatarTeamLoadPromise)return profileAvatarTeamLoadPromise;
- if(profileAvatarTeamOrg&&profileAvatarTeamOrg!==org)profileAvatarClearTeamCache();
- profileAvatarTeamOrg=org;
- profileAvatarTeamLoadPromise=(async()=>{try{
+ const pending=(async()=>{try{
   const {data:members,error:membersError}=await supa.from('org_members').select('user_id,team_member_id').eq('org_id',org).eq('active',true).not('team_member_id','is',null);
   if(membersError)throw membersError;
   const links=(members||[]).filter(row=>row&&row.user_id&&row.team_member_id),ids=[...new Set(links.map(row=>String(row.user_id)))],profiles=[];
   for(let i=0;i<ids.length;i+=100){const {data,error}=await supa.from('profiles').select('id,avatar_key,avatar_path').in('id',ids.slice(i,i+100));if(error)throw error;profiles.push(...(data||[]));}
-  if(org!==String(V.cloudIdentity&&V.cloudIdentity.org_id||''))return false;
+  if(org!==String(V.cloudIdentity&&V.cloudIdentity.org_id||'')||profileAvatarTeamOrg!==org)return false;
   const byUser=new Map(profiles.map(row=>[String(row.id),row]));
   links.forEach(link=>{const profile=byUser.get(String(link.user_id));if(profile)profileAvatarTeamMeta.set(String(link.team_member_id),{userId:String(link.user_id),key:profile.avatar_key||null,path:profile.avatar_path||null});});
   profileAvatarTeamLoaded=true;return true;
- }catch(error){profileAvatarTeamFailed=true;console.warn('Não foi possível carregar os avatares da equipe:',error);return false;}finally{profileAvatarTeamLoadPromise=null;}})();
- return profileAvatarTeamLoadPromise;
+ }catch(error){if(profileAvatarTeamOrg===org){profileAvatarTeamFailed=true;console.warn('Não foi possível carregar os avatares da equipe:',error);}return false;}finally{if(profileAvatarTeamLoadPromise===pending)profileAvatarTeamLoadPromise=null;}})();
+ profileAvatarTeamLoadPromise=pending;return pending;
 }
 function profileAvatarInitial(name){return String(name||'').trim().charAt(0).toLocaleUpperCase('pt-BR')||'•';}
 function profileAvatarMarkup(person,name){
