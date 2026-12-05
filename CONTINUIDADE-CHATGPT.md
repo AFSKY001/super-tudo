@@ -1610,3 +1610,34 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A atribuição de modelos pelo cadastro foi conectada à Rotina com rollback integral.
 - O checkpoint e o design system foram atualizados.
 - Nenhuma publicação na `main` ou produção foi realizada.
+
+
+
+## 120. Auditoria de segurança da integração de avatares #373 — 05/12/2026
+
+### Estado da PR e CI
+- PR #373 permanece aberta e em draft, sem merge. Head auditado: `5a55b0a6119f0584e899da69b515bd7b60dd0c22`.
+- Quatro workflows no evento `pull_request` foram concluídos com sucesso: Validate login and session restoration; Prepare deployment distribution; Test Node.js compatibility (Node 22 e 24); Validate private profile avatars.
+- No build, os passos de deploy para preview e produção ficaram `skipped`; nenhum deploy foi realizado.
+- A migration foi analisada como arquivo e executada apenas no Supabase local efêmero do CI. Não foi aplicada ao projeto conectado.
+
+### Revisão do SQL e da política de acesso
+- Migration `20261205111637_add_private_profile_avatars.sql`: bucket privado `profile-avatars`, WebP apenas, limite de 102.400 bytes, caminho determinístico `<auth.uid()>/avatar.webp`, validação de avatar oficial e exclusão mútua entre `avatar_key` e `avatar_path`.
+- Leitura do Storage para outros usuários passa por `private.can_view_profile(uuid)`; leitura própria é permitida separadamente. Inserção, substituição e exclusão são restritas ao caminho do próprio usuário.
+- A policy de atualização de `profiles` restringe a linha ao próprio usuário. O grant da migration é por coluna para `avatar_key` e `avatar_path`.
+- Consulta SQL estritamente somente leitura ao projeto conectado `super-tudo-teste`: `information_schema.role_table_grants` mostrou para `authenticated` apenas `SELECT` na tabela `public.profiles`, sem grant de UPDATE em nível de tabela. `information_schema.column_privileges` também mostrou apenas SELECT nas colunas existentes. Portanto, a preocupação sobre um grant de UPDATE em nível de tabela não se confirmou no estado atual do projeto consultado.
+- Os testes locais verificam que authenticated não pode atualizar `display_name`, que só pode atualizar as colunas de avatar, isolamento entre organizações, usuário com associação inativa, caminhos malformados, limite de tamanho e exclusão própria sem apagar foto de outro usuário.
+- A análise de segurança foi somente leitura. Nenhum SQL de escrita, migration, alteração de policy, bucket ou dado foi executado no projeto conectado.
+
+### Revisão do cliente
+- Fotos pessoais são recortadas em 128×128, convertidas para WebP e reduzidas até 100 KiB.
+- O cliente armazena apenas o caminho privado, baixa a imagem autenticada e usa Object URL local; não grava URL assinada persistente.
+- O carregamento da equipe relaciona membros ativos da organização e perfis, com cache por organização; o cache de fotos é limpo no evento SIGNED_OUT.
+- O editor fica bloqueado quando o schema de avatar não está disponível. Falha de upload antes de salvar metadados tenta remover o objeto recém-enviado.
+- O carregamento e a integração visual foram revisados estaticamente; não foi feito teste manual em aparelho nem troca real de contas.
+
+### Conclusão e pendências
+- A preocupação com grant UPDATE de tabela inteira foi descartada para o estado atual do projeto de teste, com evidência de catálogo consultada em modo somente leitura.
+- A PR #373 ainda não deve ser mesclada: continua draft, e revisão visual/fluxo real de troca de conta ainda estão pendentes.
+- A migration continua não aplicada ao projeto conectado. Nenhuma migration deve ser aplicada sem aprovação explícita e validação final.
+- Próxima ação: reconciliar os commits documentais da main na #376 sem perder este checkpoint; depois verificar o CI da #376 no HEAD atual e preparar uma prévia visual isolada somente depois de comprovar backend e isolamento. Avatares ficam em revisão separada até a aprovação visual. Prevenção de perdas permanece adiada.
