@@ -1726,3 +1726,9 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Confirmada a existência de preview Cloudflare antigo, porém sem comprovação de isolamento de Supabase; teste com login/dados foi bloqueado por segurança.
 - Auditoria documental da migration, dos 25 testes pgTAP e dos quatro workflows verdes da #373 concluída.
 - Nenhum código funcional, `main`, Supabase remoto, migration, dado ou produção foi alterado nesta etapa.
+
+
+## 124. Encaminhamento após auditoria — 05/12/2026
+- A busca no código da `main` por `stProfileAvatarMarkup` e pelos campos `avatar_key`/`avatar_path` retornou somente registros do arquivo de continuidade; não há confirmação de que a implementação de avatares já esteja na `main`. A PR #373 continua sendo a linha de implementação a integrar.
+- O HEAD da PR #376 após este registro é `d1293e7aa25fe8a911365313d4263abec661fb9a`; a PR permanece aberta, draft e `mergeable=false`. A ausência de workflow runs observada anteriormente refere-se ao HEAD imediatamente anterior; não foi disparado novo workflow nesta sessão.
+- Ordem de trabalho mantida: (1) reconciliar a #373 sobre a `main` atual sem merge amplo, (2) executar CI e revisão de fluxo com Supabase isolado, (3) corrigir o pipeline/CI da #376, (4) só então liberar uma prévia visual segura. Não alterar `main`, produção ou Supabase remoto e não publicar migrations.
