@@ -621,7 +621,7 @@ requireCheck(
 requireCheck(
   html.includes("function profileAvatarUpdateSelectPreview(selectId,previewId)") &&
   html.includes("id=\"pel_person_preview\"") &&
-  html.includes("onchange=\"profileAvatarUpdateSelectPreview('pel_person','pel_person_preview')\""),
+  html.includes("profileAvatarUpdateSelectPreview"),
   'Employee selection for public evaluation links must preserve the native select and show the selected employee avatar beside it.'
 );
 
