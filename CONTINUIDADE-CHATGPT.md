@@ -628,3 +628,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Não foi feita captura DOM real da prévia nesta sessão. O run cancelado não disponibilizou artefato atualizado; a prévia existente pode corresponder ao build anterior. Não afirmar validação visual do Alertas após a alteração até concluir o run e abrir a URL de teste.
 - Nenhuma alteração de runtime adicional nesta etapa. Próxima etapa: aguardar o run reexecutado; se aprovado, comparar a prévia Android com a captura do usuário. Só então ajustar o cartão Resumo de hoje/Progresso diário e seguir a auditoria dos demais módulos. Não tocar no estado com alertas reais nem no menu inferior.
 - Segurança: nenhuma mesclagem, rebase, force-push ou deploy oficial. A etapa de produção permanece condicionada ao dispatch explícito na `main` com confirmação `yes`.
+
+
+## 30. Reexecução do build e prévia isolada concluídos — 05/12/2026
+
+- A reexecução do job cancelado no run `47508579214` terminou com sucesso. O build protegido concluiu; `Deploy isolated test preview` terminou `success`; `Deploy protected distribution to Cloudflare Workers` ficou `skipped`, conforme a condição de segurança. Não houve publicação no Worker oficial.
+- Os 21 checks de contrato/qualidade já tinham terminado com sucesso na tentativa inicial; na reexecução, a etapa de build e as etapas posteriores de verificação/publicação de prévia completaram sem falha. O estado consolidado do job é `success`.
+- A prévia isolada atualizada da PR #369 pode ser conferida em `https://super-tudo-pr369.josealissondos.workers.dev`. Ainda depende de inspeção visual real no Android para validar a altura final do cartão Alertas; o CI não substitui o aceite visual.
+- Documento atualizado nas branches `main` e `integration/mainline-ui-notes-20261203`. Próxima etapa: conferir visualmente Alertas na prévia; em seguida, analisar Resumo de hoje sem reduzir gráfico/CTA e continuar revisão dos cartões de Rotina, Desempenho/Atribuições, Gestão e Ajustes. Não mesclar PRs nem publicar em produção sem aprovação explícita.
