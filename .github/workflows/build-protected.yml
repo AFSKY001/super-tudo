@@ -52,6 +52,11 @@ jobs:
         run: npm run check:notification-sounds
       - name: Verify global UI standards
         run: npm run check:ui
+      - name: Verify approved profile avatar assets
+        run: |
+          for avatar in classico moderna inteligente animada determinado; do
+            test -s "assets/avatars/$avatar.webp"
+          done
       - name: Check notification deletion and realtime reliability
         run: npm run check:notification-reliability
       - name: Check routine domain and recurrence
