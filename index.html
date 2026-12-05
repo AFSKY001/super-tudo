@@ -2712,9 +2712,9 @@ function filterConfigMenu(value){const query=String(value||'').trim().toLocaleLo
 const PROFILE_AVATAR_KEYS=['classico','moderna','inteligente','animada','determinado'];
 const PROFILE_AVATAR_NAMES={classico:'Clássico',moderna:'Moderna',inteligente:'Inteligente',animada:'Animada',determinado:'Determinado'};
 let profileAvatarObjectUrl=null,profileAvatarLoadedFor='',profileAvatarLoadPromise=null;
-let profileAvatarTeamOrg='',profileAvatarTeamLoadPromise=null,profileAvatarTeamMeta=new Map(),profileAvatarTeamUrls=new Map(),profileAvatarTeamDownloads=new Map(),profileAvatarTeamFailed=false,profileAvatarObserver=null,profileAvatarScanQueued=false;
+let profileAvatarTeamOrg='',profileAvatarTeamLoadPromise=null,profileAvatarTeamMeta=new Map(),profileAvatarTeamUrls=new Map(),profileAvatarTeamDownloads=new Map(),profileAvatarTeamFailed=false,profileAvatarTeamLoaded=false,profileAvatarObserver=null,profileAvatarScanQueued=false;
 function profileAvatarClearTeamCache(){
- profileAvatarTeamUrls.forEach(url=>{try{URL.revokeObjectURL(url);}catch(_){}});profileAvatarTeamUrls.clear();profileAvatarTeamDownloads.clear();profileAvatarTeamMeta.clear();profileAvatarTeamOrg='';profileAvatarTeamLoadPromise=null;profileAvatarTeamFailed=false;
+ profileAvatarTeamUrls.forEach(url=>{try{URL.revokeObjectURL(url);}catch(_){}});profileAvatarTeamUrls.clear();profileAvatarTeamDownloads.clear();profileAvatarTeamMeta.clear();profileAvatarTeamOrg='';profileAvatarTeamLoadPromise=null;profileAvatarTeamFailed=false;profileAvatarTeamLoaded=false;
  if(profileAvatarObserver){profileAvatarObserver.disconnect();profileAvatarObserver=null;}
 }
 function profileAvatarClearCache(){
@@ -2723,7 +2723,7 @@ function profileAvatarClearCache(){
 }
 async function profileAvatarLoadTeamMeta(){
  const org=String(V.cloudIdentity&&V.cloudIdentity.org_id||'').trim();if(!org||!supa)return false;
- if(profileAvatarTeamOrg===org&&profileAvatarTeamMeta.size)return true;
+ if(profileAvatarTeamOrg===org&&profileAvatarTeamLoaded)return true;
  if(profileAvatarTeamOrg===org&&profileAvatarTeamFailed)return false;
  if(profileAvatarTeamLoadPromise)return profileAvatarTeamLoadPromise;
  profileAvatarTeamOrg=org;
@@ -2735,7 +2735,7 @@ async function profileAvatarLoadTeamMeta(){
   if(org!==String(V.cloudIdentity&&V.cloudIdentity.org_id||''))return false;
   const byUser=new Map(profiles.map(row=>[String(row.id),row]));
   links.forEach(link=>{const profile=byUser.get(String(link.user_id));if(profile)profileAvatarTeamMeta.set(String(link.team_member_id),{userId:String(link.user_id),key:profile.avatar_key||null,path:profile.avatar_path||null});});
-  return true;
+  profileAvatarTeamLoaded=true;return true;
  }catch(error){profileAvatarTeamFailed=true;console.warn('Não foi possível carregar os avatares da equipe:',error);return false;}finally{profileAvatarTeamLoadPromise=null;}})();
  return profileAvatarTeamLoadPromise;
 }
@@ -2746,6 +2746,7 @@ function profileAvatarMarkup(person,name){
  profileAvatarScheduleScan();
  return '<span class="st-person-avatar" data-profile-avatar-id="'+esc(id)+'" aria-label="'+esc(label)+'" aria-hidden="true">'+esc(profileAvatarInitial(label))+'</span>';
 }
+window.stProfileAvatarMarkup=(id,name)=>profileAvatarMarkup({id},name);
 function profileAvatarScheduleScan(){
  if(profileAvatarScanQueued)return;profileAvatarScanQueued=true;
  requestAnimationFrame(()=>{profileAvatarScanQueued=false;profileAvatarObserveNodes();});
