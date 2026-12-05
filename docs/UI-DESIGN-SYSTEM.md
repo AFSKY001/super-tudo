@@ -1283,3 +1283,11 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 - O cartão interno usa padding de 12px, raio calculado por max(0px, raio externo − padding interno) e borda translúcida derivada de --bd; com raio externo 16px, o raio interno é 4px.
 - Páginas e folhas podem manter a superfície neutra --sf e remover a sombra do cartão interno, mas não podem sobrescrever padding, raio ou borda globais.
 - O token --ui-card-inner-radius segue a mesma fórmula e deve ser reutilizado em componentes específicos que precisam da geometria concêntrica.
+
+
+### Cartões externos e cabeçalho editorial da Home — consolidação de tokens — 05/12/2026
+
+- Cartões externos do Painel e o cabeçalho editorial da Home usam `var(--ui-card-radius)` em desktop e mobile. O valor visual permanece 16px; o token evita que cada viewport mantenha um raio literal concorrente.
+- Cartões internos continuam usando `max(0px, calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))`, com superfície neutra e borda translúcida. Campos, chips, botões, datas e folhas mantêm tokens próprios por semântica.
+- Cartões de navegação `.reg-menu-tile` conservam somente estrutura e tipografia na regra histórica. Altura, padding, gap, borda, raio, superfície e sombra pertencem ao contrato global posterior; regras antigas que apenas repetiam valores substituídos foram removidas. Breakpoints que ainda alteram a grade foram preservados.
+- O teste `check-dashboard` acompanha o token do cabeçalho, não um valor literal, para que futuras mudanças globais válidas não provoquem falso negativo.
