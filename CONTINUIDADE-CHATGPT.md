@@ -1789,7 +1789,7 @@ Consulta em 2026-12-05:
 - Deploy mais recente da prévia: `dcc35170-2915-4475-a0fc-5f30156997fb`, anotação/tag `dce73ea`, número 4.
 - URL confirmada pela API de Previews: https://integration-ui-global-mainline-20261205-clean-super-tudo.josealissondos.workers.dev
 - A prévia é um Worker Preview separado da produção. Porém `wrangler.jsonc` tem `"previews": {}` e o cliente da aplicação pode continuar apontando para o mesmo projeto Supabase configurado no código. Não fazer login, gravações, exclusões, testes de rotina ou qualquer mutação até comprovar isolamento do backend.
-- A primeira tentativa de captura visual via Cloudflare Browser Rendering foi limitada por rate limit HTTP 429. Não declarar inspeção visual concluída; aguardar a janela de limite e tentar novamente ou pedir validação visual do usuário.
+- A primeira tentativa de captura visual via Cloudflare Browser Rendering foi limitada por rate limit HTTP 429; depois a captura funcionou em 412×915 (mobile) e 1440×900 (desktop). A inspeção ficou restrita à tela de login, sem autenticar; requisições ao domínio Supabase foram bloqueadas no navegador de inspeção.
 
 ### Origem do último deploy oficial — investigação concluída
 - O Worker oficial `super-tudo` tem como branch de produção `main`, `auto_build_enabled=true` e `path_includes=["*"]`. Portanto, commits documentais em `main` também disparam build e deploy de produção.
@@ -1823,10 +1823,11 @@ Consulta em 2026-12-05:
 - `docs/UI-REVIEW-2026-12-05.md`: item 18 atualizado com o resultado da implementação e suas ressalvas.
 - Nenhuma alteração em Supabase, autenticação, permissões, dados, rotas, versão do app ou produção.
 
-### Validação pendente
-- Aguardar o CI do novo HEAD: build/distribuição, Node 22/24 e login-contract.
-- Confirmar no preview que os cabeçalhos aparecem nas respostas de `/` e de um asset estático. O arquivo `_headers` só se aplica a respostas servidas como static assets; respostas geradas diretamente por código Worker exigiriam cabeçalhos no próprio `Response`.
-- Não usar login nem realizar gravações na prévia enquanto o isolamento do backend Supabase não estiver comprovado.
+### Validação concluída
+- CI do commit `0a8b7da` aprovado: build/distribuição, Node 22/24, npm audit, Windows dependency check, login-contract, Test patched dependency tree e Workers Builds.
+- Resposta da raiz da prévia retornou HTTP 200 com os quatro cabeçalhos: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` e `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
+- A validação confirmou a aplicação dos cabeçalhos em resposta servida como static asset. Respostas geradas diretamente por código Worker exigiriam cabeçalhos no próprio `Response`.
+- Nenhum login foi realizado e nenhuma requisição Supabase foi permitida na inspeção; o isolamento do backend continua sem comprovação.
 
 ### Referências oficiais consultadas antes da alteração
 - Cloudflare Workers Static Assets — Headers: https://developers.cloudflare.com/workers/static-assets/headers/ — sintaxe e escopo do arquivo `_headers`, inclusive a ressalva de respostas geradas por Worker.
@@ -1842,4 +1843,29 @@ Consulta em 2026-12-05:
 - Atualizado o teste de distribuição de Node 22/24 para exigir `dist/_headers` e 12 arquivos.
 - Atualizado o override e a entrada correspondente do lockfile para `minimatch@11.0.10`, mantendo as mesmas dependências e metadados de licença/engine. A correção é apenas de dependência de desenvolvimento usada no toolchain; não altera arquivos servidos pelo app.
 - Referências de versão: GitHub Advisory `GHSA-3924-r96c-gp9w` e metadados públicos do pacote minimatch 11.0.10. O fix informado para o intervalo afetado é 11.0.10.
-- Aguardar nova execução de Node 22/24, npm audit e Test patched dependency tree. Não declarar CI verde até todos os checks concluírem.
+- Nova execução concluída com sucesso: Node 22/24, npm audit e Test patched dependency tree passaram. A versão fixada no lockfile é minimatch 11.0.10.
+
+
+## 103. Validação final do Bloco B1 e sincronização do preview — 05/12/2026
+
+### CI e Git
+- HEAD: `0a8b7da472de22f9ee954577642919ef828bd8f1` (`ci: alinhar distribuição e corrigir minimatch`).
+- PR #375: aberta em draft, `mergeable=true`, `mergeable_state=clean`; comparação com `main`: 27 commits à frente, 0 atrás.
+- Todos os checks passaram: Workers Builds, build/distribuição, Node.js 22, Node.js 24, Windows dependency/command-spawn, npm dependency audit, login-contract e Test patched dependency tree.
+- `package.json` e `package-lock.json` fixam `minimatch@11.0.10`; o advisory afetava 11.0.6–11.0.9. O workflow Node verifica 12 arquivos e `dist/_headers`.
+- Os quatro commits documentais recebidos da `main` foram reconciliados por merge commit; a PR deixou de estar `dirty` e está sem commits atrás.
+
+### Cloudflare Preview corrigido e validado
+- Configuração somente da prévia desta branch: `build_command=npm run build:deploy`; `deploy_command=npx wrangler preview`; `auto_build=true`. A configuração de produção permanece sem alterações.
+- Preview ID: `4bdd5ea4b6524bd1b0cdd50b87caee05`; deployment mais recente nº 9, commit `0a8b7da`, deployment ID `82beef85-f6c7-4f85-b51e-00e9d7f92b9a`.
+- URL estável da branch: https://integration-ui-global-mainline-20261205-clean-super-tudo.josealissondos.workers.dev
+- URL imutável do último deployment: https://82beef85-super-tudo.josealissondos.workers.dev
+- Causa da prévia desatualizada resolvida: antes o build command da prévia estava vazio e ela usava o `dist/` versionado. Agora a prévia executa o build protegido, que copia `_headers` para `dist/` antes de `wrangler preview`.
+- Resposta da raiz verificada com HTTP 200 e os quatro cabeçalhos de segurança esperados.
+- Capturas visuais realizadas em mobile (412×915) e desktop (1440×900). Só a tela de login foi observada; sem autenticação, sem escrita e com chamadas Supabase bloqueadas durante a inspeção.
+
+### Limites e próximo passo
+- Nenhuma alteração na branch `main`, nenhum deploy de produção iniciado por esta sessão, nenhum rollback e nenhuma migration/gravação no Supabase.
+- O preview usa Worker separado, mas o backend Supabase pode continuar sendo o mesmo endpoint configurado no cliente; não autenticar nem executar ações de escrita até comprovar isolamento.
+- Próximo bloco: seguir para animações leves com os tokens existentes e respeitar `prefers-reduced-motion`, após validação visual do usuário da prévia atual. O quadrado rosa vazio no cabeçalho do login foi observado e permanece sem alteração até confirmar sua função.
+- Referências: Cloudflare Workers Static Assets Headers https://developers.cloudflare.com/workers/static-assets/headers/ ; Cloudflare Workers Previews https://developers.cloudflare.com/workers/previews/ ; Cloudflare Builds https://developers.cloudflare.com/workers/ci-cd/builds/ ; GitHub Advisory GHSA-3924-r96c-gp9w https://github.com/advisories/GHSA-3924-r96c-gp9w ; MDN X-Frame-Options https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options.
