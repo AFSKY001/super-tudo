@@ -6,7 +6,7 @@
   "scripts": {
     "build:protected": "node scripts/build-protected.mjs",
     "check:ui": "node scripts/check-ui-standards.mjs",
-    "build:deploy": "npm run check:version && npm run check:security-headers && npm run check:ui && npm run check:performance && npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:sector-hierarchy && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:notes && npm run check:imports && npm run build:protected",
+    "build:deploy": "npm run check:version && npm run check:security-headers && npm run check:ui && npm run check:public-evaluation && npm run check:performance && npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:sector-hierarchy && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:notes && npm run check:imports && npm run build:protected",
     "deploy": "npm run build:deploy && wrangler deploy",
     "check:sync": "node scripts/check-sync-contract.mjs && node scripts/test-sync-persistence.mjs",
     "check:sector-hierarchy": "node scripts/check-sector-hierarchy.mjs",
@@ -21,7 +21,8 @@
     "check:imports": "node scripts/check-imports.mjs",
     "check:performance": "node scripts/check-performance.mjs",
     "check:version": "node scripts/check-version-consistency.mjs",
-    "check:security-headers": "node scripts/check-security-headers.mjs"
+    "check:security-headers": "node scripts/check-security-headers.mjs",
+    "check:public-evaluation": "node scripts/check-public-evaluation.mjs"
   },
   "devDependencies": {
     "javascript-obfuscator": "5.11.0",
