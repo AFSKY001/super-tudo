@@ -1566,7 +1566,20 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Esta aplicação usa `wrangler.jsonc` com diretório `./dist` e sem entrypoint de Worker; a regra é destinada às respostas de assets. Ainda assim, a eficácia dos cabeçalhos só poderá ser confirmada após deploy autorizado e inspeção HTTP no domínio real.
 
 ### Validação e pendências
-- Ainda não há resultado de CI nesta branch; os workflows devem executar após o primeiro commit.
-- Nenhum deploy, preview autenticado, login de usuário, migration ou alteração no Supabase remoto foi executado.
+- CI no HEAD `0d82007e2d8872ecb8edd8a41f08313cfc1b6898`: build protegido passou, incluindo checker HTTP, build de distribuição, dry-run Wrangler e verificação dos 17 arquivos; matriz Node 22/24 passou; auditoria de dependências passou; validação de login/sessão passou; verificação Windows de dependências passou. O deploy de preview e o deploy de produção foram corretamente ignorados.
+- O workflow separado `Test dependency security remediation` falhou ao executar `npm audit fix`: a dependência transitiva `minimatch` continua limitada pela configuração existente `11.0.8`, dentro da faixa de uma advisory de baixa severidade. Isso é preexistente à PR e não falhou no audit `--audit-level=high` nem no build/Node 22/24. Tratar a atualização de `minimatch` em PR separada, com lockfile regenerado e CI próprio; não misturar agora.
 - A antiga PR #376 continua sem merge e exige port seletivo independente; os ajustes de Notas, cartões, Rotina e hierarquia visual ainda não foram reaplicados.
+- PR #378 está aberta e pronta para revisão, mas ainda não foi mesclada. A única falha registrada é o workflow separado de remediation de minimatch descrito acima; manter a PR aberta até revisar a exigência de checks do repositório.
+- Nenhum deploy, preview autenticado, migration ou alteração no Supabase remoto foi executado.
 - Prevenção de perdas permanece adiada.
+
+
+## 128. Resultado de CI da PR #378 — 05/12/2026
+
+- PR #378: https://github.com/AFSKY001/super-tudo/pull/378 — pronta para revisão, ainda não mesclada.
+- HEAD validado: `0d82007e2d8872ecb8edd8a41f08313cfc1b6898`.
+- **Passaram:** Prepare deployment distribution (run 47560314882), Node.js 22/24 (run 47560316084), Dependency security audit (run 47560314807), Validate dependency remediation on Windows (run 47560314790), Validate login and session restoration (run 47560314926).
+- O checker `check:security-headers` passou; build protegido incluiu `dist/_headers`, os cinco avatares e validou a distribuição com 17 arquivos. Wrangler dry-run e audit high/critical passaram.
+- Deploy de preview foi ignorado pela condição de branch; deploy de produção foi ignorado pela condição de evento/confirmacão. Nenhuma publicação ocorreu.
+- **Falha separada:** `Test dependency security remediation` (run 47560314995) falhou na etapa `npm audit fix`, pois o override existente `minimatch@11.0.8` mantém a dependência dentro de advisory de baixa severidade. Não é falha do código da PR #378 nem dos workflows de build/Node; abrir correção de dependência isolada e regenerar lockfile em etapa própria.
+- Decisão: manter #378 aberta, não forçar merge enquanto o conjunto de checks e a falha independente não forem reconciliados. Não aplicar migration, não alterar Supabase remoto e não publicar.
