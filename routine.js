@@ -432,7 +432,7 @@ function syncEmployeeProfileRoutineAssignments(pid,selectedChecklistIds){
   if(String(assignment.executorId)!==String(pid)||!Core.activeOn(assignment,day()))continue;
   const model=D.models.find(item=>String(item.id)===String(assignment.modelId));
   const checklistId=String(model?.sourceChecklistId||'');
-  if(!checklistId||selected.has(checklistId)||!['employee-profile-model','checklist-model','person-profile'].includes(assignment.source))continue;
+  if(!checklistId||selected.has(checklistId)||!['employee-profile-model','checklist-model'].includes(assignment.source))continue;
   assignment.until=addDays(day(),-1);assignment.active=false;touch(assignment);
  }
  ensureRoutinePermission(pid);
