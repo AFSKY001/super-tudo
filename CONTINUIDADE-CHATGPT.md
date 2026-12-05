@@ -1772,3 +1772,39 @@ Consulta em 2026-12-05:
 - O primeiro CI do commit `a0b788c20d7d1bb86c5cd483c36697f218467c73` falhou no checker de UI, não por erro de sintaxe do app: o teste estava verificando a ausência do traço “—” no renderer inteiro `fld()`, que também contém outros selects onde o traço deve continuar.
 - A implementação do select de equipamento foi preservada. O checker foi corrigido para recortar somente o ramo `'e'===_0x15a629['t']` até o próximo ramo `'a'===...`, verificando o placeholder exato e o escopo correto.
 - Aguardar nova execução completa de build, Node.js 22/24 e login-contract. Não considerar o Bloco A validado até todos concluírem.
+
+
+## 99. Reconciliação do CI, preview isolado e origem do deploy de produção — 05/12/2026
+
+### Estado do código e PR #375
+- HEAD validado: `dce73ea85f08cc98a80b157dc77790938c14ead0` (`test(ui): limitar placeholder ao select de equipamento`).
+- Todos os checks do SHA concluíram com sucesso: Workers Builds, build/distribuição protegida, Node.js 22, Node.js 24 e login/restauração de sessão.
+- PR #375 continua aberta em draft; mergeable=true. A comparação atual mostra 23 commits à frente e 2 atrás de `main`.
+- Os dois commits novos de `main` são documentais: `05714a0` (achados de infraestrutura) e `5d6339f` (seção de animações da revisão). Não houve rebase/merge automático. Reconciliar antes de finalizar a PR, preservando a revisão e o histórico.
+- A falha anterior do checker foi corrigida: o teste do placeholder agora inspeciona somente o ramo do select de equipamento; os demais usos de “—” continuam intactos.
+
+### Preview do HEAD atual confirmado via Cloudflare
+- Configuração de Workers Builds lida: branch de produção = `main`; produção usa `npm run build:deploy` + `npx wrangler deploy`; previews estão habilitados e usam `npx wrangler preview`.
+- Preview da branch `integration/ui-global-mainline-20261205-clean`: ID `4bdd5ea4b6524bd1b0cdd50b87caee05`.
+- Deploy mais recente da prévia: `dcc35170-2915-4475-a0fc-5f30156997fb`, anotação/tag `dce73ea`, número 4.
+- URL confirmada pela API de Previews: https://integration-ui-global-mainline-20261205-clean-super-tudo.josealissondos.workers.dev
+- A prévia é um Worker Preview separado da produção. Porém `wrangler.jsonc` tem `"previews": {}` e o cliente da aplicação pode continuar apontando para o mesmo projeto Supabase configurado no código. Não fazer login, gravações, exclusões, testes de rotina ou qualquer mutação até comprovar isolamento do backend.
+- A primeira tentativa de captura visual via Cloudflare Browser Rendering foi limitada por rate limit HTTP 429. Não declarar inspeção visual concluída; aguardar a janela de limite e tentar novamente ou pedir validação visual do usuário.
+
+### Origem do último deploy oficial — investigação concluída
+- O Worker oficial `super-tudo` tem como branch de produção `main`, `auto_build_enabled=true` e `path_includes=["*"]`. Portanto, commits documentais em `main` também disparam build e deploy de produção.
+- O deploy ativo nº 1117 (100% do tráfego), criado em `2026-12-05T16:34:50Z`, corresponde ao build Cloudflare de `main` no commit `5d6339f33b5cc016bca8bcc6a25518f15151616b`, mensagem “docs: adicionar seção de animações (Parte 5) — o que já existe e o que dá pra somar sem pesar”.
+- O commit `5d6339f` altera somente `docs/UI-REVIEW-2026-12-05.md`; o deploy foi provocado pela integração automática de produção, não pela branch da PR #375. O commit anterior `05714a0` também é apenas documental e igualmente disparou build de produção.
+- Nenhuma ação desta sessão publicou diretamente no Worker oficial, executou rollback ou alterou configurações do Cloudflare. Não fazer rollback: o build oficial foi originado de commit documental na branch `main`, e não há evidência de regressão funcional neste deploy.
+- O comportamento de produção em commits documentais deve ser revisto em uma etapa separada: avaliar filtros de caminhos no Workers Builds para evitar deploy desnecessário, sem alterar a configuração ativa nesta rodada.
+
+### Limites e próximo passo
+- Não houve merge da PR, alteração de produção por esta sessão, migration remota ou gravação no Supabase.
+- O próximo passo é concluir a inspeção visual da prévia em celular e desktop, tema claro/escuro, sem autenticar ou alterar dados. Depois disso, seguir para o próximo bloco funcional da Rotina.
+- Referências oficiais consultadas:
+  - Cloudflare Workers Previews: https://developers.cloudflare.com/workers/previews/ — preview por branch, URL própria e isolamento de ambiente.
+  - Cloudflare Builds: https://developers.cloudflare.com/workers/ci-cd/builds/ — build de produção versus preview e como obter a URL.
+  - Cloudflare Build branches: https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/ — branch de produção e ativação de previews.
+  - Apple HIG Layout: https://developer.apple.com/design/human-interface-guidelines/layout — adaptação de layout e hierarquia.
+  - Apple HIG Scroll Views: https://developer.apple.com/design/human-interface-guidelines/scroll-views — rolagem e áreas de conteúdo.
+  - Android Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout — adaptação por largura.
