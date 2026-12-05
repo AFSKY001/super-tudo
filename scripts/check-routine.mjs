@@ -503,7 +503,7 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
 assert.match(indexSource,/function lStat\(personRecord\)[\s\S]{0,900}teamDone=reports\.reduce\(\(sum,row\)=>sum\+row\.dn,0\)[\s\S]{0,300}teamTotal=reports\.reduce\(\(sum,row\)=>sum\+row\.tk\.length,0\)/,'O progresso da equipe deve somar ocorrências concluídas e planejadas, sem tirar média simples dos percentuais individuais.');
 assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
 
-assert.match(routineSource,/function syncEmployeeProfileRoutineAssignments\\(pid,selectedChecklistIds\\)/,'O cadastro de funcionário precisa sincronizar a seleção de modelos com as atribuições nativas da Rotina.');
+assert.ok(routineSource.includes('function syncEmployeeProfileRoutineAssignments(pid,selectedChecklistIds)'),,'O cadastro de funcionário precisa sincronizar a seleção de modelos com as atribuições nativas da Rotina.');
 assert.ok(routineSource.includes('root.rtSyncEmployeeProfileRoutineAssignments=syncEmployeeProfileRoutineAssignments')&&indexSource.includes('window.rtSyncEmployeeProfileRoutineAssignments'),'A ponte chamada pelo cadastro deve estar realmente exposta pelo módulo Rotina.');
 
 function extractRoutineFunction(source, signature) {
@@ -597,6 +597,7 @@ function extractRoutineFunction(source, signature) {
   allowed = false;
   assert.equal(syncAssignments('employee-1', ['check-a']), false, 'sem permissão, a sincronização deve recusar a alteração.');
   assert.equal(JSON.stringify(data), snapshot, 'uma chamada sem permissão não pode modificar modelos, atribuições ou ocorrências.');
+  allowed = true;
   assert.equal(syncAssignments('missing-person', ['check-a']), false, 'uma pessoa inexistente deve ser recusada.');
   console.log('PASS - atribuições do cadastro são criadas, removidas e reatribuídas sem duplicar, apagar histórico ou tocar em modelos manuais');
 }
