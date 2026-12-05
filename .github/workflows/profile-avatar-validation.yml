@@ -53,9 +53,17 @@ jobs:
             supabase/tests/profile_avatar_rls_test.sql
 
       - name: Start isolated local Supabase stack
+        shell: bash
         run: |
+          set -euo pipefail
           cd "$RUNNER_TEMP/profile-avatar-supabase"
-          supabase start
+          # Supabase CLI prints generated local API and S3 credentials in its startup summary.
+          # Keep that summary out of public Actions logs; this stack is disposable CI-only state.
+          if ! supabase start >"$RUNNER_TEMP/profile-avatar-supabase-start.log" 2>&1; then
+            echo "::error::The isolated Supabase stack failed to start. See the step exit status; credentials are intentionally not printed."
+            exit 1
+          fi
+          echo "Isolated local Supabase stack started."
 
       - name: Rebuild only the temporary local database
         run: |
@@ -71,6 +79,10 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/profile-avatar-supabase"
           eval "$(supabase status -o env)"
+          # Mask all generated local credentials before any test process can emit them.
+          for value in "${ANON_KEY:-}" "${SERVICE_ROLE_KEY:-}" "${JWT_SECRET:-}" "${SECRET_KEY:-}"; do
+            if [ -n "$value" ]; then printf '::add-mask::%s\\n' "$value"; fi
+          done
           export API_URL ANON_KEY JWT_SECRET
           node "$GITHUB_WORKSPACE/supabase/avatar-validation/storage_api_delete_test.cjs"
 
