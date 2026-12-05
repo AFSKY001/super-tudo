@@ -2423,36 +2423,6 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 
 
 
-/* Perfil: avatar conectado e rolagem dos detalhes da Rotina preservados da base atual. */
-.rot-task-detail-scroll{
-  display:block;
-  width:100%;
-  max-height:calc(100dvh - 176px);
-  overflow-y:auto;
-  overflow-x:hidden;
-  overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-gutter:stable;
-  padding:0 2px calc(20px + env(safe-area-inset-bottom,0px));
-}
-.rot-task-detail-scroll > .c{
-  margin:10px 0 18px;
-  padding:16px;
-}
-.rot-task-detail-scroll .it{
-  gap:12px;
-  margin:10px 0;
-  padding:12px;
-}
-.rot-task-detail-scroll h4{margin-top:16px;margin-bottom:8px}
-.rot-task-detail-scroll .row{row-gap:10px}
-@media(min-width:760px){
-  .rot-task-detail-scroll{max-height:calc(100dvh - 150px)}
-}
-@media(prefers-reduced-motion:reduce){
-  .rot-task-detail-scroll{scroll-behavior:auto}
-}
-
 .st-person-avatar{display:inline-grid;vertical-align:middle;margin-right:8px;place-items:center;flex:0 0 36px;width:36px;height:36px;overflow:hidden;border-radius:50%;background:var(--sf);color:var(--pr);font-size:13px;font-weight:750;line-height:1}.st-person-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-avatar-selection-preview{display:flex;align-items:center;gap:9px;margin-top:6px}.profile-avatar-selection-preview .st-person-avatar{margin-right:0}
 /* Profile avatar editor */
 .profile-avatar-trigger{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:inherit;padding:0;text-align:left;cursor:pointer;min-width:0}
