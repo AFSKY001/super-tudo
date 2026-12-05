@@ -1605,5 +1605,19 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Criado `scripts/check-public-evaluation.mjs` com verificações de acessibilidade, responsividade, envio anônimo e integridade básica do fluxo. Integrado a `build:deploy` e ao workflow de build protegido.
 - Não foi alterada a versão do app nem o Service Worker: `avaliacao.html` é um formulário público standalone e não faz parte da lista de recursos cacheados pelo Service Worker. Não houve mudança de lógica ou cache do app shell.
 - Referências: Apple HIG Layout (safe areas/adaptação), Buttons (alvos de toque e estado de foco), Typography (legibilidade) e Google Material 3 Foundations/Buttons (tokens, hierarquia, estados e botões).
-- CI e revisão do diff ainda pendentes. Nenhum deploy, alteração de Supabase ou teste com respostas reais foi executado.
+- CI final no HEAD `417f6d36c963b4bd3b5b391d6fe11c08e99487b0`: build protegido e checker de 18 contratos passaram; Node 22/24, auditoria/remediation de dependências, Windows e login/sessão também passaram. PR #379 foi mesclada por squash na main. Nenhum deploy, alteração de Supabase ou teste com respostas reais foi executado.
 - Prevenção de perdas permanece adiada; avatares e cabeçalhos de segurança da main devem ser preservados.
+
+
+## 131. Merge do formulário público de Avaliações — 05/12/2026
+
+- PR #379: https://github.com/AFSKY001/super-tudo/pull/379 — mesclada por squash.
+- Commit de merge: `b85409a2d59e2d243e2deaa37eaece7af94dd5ae`.
+- Atualização visual/acessível de `avaliacao.html` integrada à main: tema claro/escuro automático, hierarquia visual, cartões de pergunta, foco visível, alvos de toque confortáveis, responsividade mobile, movimento reduzido e estados ARIA.
+- O JavaScript de envio permaneceu idêntico ao anterior; endpoint, token, chave pública, perguntas, respostas, observação e anonimato preservados.
+- Checker `scripts/check-public-evaluation.mjs` com 18 contratos integrado a `build:deploy` e ao workflow de build protegido.
+- CI no HEAD da PR: build protegido, checker público, matriz Node 22/24, auditoria, remediation de dependências, validação Windows e contrato de login/restauração de sessão passaram.
+- Nenhuma migration, alteração no Supabase, envio de respostas reais, preview autenticado ou deploy foi realizado.
+- A antiga PR #369 continua sem merge: contém histórico divergente e alterações sobrepostas. Não mesclar nem copiar arquivos inteiros dela.
+- Próximo bloco: reaplicar seletivamente o mural/editor de Notas e os refinamentos de cartões/cabeçalhos da linha visual, preservando os avatares e os novos cabeçalhos HTTP da main. Depois, avaliar Rotina e Dashboard separadamente com CI e validação visual.
+- Prevenção de perdas permanece adiada.
