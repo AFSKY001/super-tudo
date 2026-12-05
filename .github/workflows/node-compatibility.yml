@@ -9,7 +9,7 @@ on:
       - ".github/workflows/**"
       - "scripts/**"
   push:
-    branches: [integration/setores-rotina-segura-20261201, integration/finalizacao-bloco1-20261203]
+    branches: [integration/setores-rotina-segura-20261201, integration/finalizacao-bloco1-20261203, integration/reconciliacao-visual-mainline-20261205]
     paths:
       - "package.json"
       - "package-lock.json"
