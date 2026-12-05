@@ -1639,3 +1639,12 @@ Consulta em 2026-12-05:
 
 ### Validação
 - A validação pontual do formatter passou; checker automatizado e CI da PR aguardam nova execução para estes commits.
+
+
+### 98.1 Correção da data ISO no cabeçalho “Rotina de hoje”
+- A busca pelo texto exato no template identificou a origem: `todayScreen()` imprimia diretamente `day()` no subtítulo, expondo `YYYY-MM-DD`.
+- Alterado para reutilizar `calendarDateLabel(day(),{day:'numeric',month:'long'})`, exibindo, por exemplo, “5 de dezembro”.
+- Adicionada asserção no checker para impedir retorno do formato ISO cru nesse cabeçalho.
+- Commits: `b70e33eb799787acd052da0e7f8dfb78ebc1127d` (routine.js) e `0558770f4829d6848e3e4addc561517213d03c81` (checker).
+- Referência adicional: MDN Intl.DateTimeFormat — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat — uso do locale pt-BR para apresentação de datas. O helper existente foi reutilizado para manter consistência, sem criar novo formatador.
+- A capitalização do cabeçalho e a data do dia agora usam o mesmo helper pt-BR; checker e CI da última revisão aguardam execução.
