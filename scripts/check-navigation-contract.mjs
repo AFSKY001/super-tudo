@@ -10,8 +10,8 @@ const includes = (value) => source.includes(value);
 const sourceVersion = source.match(/const APP_VERSION='([^']+)'/);
 const historyStart = source.indexOf('const APP_HIST=');
 const historySource = historyStart >= 0 ? source.slice(historyStart) : '';
-const historyVersions = [...historySource.matchAll(/\\{'v':'([^']+)'/g)].map((match) => match[1]);
-const acceptedBlock = source.match(/const acceptedVersions=new Set\\(\\[([\\s\\S]*?)\\]\\)/)?.[1] || '';
+const historyVersions = [...historySource.matchAll(/\{'v':'([^']+)'/g)].map((match) => match[1]);
+const acceptedBlock = source.match(/const acceptedVersions=new Set\(\[([\s\S]*?)\]\)/)?.[1] || '';
 const latestAcceptedHistoricalVersion = historyVersions.find((version) =>
   acceptedBlock.includes(`'${version}'`)
 );
