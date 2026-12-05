@@ -1499,3 +1499,48 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Commit de reaplicação: `8e9ee69b5e4450e2a1b8d838d8811dcc33160541`, pai direto da `main` `7708cb1bb509eea4e2ee7c98ffe0cbc2468b24bb`. A `main` não foi alterada.
 - A branch antiga/PR #373 permanece intacta até a nova PR ser criada e CI reexecutado; não foi feito merge nem deploy.
 - Próximo: abrir PR draft da branch nova contra `main`, confirmar que o diff contém somente os 15 arquivos previstos + este checkpoint, aguardar CI, revisar possíveis falhas. Migration continua apenas no repositório e nos testes locais efêmeros; não aplicar no Supabase remoto.
+
+
+
+## 126. Integração segura de avatares na main e CI da linha visual — 05/12/2026
+
+### Avatares #377 — integrado na main
+- PR #377 foi marcada como pronta após validação e mesclada por squash. Commit resultante na `main`: `3d9f745342df6c494b828c9a4d6c290cf9c4e054`.
+- Os quatro workflows no HEAD da PR `c4d9b1022a0411eeb432d97c90d375715eef9487` concluíram com sucesso: validação de login/restauração de sessão, build protegido, compatibilidade Node 22/24 e validação privada de avatares.
+- Durante a revisão foi encontrado e corrigido um fechamento `</div>` ausente na linha de histórico da Rotina após inserir o avatar; o checker visual recebeu uma asserção específica para impedir regressão. O build protegido e o checker passaram no HEAD final da PR.
+- A implementação de avatares, cinco presets WebP e a migration `20261205111637_add_private_profile_avatars.sql` agora estão versionados na `main`.
+- A migration **não foi aplicada** ao Supabase remoto. O cliente mantém a edição de fotos bloqueada até detectar o schema; sem migration, o app continua usando iniciais e não tenta gravar avatares. Nenhum dado, bucket, policy, RLS ou permissão remota foi alterado.
+- Não houve deploy de produção nem autenticação na prévia antiga.
+
+### Linha visual #376 — CI corrigido, integração ainda bloqueada
+- Branch atual auditada: `integration/reconciliacao-visual-mainline-20261205`; HEAD de CI: `f39f3625b32936d20ea58a2ca5f66798378e1c7c`.
+- Os dois workflows no evento `push` passaram nesse HEAD: build protegido/distribuição e matriz Node.js 22/24.
+- Para fazer os workflows rodarem na branch de integração, os filtros de `push.branches` dos workflows de build e compatibilidade foram ajustados. A condição de deploy continua restrita: o preview antigo só é publicado na branch própria de finalização e produção só pode ocorrer por `workflow_dispatch` em `main` com confirmação explícita.
+- Corrigido o checker de versões de sessão: ele agora procura a versão histórica mais recente que esteja explicitamente na allowlist, em vez de presumir que a versão anterior é sempre o patch imediatamente anterior. A sequência atual saltou versões; o teste anterior gerava falso negativo.
+- Atualizados os contratos de Notas para refletir o editor atual: toolbar sticky, paleta inferior fixa com safe area e espaçamento do FAB. Corrigidos o fechamento do bloco de runtime do checker de Notas e o teste de rollback integral das atribuições da Rotina. Esses ajustes de checker acompanham as implementações existentes; não removem proteção funcional.
+- A PR #376 continua draft e não deve ser mesclada ainda. A comparação com a `main` está divergente e a API reportou estado de merge não confirmado/indeterminado após a integração de #377. O ramo visual é anterior aos avatares e contém versões antigas de `index.html`, `routine.js`, `sw.js` e build; não copiar arquivos inteiros nem fazer merge amplo, pois isso poderia apagar os avatares recém-integrados.
+- Próximo passo seguro: criar uma nova branch sobre a `main` atual e portar seletivamente os deltas visuais de #376, preservando a implementação de avatares já mesclada; reexecutar CI no novo HEAD e só então avaliar merge.
+
+### Prévia e publicação
+- A prévia Cloudflare anteriormente identificada usa o endpoint Supabase hospedado fixo no `index.html`; não há comprovação de backend isolado.
+- Não disponibilizar essa prévia para login, troca de conta ou gravação. Para validar visualmente o app autenticado é necessário primeiro configurar um projeto Supabase isolado e credenciais próprias de preview.
+- Nenhuma migration remota, alteração de dados, RLS, permissão, autenticação ou deploy de produção foi executado.
+
+### Referências consultadas
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — respeitar safe areas, margens e adaptação por largura.
+- Apple HIG — Lists and tables: https://developer.apple.com/design/human-interface-guidelines/lists-and-tables — hierarquia clara, conteúdo conciso e linhas escaneáveis.
+- Apple HIG — Buttons: https://developer.apple.com/design/human-interface-guidelines/buttons — alvos confortáveis e ações visualmente distinguíveis.
+- Android Developers — Material 3: https://developer.android.com/develop/ui/compose/designsystems/material3 — superfícies e elevação tonal consistentes.
+- GitHub Actions — Events that trigger workflows: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows — filtros de branch determinam quais pushes disparam cada workflow.
+
+### Próximas ações
+1. Criar branch limpa baseada na `main` pós-#377 e reaplicar seletivamente os ajustes visuais da #376 sem sobrescrever avatares.
+2. Executar os dois workflows e validar o novo diff; não mesclar até a comparação estar limpa.
+3. Depois, auditar o formulário público de Avaliações da #369 em bloco independente, sem portar a página antiga inteira.
+4. Preparar preview somente depois de comprovar isolamento do Supabase.
+5. Prevenção de perdas permanece adiada e fora do escopo.
+
+### Resultado desta etapa
+- #377 integrada na `main` com quatro workflows verdes; migration apenas versionada.
+- Linha visual #376 passou build protegido e Node 22/24 no HEAD `f39f362`, mas ainda requer reaplicação sobre a main pós-avatares.
+- Nenhum deploy de produção ou alteração no Supabase remoto.
