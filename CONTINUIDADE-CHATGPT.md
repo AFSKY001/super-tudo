@@ -1071,3 +1071,5 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O workflow de compatibilidade Node foi ajustado para também executar em push na branch de integração de avatares. Isso permite validar o SHA mais recente sem depender apenas do evento de sincronização do PR; a suíte continua apenas de build/teste e não faz deploy.
 
 - Ajuste no próprio checker: o teste de unicidade da declaração de `configProfileHeader()` foi reescrito com contagem por `split()`, evitando escape duplo em expressão regular. O CI anterior identificou esse erro de sintaxe no checker; ele será reexecutado no commit mais recente.
+
+- Segunda correção do cabeçalho: a remoção anterior do bloco órfão também retirou o corpo da função nova, pois ambos começavam com a mesma declaração local. O cabeçalho completo foi restaurado a partir do código validado da branch de referência, mantendo a indicação de preparação do avatar. O CI de aplicação deve confirmar sintaxe e IDs antes de considerar a integração concluída.
