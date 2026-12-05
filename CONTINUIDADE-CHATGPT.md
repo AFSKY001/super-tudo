@@ -1450,3 +1450,27 @@ Consulta em 2026-12-05:
 - Pendente: definir o conjunto exato de alterações do Bloco A a portar; unificar `--ui-card-background` e `--ui-card-surface`; ajustar densidade dos cartões com comparação real; revisar todos os menus/submenus e estados.
 - Bloqueado: preview funcional interativo seguro até existir bloqueio verificável de escrita ou backend descartável. A URL da PR #373 continua apontando para o Supabase configurado no frontend e não deve ser usada para gravações.
 - Nenhuma alteração no código do app, migration remota, dados, permissões, secrets, merge ou deploy de produção foi feita nesta preparação.
+
+
+## 91. Aceleração do projeto — execução em blocos integrados (2026-12-05)
+
+### 91.1 Meta e estratégia
+- O usuário pediu priorizar a conclusão no menor prazo possível.
+- Meta operacional revisada: trabalhar para concluir os blocos principais em aproximadamente 10–15 dias de execução, sujeita aos resultados reais dos testes e à resolução de bloqueios externos. Não tratar a estimativa como garantia.
+- Acelerar por integração de tarefas relacionadas, reaproveitamento seletivo de PRs e automação de testes; não acelerar removendo verificações de segurança, ignorando regressões ou usando dados reais como ambiente de teste.
+- Evitar ciclos de aprovação para pequenas mudanças cosméticas: preparar prévias consolidadas por bloco e solicitar validação do usuário nos marcos visuais/funcionais que realmente dependem dela.
+- Manter o trabalho em branch e PR draft; não alterar main, mesclar, publicar em produção, aplicar migration remota ou mudar secrets/permissões sem autorização explícita.
+
+### 91.2 Referências oficiais consultadas nesta etapa
+Consulta em 2026-12-05:
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — hierarquia visual, agrupamento, divulgação progressiva, adaptação a tamanhos/janelas e áreas seguras.
+- Apple HIG — Design principles: https://developer.apple.com/design/human-interface-guidelines/design-principles — consistência, simplicidade, feedback claro, segurança e privacidade.
+- Google Android — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — manter acessibilidade, contraste, alvos de toque e suporte assistivo ao compactar interfaces.
+- MDN — prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion — respeitar a preferência do sistema ao aplicar movimento.
+- Decisão de aplicação: reduzir excesso visual e retrabalho com componentes compartilhados e hierarquia progressiva; não reduzir alvos de toque nem remover informação necessária; testar layouts estreitos e largos, temas e movimento reduzido.
+
+### 91.3 Próxima execução
+- Prioridade imediata: concluir a reconciliação do Bloco A na branch `integration/ui-global-mainline-20261205`, portando em lote coeso o sistema visual global e a Home sem importar as alterações funcionais de Rotina/Notas fora de seus blocos.
+- Em seguida: Bloco B Rotina; Bloco C Cadastro/setores; Bloco D avatares (aproveitar PR #373 sem mesclar automaticamente); Bloco E Notas/offline; regressão transversal.
+- Criar uma prévia de leitura/visual isolada antes de solicitar teste funcional. A URL Cloudflare já registrada na seção 89.2 não está autorizada para gravações, pois o cliente aponta para o Supabase configurado.
+- Atualizar esta seção com commits, workflows, resultados e pendências em cada marco. Esta atualização registra apenas a estratégia; não afirma que o código foi alterado ou que qualquer etapa funcional foi concluída.
