@@ -74,7 +74,7 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (url.origin === self.location.origin && ['/manifest.webmanifest', '/icon.svg', '/logo.webp', '/pickers.js', '/routine.js', '/notes.js', '/notification-sounds.js'].includes(url.pathname)) {
+  if (url.origin === self.location.origin && ['/manifest.webmanifest', '/icon.svg', '/logo.webp', '/pickers.js', '/routine.js', '/notes.js', '/notification-sounds.js', '/assets/avatars/animada.webp', '/assets/avatars/classico.webp', '/assets/avatars/determinado.webp', '/assets/avatars/inteligente.webp', '/assets/avatars/moderna.webp'].includes(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
