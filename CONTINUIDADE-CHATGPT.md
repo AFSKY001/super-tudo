@@ -1565,3 +1565,48 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - O redesign compacto de Notas foi aplicado seletivamente na branch #376.
 - O arquivo de continuidade e o design system foram atualizados.
 - Nenhuma alteração foi publicada na `main` ou em produção.
+
+
+
+## 119. Sincronização seletiva dos modelos de Rotina no cadastro — 05/12/2026
+
+### Alterações realizadas na branch #376
+- Branch: `integration/reconciliacao-visual-mainline-20261205`.
+- `routine.js`: transplantada somente a função `syncEmployeeProfileRoutineAssignments` da #369 e sua exportação `rtSyncEmployeeProfileRoutineAssignments`; não foi substituído o arquivo inteiro.
+- `index.html`: reativada a seção `pExtra` “Rotinas atribuídas” no formulário de funcionário para perfis com acesso de gestão. A seleção lista modelos/checklists, permite adicionar e retirar e alimenta `ckModels`.
+- Corrigido o fallback de `ckModels`: quando o seletor não está presente (por exemplo, perfil sem permissão de gestão), preservar o valor já salvo em vez de tratar ausência do controle como seleção vazia.
+- O salvamento chama a sincronização somente quando o seletor está presente. Se o helper não estiver carregado, retornar erro e não salvar parcialmente.
+- O snapshot de rollback agora inclui equipe, tarefas legadas, modelos, atribuições e ocorrências. Falha do helper ou da persistência local restaura todos os conjuntos, inclusive ocorrências geradas pela rotina diária.
+- A sincronização reutiliza modelos vinculados ao checklist, cria modelo quando necessário, cria/encerra atribuições sem apagar histórico e preserva atribuições manuais sem vínculo de checklist.
+- Versão atualizada para `3.75.38` em `package.json`, `package-lock.json`, `index.html` e `sw.js`.
+
+### Testes e verificações executadas
+- Adicionado ao `scripts/check-routine.mjs` o teste runtime isolado da #369 para remoção, reatribuição e remoção novamente; preservação do histórico concluído; manutenção de atribuição manual sem checklist; e chamada de geração diária/permissão.
+- Acrescentadas verificações estáticas para renderização do seletor, preservação de `ckModels` quando o seletor não está presente, sincronização e rollback das ocorrências.
+- Verificação local no ambiente de execução: sintaxe de `routine.js` aprovada; sintaxe do checker aprovada; todos os scripts inline de `index.html` passaram na análise sintática; simulação runtime do helper passou para encerramento seletivo, atribuição ativa, preservação manual e histórico.
+- Versão, lockfile, cache do Service Worker e referência `notes.js?v=` confirmados alinhados em `3.75.38`.
+- Esses resultados são verificações estáticas e simulação isolada; não substituem a execução oficial do CI nem um teste real de sincronização no aparelho.
+
+### Segurança e limites
+- O seletor é exibido somente para quem tem acesso de gestão; perfis sem o seletor preservam os valores anteriores.
+- Nenhuma migration foi executada. Nenhuma tabela, RLS, permissão remota, autenticação, sessão, dado de produção ou Supabase foi alterado.
+- Não houve merge na `main`, deploy, login de preview nem gravação real.
+- A PR #376 continua draft e não deve ser mesclada antes de CI e aprovação visual.
+- O CI do HEAD mais recente ainda não apresentou workflow runs/status checks na consulta. Não declarar CI verde.
+
+### Referências consultadas
+- Apple HIG — Toggles: https://developer.apple.com/design/human-interface-guidelines/toggles
+- Apple HIG — Lists and tables: https://developer.apple.com/design/human-interface-guidelines/lists-and-tables
+- Android Developers — Material Components: https://developer.android.com/design/ui/mobile/guides/components/material-overview
+- Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility
+
+### Próxima ação exata
+1. Reconsultar o CI e corrigir eventuais falhas dos testes de Notas/Rotina/build.
+2. Revalidar o estado da PR #376 e reconciliar os três commits documentais exclusivos da `main`, sem perder este checkpoint.
+3. Preparar prévia isolada e somente visual, sem autenticação/gravação, após confirmar backend e isolamento do Supabase.
+4. Depois da prévia, auditar os avatares da #373 sem executar migration remota. Prevenção de perdas permanece adiada.
+
+### Resultado desta etapa
+- A atribuição de modelos pelo cadastro foi conectada à Rotina com rollback integral.
+- O checkpoint e o design system foram atualizados.
+- Nenhuma publicação na `main` ou produção foi realizada.
