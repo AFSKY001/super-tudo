@@ -1561,3 +1561,10 @@ Consulta em 2026-12-05:
 - Head registrado na abertura: `11bb7173c78bea00b5f7660da37bb6f79612ae9e`.
 - Na comparação consultada, a main avançou quatro commits (apenas o novo documento de revisão), portanto a branch está 4 commits atrás e o estado inicial de mergeability foi reportado como `false`. Não mesclar. Reavaliar conflitos/atualização da branch antes de qualquer integração.
 - CI para o head ainda não havia retornado runs no momento da consulta.
+
+
+### 93.1 Correção da expectativa do checker
+- Na revisão do próprio checker após abrir a PR #374, identifiquei que a nova asserção já verificava o gradiente, mas a lista `requiredPatterns` ainda continha a regex antiga que exigia `var(--cd)`.
+- Corrigida a regex para exigir o token `linear-gradient(135deg,...)`, evitando que o teste contradiga a alteração de estilo.
+- Commit confirmado: `da74835ed91b7a796f580f0b62ddd07d417cdd2a`.
+- CI ainda pendente; não declarar a etapa aprovada até a execução real.
