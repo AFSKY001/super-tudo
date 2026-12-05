@@ -1067,3 +1067,5 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 
 - A correção do cabeçalho foi salva em `60b3760`; a duplicação órfã de 2.206 caracteres foi removida. O checker agora também exige uma única declaração de `configProfileHeader()` e ausência do corpo antigo órfão, além da verificação geral de IDs únicos.
 - A primeira execução do CI foi feita no commit anterior à correção e, portanto, continua registrada como falha histórica. A validação Supabase isolada passou integralmente. Um novo ciclo do CI de aplicação precisa confirmar o commit corrigido antes de qualquer merge.
+
+- O workflow de compatibilidade Node foi ajustado para também executar em push na branch de integração de avatares. Isso permite validar o SHA mais recente sem depender apenas do evento de sincronização do PR; a suíte continua apenas de build/teste e não faz deploy.
