@@ -6,14 +6,15 @@ const root = process.cwd();
 const read = file => fs.readFile(path.join(root, file), 'utf8');
 const failures = [];
 
-const [html, rules, agent, sw, packageJson, packageLock, routine] = await Promise.all([
+const [html, rules, agent, sw, packageJson, packageLock, routine, publicEvaluation] = await Promise.all([
   read('index.html'),
   read('docs/UI-DESIGN-SYSTEM.md'),
   read('AGENTS.md'),
   read('sw.js'),
   read('package.json'),
   read('package-lock.json'),
-  read('routine.js')
+  read('routine.js'),
+  read('avaliacao.html')
 ]);
 
 const pkg = JSON.parse(packageJson);
@@ -28,6 +29,69 @@ const localDateHelper = localDateStart >= 0 && localDateEnd > localDateStart ? h
 const requireCheck = (condition, message) => {
   if (!condition) failures.push(message);
 };
+
+const contrastRatio = (foreground, background) => {
+  const luminance = hex => {
+    const channels = hex.replace('#','').match(/.{2}/g).map(value => parseInt(value,16)/255);
+    const linear = channels.map(value => value <= 0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4);
+    return 0.2126*linear[0] + 0.7152*linear[1] + 0.0722*linear[2];
+  };
+  const values = [luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+  return (values[0]+0.05)/(values[1]+0.05);
+};
+
+requireCheck(
+  /\.reg-menu-tile,\.reg-menu-screen\.launch-menu \.reg-menu-tile\{[^}]*padding:var\(--ui-card-padding\)!important;[^}]*border-radius:var\(--ui-card-radius\)!important;[^}]*background:var\(--ui-card-surface,var\(--ui-card-background\)\)!important;[^}]*box-shadow:var\(--ui-card-shadow\)!important;/s.test(html) &&
+  html.includes('padding:13px!important;border-radius:14px!important'),
+  'Menu shortcut cards must reuse the global card surface, border, radius and shadow tokens, with the same compact mobile geometry.'
+);
+requireCheck(
+  !html.includes('min-height:78px;padding:11px 12px;gap:10px;border:1px solid var(--bd);border-radius:9px;background:var(--cd);box-shadow:none') && !html.includes('min-height:72px;padding:9px'),
+  'Superseded compact menu-tile overrides must not reintroduce legacy border, radius and surface values over the shared token rule.'
+);
+
+requireCheck(
+  html.includes('--ui-card-surface:var(--ui-dashboard-card-surface);') &&
+  html.includes(':not(.page-content .c .c)') &&
+  html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
+  html.includes('.page-content .c .c,') &&
+  html.includes('background:var(--sf)!important;'),
+  'Primary cards across menus and submenus must share the subtle blue-violet surface while nested cards remain neutral.'
+);
+requireCheck(
+  html.includes('--ui-card-border:color-mix(in srgb,var(--bd) 42%,transparent);') &&
+  html.includes('--ui-card-radius:16px;') &&
+  html.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)));') &&
+  html.includes('margin:var(--ui-card-margin)!important;') &&
+  html.includes('padding:var(--ui-card-padding)!important;') &&
+  html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
+  html.includes('box-shadow:var(--ui-card-shadow)!important;') &&
+  html.includes('padding:var(--ui-card-nested-padding)!important;') &&
+  (html.match(/\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{/g)||[]).length===2 && html.includes('padding:13px!important;border-radius:14px!important') &&
+  html.includes('.c .c{') &&
+  html.includes('border-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))!important;') &&
+  html.includes('border:1px solid color-mix(in srgb,var(--bd) 58%,transparent)!important;') &&
+  html.includes('@media(forced-colors:active)'),
+  'The effective global card rule must use the shared translucent border/surface, exclude nested cards, and preserve concentric radii plus high-contrast boundaries.'
+);
+
+
+requireCheck(
+  html.includes('.page-shell{width:100%;max-width:1180px;') &&
+  html.includes('.page-heading h1{font:750 clamp(21px,3vw,27px)/1.2 var(--fn)') &&
+  html.includes('.page-content h2{font:700 16px/1.3 var(--fn)'),
+  'All authenticated routes must retain the shared page shell, heading hierarchy and content typography.'
+);
+
+requireCheck(
+  html.includes('content:"ÁREA ATUAL"') &&
+  html.includes('aria-label="Conta conectada"') &&
+  html.includes('class="config-profile-username"') &&
+  html.includes('class="config-profile-role"') &&
+  !html.includes('account-indicator'),
+  'Authenticated module headings must be shared and account identity (name, username and role) must appear only in Settings.'
+);
+
 
 requireCheck(
   html.includes('function bar(value){') && html.includes('role="progressbar"') && html.includes('<svg viewBox="0 0 100 6"') && html.includes('width=') && html.includes('.bar svg{display:block;width:100%;height:100%}') && html.includes('.bar rect{fill:var(--ok)}'),
@@ -104,6 +168,7 @@ requireCheck(loginFlow.includes('if(V.lgL)return;') &&
 
 requireCheck(cacheVersion?.[1] === pkg.version, 'sw.js cache version must match package.json.');
 requireCheck(html.includes('<script src="/routine.js?v=3.75.36&ui=20261205"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
+requireCheck(html.includes('<meta name="theme-color" content="#315FCB">'), 'Browser chrome theme color must follow the current blue brand primary, not the retired red palette.');
 requireCheck(!routine.includes('toISOString') && routine.includes("indexedDB.open('super-tudo-routine-photos'") && routine.includes("'image/jpeg',.7") && routine.includes('900/Math.max'), 'Routine dates must stay local and proof photos must be compressed into IndexedDB.');
 requireCheck(routine.includes('routine-v1') && routine.includes('routineOccurrences') && routine.includes('assignmentId') && routine.includes('updatedAt'), 'Routine migration, occurrence history, and update timestamps must be present.');
 requireCheck(html.includes('function rRotChecklistHub(){if(V.ce)return rCe();') && html.includes('rotChecklistModels()'), 'Checklist model editor must take priority over a previously selected execution checklist.');
@@ -173,7 +238,8 @@ requireCheck(html.includes('M10 2.8h4') && html.includes('cy="11.7" r="3.1"'), '
 
 
 const requiredPatterns = [
-  ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
+  ['primary color token', /--cor-primaria\s*:\s*#315fcb/i],
+  ['information color token', /--cor-info\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],
   ['dark theme tokens', /:root\[data-theme=["']dark["']\]/i],
   ['reduced-motion support', /prefers-reduced-motion\s*:\s*reduce/i],
@@ -183,6 +249,9 @@ const requiredPatterns = [
   ['global field height token', /--ui-field-height\s*:\s*44px/i],
   ['global button sizing contract', /\.bt\s*\{[^}]*min-height:\s*var\(--ui-control-height\)/s],
   ['global chip sizing contract', /\.ch\s*\{[^}]*min-height:\s*var\(--ui-chip-height\)/s],
+  ['global field sizing contract excludes checkbox, radio and range while including textarea', /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="range"\]\),\s*select,textarea\s*\{min-height:var\(--ui-field-height\)\}/s],
+  ['v5 buttons reuse the global control height token', /button\.bt,\.bt\s*\{\s*min-height:var\(--ui-control-height\)/s],
+  ['v5 chips reuse the global chip height token', /button\.ch,\.ch\s*\{\s*min-height:var\(--ui-chip-height\)/s],
   ['global card padding token', /--ui-card-padding\s*:\s*16px/i],
   ['global nested card padding token', /--ui-card-nested-padding\s*:\s*12px/i],
   ['global card radius token', /--ui-card-radius\s*:\s*16px/i],
@@ -193,6 +262,8 @@ const requiredPatterns = [
   ['nested card translucent border', /\.c\s+\.c\s*\{[^}]*border:1px solid color-mix\(in srgb,var\(--bd\) 58%,transparent\)!important/s],
   ['nested card neutral surface', /\.c\s+\.c\s*\{[^}]*background:var\(--sf\)!important/s],
   ['nested card without extra shadow', /\.c\s+\.c\s*\{[^}]*box-shadow:none!important/s],
+  ['global card sizing contract', /\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{[^}]*padding:\s*var\(--ui-card-padding\)!important[^}]*border:\s*1px solid var\(--ui-card-border\)!important[^}]*background:\s*var\(--ui-card-surface,var\(--ui-card-background\)\)!important/s],
+  ['dashboard card sizing contract', /\.dashboard-home>\.dashboard-widget\s*\{[^}]*padding:\s*var\(--ui-card-padding\)[^}]*margin:\s*0;/s],
   ['global card sizing contract', /\.c,\s*\.page-content \.c,\s*\.dashboard-home \.c\s*\{[^}]*padding:\s*var\(--ui-card-padding\)!important/s],
 ['global motion feedback token', /--ui-motion-feedback\s*:\s*120ms/i],
   ['global motion state token', /--ui-motion-state\s*:\s*190ms/i],
@@ -527,6 +598,8 @@ requireCheck(html.includes(':where(input,select,textarea)[aria-invalid="true"]{'
 requireCheck(!html.includes('--borda-controle'),
   'Do not reintroduce the obsolete --borda-controle token from the historical branch.');
 
+requireCheck(!html.includes('/* Acabamento visual dos componentes — etapa isolada */'), 'The obsolete isolated finishing layer must stay removed; shared v5 component rules own cards, controls, focus and reduced-motion behavior.');
+
 const mainStyleStart = html.indexOf('<style>');
 const mainStyleEnd = html.indexOf('</style>', mainStyleStart);
 const mainStyles = mainStyleStart >= 0 && mainStyleEnd > mainStyleStart ? html.slice(mainStyleStart, mainStyleEnd) : '';
@@ -538,18 +611,41 @@ requireCheck(globalLabelRules.length === 1 &&
   globalLabelRules[0][0].includes('font:600 12px var(--fn)'),
   'Global form labels must have one consolidated typography rule; scoped component labels may override it intentionally.');
 requireCheck(rules.includes('## 15. Contrato global de campos e foco') &&
-  rules.includes('versão 3.74.88'),
+  rules.includes('versão '+pkg.version) && rules.includes('Menus Gestão e Ajustes'),
   'The design-system document must describe the current field contract and current app baseline.');
+requireCheck(html.includes('--cor-primaria:#315FCB;--cor-primaria-hover:#274BA8;') &&
+  (html.match(/--cor-primaria:#8AB4F8;--cor-primaria-hover:#A6C7FF;/g)||[]).length===2 &&
+  html.includes('--ui-dashboard-accent:#6B5CE7;') && html.includes('--ui-dashboard-accent:#A99BFF;') &&
+  html.includes('--cor-info:#0066CC') && (html.match(/--cor-info:#8AB4F8/g)||[]).length===2,
+  'The blue-violet identity must be consistent in light/dark themes, with the red reserved for semantic errors.');
+requireCheck((html.match(/--fn:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;/g)||[]).length===3 &&
+  !/--fn:[^;]*Inter/i.test(html),
+  'All global font tokens must use the same native system font stack.');
+requireCheck(html.includes("_0x2f8b68.closest('button,label.bt,a.bt,.c,.b,.ch,h1,h2,h3,h4,summary,.row')") && html.includes("_0x2f8b68.closest('.nt-card-main,.nt-body,[contenteditable=") &&
+  html.includes("_0x3e4493.slice(0,_0x408965['index']).trim()") && html.includes("!_0x5701bb[_0x408965[0x0]]"),
+  'Emoji-to-icon enhancement must replace leading functional icons in buttons and app cards while preserving user note content.');
+requireCheck(html.includes('h4,summary,.row') && html.includes("button,label.bt,a.bt,.c,.b,.ch,h1,h2,h3,h4,summary,.row"), 'The shared icon pass must include expandable summary headings as well as cards and buttons.');
+requireCheck(html.includes("regMenuIcon(item.arq?'archive':'ava')") && html.includes("regMenuIcon('link')") && html.includes("regMenuIcon('settings')") && html.includes("regMenuIcon('ach')") && !html.includes("chip((item.arq?'🗄️ ':item.e+' ')") && !html.includes("id=\\x22ev_e\\x22") && !html.includes("'e':'📝'") && !html.includes("||'📝'"), 'Evaluation type, archive, links, settings and ranking controls must use shared line icons instead of configurable emoji glyphs.');
+requireCheck(html.includes("'camera':'<path") && html.includes("'bread':'<path") &&
+  html.includes("'folder':'<path") && html.includes("'link':'<path") &&
+  html.includes("'notes':'<rect") && html.includes("'download':'<path") &&
+  html.includes("'☑':'ck'") && html.includes("'📷':'camera'") && html.includes("'🥖':'bread'") && html.includes("'crown':'<path") && html.includes("'👑':'crown'"),
+  'Functional checklist, photo, bakery, folder, link, notes and download icons must resolve to line SVGs.');
 
 
 const navStart = html.indexOf('/* Navegação inferior — vidro do tema');
-const navEnd = html.indexOf('/* Detalhes da Rotina', navStart);
+const navEnd = html.indexOf('/* Refinamento visual do mural e do editor de notas', navStart);
 const navStyles = navStart >= 0 && navEnd > navStart ? html.slice(navStart, navEnd) : '';
 requireCheck(navStyles.includes('background:rgba(17,24,39,.96)') && navStyles.includes('border:1px solid #35445A'),
   'The mobile bottom navigation must keep its dark navy surface and border in both light and dark app themes.');
 requireCheck(navStyles.includes('#nav button.on,#nav button.on:hover{background:transparent!important') &&
   navStyles.includes('#nav::before') && navStyles.includes('background:linear-gradient(135deg,#2B3A50 0%,#202C3F 100%)'),
   'The active navigation item must use the shared rounded navy pill, never an individual square button background.');
+requireCheck(navStyles.includes('color:#A99BFF') && !navStyles.includes('#A6C7FF'), 'The active bottom-navigation icon and label must use the restrained violet secondary accent, not the former blue accent.');
+requireCheck(contrastRatio('#FFFFFF','#315FCB')>=4.5 && contrastRatio('#102033','#8AB4F8')>=4.5 && contrastRatio('#FFFFFF','#6B5CE7')>=4.5 && contrastRatio('#A99BFF','#1B2637')>=4.5, 'Brand primary buttons must retain WCAG AA text contrast in light and dark themes.');
+requireCheck(contrastRatio('#A99BFF','#202C3F')>=4.5, 'The violet active-navigation accent must remain readable on the shared navy navigation surface.');
+requireCheck(contrastRatio('#5B6575','#FFFFFF')>=4.5 && contrastRatio('#B2BDCE','#1B2637')>=4.5, 'Secondary text must retain WCAG AA contrast on light and dark card surfaces.');
+requireCheck(contrastRatio('#1B6E2F','#FFFFFF')>=4.5 && contrastRatio('#5BCB8D','#1B2637')>=4.5 && contrastRatio('#995700','#FFFFFF')>=4.5 && contrastRatio('#F0B65A','#1B2637')>=4.5 && contrastRatio('#C62828','#FFFFFF')>=4.5 && contrastRatio('#FF7B72','#1B2637')>=4.5 && contrastRatio('#0066CC','#FFFFFF')>=4.5 && contrastRatio('#8AB4F8','#1B2637')>=4.5, 'Success, warning, error and information text tokens must retain WCAG AA contrast on their base surfaces.');
 requireCheck(navStyles.includes('font-size:11px!important') && navStyles.includes('flex:0 0 13px') &&
   navStyles.includes('white-space:nowrap') && navStyles.includes('text-overflow:clip'),
   'All bottom navigation labels, including Ajustes, must keep the same fixed readable font size without shrinking.');
@@ -629,6 +725,201 @@ requireCheck(
   html.includes("if(profileAvatarTeamLoadPromise===pending)profileAvatarTeamLoadPromise=null;") &&
   html.includes("stopCloudSync();\n        profileAvatarClearCache();"),
   'Avatar metadata requests must be isolated by organization and all private image caches cleared on sign-out.'
+);
+
+
+const evalProgressStart=html.indexOf('function progTipos(){');
+const evalProgressEnd=html.indexOf('const goR=',evalProgressStart);
+const evalProgressSource=evalProgressStart>=0&&evalProgressEnd>evalProgressStart?html.slice(evalProgressStart,evalProgressEnd):'';
+requireCheck(
+  evalProgressSource.includes("regMenuIcon('ava')")&&evalProgressSource.includes("regMenuIcon('temp')")&&evalProgressSource.includes("regMenuIcon('eq')")&&!/\p{Extended_Pictographic}/u.test(evalProgressSource),
+  'Evaluation progress indicators must use the shared line-icon system instead of functional emoji glyphs.'
+);
+
+
+const emojiHelperStart=html.indexOf('function enhEmojiIcons(');
+const emojiHelperEnd=html.indexOf('function ',emojiHelperStart+24);
+const emojiHelper=emojiHelperStart>=0&&emojiHelperEnd>emojiHelperStart?html.slice(emojiHelperStart,emojiHelperEnd):'';
+requireCheck(
+  emojiHelper.includes("'💼':'eq'")&&emojiHelper.includes("IC(")&&
+  emojiHelper.includes(".nt-card-main,.nt-body,[contenteditable=\"true\"]")&&
+  html.includes('MutationObserver')&&html.includes('enhEmojiIcons();'),
+  'Functional emoji prefixes must resolve to the shared SVG icon set while note content and editable text remain untouched.'
+);
+requireCheck(
+  !html.includes('Toque\\\\x20em\\\\x20⬜')&&!html.includes('O\\\\x20sino\\\\x20🔔')&&
+  !html.includes('Em\\\\x20⚙️\\\\x20Configuração')&&!html.includes('botão\\\\x20🚫'),
+  'Help copy and release history must describe controls in words rather than embedding emoji glyphs mid-sentence.'
+);
+
+const alertStart=html.indexOf('function alerts(){');
+const alertEnd=html.indexOf('const secOf',alertStart);
+const dashboardAlerts=alertStart>=0&&alertEnd>alertStart?html.slice(alertStart,alertEnd):'';
+requireCheck(
+  dashboardAlerts.includes("type:'temperature'")&&dashboardAlerts.includes("type:'checklist'")&&
+  dashboardAlerts.includes("type:'refrigeration'")&&dashboardAlerts.includes("type:'rating'")&&
+  !/\p{Extended_Pictographic}/u.test(dashboardAlerts)&&
+  html.includes('function dashboardAlertMarkup(item){')&&html.includes('function dashboardAlertEmpty(){'),
+  'Home operational alerts must use semantic alert types and accessible SVG icons instead of functional emoji prefixes.'
+);
+requireCheck(
+  publicEvaluation.includes('content="#315FCB"')&&publicEvaluation.includes('--eval-primary:#315FCB;')&&
+  publicEvaluation.includes('--eval-accent:#6B5CE7;')&&publicEvaluation.includes('--eval-primary:#8AB4F8;')&&
+  publicEvaluation.includes('--eval-accent:#A99BFF;')&&publicEvaluation.includes('background:var(--eval-gradient)')&&
+  !/--eval-primary:#B42332|--eval-primary:#EA7881/.test(publicEvaluation)&&
+  !/\p{Extended_Pictographic}/u.test(publicEvaluation),
+  'The public Evaluation form must share the blue-violet brand in light/dark themes and keep red reserved for semantic error states.'
+);
+requireCheck(
+  publicEvaluation.includes('id="loading" role="status" aria-live="polite"')&&
+  publicEvaluation.includes('id="failure" role="alert" aria-live="assertive"')&&
+  publicEvaluation.includes('id="error" role="alert" aria-live="assertive"')&&
+  publicEvaluation.includes('id="done" role="status" aria-live="polite"'),
+  'The public Evaluation form must announce loading, errors and successful submission to assistive technology.'
+);
+
+const evaluationStart=html.indexOf('function rAva(){');
+const evaluationEnd=html.indexOf('function evalGroupLabel',evaluationStart);
+const evaluationSource=evaluationStart>=0&&evaluationEnd>evaluationStart?html.slice(evaluationStart,evaluationEnd):'';
+requireCheck(
+  evaluationSource.includes('class="evaluation-dashboard"')&&evaluationSource.includes('class="g2 eval-overview"')&&html.includes('.evaluation-dashboard .eval-overview>.c{')&&html.includes('grid-template-areas:"label score" "count score"'),
+  'The internal Evaluation screen must render its full-width team summary with a distinct, responsive hierarchy.'
+);
+requireCheck(
+  html.includes('.evaluation-dashboard .eval-overview>.c{')&&html.includes('border:1px solid var(--ui-card-border);')&&html.includes('border-radius:var(--ui-card-radius);')&&html.includes('background:var(--ui-card-surface,var(--cd));')&&html.includes('box-shadow:var(--ui-card-shadow);')&&!html.includes('.evaluation-dashboard>.c{border-radius:15px}'),
+  'The internal Evaluation summary must use the shared translucent card border, radius, blue-violet surface and shadow tokens.'
+);
+
+requireCheck(
+  publicEvaluation.includes('--eval-border:color-mix(in srgb,var(--eval-text) 14%,transparent);') &&
+  publicEvaluation.includes('--eval-border-divider:color-mix(in srgb,var(--eval-text) 10%,transparent);') &&
+  publicEvaluation.includes('border:1px solid color-mix(in srgb,#9B1C24 24%,transparent)') &&
+  publicEvaluation.includes('border:1px solid color-mix(in srgb,#176334 25%,transparent)'),
+  'Public Evaluation surfaces must use theme-derived translucent borders while keeping semantic error/success states distinct.'
+);
+requireCheck(
+  html.includes('.nt-editor-tools button{') &&
+  html.includes('border:1px solid var(--ui-card-border)') &&
+  html.includes('border-bottom:1px solid var(--ui-card-divider)'),
+  'Notes controls and separators must use the shared subtle border and divider tokens.'
+);
+
+
+requireCheck(
+  html.includes('.c,details,.lgc,.dashboard-card,.metric-card{') &&
+  !html.includes('.c,details,.lgc,.reg-menu-tile,.dashboard-card,.metric-card{') &&
+  html.includes('.reg-menu-tile,.reg-menu-screen.launch-menu .reg-menu-tile{') &&
+  html.includes('border:1px solid var(--ui-card-border)!important;') &&
+  html.includes('background:var(--ui-card-surface,var(--ui-card-background))!important;') &&
+  html.includes('box-shadow:var(--ui-card-shadow)!important;'),
+  'Gestão and Ajustes menu tiles must receive their card appearance from the shared identity tokens, without a redundant generic card layer.'
+);
+
+
+requireCheck(!html.includes('.config-menu-card:active{') &&
+  !html.includes('.config-menu-card:focus-visible{') &&
+  html.includes('button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{') &&
+  html.includes('outline:2px solid var(--vi)'),
+  'Settings menu cards must use the shared touch and keyboard-focus behavior instead of isolated overrides.'
+);
+
+
+const nestedSurfaceRule = html.match(/\.page-content \.c \.c,\s*\.sheet > \.c \.c\{([^}]*)\}/)?.[1] || '';
+requireCheck(!!nestedSurfaceRule &&
+  nestedSurfaceRule.includes('background:var(--sf)!important;') &&
+  nestedSurfaceRule.includes('box-shadow:none!important;') &&
+  !/padding:|border(?:-color)?\s*:|border-radius\s*:/.test(nestedSurfaceRule),
+  'Nested cards in pages and sheets must retain neutral surface and flat elevation without overriding canonical global geometry.'
+);
+
+
+const configSearchRule = mainStyles.match(/\.config-menu-search\{([^}]*)\}/)?.[1] || '';
+requireCheck(configSearchRule.includes('display:block') &&
+  configSearchRule.includes('margin-bottom:14px') &&
+  !/min-height:46px|padding:11px 14px|border:1px solid var\(--bd\)|border-radius:14px|background:var\(--cd\)|font:14px system-ui/.test(configSearchRule) &&
+  !mainStyles.includes('.config-menu-search:focus-visible{'),
+  'Settings search must inherit the shared form-field surface, sizing, typography and focus tokens; keep only its layout spacing locally.'
+);
+
+
+const launchCardRules = [...mainStyles.matchAll(/\.launch-card\{([^}]*)\}/g)].map(match => match[1]);
+const launchPrimaryRule = mainStyles.match(/\.launch-primary\{([^}]*)\}/)?.[1] || '';
+requireCheck(launchCardRules.length === 1 &&
+  launchCardRules[0].includes('padding:14px 16px') &&
+  launchCardRules[0].includes('border-radius:18px!important') &&
+  launchPrimaryRule.includes('display:flex') &&
+  launchPrimaryRule.includes('align-items:center') &&
+  launchPrimaryRule.includes('gap:12px') &&
+  launchPrimaryRule.includes('min-height:82px') &&
+  !mainStyles.includes('gap:14px;min-height:96px') &&
+  !mainStyles.includes('.launch-primary{gap:10px;padding:14px}'),
+  'Management launch cards must use one consolidated card surface and one effective primary layout rule.'
+);
+
+
+const launchPlusRules = [...mainStyles.matchAll(/(?:^|\n)\s*\.launch-plus\{([^}]*)\}/g)].map(match => match[1]);
+const launchInfoRules = [...mainStyles.matchAll(/(?:^|\n)\s*\.launch-info\{([^}]*)\}/g)].map(match => match[1]);
+requireCheck(launchPlusRules.length === 1 &&
+  launchPlusRules[0].includes('width:52px') &&
+  launchPlusRules[0].includes('border-radius:14px!important') &&
+  launchPlusRules[0].includes('font:400 27px/1 var(--fn)') &&
+  launchPlusRules[0].includes('box-shadow:none!important') &&
+  launchInfoRules.length === 1 &&
+  launchInfoRules[0].includes('font:13px/1.55 var(--fn)'),
+  'Launch action button and helper text must each have one consolidated base rule while retaining scoped mobile adjustments.'
+);
+
+
+const itRules = [...mainStyles.matchAll(/(?:^|\n)\s*\.it\{([^}]*)\}/g)].map(match => match[1]);
+requireCheck(itRules.length === 1 &&
+  itRules[0].includes('display:flex') &&
+  itRules[0].includes('align-items:center') &&
+  itRules[0].includes('gap:12px!important') &&
+  itRules[0].includes('padding:11px 0!important') &&
+  itRules[0].includes('border-top:1px solid var(--bd)!important') &&
+  mainStyles.includes('.it:first-child{border-top:0!important}'),
+  'List rows must have one consolidated base rule and the first row must not inherit a top divider.'
+);
+
+
+const equipmentSaveStart = html.indexOf('function saveEq(){');
+const equipmentSaveEnd = html.indexOf('async function delEq', equipmentSaveStart);
+const equipmentSave = equipmentSaveStart >= 0 && equipmentSaveEnd > equipmentSaveStart
+  ? html.slice(equipmentSaveStart, equipmentSaveEnd)
+  : '';
+const toleranceValidation = "if(_0x5edb3c<=_0x2a9a29)return window.stAlert('O\\x20valor\\x20tolerável\\x20deve\\x20ser\\x20maior\\x20que\\x20o\\x20ideal.');";
+requireCheck(
+  equipmentSave.includes(toleranceValidation) &&
+  equipmentSave.indexOf(toleranceValidation) < equipmentSave.indexOf("S['equip']=S['equip']||[]"),
+  'Equipment temperature limits must reject a tolerable threshold equal to or below the ideal threshold before changing stored equipment.'
+);
+
+
+const temperatureSaveStart = html.indexOf('function addL(){');
+const temperatureSaveEnd = html.indexOf('function editL', temperatureSaveStart);
+const temperatureSave = temperatureSaveStart >= 0 && temperatureSaveEnd > temperatureSaveStart
+  ? html.slice(temperatureSaveStart, temperatureSaveEnd)
+  : '';
+const temperatureEquipmentGuard = "if(_0x571d06&&'temp'===_0x7c8c8d){const selectedTempEquipment=(S['equip']||[]).find(item=>item.id===_0x3680ae['eq']);if(!selectedTempEquipment)return window.stAlert('Selecione um equipamento cadastrado.');";
+const temperatureValueGuard = "if(''===String(_0x3680ae['t']??'').trim()||!Number.isFinite(Number(_0x3680ae['t'])))return window.stAlert('Informe uma temperatura válida.');";
+requireCheck(
+  temperatureSave.includes(temperatureEquipmentGuard) &&
+  temperatureSave.includes(temperatureValueGuard) &&
+  temperatureSave.indexOf(temperatureEquipmentGuard) < temperatureSave.indexOf("if('temp'===_0x7c8c8d)"),
+  'New temperature entries must select an existing equipment and provide a finite numeric temperature before creating a record.'
+);
+
+
+const configProfileRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-head\{([^}]*)\}/)?.[1] || '';
+const configProfileSyncRule = mainStyles.match(/(?:^|\n)\s*\.config-profile-sync\{([^}]*)\}/)?.[1] || '';
+requireCheck(configProfileRule.includes('border:1px solid var(--ui-card-border)') &&
+  configProfileRule.includes('border-radius:var(--ui-card-radius)') &&
+  configProfileRule.includes('background:var(--ui-card-surface,var(--cd))') &&
+  configProfileSyncRule.includes('border:1px solid var(--ui-card-border)') &&
+  mainStyles.includes('color-mix(in srgb,var(--ok) 42%,transparent)') &&
+  mainStyles.includes('color-mix(in srgb,var(--ac) 42%,transparent)') &&
+  mainStyles.includes('color-mix(in srgb,var(--no) 42%,transparent)'),
+  'Settings profile and sync status surfaces must use translucent shared borders and global card tokens.'
 );
 
 if (failures.length) {

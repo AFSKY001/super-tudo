@@ -16,6 +16,7 @@ check(html.includes('<script src="/notification-sounds.js?v='+pkg.version+'"></s
 check(build.includes("'notification-sounds.js'"),'sound module must be copied into the protected deployment.');
 check(html.includes("window.stNotificationSound?.play(incoming?.['cat'],V['cloudIdentity']?.['id'])"),'only newly received Realtime notifications must trigger the local sound.');
 check(module.includes('silentStart')&&module.includes('silentEnd')&&module.includes('categories'),'local preferences must include quiet hours and notification categories.');
+check(module.includes('<svg viewBox="0 0 24 24"')&&module.includes('Sons e notificações</h3>')&&!/\p{Extended_Pictographic}/u.test(module),'notification sound settings must use the shared visual language of line icons, not pictographic emoji.');
 check(module.includes('localStorage')&&module.includes('AudioContext'),'sound settings must remain local and use browser audio.');
 check(module.includes('function setConnectionStatus(state)')&&html.includes('#bl[data-connection="connected"]::after'),'notification bell must expose an accessible live-connection indicator.');
 check(html.includes('#bl[data-connection]::after')&&!module.includes('createElement(\'style\')'),'connection indicator styles must stay in the main stylesheet, not be injected at runtime.');

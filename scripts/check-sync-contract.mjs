@@ -7,6 +7,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const routineSource = fs.readFileSync(path.join(root, 'routine.js'), 'utf8');
 
+const flushStart = source.indexOf('async function syncFlushRun()');
+const flushEnd = source.indexOf('function syncLocalNotice', flushStart);
+if (flushStart < 0 || flushEnd <= flushStart) throw new Error('Routine sync flush boundary must remain identifiable.');
+const flushSource = source.slice(flushStart, flushEnd);
+const rejectedStart = flushSource.indexOf(":(_0x2b4c27['status']");
+const rejectedEnd = flushSource.indexOf(",_0x54cb25++);", rejectedStart);
+const rejectedBranch = rejectedStart >= 0 && rejectedEnd > rejectedStart
+  ? flushSource.slice(rejectedStart, rejectedEnd)
+  : '';
+
+
 const syncPushMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261118164535_restrict_team_member_management_to_owner.sql'),
   'utf8',
@@ -169,6 +180,10 @@ const routineOccurrenceUndoRollback = fs.readFileSync(
 
 
 const checks = [
+  ['sync_push normaliza a resposta por operação antes de avaliar o resultado', flushSource.includes("const _0x1134c5=Array['isArray'](_0x6bd55a['data'])?_0x6bd55a['data'][0x0]:_0x6bd55a['data'];")],
+  ['somente confirmação aplicada, duplicata aplicada ou criação equivalente remove a operação da fila', /'applied'===_0x1134c5\['status'\][\s\S]{0,800}syncMeta\['queue'\]\[_0x4b2dbd\(0xfb\)\]\(_0x54cb25,0x1\)/.test(flushSource)],
+  ['status e motivo de rejeição do servidor são preservados na operação e no mapa de conflitos', /_0x2b4c27\['status'\]=_0x1134c5&&[\s\S]{0,400}syncMeta\[_0x4b2dbd\(0x504\)\]\[_0x2b4c27\['key'\]\]=\{'status':_0x2b4c27\['status'\],'reason':_0x1134c5&&_0x1134c5\['reason'\]/.test(rejectedBranch)],
+  ['rejeição não remove silenciosamente a operação pendente da fila', rejectedBranch.length > 0 && rejectedBranch.includes("syncMeta[_0x4b2dbd(0x504)]") && !rejectedBranch.includes("syncMeta['queue']['splice']") && !rejectedBranch.includes("syncMeta['queue'][_0x4b2dbd(0xfb)]")],
   ['primeira leitura completa estabelece uma referência silenciosa antes de processar registros históricos', /_0x2e3b27=!!syncMeta\['notificationBaseline'\]/],
   ['referência de notificações fica persistida após a leitura completa', /syncMeta\['notificationBaseline'\]=true,syncMeta\['lastSync'\]=new Date\(\)\['toISOString'\]\(\)/],
   ['registros legados de notificações não são reaplicados pela sincronização geral', /if\(_0x3419a0==='log:nt'\)return;/],
@@ -567,7 +582,7 @@ for (let index = 0; index < inlineScripts.length; index++) {
 
 const routineTaskDetailLayoutChecks = [
   ['detalhes usam a janela própria da Rotina com rolagem vertical interna', routineSource.includes('.rt-details-sheet>.sheet-body{') && routineSource.includes('overflow-y:auto') && routineSource.includes('function detailsSheet()')],
-  ['janela de detalhes respeita viewport móvel e área segura inferior', routineSource.includes('@media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important}') && routineSource.includes('env(safe-area-inset-bottom,0px)')],
+  ['janela de detalhes respeita viewport móvel e área segura inferior', routineSource.includes('@media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important;height:min(94dvh,860px)') && routineSource.includes('env(safe-area-inset-bottom,0px)')],
   ['blocos de detalhes mantêm espaçamento e proporções confortáveis', routineSource.includes('.rt-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}') && routineSource.includes('.rt-detail-block{display:flex;flex-direction:column') && routineSource.includes('padding:15px 16px')],
   ['fechamento da janela limpa o estado sem alterar a conclusão', routineSource.includes("function closeDetails(){V.rtDetailId='';V.rtDetailNeedsPhoto=false;V.sh=0;rMenu();}") && routineSource.includes('function complete(id)')],
 ];

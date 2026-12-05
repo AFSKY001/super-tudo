@@ -82,8 +82,30 @@ function installRoutineStyles(){
  const style=root.document.createElement('style');style.id='st-routine-checkbox-styles';
  style.textContent=`
  .rt-assigned-model-copy{min-width:0;flex:1}
- .rt-activity-accordion{display:block;box-sizing:border-box;padding:0;margin:10px 0;overflow:hidden;border:1px solid var(--bd);border-radius:14px;background:var(--cd)}.rt-activity-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;min-height:54px;cursor:pointer;list-style:none}.rt-activity-accordion>summary::-webkit-details-marker{display:none}.rt-activity-accordion[open]>summary{border-bottom:1px solid var(--bd);background:var(--sf)}.rt-activity-editor{padding:12px}.rt-activity-accordion:not([open])>summary>span:last-child{color:var(--mu)}.rt-activity-accordion[open]>summary>span:last-child{color:var(--pr)}.rt-activity-editor .row{flex-wrap:wrap}
-\n .rt-task-row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:68px;transition:background .25s ease,border-color .25s ease}\n .rt-task-row.is-completing{background:color-mix(in srgb,var(--ok) 9%,var(--cd));border-color:color-mix(in srgb,var(--ok) 38%,var(--bd))}\n .rt-task-row.is-unchecking{background:color-mix(in srgb,var(--ok) 5%,var(--cd));border-color:var(--bd)}
+ .page-content #employeeRoutineModelList{display:grid;gap:8px;margin-top:10px}
+ .page-content #employeeRoutineModelList>.it[data-model-id]{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--ui-card-divider);border-radius:var(--ui-card-inner-radius);background:var(--cd)}
+ .page-content #employeeRoutineModelList>.it[data-model-id]>span{flex:1;min-width:0;overflow-wrap:anywhere}
+ .page-content #employeeRoutineModelList>.it[data-model-id]>.bt.d{flex:0 0 38px;min-width:38px;min-height:38px;padding:0;border-color:transparent;background:transparent;color:var(--no);box-shadow:none}
+ .page-content #employeeRoutineModelList>.it[data-model-id]>.bt.d:hover{background:color-mix(in srgb,var(--no) 10%,var(--cd))}
+ .page-content #employeeRoutineModelEmpty{margin:0;padding:10px 2px}
+ .rt-activity-accordion{display:block;box-sizing:border-box;padding:0;margin:10px 0;overflow:hidden;border:1px solid var(--ui-card-border);border-radius:14px;background:var(--ui-card-surface,var(--cd))}.rt-activity-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;min-height:54px;cursor:pointer;list-style:none}.rt-activity-accordion>summary::-webkit-details-marker{display:none}.rt-activity-accordion[open]>summary{border-bottom:1px solid var(--ui-card-divider);background:var(--sf)}.rt-activity-editor{padding:12px}.rt-activity-accordion:not([open])>summary>span:last-child{color:var(--mu)}.rt-activity-accordion[open]>summary>span:last-child{color:var(--pr)}.rt-activity-editor .row{flex-wrap:wrap}
+\n .rt-model-card{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-model-notice{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-model-empty{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-assignment-panel{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-model-card{padding:14px;margin:10px 0}
+ .rt-model-card .row{align-items:center;gap:10px}
+ .rt-model-card .mu{line-height:1.5}
+ .rt-assignment-panel{padding:14px}
+ .rt-assigned-model{gap:10px;padding:10px 0;border-bottom:1px solid var(--ui-card-divider)}
+ .rt-assigned-model:last-of-type{border-bottom:0}
+ .page-content .c .rt-assignment-panel{background:var(--cd);border-color:var(--ui-card-divider);border-radius:var(--ui-card-inner-radius)!important;box-shadow:none}
+ @media(forced-colors:active){.rt-model-card,.rt-model-notice,.rt-model-empty,.rt-assignment-panel{border-color:CanvasText}}
+ .rt-page-heading{margin-bottom:14px}
+ .rt-page-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+ .rt-page-actions .bt{white-space:nowrap}
+ @media(max-width:520px){.rt-page-heading{align-items:flex-start;flex-direction:column}.rt-page-actions{width:100%;justify-content:flex-start}.rt-page-actions .bt{flex:1 1 auto}}
+ .rt-task-row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:68px;background:var(--cd);border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:none;transition:background-color .25s ease,border-color .25s ease}\n .rt-task-row.is-completing{background:color-mix(in srgb,var(--ok) 9%,var(--cd));border-color:color-mix(in srgb,var(--ok) 38%,var(--bd))}\n .rt-task-row.is-unchecking{background:color-mix(in srgb,var(--ok) 5%,var(--cd));border-color:var(--bd)}
  .rt-task-check{position:relative;isolation:isolate;width:28px;height:28px;min-width:28px;border:2px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--texto-inverso);display:grid;place-items:center;font:800 19px/1 system-ui;padding:0;touch-action:manipulation;transition:background .25s ease,border-color .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)}\n .rt-task-check::after{content:"";position:absolute;inset:-5px;border:2px solid var(--ok);border-radius:10px;opacity:0;pointer-events:none}\n .rt-task-row.is-completing .rt-task-check{animation:rt-check-pop var(--st-motion-base,180ms) cubic-bezier(.2,.8,.2,1) both}\n .rt-task-row.is-completing .rt-task-check::after{animation:rt-check-wave .95s ease-out 2 both}\n .rt-task-row.is-unchecking .rt-task-check::after{animation:rt-uncheck-wave .72s ease-out both}
  .rt-task-check.is-checked{background:var(--ok);border-color:var(--ok)}
  .rt-task-check:disabled{opacity:.65}
@@ -92,13 +114,16 @@ function installRoutineStyles(){
  .rt-task-copy b{position:relative;display:inline-block;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;font-size:14px}\n .rt-task-row.is-completing .rt-task-copy b{color:var(--tx);text-decoration-line:line-through;text-decoration-color:transparent;text-decoration-thickness:2px;text-decoration-skip-ink:none;animation:rt-paper-strike 2s cubic-bezier(.2,.8,.2,1) forwards;transition:color .3s ease}
  .rt-task-status{font-size:11px;font-weight:700;color:var(--mu);white-space:nowrap}
  .rt-task-status.is-late{color:var(--no)}.rt-task-status.is-done{color:var(--tx)}
+ .rt-person-card{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-progress-card{background:var(--ui-card-surface,var(--cd));border:1px solid var(--ui-card-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-card-shadow)}
+ .rt-person-card .rt-task-row{background:var(--cd);border-color:var(--ui-card-divider);border-radius:var(--ui-card-inner-radius);box-shadow:none}
  .rt-person-toggle{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px;border:0;background:transparent;color:var(--tx);text-align:left;font:inherit;cursor:pointer}
  .rt-person-toggle:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
  .rt-person-progress{font-variant-numeric:tabular-nums;font-weight:800;color:var(--tx);white-space:nowrap}
  .rt-person-toggle .st-check-ring{flex-basis:34px;width:34px;height:34px}.rt-person-toggle .st-check-ring::before{inset:3px}
  .rt-person-activities{padding-top:10px;border-top:1px solid var(--bd)}
  .rt-task-chevron{font-size:25px;line-height:1;color:var(--mu)}\n @keyframes rt-check-pop{0%{transform:scale(.82)}55%{transform:scale(1.16)}100%{transform:scale(1)}}\n @keyframes rt-check-wave{0%{transform:scale(.65);opacity:.7}100%{transform:scale(1.85);opacity:0}}\n @keyframes rt-uncheck-wave{0%{transform:scale(.7);opacity:.55}100%{transform:scale(1.9);opacity:0}}\n @keyframes rt-paper-strike{0%{text-decoration-color:transparent;text-decoration-thickness:0}100%{text-decoration-color:var(--ok);text-decoration-thickness:2px}}\n @media(prefers-reduced-motion:reduce){.rt-task-row,.rt-task-check{transition:none!important}.rt-task-row.is-completing .rt-task-copy b{animation:none;text-decoration-color:var(--ok);text-decoration-thickness:2px}.rt-task-row.is-completing .rt-task-check,.rt-task-row.is-completing .rt-task-check::after,.rt-task-row.is-unchecking .rt-task-check::after{animation:none!important}}
- .rt-history-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.rt-history-filters label{display:flex;flex-direction:column;gap:6px;color:var(--mu);font-size:12px;font-weight:700}.rt-history-filters input{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit}.rt-history-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.rt-history-metric{min-width:0;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--cd)}.rt-history-metric b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.rt-history-metric span{display:block;margin-top:3px;color:var(--mu);font-size:11px}.rt-history-person{padding:12px 14px;margin:10px 0;border:1px solid var(--bd);border-radius:14px;background:var(--cd)}.rt-history-person-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.rt-history-person-head>div:first-child{min-width:0}.rt-history-days{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}.rt-history-day{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}.rt-history-day span:first-child{color:var(--mu)}.rt-history-pct{font-weight:800;font-variant-numeric:tabular-nums}.rt-history-empty{padding:18px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:12px}@media(max-width:380px){.rt-history-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.rt-history-metric{padding:10px}.rt-history-metric b{font-size:18px}.rt-history-metric span{font-size:10px}}\n .rt-calendar{margin:12px 0 14px;padding:14px;border:1px solid var(--bd);border-radius:18px;background:var(--cd);box-shadow:0 4px 14px color-mix(in srgb,var(--fundo) 7%,transparent)}
+ .rt-history-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.rt-history-filters label{display:flex;flex-direction:column;gap:6px;color:var(--mu);font-size:12px;font-weight:700}.rt-history-filters input{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit}.rt-history-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.rt-history-metric{min-width:0;padding:12px;border:1px solid var(--ui-card-border);border-radius:12px;background:var(--ui-card-surface,var(--cd))}.rt-history-metric b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.rt-history-metric span{display:block;margin-top:3px;color:var(--mu);font-size:11px}.rt-history-person{padding:12px 14px;margin:10px 0;border:1px solid var(--ui-card-border);border-radius:14px;background:var(--ui-card-surface,var(--cd))}.rt-history-person-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.rt-history-person-head>div:first-child{min-width:0}.rt-history-days{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ui-card-divider)}.rt-history-day{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}.rt-history-day span:first-child{color:var(--mu)}.rt-history-pct{font-weight:800;font-variant-numeric:tabular-nums}.rt-history-empty{padding:18px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:12px}@media(max-width:520px){.rt-history-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rt-history-metric{padding:10px}.rt-history-metric b{font-size:18px}}\n .rt-calendar{margin:12px 0 14px;padding:14px;border:1px solid var(--ui-card-border);border-radius:18px;background:var(--ui-card-surface,var(--cd));box-shadow:0 4px 14px color-mix(in srgb,var(--fundo) 7%,transparent)}
  .rt-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
  .rt-calendar-month{min-width:0;font-size:14px;font-weight:800;text-transform:none}
  .rt-calendar-head-actions{display:flex;align-items:center;gap:6px}
@@ -116,13 +141,13 @@ function installRoutineStyles(){
  .rt-calendar-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:6px;min-width:6px}
  .rt-calendar-dot{display:block;width:5px;height:5px;border-radius:50%;background:transparent}
  .rt-calendar-dot.is-late{background:var(--no)}
- .rt-calendar-dot.is-pending{background:var(--pr)}
+ .rt-calendar-dot.is-pending{background:var(--cor-info)}
  .rt-calendar-dot.is-done{background:var(--ok)}
  .rt-calendar-dot.is-dismissed{background:var(--mu);opacity:.65}
  .rt-calendar-legend{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--mu);font-size:10px}
  .rt-calendar-legend span{display:inline-flex;align-items:center;gap:5px}
  .rt-calendar-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
- .rt-calendar-legend .late{background:var(--no)}.rt-calendar-legend .pending{background:var(--pr)}.rt-calendar-legend .done{background:var(--ok)}
+ .rt-calendar-legend .late{background:var(--no)}.rt-calendar-legend .pending{background:var(--cor-info)}.rt-calendar-legend .done{background:var(--ok)}
  .rt-calendar-sheet{--sheet-extra:0px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%;overflow:hidden;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
  .rt-calendar-sheet>*:not(.sheet-body){flex:0 0 auto;min-width:0}
  .rt-calendar-sheet>.sheet-body{flex:1 1 auto!important;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;padding-bottom:8px}
@@ -131,16 +156,18 @@ function installRoutineStyles(){
  .rt-calendar-sheet-head h3{margin:2px 0 0;font-size:18px;text-transform:capitalize}
  .rt-calendar-summary{display:flex;gap:8px;flex-wrap:wrap;color:var(--mu);font-size:11px}
  .rt-calendar-routine-name{margin:10px 2px 2px;color:var(--mu);font-size:10px;font-weight:800;letter-spacing:.25px;text-transform:uppercase}
- .rt-calendar-preview{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 12px;margin:8px 0;border:1px solid var(--bd);border-radius:13px;background:var(--cd)}
+ .rt-calendar-preview{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 12px;margin:8px 0;border:1px solid var(--ui-card-border);border-radius:13px;background:var(--ui-card-surface,var(--cd))}
+ .page-content .c .rt-activity-accordion,.page-content .c .rt-history-metric,.page-content .c .rt-history-person,.page-content .c .rt-calendar,.page-content .c .rt-calendar-preview{border-radius:var(--ui-card-inner-radius)!important}
+ @media(forced-colors:active){.rt-activity-accordion,.rt-history-metric,.rt-history-person,.rt-calendar,.rt-calendar-preview{border-color:CanvasText}}
  .rt-calendar-preview-mark{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:var(--pr)}
  .rt-calendar-preview-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
  .rt-calendar-preview-copy b{font-size:14px;overflow-wrap:anywhere}
  .rt-calendar-preview-copy small{color:var(--mu);font-size:11px}
  .rt-calendar-empty{padding:18px 12px;text-align:center;border:1px dashed var(--bd);border-radius:12px;color:var(--mu);font-size:13px}
  .rt-calendar-create{width:100%;min-height:46px;margin-top:10px}
- @media(max-width:380px){.rt-calendar{padding:11px}.rt-calendar-day{min-height:53px}.rt-calendar-head-actions .bt{padding:0 8px;font-size:12px}.rt-calendar-grid{gap:2px}}
+ @media(max-width:520px){.rt-calendar-head{align-items:flex-start;flex-direction:column;gap:10px}.rt-calendar-head-actions{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 40px;width:100%;gap:6px}.rt-calendar-head-actions .bt{min-width:0;padding:0 6px;white-space:nowrap}.rt-calendar-month{font-size:15px}}@media(max-width:380px){.rt-calendar{padding:11px}.rt-calendar-day{min-height:53px}.rt-calendar-head-actions .bt{padding:0 4px;font-size:12px}.rt-calendar-grid{gap:2px}}
  @media(prefers-reduced-motion:reduce){.rt-calendar-day{transition:none!important}}
- .rt-details-sheet{display:flex;flex-direction:column;align-items:stretch;gap:18px;box-sizing:border-box;width:100%;overflow:hidden;overscroll-behavior:contain;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));}
+ .rt-details-sheet{display:flex;flex-direction:column;align-items:stretch;gap:18px;box-sizing:border-box;width:100%;height:min(94vh,860px);max-height:94vh;min-height:min(72vh,620px);overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));}
  .rt-details-sheet>*{flex:0 0 auto;min-width:0}
  /* O gerenciador global envolve o conteúdo em .sheet-body; é esse filho que precisa crescer e rolar. */
  .rt-details-sheet>.sheet-body{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -155,11 +182,11 @@ function installRoutineStyles(){
  .rt-detail-block li+li{margin-top:8px}
  .rt-details-sheet>.rt-detail-block,.rt-details-sheet>.rt-photo-warning{width:100%;box-sizing:border-box}
  .rt-photo-warning{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--wa) 14%,var(--cd));border:1px solid var(--wa);font-size:13px;line-height:1.5}
- .rt-photo-pick{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:44px;margin-top:10px;padding:0 14px}
+ .rt-photo-pick{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:44px;margin-top:10px;gap:8px;padding:0 14px}.rt-photo-icon{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rt-checklist-icon{width:18px;height:18px;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px}
  .rt-photo-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important}
  .rt-detail-actions{display:flex;gap:10px;flex-wrap:wrap;padding:6px 0 max(4px,env(safe-area-inset-bottom,0px))}
  .rt-detail-actions .bt{flex:1 1 140px;min-height:46px;white-space:normal}
- @media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important}.rt-details-sheet>.sheet-body{flex:1 1 auto;min-height:0}}
+ @media(max-width:1023px){.rt-details-sheet{top:auto!important;bottom:0!important;height:min(94dvh,860px);max-height:94dvh;min-height:min(72dvh,620px)}.rt-details-sheet>.sheet-body{flex:1 1 auto;min-height:0}}
  @media(max-width:420px){.rt-details-sheet{gap:16px;padding-left:16px;padding-right:16px}.rt-detail-grid{gap:12px}.rt-detail-block{min-height:74px;padding:13px 14px}.rt-detail-block>b{font-size:13px}.rt-sheet-head h3{font-size:18px}}
  @media(min-width:700px){.rt-details-sheet{padding:18px 22px calc(24px + env(safe-area-inset-bottom,0px))}.rt-detail-grid{gap:16px}.rt-detail-block{padding:16px 18px}}
  `;
@@ -235,9 +262,9 @@ function modelPage(){
  if(!canEdit&&!canAssign)return'<div class="c mu">Sem permissão para consultar modelos de Rotina.</div>';
  if(V.rotChecklistHub&&canEdit&&typeof bridge.rRotChecklistHub==='function')return bridge.rRotChecklistHub();
  generateDay();syncFunctions();
- const header='<div class="row sp"><div><h2 style="margin:0">Modelos de Rotina</h2><p class="mu">'+(canEdit?'Modelos reutilizáveis e atribuições por pessoa.':'Modelos disponíveis para atribuição à sua equipe.')+'</p></div>'+(canEdit?'<div class="row"><button class="bt g" onclick="V.rotChecklistHub=true;R()">☑ Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div>':'')+'</div>';
- const notice=canEdit?'':'<div class="c mu">Você pode atribuir modelos existentes às pessoas da sua equipe pelo cadastro delas. Criar, editar, duplicar e arquivar modelos é permitido somente a Master, Admin e Gerência.</div>';
- const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu">Nenhum modelo cadastrado.</div>';
+ const header='<div class="page-heading rt-page-heading"><div><h1>Modelos de Rotina</h1><p>'+(canEdit?'Modelos reutilizáveis e atribuições por pessoa.':'Modelos disponíveis para atribuição à sua equipe.')+'</p></div>'+(canEdit?'<div class="rt-page-actions"><button class="bt g" onclick="V.rotChecklistHub=true;R()"><svg class="rt-checklist-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/></svg> Modelos de checklist</button><button class="bt" onclick="rtNew()">+ Criar</button></div>':'')+'</div>';
+ const notice=canEdit?'':'<div class="c mu rt-model-notice">Você pode atribuir modelos existentes às pessoas da sua equipe pelo cadastro delas. Criar, editar, duplicar e arquivar modelos é permitido somente a Master, Admin e Gerência.</div>';
+ const rows=db().models.filter(m=>!m.archivedAt).map(m=>'<div class="c rt-model-card"><div class="row sp"><b>'+e(m.name)+'</b><span class="b ok">'+(m.activities||[]).length+' atividade(s)</span></div><p class="mu">'+e(m.description||'Sem descrição')+'</p>'+(canEdit?'<div class="row"><button class="bt g" onclick="rtEdit(\''+e(m.id)+'\')">Editar</button><button class="bt g" onclick="rtCopy(\''+e(m.id)+'\')">Duplicar</button><button class="bt d" onclick="rtArchive(\''+e(m.id)+'\')">Arquivar</button></div>':'')+'</div>').join('')||'<div class="c mu rt-model-empty">Nenhum modelo cadastrado.</div>';
  return header+notice+rows;
 }
 function defaults(){return{id:uid(),title:'',description:'',steps:[],checklistSnapshot:[],source:{type:'manual'},sectorId:'',functionId:'',photo:'none',mandatory:true,recurrence:{type:'weekly',days:[0,1,2,3,4,5,6]},time:'08:00'};}
@@ -340,11 +367,11 @@ function personSection(p){
   return '<div class="it rt-assigned-model"><div class="rt-assigned-model-copy"><b>'+e(model?.name||'Modelo indisponível')+'</b><div class="mu">Rotina atribuída · responsável '+e(leaders.length?leaders.map(item=>item.n||item.name||'Liderança').join(', '):'Liderança não definida em Dados')+'</div></div>'+(canAssign?'<button type="button" class="bt d rt-remove-assignment" aria-label="Remover '+e(model?.name||'rotina')+'" title="Remover rotina" onclick="rtEnd(\''+e(a.id)+'\')">×</button>':'')+'</div>';
  }).join('');
  const models=db().models.filter(m=>!m.archivedAt);
- return '<div class="c"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
+ return '<div class="c rt-assignment-panel"><div class="row sp"><b>Rotinas atribuídas</b><span class="mu">'+assignments.length+' modelo(s)</span></div>'+
  (rows||'<p class="mu">Nenhum modelo atribuído.</p>')+
  (canAssign?'<div class="u-mt8"><label>Modelo de rotina<select id="rt-assign-'+e(pid)+'"><option value="">Selecione um modelo</option>'+models.map(m=>'<option value="'+e(m.id)+'">'+e(m.name)+'</option>').join('')+'</select></label>'+
  '<button type="button" class="bt u-mt6" onclick="rtAssign(\''+e(pid)+'\')">+ Adicionar modelo</button></div>':'')+
- (leaders.length?'<p class="mu u-mt8">👑 Responsável(is) direto(s) definido(s) em Dados: '+e(leaders.map(item=>item.n||item.name||'Liderança').join(', '))+'</p>':'<p class="mu u-mt8">Defina um ou mais responsáveis diretos em Dados para compartilhar a responsabilidade.</p>')+
+ (leaders.length?'<p class="mu u-mt8">Responsável(is) direto(s) definido(s) em Dados: '+e(leaders.map(item=>item.n||item.name||'Liderança').join(', '))+'</p>':'<p class="mu u-mt8">Defina um ou mais responsáveis diretos em Dados para compartilhar a responsabilidade.</p>')+
  '</div>';
 }
 function assignChecklistModel(checklistId,pid){
@@ -377,6 +404,42 @@ function assignChecklistModel(checklistId,pid){
  });
 }
 root.rtAssignChecklistModel=assignChecklistModel;
+function syncEmployeeProfileRoutineAssignments(pid,selectedChecklistIds){
+ if(!canAssignModels(pid))return false;
+ const person=who(pid);if(!person)return false;
+ const D=db(),selected=new Set((Array.isArray(selectedChecklistIds)?selectedChecklistIds:[]).map(String).filter(checklistId=>!!CK?.[checklistId]));
+ for(const checklistId of selected){
+  const checklist=CK?.[checklistId];if(!checklist)continue;
+  let model=D.models.find(item=>String(item.sourceChecklistId||'')===String(checklistId)&&!item.archivedAt);
+  if(!model){
+   const activity=defaults();
+   activity.title=String(checklist.n||'Checklist').trim()||'Checklist';
+   activity.description='Checklist vinculado à atividade da Rotina.';
+   activity.photo=checklist.ph?'required':'none';
+   activity.checklistSnapshot=checklistItems(checklist);
+   activity.turns=Array.isArray(checklist.t)?[...checklist.t]:[];
+   activity.source={type:'checklist-model',checklistId:String(checklistId)};
+   activity.recurrence={type:'daily',startDate:day()};
+   activity.time='08:00';activity.mandatory=true;
+   model=touch({id:'rtm-'+uid(),name:activity.title,description:'Modelo criado a partir de um checklist.',activities:[activity],sourceChecklistId:String(checklistId),createdAt:Date.now(),archivedAt:null});
+   D.models.push(model);
+  }
+  if(!D.assignments.some(item=>String(item.executorId)===String(pid)&&String(item.modelId)===String(model.id)&&Core.activeOn(item,day()))){
+   D.assignments.push(touch({id:'rta-'+uid(),modelId:model.id,executorId:String(pid),from:day(),until:null,active:true,source:'employee-profile-model'}));
+  }
+ }
+ for(const assignment of D.assignments){
+  if(String(assignment.executorId)!==String(pid)||!Core.activeOn(assignment,day()))continue;
+  const model=D.models.find(item=>String(item.id)===String(assignment.modelId));
+  const checklistId=String(model?.sourceChecklistId||'');
+  if(!checklistId||selected.has(checklistId)||!['employee-profile-model','checklist-model','person-profile'].includes(assignment.source))continue;
+  assignment.until=addDays(day(),-1);assignment.active=false;touch(assignment);
+ }
+ ensureRoutinePermission(pid);
+ generateDay(day(),false);
+ return true;
+}
+root.rtSyncEmployeeProfileRoutineAssignments=syncEmployeeProfileRoutineAssignments;
 function assign(pid){if(!canAssignModels(pid))return root.stAlert('Você não tem permissão para atribuir Rotinas a esta pessoa.');const mid=$('rt-assign-'+pid)?.value;if(!mid)return root.stAlert('Escolha um modelo.');if(!who(pid))return root.stAlert('Não foi possível identificar o funcionário.');if(!canSee(pid))return root.stAlert('Você só pode atribuir Rotinas a pessoas da sua equipe.');if(!db().models.some(model=>String(model.id)===String(mid)&&!model.archivedAt))return root.stAlert('O modelo selecionado não está mais disponível. Atualize a tela e tente novamente.');if(db().assignments.some(a=>String(a.modelId)===mid&&String(a.executorId)===String(pid)&&Core.activeOn(a,day())))return root.stAlert('Esse modelo já está atribuído.');persistRoutineAssignmentChange(pid,D=>{D.assignments.push(touch({id:'rta-'+uid(),modelId:mid,executorId:String(pid),from:day(),until:null,active:true,source:'person-profile'}));ensureRoutinePermission(pid);generateDay(day(),false);});}
 function extra(pid){if(!canManageModels()||!canSee(pid))return root.stAlert('Somente Master, Admin e Gerência podem criar atividades individuais.');V.rtExtraTarget=pid;V.rtDraft={id:'new',name:'Atividade extra - '+whoName(pid),description:'Atividade individual adicional.',activities:[defaults()]};V.sh='routine-editor';rMenu();}
 async function endAssignment(id){
@@ -485,9 +548,9 @@ function detailsSheet(){
  const statusLabel=st==='done'?'Concluída':st==='overdue'?'Atrasada':st==='dismissed'?'Dispensada':'Pendente';
  const made=o.status==='done'?(o.viaSystem?'Concluída automaticamente pelo sistema':'Marcada por '+e(o.madeByName||whoName(o.madeBy))+(o.madeAt?' às '+new Date(o.madeAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')):'';
  const steps=s.steps&&s.steps.length?'<div class="rt-detail-block"><b>Etapas e orientações</b><ul>'+s.steps.map(step=>'<li>'+e(step)+'</li>').join('')+'</ul></div>':'';
- const photoInput=allowed&&s.photo!=='none'&&o.status!=='done'?'<div class="rt-detail-block"><b>Comprovação por foto</b><p class="mu">'+(s.photo==='required'?'Esta atividade exige uma foto para ser marcada.':'Você pode anexar uma foto como comprovação.')+'</p><label class="bt g rt-photo-pick" for="rt-photo-'+e(o.id)+'">📷 '+(s.photo==='required'?'Adicionar foto obrigatória':'Adicionar foto (opcional)')+'</label><input id="rt-photo-'+e(o.id)+'" type="file" accept="image/*" capture="environment" class="rt-photo-input"></div>':'';
+ const photoInput=allowed&&s.photo!=='none'&&o.status!=='done'?'<div class="rt-detail-block"><b>Comprovação por foto</b><p class="mu">'+(s.photo==='required'?'Esta atividade exige uma foto para ser marcada.':'Você pode anexar uma foto como comprovação.')+'</p><label class="bt g rt-photo-pick" for="rt-photo-'+e(o.id)+'"> <svg class="rt-photo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg> '+(s.photo==='required'?'Adicionar foto obrigatória':'Adicionar foto (opcional)')+'</label><input id="rt-photo-'+e(o.id)+'" type="file" accept="image/*" capture="environment" class="rt-photo-input"></div>':'';
  const needPhoto=!!V.rtDetailNeedsPhoto&&s.photo==='required'&&!o.photoId&&!o.photoPath;
- return '<div class="ov dim" data-sheet-overlay onclick="rtDetailsClose()"></div><section class="sheet rt-details-sheet" data-sheet role="dialog" aria-modal="true" aria-label="Detalhes da atividade"><div class="row sp rt-sheet-head"><div><span class="rt-sheet-kicker">DETALHES DA ATIVIDADE</span><h3>'+e(s.title)+'</h3></div><button type="button" class="bt g" onclick="rtDetailsClose()" aria-label="Fechar">Fechar</button></div><div class="rt-detail-status">'+e(statusLabel)+(st==='overdue'?' · '+e(s.time||''):'')+'</div>'+(needPhoto?'<div class="rt-photo-warning">Para marcar esta atividade, primeiro adicione a foto obrigatória.</div>':'')+'<div class="rt-detail-grid"><div class="rt-detail-block"><span class="mu">Horário limite</span><b>'+(s.time?e(s.time):'Não definido')+'</b></div><div class="rt-detail-block"><span class="mu">Foto na conclusão</span><b>'+photoLabel+'</b></div><div class="rt-detail-block"><span class="mu">Obrigatoriedade</span><b>'+(s.mandatory?'Obrigatória':'Opcional')+'</b></div><div class="rt-detail-block"><span class="mu">Responsável</span><b>'+e(whoName(o.executorId))+'</b></div><div class="rt-detail-block"><span class="mu">Frequência</span><b>'+e(recurrenceInfo)+'</b></div></div>'+(s.description?'<div class="rt-detail-block"><b>Instruções</b><p>'+e(s.description)+'</p></div>':'')+steps+(made?'<div class="rt-detail-block"><b>Registro</b><p>'+made+'</p></div>':'')+((o.photoId||o.photoPath)?'<div class="rt-detail-block"><b>Comprovação</b><p>Foto anexada.</p><button type="button" class="bt g" onclick="rtPhoto(\''+e(o.id)+'\')">Ver foto</button></div>':'')+photoInput+(fn?'<div class="rt-detail-block"><button type="button" class="bt g" onclick="rtOpenFn(\''+e(s.functionId)+'\')">Abrir função associada</button></div>':'')+(allowed?'<div class="rt-detail-actions">'+(o.status==='done'?'<button type="button" class="bt g" onclick="rtToggle(\''+e(o.id)+'\')">Desmarcar atividade</button>':'<button type="button" class="bt" onclick="rtDone(\''+e(o.id)+'\')">'+(s.photo==='required'?'Confirmar marcação':'Marcar atividade')+'</button>')+(o.status!=='done'?'<button type="button" class="bt g" onclick="rtDismiss(\''+e(o.id)+'\')">Dispensar atividade</button>':'')+'</div>':'')+'</section>';
+ return '<div class="ov dim" data-sheet-overlay onclick="rtDetailsClose()"></div><section class="sheet rt-details-sheet" data-sheet role="dialog" aria-modal="true" aria-label="Detalhes da atividade"><div class="row sp rt-sheet-head"><div><span class="rt-sheet-kicker">DETALHES DA ATIVIDADE</span><h3>'+e(s.title)+'</h3></div><button type="button" class="bt g" onclick="rtDetailsClose()" aria-label="Fechar">Fechar</button></div><div class="sheet-body rt-details-body"><div class="rt-detail-status" data-state="'+e(st)+'">'+e(statusLabel)+(st==='overdue'?' · '+e(s.time||''):'')+'</div>'+(needPhoto?'<div class="rt-photo-warning">Para marcar esta atividade, primeiro adicione a foto obrigatória.</div>':'')+'<div class="rt-detail-grid"><div class="rt-detail-block"><span class="mu">Horário limite</span><b>'+(s.time?e(s.time):'Não definido')+'</b></div><div class="rt-detail-block"><span class="mu">Foto na conclusão</span><b>'+photoLabel+'</b></div><div class="rt-detail-block"><span class="mu">Obrigatoriedade</span><b>'+(s.mandatory?'Obrigatória':'Opcional')+'</b></div><div class="rt-detail-block"><span class="mu">Responsável</span><b>'+e(whoName(o.executorId))+'</b></div><div class="rt-detail-block"><span class="mu">Frequência</span><b>'+e(recurrenceInfo)+'</b></div></div>'+(s.description?'<div class="rt-detail-block"><b>Instruções</b><p>'+e(s.description)+'</p></div>':'')+steps+(made?'<div class="rt-detail-block"><b>Registro</b><p>'+made+'</p></div>':'')+((o.photoId||o.photoPath)?'<div class="rt-detail-block"><b>Comprovação</b><p>Foto anexada.</p><button type="button" class="bt g" onclick="rtPhoto(\''+e(o.id)+'\')">Ver foto</button></div>':'')+photoInput+(fn?'<div class="rt-detail-block"><button type="button" class="bt g" onclick="rtOpenFn(\''+e(s.functionId)+'\')">Abrir função associada</button></div>':'')+(allowed?'<div class="rt-detail-actions">'+(o.status==='done'?'<button type="button" class="bt g" onclick="rtToggle(\''+e(o.id)+'\')">Desmarcar atividade</button>':'<button type="button" class="bt" onclick="rtDone(\''+e(o.id)+'\')">'+(s.photo==='required'?'Confirmar marcação':'Marcar atividade')+'</button>')+(o.status!=='done'?'<button type="button" class="bt g" onclick="rtDismiss(\''+e(o.id)+'\')">Dispensar atividade</button>':'')+'</div>':'')+'</div></section>';
 }
 function historyScreen(){
  generateDay();syncFunctions();
@@ -503,7 +566,7 @@ function historyScreen(){
  rows.forEach(o=>{const id=String(o.executorId);if(!people.has(id))people.set(id,[]);people.get(id).push(o);});
  const sorted=[...people].map(([id,items])=>({id,items,progress:Core.performance(items)})).sort((a,b)=>(a.progress.pct??101)-(b.progress.pct??101)||whoName(a.id).localeCompare(whoName(b.id),'pt-BR'));
  const dateLabel=d=>{const p=Core.parseDate(d);return p?p.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}):d;};
- let html='<div class="row sp"><div><h2 style="margin:0">Desempenho da equipe</h2><p class="mu">Histórico das atividades obrigatórias dos funcionários</p></div><button class="bt g" onclick="V.rtHistory=false;R()">Voltar</button></div>';
+ let html='<div class="page-heading rt-page-heading"><div><h1>Desempenho da equipe</h1><p>Histórico das atividades obrigatórias dos funcionários</p></div><div class="rt-page-actions"><button class="bt g" onclick="V.rtHistory=false;R()">Voltar</button></div></div>';
  html+='<div class="rt-history-filters"><label>De<input type="date" min="'+e(minDate)+'" max="'+e(todayDate)+'" value="'+e(from)+'" onchange="V.rtHistoryFrom=this.value;R()"></label><label>Até<input type="date" min="'+e(minDate)+'" max="'+e(todayDate)+'" value="'+e(to)+'" onchange="V.rtHistoryTo=this.value;R()"></label></div>';
  html+='<div class="mu" style="font-size:12px">Período máximo: 60 dias. O percentual considera atividades obrigatórias não dispensadas; as dispensadas aparecem separadamente.</div>';
  if(!valid)html+='<div class="rt-history-empty">A data inicial não pode ser posterior à data final.</div>';
@@ -539,7 +602,7 @@ function calendarMarkup(ids,canCreate){
   const name=calendarDateLabel(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   return'<button type="button" class="'+classes+'" aria-label="'+e(name)+'" data-date="'+date+'" aria-pressed="'+(date===selected?'true':'false')+'" onclick="rtCalendarOpen(\''+date+'\')">'+(expanded?'':'<span class="rt-calendar-weekday-name">'+calendarDateLabel(date,{weekday:'short'})+'</span>')+'<span class="rt-calendar-number">'+Number(date.slice(8,10))+'</span><span class="rt-calendar-dots">'+calendarDotMarkup(date,ids)+'</span></button>';
  }).join('');
- return'<section class="rt-calendar" aria-label="Calendário da Rotina"><div class="rt-calendar-head"><b class="rt-calendar-month">'+e(monthTitle)+'</b><div class="rt-calendar-head-actions"><button type="button" class="bt g" onclick="rtCalendarShift(-1)" aria-label="Período anterior">‹</button><button type="button" class="bt g" onclick="rtCalendarToday()">Hoje</button><button type="button" class="bt g" onclick="rtCalendarToggle()">'+(expanded?'Semana':'Mês')+'</button><button type="button" class="bt g" onclick="rtCalendarShift(1)" aria-label="Próximo período">›</button></div></div><div class="rt-calendar-grid" ontouchstart="rtCalendarTouchStart(event)" ontouchend="rtCalendarTouchEnd(event)">'+headers+cells+'</div><div class="rt-calendar-legend"><span><i class="late"></i>Atrasada</span><span><i class="pending"></i>Pendente</span><span><i class="done"></i>Concluída</span></div></section>';
+ return'<section class="rt-calendar" aria-label="Calendário da Rotina"><div class="rt-calendar-head"><b class="rt-calendar-month">'+e(monthTitle)+'</b><div class="rt-calendar-head-actions"><button type="button" class="bt g" onclick="rtCalendarShift(-1)" aria-label="Período anterior">‹</button><button type="button" class="bt g" onclick="rtCalendarToday()">Hoje</button><button type="button" class="bt g" onclick="rtCalendarToggle()">'+(expanded?'Ver semana':'Ver mês')+'</button><button type="button" class="bt g" onclick="rtCalendarShift(1)" aria-label="Próximo período">›</button></div></div><div class="rt-calendar-grid" ontouchstart="rtCalendarTouchStart(event)" ontouchend="rtCalendarTouchEnd(event)">'+headers+cells+'</div><div class="rt-calendar-legend"><span><i class="late"></i>Atrasada</span><span><i class="pending"></i>Pendente</span><span><i class="done"></i>Concluída</span></div></section>';
 }
 function calendarSheet(){
  const date=Core.dateValue(V.rtCalendarDate||day())||day(),ids=Array.isArray(V.rtCalendarIds)?V.rtCalendarIds.map(String):[],data=calendarItemsOn(date,ids),label=calendarDateLabel(date);

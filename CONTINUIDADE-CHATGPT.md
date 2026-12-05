@@ -1685,3 +1685,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A PR antiga #369 continua divergente e não deve ser mesclada; PRs antigas #372/#375/#376 também não devem ser integradas em bloco. Reaplicar somente alterações isoladas e comprovadas sobre a main.
 - Próxima frente: auditoria funcional da atribuição individual de modelos da Rotina por funcionário e dos estados de sincronização/persistência, usando os testes existentes e sem alterar backend ou permissões sem diagnóstico. Em paralelo, seguir a auditoria da identidade visual dos menus/submenus que ainda não receberam revisão, em blocos coerentes.
 - Prevenção de perdas permanece adiada.
+
+## Consolidação das PRs #369 e #382 — 05/12/2026
+
+- Criada a branch de integração `integration/consolidated-ui-routine-20261205`, baseada diretamente na `main` (`dc2a8ec327edf520ef3aeda672b3fd1694c0aeb9`). A PR #369 não foi mesclada inteira porque seu histórico estava muito divergente; as alterações úteis foram reaproveitadas por comparação de três vias.
+- `index.html` e `routine.js` receberam merge seletivo: alterações visuais, painel azul/violeta, notas, ícones SVG, histórico de Estoque, contratos de importação/conferência e telas da Rotina foram portados, preservando correções mais recentes da `main` em autenticação, sessão, perfil/foto, sincronização e navegação.
+- A ponte `syncEmployeeProfileRoutineAssignments` já existia na PR #369 e é idêntica à implementação da #382; não foi duplicada. Foi incorporada a melhoria exclusiva da #382: snapshot e restauração de `routineOccurrences` quando o salvamento do cadastro falha, com verificação automatizada correspondente.
+- `notes.js` e `avaliacao.html` já estavam iguais à versão atual da `main`; não foram sobrescritos. O workflow atual da `main` foi preservado para evitar reativar publicação em Worker antigo. O arquivo de continuidade histórico obsoleto da PR #369 não foi copiado.
+- Foram portados/mesclados os testes de dashboard, navegação, notas, notificações, Rotina/calendário, sincronização, conferência e importação CSV. O build protegido continua sem publicar produção.
+- Versão de integração definida como `3.75.65`; `package.json`, `package-lock.json`, `index.html` e `sw.js` alinhados.
+- A identidade final segue azul-marinho `#111827`, superfícies `#1B2637`, azul `#315FCB`/`#8AB4F8` e violeta `#A99BFF`; vermelho fica restrito a erro e ações destrutivas. O experimento de vermelho como primário não foi adotado.
+- **Validações pendentes nesta etapa:** CI completo, build protegido e inspeção visual da prévia. A prévia usa atualmente o endpoint Supabase de produção; não fazer login nem testes que gravem dados até haver ambiente Supabase de staging.
+- **Segurança:** nenhuma migration/RLS, banco remoto, dado real ou Worker de produção foi alterado nesta consolidação. Não mesclar à `main` nem publicar a versão estável sem aprovação do usuário.
