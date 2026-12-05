@@ -649,7 +649,7 @@ function extractRoutineFunction(source, signature) {
   assert.equal(assignmentA.active, false, 'remover um modelo selecionado no cadastro deve encerrar a atribuição anterior.');
   assert.equal(assignmentA.until, '2026-12-04', 'a atribuição encerrada deve terminar no dia anterior à alteração.');
   assert.equal(assignmentB.active, true, 'o modelo que continua selecionado deve permanecer atribuído.');
-  assert.equal(profileAssignment.active, false, 'atribuições antigas vinculadas a checklist também devem ser encerradas quando removidas do cadastro.');
+  assert.equal(profileAssignment.active, true, 'atribuição manual via Rotina deve permanecer ativa mesmo quando o modelo veio de um checklist.');
   assert.equal(manualAssignment.active, true, 'atribuições manuais sem vínculo com checklist não podem ser alteradas.');
   assert.deepEqual(data.occurrences[completed.id], completed, 'o histórico concluído deve permanecer intacto ao remover uma atribuição.');
   const newModel = data.models.find(item => item.sourceChecklistId === 'check-d');
@@ -667,6 +667,7 @@ function extractRoutineFunction(source, signature) {
   assert.equal(reassignedA[0].active, false, 'a nova atribuição deve ser encerrada ao remover o modelo novamente.');
   assert.equal(newAssignment.active, false, 'a atribuição do modelo novo deve ser encerrada ao remover a seleção.');
   assert.equal(manualAssignment.active, true, 'atribuições manuais sem vínculo com checklist devem continuar ativas.');
+  assert.equal(profileAssignment.active, true, 'limpar as seleções do cadastro não pode encerrar uma atribuição manual de modelo derivado de checklist.');
   assert.equal(permissionCalls, 3);
   assert.equal(generatedDays, 3);
 
