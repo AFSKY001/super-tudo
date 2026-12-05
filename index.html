@@ -371,8 +371,8 @@ button.ibtn-del{background:transparent;color:var(--cor-erro);border:1px solid va
 .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 16px;padding:0 2px 12px;border-bottom:1px solid var(--bd)}
 .page-heading h1{font:750 clamp(21px,3vw,27px)/1.2 var(--fn);letter-spacing:-.035em;margin:0;color:var(--tx)}
 .page-heading p{font:400 13px/1.45 var(--fn);color:var(--mu);margin:5px 0 0;max-width:680px}
-.account-indicator{flex:0 0 auto;max-width:48%;padding:8px 11px;border:1px solid var(--bd);border-radius:13px;background:var(--cd);font:12px/1.4 var(--fn);color:var(--mu);text-align:right;overflow-wrap:anywhere}
-.account-indicator b{display:block;color:var(--tx);font-size:13px}
+
+
 .launch-title{display:flex;align-items:center;gap:9px;margin:0 2px 10px;font:700 17px/1.3 var(--fn);letter-spacing:-.02em}
 
 .launch-primary{display:flex;align-items:center;gap:12px;min-height:82px}
@@ -400,7 +400,7 @@ button.ibtn-del{background:transparent;color:var(--cor-erro);border:1px solid va
 .page-content button.bt,.page-content button.ch{min-height:40px}
 .page-content input,.page-content select,.page-content textarea{max-width:100%}
 @media(min-width:720px){.page-shell{padding:8px 10px 36px}.page-heading{margin-bottom:20px;padding-bottom:15px}.page-content>.g2{gap:14px}}
-@media(max-width:520px){.page-shell{padding:2px 0 24px}.page-heading{margin-bottom:12px;padding-bottom:10px}.page-heading p{font-size:12px}.account-indicator{max-width:44%;padding:6px 8px;font-size:10px}.account-indicator b{font-size:11px}.page-content h2{margin-top:17px}}
+@media(max-width:520px){.page-shell{padding:2px 0 24px}.page-heading{margin-bottom:12px;padding-bottom:10px}.page-heading p{font-size:12px}.page-content h2{margin-top:17px}}
 .emj-svg{display:inline-flex;vertical-align:-.16em;align-items:center;justify-content:center;width:1.15em;height:1.15em;line-height:1;flex:0 0 auto}.emj-svg .ic{width:100%;height:100%}
 
 /* Menu em cartões: apenas reorganização das opções, usando os tokens e ícones atuais */
@@ -526,7 +526,7 @@ header p{font-size:12px;color:var(--mu)}
 .page-heading{margin:2px 0 14px;padding:0 0 12px;}
 .page-heading h1{font-size:clamp(20px,2.5vw,25px);font-weight:700;letter-spacing:-.025em}
 .page-heading p{font-size:13px;}
-.account-indicator{border-radius:8px;box-shadow:none;padding:7px 10px}
+
 h2,.page-content h2{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:18px 2px 8px}
 h3,.page-content h3{font-size:14px;font-weight:650}
 h4{font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
@@ -594,7 +594,7 @@ nav button.on .ni{transform:none}
  .page-shell{padding:2px 0 22px}
  .page-heading{gap:8px}
  .page-heading h1{font-size:20px}
- .account-indicator{border-radius:7px}
+ 
  nav{padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));}
  nav button{height:56px;gap:2px;border-radius:7px}
  nav button .ni{font-size:21px}
@@ -888,6 +888,7 @@ main{
   border-bottom:1px solid var(--bd)!important;
 }
 .page-heading>div:first-child{min-width:0}
+.page-heading>div:first-child::before{content:"ÁREA ATUAL";display:block;margin:0 0 6px;color:var(--ui-dashboard-accent,var(--pr));font:800 9px/1.2 var(--fn);letter-spacing:.14em}
 .page-heading h1{
   margin:0!important;
   color:var(--tx)!important;
@@ -897,19 +898,8 @@ main{
   line-height:1.15!important;
 }
 .page-heading p{margin:7px 0 0!important;color:var(--mu)!important;font-size:13px!important;line-height:1.5!important}
-.account-indicator{
-  max-width:260px!important;
-  padding:8px 12px!important;
-  border:1px solid var(--bd)!important;
-  border-radius:13px!important;
-  background:var(--cd)!important;
-  color:var(--mu)!important;
-  font-size:11px!important;
-  line-height:1.4!important;
-  text-align:left!important;
-  box-shadow:none!important;
-}
-.account-indicator b{margin-bottom:1px;color:var(--tx)!important;font-size:12px!important;font-weight:700!important}
+
+
 
 .page-content>h2:first-child{margin-top:0!important}
 h2,.page-content h2{
@@ -1166,8 +1156,8 @@ details[open]>summary{margin-bottom:10px}
   .page-heading{gap:10px!important;margin-bottom:17px!important;padding-bottom:13px!important}
   .page-heading h1{font-size:23px!important}
   .page-heading p{font-size:12px!important}
-  .account-indicator{max-width:44%!important;padding:7px 9px!important;font-size:10px!important}
-  .account-indicator b{font-size:11px!important}
+  
+  
   nav{
     position:fixed!important;
     left:10px!important;right:10px!important;
@@ -1204,7 +1194,7 @@ details[open]>summary{margin-bottom:10px}
 @media(max-width:420px){
   .page-heading{align-items:flex-start!important}
   .page-heading h1{font-size:21px!important}
-  .account-indicator{max-width:42%!important}
+  
   .g2{gap:8px!important}
   .g2>.c{padding:12px!important}
   .big{font-size:24px!important}
@@ -1219,7 +1209,7 @@ details[open]>summary{margin-bottom:10px}
   .dots{width:33px!important;height:33px!important;flex-basis:33px}
   main{padding-left:10px!important;padding-right:10px!important}
   .page-heading{flex-direction:column!important}
-  .account-indicator{max-width:100%!important}
+  
   .g2{grid-template-columns:1fr!important}
   nav{left:6px!important;right:6px!important;padding:5px!important}
   nav button .ni{font-size:19px!important}
@@ -1333,6 +1323,8 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .config-profile-copy{display:flex;flex:1 1 auto;flex-direction:column;gap:3px;min-width:0}
 .config-profile-copy strong{overflow:hidden;color:var(--tx);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
 .config-profile-copy span{color:var(--mu);font-size:11px}
+.config-profile-copy .config-profile-username{color:var(--mu);font-size:11px}
+.config-profile-copy .config-profile-role{color:var(--ui-dashboard-accent,var(--pr));font-size:11px;font-weight:700}
 .config-profile-sync{flex:0 1 auto;max-width:42%;padding:6px 8px;border:1px solid var(--ui-card-border);border-radius:10px;color:var(--mu);font-size:10px;line-height:1.25;text-align:center}
 .config-profile-sync[data-state="synced"]{border-color:color-mix(in srgb,var(--ok) 42%,transparent);color:var(--ok)}
 .config-profile-sync[data-state="syncing"]{border-color:color-mix(in srgb,var(--ac) 42%,transparent);color:var(--ac)}
@@ -2822,7 +2814,8 @@ function configProfileHeader(){
  const roles={master:'Master',admin:'Administrador',gerente:'Gerente',subgerente:'Subgerente',supervisor:'Supervisor',encarregado:'Encarregado',repositor:'Repositor'};
  const role=String(V.me&&V.me.role||'').toLowerCase(),roleLabel=roles[role]||'Conta';
  const syncButton=document.getElementById('syncStatus'),state=syncButton&&syncButton.dataset.syncState||'unknown',syncLabel=syncButton&&syncButton.title||'Aguardando estado da sincronização';
- return '<section class="config-profile-head"><div class="config-profile-avatar" aria-hidden="true">'+esc(String(name).trim().charAt(0).toLocaleUpperCase('pt-BR')||'•')+'</div><div class="config-profile-copy"><strong>'+esc(name)+'</strong><span>'+esc(roleLabel)+'</span></div><span id="config-profile-sync" class="config-profile-sync" data-state="'+esc(state)+'" role="status" aria-live="polite">'+esc(syncLabel)+'</span></section>';
+ const username=String(V.me&&V.me.u||'').trim();
+ return '<section class="config-profile-head" aria-label="Conta conectada"><div class="config-profile-avatar" aria-hidden="true">'+esc(String(name).trim().charAt(0).toLocaleUpperCase('pt-BR')||'•')+'</div><div class="config-profile-copy"><strong>'+esc(name)+'</strong>'+(username?'<span class="config-profile-username">@'+esc(username)+'</span>':'')+'<span class="config-profile-role">'+esc(roleLabel)+'</span></div><span id="config-profile-sync" class="config-profile-sync" data-state="'+esc(state)+'" role="status" aria-live="polite">'+esc(syncLabel)+'</span></section>';
 }
 function openConfigSchedules(){V.mn=0;V.configSchedules=null;V.configSchedulesError=null;V.sh='configschedules';rMenu();}
 function configMenuCard(icon,label,hint,action){return '<button type="button" class="reg-menu-tile config-menu-card" aria-label="'+esc(label)+'" onclick="'+action+'"><span class="reg-menu-icon">'+regMenuIcon(icon)+'</span><span class="reg-menu-copy"><span class="reg-menu-label">'+esc(label)+'</span><span class="reg-menu-hint">'+esc(hint)+'</span></span><span class="reg-menu-arrow" aria-hidden="true">›</span></button>';}
@@ -4336,7 +4329,7 @@ const APP_HIST=[{'v':'3.75.64','d':'04/12/2026','t':'Valida lançamento de tempe
  S.migrations.push('fixmodels-2026');
  save();
 }function marcarAbaAtiva(tela){const host=$('nav');if(!host)return;const tabs=[...host.querySelectorAll('button')];tabs.forEach(button=>{const route=(button.getAttribute('onclick')||'').match(/^\s*go\(['"]([^'"]+)['"]\)\s*$/);if(route)button.dataset.tela=route[1];});const active=tabs.find(button=>button.dataset.tela===String(tela))||tabs.find(button=>button.classList.contains('on'));tabs.forEach(button=>{const selected=button===active;button.classList.toggle('on',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});if(typeof window.scheduleNavIndicator==='function')window.scheduleNavIndicator();else requestAnimationFrame(()=>{const selected=host.querySelector('button.on');if(selected){host.style.setProperty('--st-nav-pill-x',selected.offsetLeft+'px');host.style.setProperty('--st-nav-pill-width',selected.offsetWidth+'px');}});}
-function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](_0xbbfc89=>{CK[_0xbbfc89]&&CK[_0xbbfc89]['nw']&&_0xbbfc89!==V['ce']&&_0xbbfc89!==V['ck']&&delete CK[_0xbbfc89];}),migVenc(),migMovUnif(),migMovBack(),migFix(),V['add']||(V['ed']=null),!V['me'])return $('app')['innerHTML']=(V['authChecking']||V['authRestoring']||V['lgL']||V['wel'])?'<div class="lgw"><div class="lgc"><div class="spin"></div><p class="mu">'+(V['lgL']||V['wel']?'Entrando…':'Verificando sua sessão…')+'</p></div></div>':rLogin(),$('nav')[_0x489a03(0x2df)]='',$('hd')['textContent']='',$('snd')&&($(_0x489a03(0x25c))['style']['display']=_0x489a03(0x5a6)),void($('dt')[_0x489a03(0x596)]['display']='none');if($('dt')['style']['display']='','emp'===V['me']['role']){const _0x4c1ebe=person(V['me']['id']);V['me']['perm']=_0x4c1ebe&&_0x4c1ebe['perm']||[];}const _0x2fd5fb=TABS[_0x489a03(0x49e)](_0x9ec13d=>canTab(_0x9ec13d[0x0])&&!NAV_MOVED[_0x489a03(0x61c)](_0x9ec13d[0x0]));_0x2fd5fb['some'](_0x10909e=>_0x10909e[0x0]===V[_0x489a03(0x3a4)])||(V['tab']=_0x2fd5fb[_0x489a03(0x298)]?_0x2fd5fb[0x0][0x0]:'painel');const _0x31c54c=TABS['find'](_0x40147c=>_0x40147c[0x0]===V['tab']),_0x20172d=[V['tab'],V['rotView'],V['rotRegView'],V['pv'],V['eq'],V['ev'],V['evt'],V['ck'],V['ce'],V['reg'],V['rs'],V['cff'],V['te'],V['pe'],V['date'],V['ss'],V['sm'],V['fr'],V['wedit'],V['bal'],V['eqm'],V['evm'],V['mm']]['join'](),_0x1d62e9=V['dir']>0x0?_0x489a03(0x4ba):V['dir']<0x0?_0x489a03(0x232):'';$('app')['className']=_0x20172d!==V['sg']?'an'+_0x1d62e9:'',V['sg']=_0x20172d;const _0x27a580=(!isFullAccess()&&EMPR[V['tab']]||_0x31c54c[0x3])();$('app')['innerHTML']=_0x489a03(0xab)[_0x489a03(0x64d)](esc(_0x31c54c[0x2]),_0x489a03(0x4aa))[_0x489a03(0x64d)]({'painel':'Resumo\x20da\x20operação\x20e\x20acompanhamento\x20da\x20equipe.','rot':'Organize\x20atividades,\x20procedimentos,\x20responsáveis\x20e\x20execução\x20em\x20um\x20só\x20lugar.','ava':'Consulte\x20avaliações,\x20pesquisas\x20e\x20resultados\x20da\x20equipe.','pro':'Acompanhe\x20indicadores\x20e\x20evolução\x20por\x20setor\x20e\x20funcionário.','atr':'Consulte\x20atribuições\x20e\x20responsabilidades\x20da\x20equipe.','reg':'Acesse\x20lançamentos,\x20cadastros,\x20importações\x20e\x20conferências.','config':'Gerencie\x20acesso,\x20notificações\x20e\x20preferências\x20do\x20aplicativo.'}[V['tab']]||_0x489a03(0x586),'</p></div><div\x20class=\x22account-indicator\x22>Conta\x20conectada<b>')['concat'](esc(V['me']['n']||'Usuário'),_0x489a03(0x4d3))['concat'](V['me']['u']?'@'+esc(V['me']['u']):'Sessão\x20ativa','</div></div><div\x20class=\x22page-content\x22>')[_0x489a03(0x64d)](V['tab']==='painel'?'<div class="dashboard-home"><section class="dashboard-intro" aria-labelledby="dashboard-title"><div class="dashboard-intro-copy"><span class="dashboard-kicker">PAINEL DA LOJA</span><h1 id="dashboard-title">Visão de hoje</h1><p>Acompanhe rotinas, alertas e resultados da equipe.</p></div><div class="dashboard-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>'+new Date(today()+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'</span></div></section>'+_0x27a580+'</div>':_0x27a580,'</div></div>'),cnt(),initSigs(),$('nav')[_0x489a03(0x2df)]=_0x2fd5fb['map'](_0x386f59=>'<button\x20type=\x22button\x22\x20class=\x22'['concat'](_0x386f59[0x0]===V['tab']?'on':'','\x22\x20onclick=\x22go(\x27')[_0x489a03(0x64d)](_0x386f59[0x0],'\x27)\x22\x20aria-label=\x22')['concat'](_0x386f59[0x4]||_0x386f59[0x2],'\x22 aria-current=\x22')[_0x489a03(0x64d)](_0x386f59[0x0]===V['tab']?'page':'false','\x22 title=\x22')[_0x489a03(0x64d)](({'painel':'Painel','rot':'Rotina','ava':'Avaliações','pro':'Desempenho','atr':'Equipe','reg':'Gestão','config':'Ajustes'}[_0x386f59[0x0]]||_0x386f59[0x2]),'\x22><span\x20class=\x22ni\x22>')[_0x489a03(0x64d)](IC(_0x386f59[0x0])||_0x386f59[0x1],'</span><span\x20class=\x22nl\x22>')[_0x489a03(0x64d)](({'painel':'Painel','rot':'Rotina','ava':'Avaliações','pro':'Desemp.','atr':'Equipe','reg':'Gestão','config':'Ajustes'}[_0x386f59[0x0]]||_0x386f59[0x5]||_0x386f59[0x2]),_0x489a03(0x56c)))[_0x489a03(0x516)](''),$('hd')['textContent']='';marcarAbaAtiva(V['tab']);}document['addEventListener']('click',_0x35c47b=>{V['bal']&&!_0x35c47b['target']['closest']('.rwrap')&&(V['bal']=null,R());});let SX=0x0,SY=0x0;async function restoreLogin(){
+function R0(){const _0x489a03=_0x2c2823;if(bell(),Object['keys'](CK)['forEach'](_0xbbfc89=>{CK[_0xbbfc89]&&CK[_0xbbfc89]['nw']&&_0xbbfc89!==V['ce']&&_0xbbfc89!==V['ck']&&delete CK[_0xbbfc89];}),migVenc(),migMovUnif(),migMovBack(),migFix(),V['add']||(V['ed']=null),!V['me'])return $('app')['innerHTML']=(V['authChecking']||V['authRestoring']||V['lgL']||V['wel'])?'<div class="lgw"><div class="lgc"><div class="spin"></div><p class="mu">'+(V['lgL']||V['wel']?'Entrando…':'Verificando sua sessão…')+'</p></div></div>':rLogin(),$('nav')[_0x489a03(0x2df)]='',$('hd')['textContent']='',$('snd')&&($(_0x489a03(0x25c))['style']['display']=_0x489a03(0x5a6)),void($('dt')[_0x489a03(0x596)]['display']='none');if($('dt')['style']['display']='','emp'===V['me']['role']){const _0x4c1ebe=person(V['me']['id']);V['me']['perm']=_0x4c1ebe&&_0x4c1ebe['perm']||[];}const _0x2fd5fb=TABS[_0x489a03(0x49e)](_0x9ec13d=>canTab(_0x9ec13d[0x0])&&!NAV_MOVED[_0x489a03(0x61c)](_0x9ec13d[0x0]));_0x2fd5fb['some'](_0x10909e=>_0x10909e[0x0]===V[_0x489a03(0x3a4)])||(V['tab']=_0x2fd5fb[_0x489a03(0x298)]?_0x2fd5fb[0x0][0x0]:'painel');const _0x31c54c=TABS['find'](_0x40147c=>_0x40147c[0x0]===V['tab']),_0x20172d=[V['tab'],V['rotView'],V['rotRegView'],V['pv'],V['eq'],V['ev'],V['evt'],V['ck'],V['ce'],V['reg'],V['rs'],V['cff'],V['te'],V['pe'],V['date'],V['ss'],V['sm'],V['fr'],V['wedit'],V['bal'],V['eqm'],V['evm'],V['mm']]['join'](),_0x1d62e9=V['dir']>0x0?_0x489a03(0x4ba):V['dir']<0x0?_0x489a03(0x232):'';$('app')['className']=_0x20172d!==V['sg']?'an'+_0x1d62e9:'',V['sg']=_0x20172d;const _0x27a580=(!isFullAccess()&&EMPR[V['tab']]||_0x31c54c[0x3])();$('app')['innerHTML']=_0x489a03(0xab)[_0x489a03(0x64d)](esc(_0x31c54c[0x2]),_0x489a03(0x4aa))[_0x489a03(0x64d)]({'painel':'Resumo\x20da\x20operação\x20e\x20acompanhamento\x20da\x20equipe.','rot':'Organize\x20atividades,\x20procedimentos,\x20responsáveis\x20e\x20execução\x20em\x20um\x20só\x20lugar.','ava':'Consulte\x20avaliações,\x20pesquisas\x20e\x20resultados\x20da\x20equipe.','pro':'Acompanhe\x20indicadores\x20e\x20evolução\x20por\x20setor\x20e\x20funcionário.','atr':'Consulte\x20atribuições\x20e\x20responsabilidades\x20da\x20equipe.','reg':'Acesse\x20lançamentos,\x20cadastros,\x20importações\x20e\x20conferências.','config':'Gerencie\x20acesso,\x20notificações\x20e\x20preferências\x20do\x20aplicativo.'}[V['tab']]||_0x489a03(0x586),'</p></div></div><div\x20class=\x22page-content\x22>')[_0x489a03(0x64d)](V['tab']==='painel'?'<div class="dashboard-home"><section class="dashboard-intro" aria-labelledby="dashboard-title"><div class="dashboard-intro-copy"><span class="dashboard-kicker">PAINEL DA LOJA</span><h1 id="dashboard-title">Visão de hoje</h1><p>Acompanhe rotinas, alertas e resultados da equipe.</p></div><div class="dashboard-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>'+new Date(today()+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'</span></div></section>'+_0x27a580+'</div>':_0x27a580,'</div></div>'),cnt(),initSigs(),$('nav')[_0x489a03(0x2df)]=_0x2fd5fb['map'](_0x386f59=>'<button\x20type=\x22button\x22\x20class=\x22'['concat'](_0x386f59[0x0]===V['tab']?'on':'','\x22\x20onclick=\x22go(\x27')[_0x489a03(0x64d)](_0x386f59[0x0],'\x27)\x22\x20aria-label=\x22')['concat'](_0x386f59[0x4]||_0x386f59[0x2],'\x22 aria-current=\x22')[_0x489a03(0x64d)](_0x386f59[0x0]===V['tab']?'page':'false','\x22 title=\x22')[_0x489a03(0x64d)](({'painel':'Painel','rot':'Rotina','ava':'Avaliações','pro':'Desempenho','atr':'Equipe','reg':'Gestão','config':'Ajustes'}[_0x386f59[0x0]]||_0x386f59[0x2]),'\x22><span\x20class=\x22ni\x22>')[_0x489a03(0x64d)](IC(_0x386f59[0x0])||_0x386f59[0x1],'</span><span\x20class=\x22nl\x22>')[_0x489a03(0x64d)](({'painel':'Painel','rot':'Rotina','ava':'Avaliações','pro':'Desemp.','atr':'Equipe','reg':'Gestão','config':'Ajustes'}[_0x386f59[0x0]]||_0x386f59[0x5]||_0x386f59[0x2]),_0x489a03(0x56c)))[_0x489a03(0x516)](''),$('hd')['textContent']='';marcarAbaAtiva(V['tab']);}document['addEventListener']('click',_0x35c47b=>{V['bal']&&!_0x35c47b['target']['closest']('.rwrap')&&(V['bal']=null,R());});let SX=0x0,SY=0x0;async function restoreLogin(){
  const currentVersion=APP_VERSION;
  const acceptedVersions=new Set([
   currentVersion,'3.75.63','3.75.62','3.75.49','3.75.48','3.75.47','3.75.46','3.75.45','3.75.44','3.75.43','3.75.42','3.75.31','3.75.30','3.75.29','3.75.28','3.75.27','3.75.26','3.75.25','3.75.24','3.75.23',
