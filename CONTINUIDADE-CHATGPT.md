@@ -1489,3 +1489,39 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta auditoria
 - Foram lidos os arquivos alterados e patches de #369 e #373 e identificados candidatos seletivos.
 - Nenhuma mudança dessas duas PRs foi copiada para #376 nesta etapa; evita-se trazer lógica antiga junto com a UI.
+
+
+
+## 117. Rechecagem da PR #376 e estado da base — 05/12/2026
+
+### Estado confirmado no GitHub
+- PR #376 permanece aberta e em draft; não foi mesclada.
+- Branch: `integration/reconciliacao-visual-mainline-20261205`.
+- Comparação atual com `main`: 15 commits à frente e 3 atrás; o estado da comparação é `diverged`.
+- Os três commits exclusivos recentes da `main` foram inspecionados individualmente: `c82a46c`, `34304e5` e `7708cb1`. Todos alteram somente `CONTINUIDADE-CHATGPT.md`; nenhum arquivo de código, workflow, configuração ou dado funcional foi modificado nesses três commits.
+- Os registros 114–116 já constam no checkpoint da branch; a diferença documental deve ser reconciliada sem substituir o arquivo inteiro nem perder histórico.
+- A PR #376 altera 13 arquivos: workflows, checkpoint, `_headers`, design system, `index.html`, `routine.js`, pacote e scripts de validação.
+
+### CI confirmado
+- No commit de código `46329f3d097af054c84b629fb92b77af15a85842`, os seis workflows da PR foram concluídos com sucesso: build protegido, auditoria de dependências, login/restauração de sessão, remediação de dependências, compatibilidade Node 22/24 e validação Windows.
+- A atualização documental posterior conhecida é `46876e0702574429906991179fb1b3f4076d1bad`; os seis resultados verdes foram executados no commit de código anterior, não se deve afirmar que foram executados nesse commit documental.
+- O status combinado não apresentou status checks individuais; a fonte conclusiva disponível são os seis workflow runs associados ao commit de código.
+
+### Segurança e decisões mantidas
+- Não mesclar a PR #376 enquanto estiver divergente e sem inspeção visual aprovada.
+- Não fazer login nem operações autenticadas em preview enquanto o isolamento do Supabase não estiver comprovado.
+- Não alterar navegação inferior (permanecem seis itens), autenticação, RLS, permissões, migrations, dados remotos ou produção.
+- Prevenção de perdas continua fora do escopo.
+- PR #369 e #373 seguem para extração seletiva; não fazer merge direto de branches divergentes.
+
+### Próxima ação exata
+1. Reconciliar os três commits documentais da `main` na branch #376 sem sobrescrever o histórico do checkpoint.
+2. Reexecutar CI no HEAD atualizado.
+3. Preparar uma prévia estritamente visual, sem autenticação e sem gravação, somente depois de verificar o método de deploy e a URL de backend usada.
+4. Em paralelo, iniciar o redesign de Notas da #369 como bloco seletivo, trazendo apenas CSS e contratos necessários e sem duplicar o espaço do FAB já tratado na #376.
+5. Manter a auditoria de atribuições individuais da Rotina e dos avatares em blocos posteriores.
+
+### Resultado desta etapa
+- Rechecagem de comparação e dos seis workflows concluída.
+- Confirmado que os três commits atrás são exclusivamente documentais.
+- Nenhuma alteração funcional, merge, deploy ou operação no Supabase foi executada nesta etapa.
