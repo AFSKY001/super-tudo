@@ -1834,3 +1834,12 @@ Consulta em 2026-12-05:
 - MDN — X-Frame-Options: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options — prevenção de clickjacking por bloqueio de framing.
 - Cloudflare Workers Previews: https://developers.cloudflare.com/workers/previews/ — manter a validação de branch em preview separado da produção.
 
+
+
+## 102. Correção dos checks de distribuição e dependência vulnerável (05/12/2026)
+
+- O CI do merge commit `7717e8c` apontou dois problemas concretos que estavam fora do checker novo: o workflow `.github/workflows/node-compatibility.yml` ainda exigia 11 arquivos, enquanto a distribuição passou corretamente a conter 12 com `dist/_headers`; o workflow de remediação de dependências falhava porque o override fixava `minimatch@11.0.8`, dentro da faixa vulnerável `11.0.6–11.0.9`.
+- Atualizado o teste de distribuição de Node 22/24 para exigir `dist/_headers` e 12 arquivos.
+- Atualizado o override e a entrada correspondente do lockfile para `minimatch@11.0.10`, mantendo as mesmas dependências e metadados de licença/engine. A correção é apenas de dependência de desenvolvimento usada no toolchain; não altera arquivos servidos pelo app.
+- Referências de versão: GitHub Advisory `GHSA-3924-r96c-gp9w` e metadados públicos do pacote minimatch 11.0.10. O fix informado para o intervalo afetado é 11.0.10.
+- Aguardar nova execução de Node 22/24, npm audit e Test patched dependency tree. Não declarar CI verde até todos os checks concluírem.
