@@ -193,9 +193,10 @@ requireCheck(
 );
 
 const equipmentFieldStart = html.indexOf("function fld(");
-const equipmentFieldEnd = html.indexOf("const fv=", equipmentFieldStart);
-const equipmentFieldMarkup = equipmentFieldStart >= 0 && equipmentFieldEnd > equipmentFieldStart
-  ? html.slice(equipmentFieldStart, equipmentFieldEnd)
+const equipmentBranchStart = html.indexOf("'e'===_0x15a629['t']?", equipmentFieldStart);
+const equipmentBranchEnd = html.indexOf(":'a'===_0x15a629['t']?", equipmentBranchStart);
+const equipmentFieldMarkup = equipmentBranchStart >= 0 && equipmentBranchEnd > equipmentBranchStart
+  ? html.slice(equipmentBranchStart, equipmentBranchEnd)
   : '';
 requireCheck(
   html.includes("function regMenuVersion(){return'';}") &&

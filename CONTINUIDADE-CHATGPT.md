@@ -1765,3 +1765,10 @@ Consulta em 2026-12-05:
 - Na revisão estática do novo renderer, foi identificado e corrigido antes da validação um escape duplicado no literal HTML da opção vazia do select de equipamento. O código final usa um único escape hexadecimal por atributo, preservando a construção de string JavaScript e gerando o markup correto.
 - O checker foi reforçado para exigir o literal exato do placeholder, e não apenas a presença do texto “Selecionar equipamento”.
 - Aguardando CI do HEAD final; não considerar o item validado até todos os workflows concluírem com sucesso.
+
+
+## 98. Ajuste do checker após o primeiro CI do placeholder (05/12/2026)
+
+- O primeiro CI do commit `a0b788c20d7d1bb86c5cd483c36697f218467c73` falhou no checker de UI, não por erro de sintaxe do app: o teste estava verificando a ausência do traço “—” no renderer inteiro `fld()`, que também contém outros selects onde o traço deve continuar.
+- A implementação do select de equipamento foi preservada. O checker foi corrigido para recortar somente o ramo `'e'===_0x15a629['t']` até o próximo ramo `'a'===...`, verificando o placeholder exato e o escopo correto.
+- Aguardar nova execução completa de build, Node.js 22/24 e login-contract. Não considerar o Bloco A validado até todos concluírem.
