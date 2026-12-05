@@ -1806,3 +1806,42 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Commit mais recente da PR #377: `fcb5ef85a288c8ee7f39d2743de87c5aaf2c221b`; PR continua draft e `mergeable=true`. Build protegido e matriz Node 22/24 passaram no commit imediatamente anterior `123552e`; login/restauração também passou. A validação Supabase local do commit `123552e` foi cancelada automaticamente quando o commit seguinte substituiu a execução; a nova execução no HEAD `fcb5ef8` estava pendente/em inicialização no momento do registro. Não declarar o novo CI integralmente verde até finalizar.
 - Pesquisa técnica adicional: GitHub Actions Workflow Commands (https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands) e Secure Use (https://docs.github.com/en/actions/reference/security/secure-use) orientam `::add-mask::` para dados sensíveis gerados e revisão dos logs; Supabase Local Development (https://supabase.com/docs/guides/local-development/running-multiple-local-projects) documenta que o CLI imprime chaves locais no resumo de inicialização e oferece saída estruturada/env. Aplicado: suprimir resumo de inicialização e mascarar valores antes dos testes.
 - O log anterior expôs apenas credenciais S3 geradas pela stack temporária local; a stack foi encerrada com `supabase stop --no-backup`, sem conexão com o Supabase hospedado. Não há segredo de produção a rotacionar. Não foi possível remover o log pela integração disponível; evitar nova exposição com o workflow corrigido.
+
+
+
+## 126. Retomada, pesquisa de referência e rechecagem das PRs — 05/12/2026
+
+### Estado confirmado no GitHub
+- PR #376 permanece aberta, draft e sem merge. Branch `integration/reconciliacao-visual-mainline-20261205`; HEAD confirmado pela API de branch: `624f1cd701e4ff5b471cdeabc1d863fa90cd46d4`. O último commit é documental, para registrar a correção do mascaramento dos logs.
+- A consulta de Actions para o HEAD #376 e seu pai imediato retornou zero workflow runs no evento `pull_request`. Portanto, não há CI verde confirmado para a cabeça atual nem para o commit de código imediatamente anterior; não inventar nem atribuir os resultados de outros commits.
+- PR #377 permanece aberta e draft. HEAD `fcb5ef85a288c8ee7f39d2743de87c5aaf2c221b`; quatro workflows foram concluídos com sucesso nesse SHA: login/restauração de sessão, build protegido, compatibilidade Node 22/24 e validação privada de avatares. A migration foi testada apenas na stack Supabase local efêmera do CI; não foi aplicada ao Supabase conectado.
+- PR #369 permanece aberta/draft e com histórico divergente; não fazer merge amplo nem transplantar `index.html`/arquivos inteiros.
+- O conteúdo da PR #376 já inclui os blocos seletivos de Notas (registro 118) e atribuições de modelos da Rotina (registro 119). `notes.js` foi conferido e seu blob é idêntico entre as branches #369 e #376; não repetir a cópia.
+- A comparação entre #369 e #376 confirma que o histórico das branches é divergente (119 commits de diferença no sentido comparado); isso não autoriza merge/cherry-pick em lote.
+
+### Prévia e segurança
+- A URL de preview antiga da #376 não corresponde ao HEAD atual. O HTML da aplicação contém URL fixa do projeto Supabase hospedado e não há comprovação de backend separado para preview.
+- Não autenticar, cadastrar, editar, excluir ou gravar dados nessa prévia. Não chamar a URL de preview atualizada até provar isolamento do backend.
+- Não alterar `main`, produção, Supabase remoto, migrations, RLS, permissões, autenticação ou dados reais nesta etapa.
+
+### Pesquisa de referência realizada antes de novas decisões visuais
+- Apple Human Interface Guidelines — Materials: https://developer.apple.com/design/human-interface-guidelines/materials — materiais e profundidade devem separar controles/navegação do conteúdo; efeitos translúcidos devem ser usados com moderação e sem comprometer contraste.
+- Apple Human Interface Guidelines: https://developer.apple.com/design/human-interface-guidelines/ — consistência de componentes, hierarquia, acessibilidade e adaptação por plataforma.
+- Android Developers — Material 3: https://developer.android.com/develop/ui/compose/designsystems/material3 — elevação tonal diferencia superfícies sem depender somente de sombras.
+- Android Developers — Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout — priorizar largura disponível e adaptar por reflow/revelação/apresentação.
+- Android Developers — Content composition and structure: https://developer.android.com/design/ui/mobile/guides/layout-and-content/content-structure — margens compactas de 16dp, grade adaptável e safe areas.
+- Princípio aplicado ao Super Tudo: preservar superfícies principais azul-violeta discretas, cartões internos neutros, contraste e safe areas; não aplicar Liquid Glass indiscriminadamente nem reduzir cartões/áreas de toque sem validação real.
+
+### Próxima etapa segura
+1. Investigar os filtros/triggers dos workflows da #376 e a razão objetiva de não haver Actions runs, sem criar commit fictício nem disparar deploy de produção.
+2. Se o CI puder ser legitimamente executado, corrigir falhas no mesmo bloco e confirmar todos os workflows no HEAD resultante.
+3. Em paralelo, auditar o formulário público de Avaliações da #369 como bloco separado, verificando contrato anônimo, acessibilidade e compatibilidade com a estrutura atual antes de portar qualquer arquivo.
+4. Manter #377 separada até validação visual e revisão do fluxo real de troca de conta em ambiente isolado; não aplicar migration remota.
+5. Preparar preview somente após comprovar backend isolado e capacidade de impedir gravações.
+6. Prevenção de perdas continua expressamente adiada.
+
+### Resultado desta retomada
+- Rechecados branches, PRs, SHAs, workflows e arquivos já integrados.
+- Confirmado que Notas e atribuições individuais da Rotina não devem ser repetidos.
+- #377 tem quatro workflows verdes no HEAD consultado; #376 não tem execução CI confirmada no HEAD atual.
+- Nenhuma alteração funcional, merge, preview autenticado, migration, dado remoto ou deploy foi realizado nesta etapa.
