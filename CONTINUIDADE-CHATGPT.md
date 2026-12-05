@@ -1920,3 +1920,39 @@ Consulta em 2026-12-05:
 - PR #375 continua draft, `mergeable=true`, `mergeable_state=clean`; branch 27 commits à frente e 0 atrás de `main`.
 - A correção de movimento impede replays em atualizações de mesma tela. A parte autenticada ainda precisa de validação visual pelo usuário; nenhuma sessão foi aberta por esta inspeção.
 - Próximo passo: validar o preview com o usuário e, depois, avançar para o próximo bloco pendente da revisão, sem duplicar as animações já existentes.
+
+
+## 107. Retomada — validação visual segura das prévias e auditoria dos próximos achados (05/12/2026)
+
+### Estado confirmado no GitHub
+- PR #373 (avatares), commit de preview 5a55b0a6119f0584e899da69b515bd7b60dd0c22: workflows de build/distribuição, login/restauração, compatibilidade Node e validação isolada da migration/Storage concluíram com sucesso. Run de avatar: 47537506972; build: 47537506991; login: 47537507057; Node: 47537506980.
+- PR #375 (cartões/identidade visual), commit de preview 93f27af59f0b5818f80cfe65f5c2f2ac9678d602: build/distribuição, login/restauração e compatibilidade Node concluíram com sucesso. Runs: 47539610047, 47539610056, 47539610072.
+- Ambas continuam abertas em draft. Nenhum merge, deploy oficial, login, gravação ou alteração no Supabase foi executado nesta etapa.
+
+### Inspeção visual somente leitura
+- Captura da prévia #375 em viewport mobile 412×915 confirmou que a rota pública carrega a tela de login, sem autenticar. O cabeçalho, marca, cartão de login e campos renderizaram; esta captura não valida cartões internos, Avaliações, Notas, Gestão ou Rotina.
+- A tentativa seguinte de captura foi limitada por HTTP 429 do Browser Rendering, que solicitou aguardar 10 segundos. Não repetir chamadas em sequência; retomar com intervalo adequado.
+- As URLs de preview continuam apontando para Workers de prévia separados, mas o cliente pode usar o endpoint Supabase configurado no código. Manter bloqueadas ações autenticadas até comprovar backend de teste isolado.
+
+### Auditoria estática dos achados 2, 3, 5 e 6 da revisão visual
+- Achado 2 (conteúdo atrás da navegação): o CSS atual contém .page-content{min-width:0} e, em mobile, padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)). A barra inferior usa botões de 58px, padding vertical de 7px e offset inferior de 8px. A regra já reserva espaço, mas a reclamação específica da tela Avaliações ainda precisa ser reproduzida em sessão de teste; não aumentar padding global sem confirmar qual contêiner realmente rola.
+- Achado 3 (FAB sobre ações das Notas): os seletores reais são .nt-page, .nt-grid, .nt-card-actions e .nt-fab (não .notes-list/.notes-fab). A página já tem padding inferior de 168px mais safe-area; o FAB usa bottom de 94px em mobile e 26px em desktop. Não aplicar override antes de reproduzir a sobreposição no final da lista e confirmar o menu/ação que colide.
+- Achado 5 (versão solta em Gestão): a busca estática confirmou que a versão também aparece legitimamente no diagnóstico de Ajustes e no histórico de atualizações. A ocorrência reportada em Gestão não foi localizada por texto literal nesta leitura; confirmar o renderer/DOM exato antes de mover/remover qualquer rótulo.
+- Achado 6 (uso ambíguo de “—”): o select de equipamento já contém o placeholder textual “Selecionar equipamento” no código desta branch. Não remover outros travessões sem classificar cada contexto (sem avaliação, dado indisponível, valor ausente).
+
+### Decisão técnica desta retomada
+- Nenhum código funcional foi alterado: os achados dependem de reprodução visual autenticada e a inspeção disponível foi apenas da tela pública de login.
+- Próximo passo seguro: obter uma prévia com backend comprovadamente isolado ou usar capturas fornecidas pelo usuário das telas autenticadas; então corrigir em um bloco único apenas os itens 2/3/5 que forem reproduzidos. O item 6 requer apenas conferência final do placeholder já corrigido.
+- Não alterar a navegação inferior (achado 1) sem decisão expressa do usuário.
+
+### Referências consultadas antes de qualquer alteração
+- Apple HIG Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars — manter hierarquia de navegação clara e evitar excesso/overflow de abas.
+- Apple HIG Scroll views: https://developer.apple.com/design/human-interface-guidelines/scroll-views — áreas de rolagem claras e controles flutuantes sem prejudicar legibilidade.
+- Apple HIG Layout: https://developer.apple.com/design/human-interface-guidelines/layout — respeitar safe areas e evitar que controles/conteúdo sejam encobertos.
+- Android edge-to-edge: https://developer.android.com/develop/ui/views/layout/edge-to-edge — usar insets para afastar elementos interativos das barras do sistema.
+- Android FAB: https://developer.android.com/develop/ui/views/components/floating-action-button — FAB como ação primária e posicionamento com margem adequada.
+- Cloudflare Browser Rendering screenshot: https://developers.cloudflare.com/browser-run/quick-actions/screenshot-endpoint/ — captura de página renderizada para inspeção visual sem autenticação.
+
+### Segurança
+- Nenhuma alteração em main, Supabase remoto, autenticação, permissões, dados, migration, versão ou cache.
+- Nenhum deploy de produção, merge, rollback ou ação de escrita em preview.
