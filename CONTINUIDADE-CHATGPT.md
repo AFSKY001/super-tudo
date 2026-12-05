@@ -1577,3 +1577,13 @@ Consulta em 2026-12-05:
 - Portados para a branch limpa somente os quatro arquivos do Bloco A: `index.html`, `scripts/check-ui-standards.mjs`, `docs/UI-DESIGN-SYSTEM.md` e `CONTINUIDADE-CHATGPT.md`. O novo documento `docs/UI-REVIEW-2026-12-05.md` da main foi preservado por estar na base.
 - Não houve merge, deploy ou alteração na main. A branch anterior/PR #374 será tratada como substituída pela nova PR draft, após confirmar a criação.
 - Próximas verificações: abrir PR draft sobre main, conferir mergeability e aguardar CI. Se o checker falhar, corrigir antes de prosseguir com outros ajustes visuais.
+
+
+## 95. PR draft limpa do Bloco A — 2026-12-05
+
+- Criada PR #375: https://github.com/AFSKY001/super-tudo/pull/375, branch `integration/ui-global-mainline-20261205-clean` → `main`.
+- A comparação confirma branch limpa: `ahead_by=5`, `behind_by=0`, merge-base igual à main atual (`e44be6c75fdcd43e557e72260cc6a028a6e516d9`). Não há histórico divergente.
+- PR #374 foi fechada sem merge por ter sido substituída pela PR limpa #375. Nenhum código foi integrado à main.
+- O head da PR #375 no momento da criação foi `d86bfcc86b2c8620457500a4bf64283c1ca3dd87`.
+- A consulta de workflows ainda não retornou execuções para o evento pull_request; CI permanece pendente. Não declarar o bloco aprovado.
+- Próxima etapa: confirmar se o CI inicia; se não iniciar, inspecionar configuração/eventos de Actions sem alterar permissões. Depois, auditar os itens visuais 2–6 da revisão e aplicar apenas correções com seletores e efeitos confirmados.
