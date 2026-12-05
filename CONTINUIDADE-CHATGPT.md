@@ -685,3 +685,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Auditoria da Home: cartões de conteúdo, cartão principal do progresso e cabeçalho editorial passam a derivar o raio do mesmo token. Cartões internos, campos, chips, botões, sheets e menus flutuantes mantêm raios próprios por diferença semântica/funcional.
 - Sem mudança de versão, pois a atualização é CSS em branch de validação. Sem merge, rebase, force-push ou deploy oficial.
 - Próxima etapa: conferir status dos workflows da PR #369, revisar a prévia visual em mobile/desktop e tema claro/escuro. Só depois avançar para eventuais limpezas de CSS histórico, preservando cascata e estados legados.
+
+
+## 35. Correção do contrato da Home e limpeza segura de CSS legado — 05/12/2026
+
+- A execução CI do commit `c31a8a7` falhou no teste `check:dashboard`, não por regressão visual/funcional, mas porque a asserção exigia o literal `border-radius:16px` no cabeçalho, enquanto a centralização correta passou a usar `var(--ui-card-radius)`.
+- Corrigida a asserção em `scripts/check-dashboard.mjs` para validar o token global. O cabeçalho mobile também foi alinhado ao mesmo token (antes tinha `border-radius:20px`), mantendo padding e disposição mobile.
+- Limpeza de CSS legado em `.reg-menu-tile`: removidas declarações de altura, padding, gap, borda, raio, superfície, cor e sombra que eram substituídas pelo contrato global posterior com `!important`; removidas regras de hover e ajustes de altura/padding responsivos que também não tinham efeito. Preservados display, alinhamento, largura, tipografia, foco, ícones, textos, estrutura de grade, colunas por breakpoint e comportamento de telas estreitas.
+- Atualizado `docs/UI-DESIGN-SYSTEM.md` para registrar que o raio do cabeçalho e cartões externos da Home deriva de `--ui-card-radius`, que os cartões internos mantêm a fórmula concêntrica e que a estrutura dos atalhos é separada da aparência global.
+- Commits na branch `integration/mainline-ui-notes-20261203`: `02d5ad4` (raio mobile), `afd118e` (teste), `088a223` (limpeza CSS), `07bf53b` (documentação).
+- Novo workflow `Prepare deployment distribution` para o commit documental `07bf53b` foi iniciado (run `47510418290`); no momento do registro, job `build` ainda estava em andamento. Não declarar CI concluído. A execução anterior `47510392795` foi cancelada pelo fluxo de execução.
+- Nenhuma mudança funcional em Rotina, permissões, autenticação, banco, dados ou versão do aplicativo. Sem merge, rebase, force-push ou deploy oficial.
+- Próxima etapa: acompanhar o CI atual, corrigir qualquer falha real com teste correspondente e depois inspecionar a prévia em Android/desktop e nos temas claro/escuro. Continuar a limpeza apenas em regras comprovadamente inativas; não apagar camadas que preservam estados ou responsividade.
