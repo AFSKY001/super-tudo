@@ -1544,3 +1544,29 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - #377 integrada na `main` com quatro workflows verdes; migration apenas versionada.
 - Linha visual #376 passou build protegido e Node 22/24 no HEAD `f39f362`, mas ainda requer reaplicação sobre a main pós-avatares.
 - Nenhum deploy de produção ou alteração no Supabase remoto.
+
+
+## 127. Hardening de cabeçalhos HTTP na distribuição estática — 05/12/2026
+
+### Escopo implementado em branch limpa
+- Criada a branch `integration/security-headers-mainline-20261205` diretamente sobre a `main` confirmada em `b623c393330013101bfe4b4fb544320ec316e1df`; nenhum arquivo da antiga PR visual foi copiado em bloco.
+- Adicionado `_headers` com quatro cabeçalhos conservadores para Workers Static Assets: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` e `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
+- A câmera permanece permitida na própria origem para não bloquear o fluxo de captura de foto do perfil. Microfone e geolocalização ficam desabilitados.
+- Não foi adicionado Content-Security-Policy: a aplicação ainda depende de scripts inline/CDNs e não há plano testado de nonce/hash; adicionar CSP sem esse inventário poderia quebrar o login e os módulos.
+- O build protegido agora copia `_headers` para `dist`. O total esperado passa de 16 para 17 arquivos, preservando os cinco avatares WebP já integrados na main.
+- Adicionado `scripts/check-security-headers.mjs`, ligado a `build:deploy` e aos workflows. Os contratos verificam os quatro cabeçalhos, ausência de CSP prematura, permissão de câmera same-origin, inclusão no build e validação de distribuição.
+- Os filtros de push dos workflows passam a aceitar `integration/**`, evitando hardcode de branch temporária. A condição de deploy de preview e a confirmação explícita de produção continuam intactas.
+- `package-lock.json` não precisa de alteração: não houve dependência nova nem mudança de versão.
+
+### Pesquisa e limites técnicos
+- Cloudflare Workers Static Assets — Headers: https://developers.cloudflare.com/workers/static-assets/headers/ — confirma o suporte ao arquivo `_headers` e esclarece que ele só afeta respostas de assets estáticos, não respostas produzidas pelo código do Worker.
+- Cloudflare Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/ — confirma o diretório de assets e o comportamento de entrega.
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — manter a adaptação e as áreas seguras na interface.
+- Google Material Design 3 Foundations: https://m3.material.io/foundations/ — consistência de tokens, layout, estados e acessibilidade.
+- Esta aplicação usa `wrangler.jsonc` com diretório `./dist` e sem entrypoint de Worker; a regra é destinada às respostas de assets. Ainda assim, a eficácia dos cabeçalhos só poderá ser confirmada após deploy autorizado e inspeção HTTP no domínio real.
+
+### Validação e pendências
+- Ainda não há resultado de CI nesta branch; os workflows devem executar após o primeiro commit.
+- Nenhum deploy, preview autenticado, login de usuário, migration ou alteração no Supabase remoto foi executado.
+- A antiga PR #376 continua sem merge e exige port seletivo independente; os ajustes de Notas, cartões, Rotina e hierarquia visual ainda não foram reaplicados.
+- Prevenção de perdas permanece adiada.
