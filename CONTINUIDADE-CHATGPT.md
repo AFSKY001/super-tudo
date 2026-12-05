@@ -1138,3 +1138,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - **Integração de fotos pessoais ainda bloqueada pela migration/policies:** o fluxo de upload/seleção grava em `profiles` e Storage privado; a migration `20261205111637_add_private_profile_avatars.sql` segue sem confirmação de aplicação remota. Não testar salvar avatar, upload ou remoção nesta prévia até confirmar o projeto Supabase e aplicar migration/policies com autorização.
 - **Comparação com `main`:** branch `feature/profile-avatars` está divergente (74 commits à frente e 24 atrás no momento da consulta). Não fazer merge automático; revisar conflitos e conteúdo acumulado antes de propor integração.
 - **Limite do teste:** a API do Cloudflare confirma publicação, mas o navegador desta sessão não conseguiu abrir o hostname `workers.dev`; inspeção visual real em Android/desktop, claro/escuro, permanece pendente com o usuário.
+
+
+## 78. Avatares em seleção de funcionário sem substituir controles nativos (2026-12-05)
+
+- O usuário informou que a prévia disponível ainda não representa a versão atual e pediu para continuar o trabalho sem depender de inspeção visual por enquanto. A branch de avatares segue isolada; não usar a prévia antiga como validação da versão atual.
+- Pesquisa consultada antes da alteração: MDN — [HTML select element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select) e [ARIA combobox role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/combobox_role); W3C WAI-ARIA APG — [Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/). As fontes mostram que um combobox customizado exige gerenciamento explícito de foco, expansão, teclado, popup e estado acessível; por isso não substituir o select nativo apenas para inserir imagens nas opções.
+- `index.html`: o seletor de funcionário avaliado usado na criação de links externos de Avaliação continua nativo e agora apresenta, após a escolha, uma prévia compacta com avatar compartilhado + nome. A prévia usa o ID real do funcionário e `profileAvatarMarkup()`; sem seleção permanece oculta; sem foto, mantém iniciais.
+- `index.html`: estilos da prévia foram adicionados junto da regra existente de avatar, sem camada global de overrides.
+- `scripts/check-ui-standards.mjs`: adicionada guarda estática para exigir o select nativo, o evento de atualização e o contêiner de prévia.
+- `docs/UI-DESIGN-SYSTEM.md`: registrado o padrão para futuros seletores de funcionário — preservar o select nativo e mostrar avatar adjacente, sem duplicar consultas nem criar combobox customizado sem necessidade.
+- Referências: <https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select>, <https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/combobox_role>, <https://www.w3.org/WAI/ARIA/apg/patterns/combobox/>.
+- Não houve alteração em banco, Storage, migration, autenticação, permissões, sincronização, produção ou `main`. A prévia atual ainda não foi publicada com esta alteração; CI e atualização da prévia isolada precisam ser confirmados antes de pedir validação visual.
