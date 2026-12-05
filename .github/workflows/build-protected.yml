@@ -46,6 +46,8 @@ jobs:
         run: npm run check:sector-hierarchy
       - name: Check Progresso and performance summary
         run: npm run check:performance
+      - name: Check equipment persistence rollback
+        run: npm run check:equipment
       - name: Check dashboard layout and behavior
         run: npm run check:dashboard
       - name: Check bottom navigation and screen routing
