@@ -523,3 +523,13 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A comparação do HEAD da PR com a main mais recente (commit de referência bfec315a46083be880ba86962a4b3976548c6e41) informa 13 commits de diferença desde a base comum, mas os únicos arquivos modificados pela main nesse intervalo são as 138 linhas novas de CONTINUIDADE-CHATGPT.md; não há alteração de código concorrente da main. Ainda assim, a API da PR continua reportando mergeable=false e sua base_sha exibida permanece antiga (8e732ea0cd9073567a69e29875e881dbc0d57643). Não fazer force push, merge, mudança de base ou fechamento automático; manter draft e investigar o estado do GitHub antes de promover.
 - Preview atual: https://super-tudo-pr369.josealissondos.workers.dev. Continua sem inspeção visual humana em Android/Chrome/desktop. O usuário precisa conferir a prévia visualmente antes de aprovar qualquer integração.
 - Nenhuma publicação em produção, mudança de dados, migração, permissão ou configuração de autenticação ocorreu nesta etapa.
+
+
+## 20. Consolidação das regras CSS do editor de Notas — 05/12/2026
+
+- Depois de remover as regras antigas do mural em grade, a auditoria encontrou mais quatro blocos de CSS em camadas para o mesmo editor: .nt-editor, .nt-editor-head, .nt-editor-tools e .nt-title. As declarações finais estavam espalhadas entre o bloco base e um override posterior.
+- Consolidadas as propriedades finais em uma única regra base por componente, preservando display/flex, rolagem horizontal contida, safe-area, fundo gradiente do papel, borda superior colorida, sombra, altura, cabeçalho, toolbar, appearance/-webkit-appearance do título, placeholder e foco visível. O override mobile do editor e o estado body.nt-editing foram mantidos porque são contextos responsivos/de estado, não duplicações equivalentes.
+- Arquivos: index.html (commit 2c45f4182897877d6ccee214639bdb8c81de8bc3) e scripts/check-notes.mjs (commit 0b5a9967f74c06a07679ed68dd649d99a6b9be59). O teste agora exige a regra canônica e rejeita os overrides antigos.
+- Os arquivos foram relidos após gravação; verificações estáticas confirmaram uma única declaração base de .nt-editor e ausência dos quatro overrides removidos. A regra mobile e a regra de estado permanecem.
+- A CI da limpeza anterior e do pin minimatch 11.0.10 já passou integralmente no HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8. A consolidação do editor gera novo HEAD e precisa de nova CI antes de considerar o bloco concluído.
+- Nenhuma regra de negócio, salvamento, sincronização, compartilhamento, permissão, dado ou migration foi alterada. O preview visual precisa ser atualizado após a CI e ainda requer conferência humana em Android/Chrome e desktop.
