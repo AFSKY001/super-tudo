@@ -205,7 +205,7 @@ requireCheck(
 );
 requireCheck(
   equipmentFieldMarkup.includes("'e'===_0x15a629['t']") &&
-  equipmentFieldMarkup.includes('Selecionar equipamento') &&
+  equipmentFieldMarkup.includes(String.raw`'\x22><option\x20value=\x22\x22>Selecionar equipamento</option>'`) &&
   !equipmentFieldMarkup.includes('>—</option>'),
   'The equipment select must use an explicit empty-state label without changing other dash placeholders.'
 );

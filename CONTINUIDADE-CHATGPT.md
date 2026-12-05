@@ -1758,3 +1758,10 @@ Consulta em 2026-12-05:
 - As alterações desta seção ainda precisam passar pelo CI no novo HEAD; não declarar concluídas até a execução final.
 - A prévia do commit anterior não foi atualizada nesta consulta; não apresentar URL antiga como prévia do novo código.
 - Nenhuma migration remota, gravação de dados, merge ou publicação em produção.
+
+
+## 97. Verificação de escaping do placeholder (05/12/2026)
+
+- Na revisão estática do novo renderer, foi identificado e corrigido antes da validação um escape duplicado no literal HTML da opção vazia do select de equipamento. O código final usa um único escape hexadecimal por atributo, preservando a construção de string JavaScript e gerando o markup correto.
+- O checker foi reforçado para exigir o literal exato do placeholder, e não apenas a presença do texto “Selecionar equipamento”.
+- Aguardando CI do HEAD final; não considerar o item validado até todos os workflows concluírem com sucesso.
