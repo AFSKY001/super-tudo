@@ -1150,3 +1150,9 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - `docs/UI-DESIGN-SYSTEM.md`: registrado o padrão para futuros seletores de funcionário — preservar o select nativo e mostrar avatar adjacente, sem duplicar consultas nem criar combobox customizado sem necessidade.
 - Referências: <https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select>, <https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/combobox_role>, <https://www.w3.org/WAI/ARIA/apg/patterns/combobox/>.
 - Não houve alteração em banco, Storage, migration, autenticação, permissões, sincronização, produção ou `main`. A prévia atual ainda não foi publicada com esta alteração; CI e atualização da prévia isolada precisam ser confirmados antes de pedir validação visual.
+
+
+### 78.1 Ajuste da guarda estática após o primeiro CI (2026-12-05)
+- O run `47525631728` executou os contratos de sincronização, setores, desempenho, navegação e sons com sucesso; `check:ui` detectou que a nova guarda procurava o atributo `onchange` sem considerar as aspas escapadas necessárias dentro do template JavaScript. O HTML renderizado estava correto; a falha estava na própria expressão de teste.
+- A guarda foi simplificada para confirmar a presença do handler, do helper e do contêiner, sem exigir uma representação textual específica das aspas. O teste continua protegendo o comportamento sem acoplar-se à forma de escape do template.
+- Próximo passo: novo CI completo. Não publicar prévia até os checks passarem e a estratégia de atualização para a versão integrada atual estar definida.
