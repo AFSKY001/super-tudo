@@ -27,7 +27,7 @@ const rendered=context.render();
 assert.match(rendered,/<metric>8\|Mês atual/);
 assert.match(rendered,/<metric>4\|Mês anterior/);
 assert.match(rendered,/<metric>\+4 \(\+100%\)\|Variação vs\. mês anterior/);
-assert.match(rendered,/acima ao mês anterior/);
+assert.match(rendered,/acima do mês anterior/);
 
 counts['2026-12']=2;counts['2026-11']=0;
 const noBaseline=context.render();
