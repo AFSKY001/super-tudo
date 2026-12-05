@@ -137,6 +137,8 @@ assert.match(routineSource,/function installRoutineStyles[\s\S]{0,9000}rt-task-c
 assert.match(routineSource,/function refreshTaskRow\(id,motion\)[\s\S]{0,900}row\.outerHTML=card\(o\)/,'Marcar e desmarcar devem atualizar somente a linha da atividade, sem redesenhar a tela inteira.');
 assert.match(routineSource,/function refreshRoutineIndicators\(\)[\s\S]{0,5000}Core\.progress\(items\)/,'A conclusão local deve recalcular o progresso com o mesmo núcleo de cálculo da tela.');
 assert.match(routineSource,/rt-day-progress-value[\s\S]{0,500}rt-day-progress-count[\s\S]{0,500}rt-day-progress-ring/,'A tela deve expor os alvos do percentual, contagem e anel de progresso.');
+assert.match(routineSource,/\.rt-calendar-month\{[^}]*text-transform:none\}/,'O título do calendário deve manter a preposição “de” em minúscula.');
+assert.match(routineSource,/const monthTitleRaw=calendarDateLabel\(selected,\{month:'long',year:'numeric'\}\),monthTitle=monthTitleRaw\?monthTitleRaw\.charAt\(0\)\.toLocaleUpperCase\('pt-BR'\)\+monthTitleRaw\.slice\(1\):monthTitleRaw/,'O título do calendário deve capitalizar somente a primeira letra do mês.');
 assert.match(routineSource,/calendarDotMarkup\(dayNode\.dataset\.date,calendarIds\)/,'Os pontos do calendário devem acompanhar a marcação sem redesenhar a tela.');
 assert.match(routineSource,/function refreshTaskRow\(id,motion\)[\s\S]{0,1300}refreshRoutineIndicators\(\)/,'A atualização parcial da atividade deve recalcular os indicadores sem exigir recarregar a página.');
 assert.match(routineSource,/data-date="'\+date\+'"/,'Cada dia do calendário deve expor sua data para atualizar os indicadores sem redesenhar a tela.');
