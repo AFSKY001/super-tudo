@@ -9,6 +9,7 @@ const checks = [
   ['visible keyboard focus', /:focus-visible/.test(html)],
   ['responsive narrow-screen layout', /@media\s*\(max-width:\s*480px\)/.test(html)],
   ['touch-friendly rating choices', /\.scale label\s*\{[^}]*min-height:\s*48px/i.test(html)],
+  ['mobile rating choices never shrink below 48px', !/@media\s*\(max-width:\s*480px\)[\s\S]*?\.scale label\s*\{[^}]*min-height:\s*(?:4[0-7]|[1-3]?[0-9])px/i.test(html)],
   ['touch-friendly submit action', /button\s*\{[^}]*min-height:\s*50px/i.test(html)],
   ['loading state is announced', /id="loading" role="status" aria-live="polite"/.test(html)],
   ['failure state is announced', /id="failure" role="alert" aria-live="assertive"/.test(html)],
