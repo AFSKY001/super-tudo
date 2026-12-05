@@ -2,12 +2,57 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import Core from '../routine.js';
 
 const rootDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const routineSource=fs.readFileSync(path.join(rootDir,'routine.js'),'utf8');
 const indexSource=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
+for (const selector of [
+  '.rt-activity-accordion{',
+  '.rt-history-metric{',
+  '.rt-history-person{',
+  '.rt-calendar{',
+  '.rt-calendar-preview{',
+  '.rt-model-card{',
+  '.rt-model-notice{',
+  '.rt-model-empty{',
+  '.rt-assignment-panel{',
+  '.rt-person-card{',
+  '.rt-progress-card{'
+]) {
+  const start=routineSource.indexOf(selector);
+  const end=routineSource.indexOf('}',start);
+  assert.ok(start>=0&&end>start&&routineSource.slice(start,end).includes('background:var(--ui-card-surface,var(--cd))')&&routineSource.slice(start,end).includes('border:1px solid var(--ui-card-border)'),
+    'Routine primary surfaces must share the global blue-violet card treatment: '+selector);
+}
+
+assert.ok(indexSource.includes('--ui-card-inner-radius:max(0px,calc(var(--ui-card-radius) - var(--ui-card-nested-padding)))'),
+  'Nested cards must derive their radius from the outer radius minus nested padding.');
+assert.match(routineSource,/\.page-content \.c \.rt-assignment-panel\{background:var\(--cd\);border-color:var\(--ui-card-divider\);border-radius:var\(--ui-card-inner-radius\)!important;box-shadow:none\}/,'O painel de atribuições aninhado deve usar superfície neutra, divisor translúcido, raio interno e nenhuma sombra concorrente.');
+assert.match(indexSource,/personSectorPicker\(_0x34c024\),isFullAccess\(\)\?pExtra\(_0x34c024\):''/,'O formulário de funcionário deve renderizar o seletor de modelos de Rotina para a administração.');
+assert.match(indexSource,/function addEmployeeRoutineModel\(\)[\s\S]{0,1200}name='tckm'/,'Adicionar um modelo deve registrar sua seleção no campo que o salvamento consome.');
+assert.match(indexSource,/const pExtra=[\s\S]{0,500}selectedRaw=Array\.isArray\([\s\S]{0,120}selectedRaw\.filter\(id=>!!CK\[id\]\)/,'IDs de checklists removidos não podem reaparecer como modelos selecionados no cadastro do funcionário.');
+assert.match(indexSource,/function removeEmployeeRoutineModel\(button\)[\s\S]{0,900}input\.remove\(\)/,'Remover um modelo deve retirar também o campo de seleção correspondente.');
+assert.match(indexSource,/'ckModels':\$\('employeeRoutineModelValues'\)\?_0x45c7e4\('tckm'\):\(_0x381f2f&&Array\.isArray\(_0x381f2f\.ckModels\)\?_0x381f2f\.ckModels:\[\]\)/,'Editar cadastros sem permissão ou sem o seletor de Rotina deve preservar as atribuições existentes.');
+assert.match(indexSource,/const _0xroutineSyncOK=window\.rtSyncEmployeeProfileRoutineAssignments\(_0xroutinePerson\['id'\],_0x40cc98\['ckModels'\]\);if\(_0xroutineSyncOK===false\)\{[\s\S]{0,700}return!0x1;\}+if\(!save\(\)\)/,'Se a sincronização das atribuições falhar, o cadastro do funcionário também deve ser revertido e não pode aparentar sucesso.');
+
 assert.match(routineSource,/function archiveModel\(id\)[\s\S]{0,900}a\.until=cutoff;a\.active=false;touch\(a\)/,'Arquivar modelo deve encerrar atribuições com data final para preservar histórico anterior.');
+
+
+const calendarWeek=Core.calendarWeek('2026-12-03');
+assert.deepEqual(calendarWeek,['2026-11-29','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05'],'A visualização semanal deve iniciar no domingo e terminar no sábado, incluindo a data selecionada.');
+const calendarMonth=Core.calendarMonthGrid('2026-02-14');
+assert.equal(calendarMonth.length,42,'A grade mensal deve manter seis semanas para não saltar o layout entre meses.');
+assert.ok(calendarMonth.includes('2026-02-01')&&calendarMonth.includes('2026-02-28'),'A grade mensal deve conter todos os dias do mês selecionado.');
+assert.equal(Core.calendarShiftMonth('2026-01-31',1),'2026-02-28','Avançar um mês deve limitar datas inexistentes ao último dia do mês.');
+assert.equal(Core.calendarShiftMonth('2024-01-31',1),'2024-02-29','A navegação mensal deve respeitar anos bissextos.');
+assert.equal(Core.calendarShiftMonth('2026-03-31',-1),'2026-02-28','Voltar um mês deve limitar corretamente datas no fim do mês.');
+assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,1800}Core\.calendarMonthGrid\(selected\)[\s\S]{0,1800}rtCalendarOpen/,'O calendário deve alternar entre semana e mês e abrir o dia selecionado.');
+assert.ok(routineSource.includes('@media(max-width:520px){.rt-calendar-head{align-items:flex-start;flex-direction:column;gap:10px}.rt-calendar-head-actions{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 40px;width:100%'),'Os controles do calendário devem ocupar duas linhas em celulares e permanecer dentro da largura do cartão.');
+assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,650}calendarShift\(end<start\?1:-1\)/,'O calendário deve permitir navegar por gesto horizontal no celular.');
+assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1200}calendarItemsOn\(date,ids\)/,'A seleção de um dia deve abrir a folha de atividades com as ocorrências e prévias daquele dia.');
+assert.ok(routineSource.includes('onclick="rtCalendarNewActivity()"'),'A folha do calendário deve oferecer a criação de atividade quando o chamador autorizar.');
 
 const assignmentFixture=[{id:'assignment-active',from:'2026-11-01',until:null,active:true},{id:'assignment-ended',from:'2026-11-01',until:'2026-11-28',active:false}];
 assert.equal(Core.assignmentValidOn({assignmentId:'assignment-active',date:'2026-11-29',status:'pending'},assignmentFixture),true,'Ocorrência pendente de atribuição ativa deve continuar válida.');
@@ -112,6 +157,11 @@ assert.match(routineSource,/function assign\(pid\)[\s\S]{0,1600}ensureRoutinePer
 
 assert.match(routineSource,/function card\(o\)[\s\S]{0,1800}role="checkbox"[\s\S]{0,700}rtDetails/,'A lista de Rotina deve usar um checkbox individual e abrir detalhes ao tocar na atividade.');
 assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,6000}data-sheet[\s\S]{0,2500}Horário limite[\s\S]{0,1200}Foto na conclusão/,'Os detalhes devem abrir em uma janela inferior arrastável com horário e regra de foto.');
+assert.match(routineSource,/function detailsSheet\(\)[\s\S]{0,4500}class="sheet rt-details-sheet"[\s\S]{0,900}class="sheet-body rt-details-body"[\s\S]{0,1200}Horário limite/,'O conteúdo dos detalhes deve ficar dentro da área rolável da folha inferior, sem ser cortado pelo overflow do contêiner.');
+assert.match(routineSource,/class="rt-detail-status" data-state="'\+e\(st\)\+'/,'O status dos detalhes deve expor seu estado para estilos semânticos.');
+assert.match(routineSource,/\.rt-details-sheet\{[^}]*height:min\(94vh,860px\)[^}]*min-height:min\(72vh,620px\)/,'O painel inferior deve ter altura maior e limite proporcional à tela.');
+assert.match(routineSource,/\.rt-details-sheet\{top:auto!important;bottom:0!important;height:min\(94dvh,860px\)/,'No celular, os detalhes devem ocupar até 94% da área dinâmica e manter rolagem interna.');
+assert.doesNotMatch(routineSource,/📷|☑/,'Ícones funcionais da Rotina devem usar pictogramas vetoriais, não emojis.');
 assert.match(routineSource,/async function undoComplete\(id\)[\s\S]{0,800}status:'pending'[\s\S]{0,500}forgetLocalPhoto\(photoId\)/,'Desmarcar uma conclusão deve voltar para pendente e remover somente a cópia local da comprovação.');
 assert.match(routineSource,/async function savePhoto\(file,occurrenceId\)[\s\S]{0,1500}stRoutinePhotoUpload\(path,blob\)[\s\S]{0,300}return\{id,path\}/,'A comprovação deve ser comprimida, enviada ao Storage e associada à ocorrência.');
 assert.match(routineSource,/photoId:null,photoPath:null/,'Novas ocorrências devem iniciar sem caminho de foto na nuvem.');
@@ -150,7 +200,7 @@ assert.match(routineSource,/if\(!refreshTaskRow\(id,'is-completing'\)\)R\(\)/,'A
 assert.match(routineSource,/if\(!refreshTaskRow\(id,'is-unchecking'\)\)R\(\)/,'A desmarcação não deve chamar o render geral quando a linha está visível.');
 assert.doesNotMatch(routineSource,/Marcar como feita/,'O botão antigo de marcar como feita deve ser removido da lista.');
 
-assert.match(routineSource,/function modelPage\(\)[\s\S]{0,700}V\.rotChecklistHub=true;R\(\)[\s\S]{0,100}Modelos de checklist/,'A tela de modelos precisa manter o acesso aos modelos de checklist.');
+assert.match(routineSource,/function modelPage\(\)[\s\S]{0,700}V\.rotChecklistHub=true;R\(\)[\s\S]{0,400}Modelos de checklist/,'A tela de modelos precisa manter o acesso aos modelos de checklist.');
 assert.ok(indexSource.includes("if(!syncPersist())throw new Error(syncLastError||'Não foi possível persistir os dados recebidos da nuvem.');syncBaseline=syncRows(S);syncReady=!0x0;window.__ST_CLOUD_SYNC_READY__=true;window.dispatchEvent(new Event('st:cloud-sync-ready'));"),'A sincronização só deve liberar a Rotina depois de persistir o snapshot recebido da nuvem.');
 assert.doesNotMatch(indexSource,/migrateCronogramaModelsToChecklists/,'A hidratação da nuvem não deve executar conversões do módulo Cronograma.');
 assert.match(indexSource,/window\.__ST_CLOUD_SYNC_READY__=true;window\.dispatchEvent\(new Event\('st:cloud-sync-ready'\)\)/,'A conclusão da sincronização deve ficar registrada para scripts carregados depois.');
@@ -286,6 +336,32 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   const individualOccurrences=Core.generate(individualAssignmentDb,'2026-11-30').created;
   assert.equal(individualOccurrences.length,1,'Após atribuir o modelo, a atividade individual deve ser gerada imediatamente.');
   assert.equal(individualOccurrences[0].executorId,'employee-1','A ocorrência deve pertencer exclusivamente ao funcionário selecionado.');
+  const multiActivityDb={models:[{id:'model-multi',activities:[
+   {id:'activity-open',title:'Abrir setor',time:'07:00',photo:'required',recurrence:{type:'daily',startDate:'2026-11-30'}},
+   {id:'activity-close',title:'Fechar setor',time:'18:00',photo:'none',recurrence:{type:'daily',startDate:'2026-11-30'}}
+  ]}],assignments:[{id:'assignment-multi',modelId:'model-multi',executorId:'employee-2',from:'2026-11-30',active:true}],occurrences:{}};
+  const multiOccurrences=Core.generate(multiActivityDb,'2026-11-30').created;
+  assert.equal(multiOccurrences.length,2,'Cada atividade do modelo deve gerar sua própria ocorrência individual.');
+  assert.deepEqual(multiOccurrences.map(item=>item.activityId).sort(),['activity-close','activity-open'],'As ocorrências devem manter o identificador da atividade correspondente.');
+  assert.equal(new Set(multiOccurrences.map(item=>item.id)).size,2,'Atividades diferentes não podem compartilhar o mesmo identificador de ocorrência.');
+  assert.equal(multiOccurrences.every(item=>item.executorId==='employee-2'),true,'Todas as atividades devem pertencer somente à pessoa atribuída.');
+  const openActivity=multiOccurrences.find(item=>item.activityId==='activity-open');
+  assert.equal(openActivity.snapshot.time,'07:00','O horário individual deve ser preservado no snapshot.');
+  assert.equal(openActivity.snapshot.photo,'required','A exigência individual de foto deve ser preservada no snapshot.');
+
+  const sharedModelDb={models:[{id:'shared-model',name:'Modelo compartilhado',activities:[{id:'shared-activity',title:'Conferir área',recurrence:{type:'daily',startDate:'2026-11-30'},time:'08:00'}]}],assignments:[{id:'shared-a1',modelId:'shared-model',executorId:'employee-1',from:'2026-11-30',active:true},{id:'shared-a2',modelId:'shared-model',executorId:'employee-2',from:'2026-11-30',active:true}],occurrences:{}};
+  const sharedDay=Core.generate(sharedModelDb,'2026-11-30');
+  assert.equal(sharedDay.created.length,2,'O mesmo modelo atribuído a duas pessoas deve gerar uma ocorrência independente para cada atribuição.');
+  assert.deepEqual(sharedDay.created.map(item=>item.executorId).sort(),['employee-1','employee-2'],'Uma pessoa não pode receber a ocorrência da outra.');
+  const employeeOneOccurrence=sharedDay.created.find(item=>item.executorId==='employee-1');
+  sharedModelDb.occurrences[employeeOneOccurrence.id]=employeeOneOccurrence;
+  sharedModelDb.assignments[0].until='2026-11-29';
+  sharedModelDb.assignments[0].active=false;
+  assert.equal(Core.occurrenceCurrentOn(employeeOneOccurrence,sharedModelDb.assignments,sharedModelDb.models,'2026-11-30'),false,'Encerrar a atribuição deve retirar a ocorrência pendente da lista diária da pessoa.');
+  assert.equal(Core.generate(sharedModelDb,'2026-12-01').created.length,1,'Após remover uma pessoa, a recorrência deve continuar somente para o outro funcionário.');
+  assert.equal(Core.generate(sharedModelDb,'2026-12-01').created[0].executorId,'employee-2','A remoção individual não pode interromper a atribuição de outra pessoa ao mesmo modelo.');
+  const completedBeforeRemoval={...employeeOneOccurrence,status:'done',madeAt:Date.now()};
+  assert.equal(Core.occurrenceCurrentOn(completedBeforeRemoval,sharedModelDb.assignments,[], '2026-11-30'),true,'Conclusões anteriores à remoção devem continuar preservadas no histórico.');
   const saveModelStart=routineSource.indexOf('function saveModel()');
   const saveModelEnd=routineSource.indexOf('function archiveModel(',saveModelStart);
   const saveModelSource=routineSource.slice(saveModelStart,saveModelEnd);
@@ -359,7 +435,7 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   assert.match(indexSource,/function removeEmployeeRoutineModel[\s\S]{0,1300}input\.remove\(\)/,'Retirar um modelo da seleção deve remover também seu valor enviado ao salvamento.');
   assert.match(indexSource,/\['source'\].{0,20}'employee-profile-model'[\s\S]{0,500}archivedAt/,'Excluir uma atribuição criada pelo cadastro deve desmarcar o modelo e arquivar a atribuição, preservando histórico.');
   assert.match(indexSource,/function collectP\([\s\S]{0,1800}_0xteamBefore=JSON\['parse'\]\(JSON\['stringify'\]\(S\['team'\]\|\|\[\]\)\)[\s\S]{0,260}_0xptBefore=JSON\['parse'\]\(JSON\['stringify'\]\(S\['pt'\]\|\|\[\]\)\)/,'O cadastro deve preservar snapshots de equipe e modelos antes de arquivar atribuições.');
-  assert.match(indexSource,/if\(!save\(\)\)\{S\['team'\]=_0xteamBefore;S\['pt'\]=_0xptBefore;V\['pe'\]=_0xpeBefore;[\s\S]{0,240}return!0x1;/,'Falha ao salvar o cadastro deve restaurar funcionário, modelos atribuídos e seleção sem confirmar a alteração.');
+  assert.ok(indexSource.includes("if(_0xroutinePerson&&typeof window.rtSyncEmployeeProfileRoutineAssignments==='function'){const _0xroutineSyncOK=window.rtSyncEmployeeProfileRoutineAssignments(_0xroutinePerson['id'],_0x40cc98['ckModels']);if(_0xroutineSyncOK===false){") && indexSource.includes("if(!save()){S['team']=_0xteamBefore;S['pt']=_0xptBefore;S['routineAssignments']=_0xroutineBefore;S['routineModels']=_0xroutineModelsBefore;V['pe']=_0xpeBefore;") && indexSource.indexOf("S['routineAssignments']=_0xroutineBefore;")<indexSource.indexOf("return!0x1;",indexSource.indexOf("S['routineAssignments']=_0xroutineBefore;")), 'Falha ao salvar o cadastro deve restaurar funcionário, seleção e atribuições/modelos da Rotina sem confirmar a alteração.');
   assert.match(indexSource,/selectedModels=new Set\(_0x40cc98\['ckModels'\]\)[\s\S]{0,700}row\['archivedAt'\]=today\(\)/,'Salvar o cadastro deve arquivar atribuições de modelos que foram retiradas da seleção.');
   assert.doesNotMatch(indexSource,/function ensureAssignedChecklistsInRotinas\s*\(/,'A conversão automática de atribuições antigas deve permanecer removida; a Rotina atual administra atribuições nativas.');
   const canMarkSource=routineSource.slice(routineSource.indexOf('function canMark(o)'),routineSource.indexOf('function list(ids)'));
@@ -413,7 +489,9 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   assert.match(routineSource,/V\.sh==='routine-calendar'[\s\S]{0,300}calendarSheet\(\)/,'O painel do calendário deve usar o gerenciador de janelas existente.');
   assert.match(routineSource,/function calendarTouchEnd\(event\)[\s\S]{0,500}calendarShift\(end<start\?1:-1\)/,'O calendário deve aceitar deslize horizontal para navegar.');
   assert.match(routineSource,/\.rt-calendar-day\{[\s\S]{0,500}min-height:58px/,'Os dias do calendário devem manter área de toque confortável.');
-  assert.match(routineSource,/\.rt-calendar-dot\.is-late\{background:var\(--no\)\}[\s\S]{0,160}\.is-pending\{background:var\(--pr\)\}[\s\S]{0,100}\.is-done\{background:var\(--ok\)\}/,'Os indicadores devem distinguir atrasadas, pendentes e concluídas por cor.');
+  assert.match(routineSource,/\.rt-calendar-dot\.is-late\{background:var\(--no\)\}[\s\S]{0,160}\.is-pending\{background:var\(--cor-info\)\}[\s\S]{0,100}\.is-done\{background:var\(--ok\)\}/,'Os indicadores devem distinguir atrasadas, pendentes (azul informativo) e concluídas por cor.');
+  assert.match(routineSource,/function calendarMarkup\(ids,canCreate\)[\s\S]{0,2400}expanded\?'Ver semana':'Ver mês'/,'O controle de visualização deve indicar claramente a próxima ação: Ver mês ou Ver semana.');
+  assert.match(routineSource,/\.rt-calendar-legend \.pending\{background:var\(--cor-info\)\}/,'A legenda de atividades pendentes também deve usar azul informativo.');
   assert.match(routineSource,/\.rt-calendar-sheet>\.sheet-body\{flex:1 1 auto!important;min-height:0;max-height:100%;overflow-y:auto/,'O calendário deve reservar o espaço restante da janela para uma área interna rolável, mesmo quando há muitas atividades.');
   assert.match(routineSource,/function calendarSheet\(\)[\s\S]{0,1800}<div class="sheet-body">[\s\S]{0,2000}<\/div><\/section>/,'O conteúdo do calendário deve usar exatamente a classe sheet-body que recebe a rolagem interna.');
   assert.match(routineSource,/\.rt-calendar-sheet\{[^}]*display:flex;flex-direction:column/,'O calendário deve herdar o limite de altura e os pontos de expansão do gerenciador global.');
@@ -475,7 +553,8 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   assert.match(routineRoleSource,/function canManageModels\(\)\{return\['master','admin','gerente'\]\.includes\(routineRole\(\)\);\}/,'Somente Master, Admin e Gerência podem criar ou editar modelos.');
   assert.match(routineRoleSource,/role==='encarregado'&&permissions\.has\('r:rot'\)&&permissions\.has\('r:eqp'/,'Encarregados precisam de r:rot e r:eqp para atribuir modelos à própria equipe.');
   assert.match(routineRoleSource,/team\(\)\.some\(member=>String\(member\.id\)===String\(pid\)\)/,'A atribuição de encarregados deve ficar limitada aos subordinados diretos, como exige a política do servidor.');
-  assert.match(routineSource,/function modelPage\(\)[\s\S]{0,1600}canEdit\?'<div class="row"><button class="bt g" onclick="V\.rotChecklistHub=true;R\(\)">/,'A tela de modelos só deve exibir ações administrativas para quem pode editar modelos.');
+  const modelPageSource=routineSource.slice(routineSource.indexOf('function modelPage()'),routineSource.indexOf('function defaults()',routineSource.indexOf('function modelPage()')));
+  assert.ok(modelPageSource.includes("canEdit?'<div class=\"rt-page-actions\"><button class=\"bt g\" onclick=\"V.rotChecklistHub=true;R()\""),'A tela de modelos só deve exibir ações administrativas para quem pode editar modelos.');
   assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1700}canAssign\?'<div class="u-mt8"><label>Modelo de rotina/,'A atribuição e remoção devem aparecer no cadastro somente para quem pode atribuir àquela pessoa.');
   assert.match(routineSource,/function newModel\(\)\{if\(!canManageModels\(\)\)/,'A criação de modelos deve validar a permissão também na função interna.');
   assert.match(routineSource,/function editModel\(id\)\{if\(!canManageModels\(\)\)/,'A edição de modelos deve validar a permissão também na função interna.');
@@ -497,3 +576,118 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
 }
 assert.match(indexSource,/function lStat\(personRecord\)[\s\S]{0,900}teamDone=reports\.reduce\(\(sum,row\)=>sum\+row\.dn,0\)[\s\S]{0,300}teamTotal=reports\.reduce\(\(sum,row\)=>sum\+row\.tk\.length,0\)/,'O progresso da equipe deve somar ocorrências concluídas e planejadas, sem tirar média simples dos percentuais individuais.');
 assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
+
+
+function extractRoutineFunction(source, signature) {
+  const start = source.indexOf(signature);
+  assert.notEqual(start, -1, signature + ' must exist');
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === String.fromCharCode(92)) escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error('Unclosed routine function: ' + signature);
+}
+
+{
+  const day = '2026-12-04';
+  const modelA = { id: 'model-a', name: 'Checklist A', sourceChecklistId: 'check-a', activities: [] };
+  const modelB = { id: 'model-b', name: 'Checklist B', sourceChecklistId: 'check-b', activities: [] };
+  const profileModel = { id: 'model-profile', name: 'Checklist C', sourceChecklistId: 'check-c', activities: [] };
+  const manualModel = { id: 'model-manual', name: 'Manual', activities: [] };
+  const assignmentA = { id: 'assignment-a', modelId: modelA.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'employee-profile-model' };
+  const assignmentB = { id: 'assignment-b', modelId: modelB.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'employee-profile-model' };
+  const profileAssignment = { id: 'assignment-profile', modelId: profileModel.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'person-profile' };
+  const manualAssignment = { id: 'assignment-manual', modelId: manualModel.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'person-profile' };
+  const completed = { id: 'completed-a', assignmentId: assignmentA.id, activityId: 'activity-a', executorId: 'employee-1', date: '2026-12-03', status: 'done', madeAt: 123, snapshot: { title: 'Concluída' } };
+  const data = {
+    models: [modelA, modelB, profileModel, manualModel],
+    assignments: [assignmentA, assignmentB, profileAssignment, manualAssignment],
+    occurrences: { [completed.id]: { ...completed } },
+  };
+  let nextId = 0, permissionCalls = 0, generatedDays = 0;
+  const sandbox = {
+    Core,
+    CK: {
+      'check-a': { n: 'Checklist A', ph: false, t: [] },
+      'check-b': { n: 'Checklist B', ph: false, t: [] },
+      'check-c': { n: 'Checklist C', ph: false, t: [] },
+    },
+    db: () => data,
+    who: id => id === 'employee-1' ? { id, n: 'Funcionário' } : null,
+    canAssignModels: () => true,
+    defaults: () => ({ id: '', title: '', description: '', photo: 'none', checklistSnapshot: [], turns: [], recurrence: { type: 'daily', startDate: day }, time: '08:00', mandatory: true }),
+    checklistItems: () => [],
+    day: () => day,
+    uid: () => String(++nextId),
+    touch: value => { value.updatedAt = 100 + nextId; return value; },
+    addDays: (date, delta) => {
+      const value = new Date(date + 'T12:00:00');
+      value.setDate(value.getDate() + delta);
+      return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'), String(value.getDate()).padStart(2, '0')].join('-');
+    },
+    ensureRoutinePermission: () => { permissionCalls++; },
+    generateDay: () => { generatedDays++; },
+  };
+  const syncAssignments = vm.runInNewContext('(' + extractRoutineFunction(routineSource, 'function syncEmployeeProfileRoutineAssignments(') + ')', sandbox);
+
+  assert.equal(syncAssignments('employee-1', ['check-b', 'missing-checklist']), true, 'unknown checklist IDs must be ignored safely');
+  assert.equal(assignmentA.active, false, 'removing a profile-selected model must close its assignment');
+  assert.equal(assignmentA.until, '2026-12-03', 'the removed assignment must end on the day before the change');
+  assert.equal(assignmentB.active, true, 'the selected model must remain assigned');
+  assert.equal(profileAssignment.active, false, 'a checklist-backed assignment created through the person profile must also be closed when its checklist is removed');
+  assert.equal(profileAssignment.until, '2026-12-03', 'the alternate profile assignment must end on the day before removal');
+  assert.equal(manualAssignment.active, true, 'an unrelated manual assignment without a checklist link must remain untouched');
+  assert.deepEqual(data.occurrences[completed.id], completed, 'completed history must not be mutated when an assignment is removed');
+
+  assert.equal(syncAssignments('employee-1', ['check-a', 'check-b']), true);
+  const reassignedA = data.assignments.filter(item => item.modelId === modelA.id && item.executorId === 'employee-1' && Core.activeOn(item, day));
+  assert.equal(reassignedA.length, 1, 'reselecting a removed model must create exactly one new active assignment');
+  assert.equal(data.assignments.filter(item => item.id === assignmentA.id).length, 1, 'the ended historical assignment must remain intact');
+
+  assert.equal(syncAssignments('employee-1', []), true);
+  assert.equal(assignmentB.active, false, 'removing the remaining selected model must close its assignment');
+  assert.equal(reassignedA[0].active, false, 'removing all selected models must close the reactivated model assignment');
+  assert.equal(profileAssignment.active, false, 'the removed checklist-backed assignment must not be recreated by the alternate profile source');
+  assert.equal(manualAssignment.active, true, 'unrelated assignments must remain active after profile models are cleared');
+  assert.equal(permissionCalls, 3);
+  assert.equal(generatedDays, 3);
+  console.log('PASS - atribuições do cadastro podem ser removidas, reatribuídas e removidas novamente sem apagar histórico nem mexer em modelos manuais');
+}
+
+assert.doesNotMatch(indexSource,/rot-task-detail-scroll/,'O CSS antigo de rolagem que não corresponde ao renderer atual deve permanecer removido.');
+
+assert.match(routineSource,/function modelPage\(\)[\s\S]{0,2600}rt-model-card[\s\S]{0,900}rt-model-empty/,'Os cartões da lista de modelos devem usar o padrão global de superfície, borda, raio e sombra.');
+assert.match(routineSource,/function personSection\(p\)[\s\S]{0,1500}rt-assignment-panel/,'O painel de atribuições deve ser identificado para compartilhar a geometria dos cartões globais.');
+
+assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,2600}rt-progress-card[\s\S]{0,1000}rt-person-card/,'A tela diária deve identificar o resumo de progresso e os cartões compactos da equipe.');
+assert.match(routineSource,/function card\(o\)[\s\S]{0,1200}rt-task-row/,'A renderização de cada atividade deve usar o cartão compartilhado de tarefa.');
+
+assert.match(routineSource,/\.rt-task-row\{[^}]*background:var\(--cd\);[^}]*box-shadow:none/,'As linhas de atividades devem usar superfície neutra do tema, sem competir com os cartões principais em degradê.');
+assert.match(routineSource,/\.rt-person-card \.rt-task-row\{background:var\(--cd\);border-color:var\(--ui-card-divider\);border-radius:var\(--ui-card-inner-radius\);box-shadow:none\}/,'Atividades expandidas dentro do cartão de pessoa devem manter superfície neutra e geometria concêntrica.');
+assert.match(routineSource,/\.rt-person-card\{background:var\(--ui-card-surface,var\(--cd\)\);border:1px solid var\(--ui-card-border\);border-radius:var\(--ui-card-radius\);box-shadow:var\(--ui-card-shadow\)\}/,'Cartões de resumo de pessoas devem preservar a superfície principal da identidade visual.');
+assert.match(routineSource,/\.rt-history-summary\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)[\s\S]{0,1600}@media\(max-width:520px\)\{\.rt-history-summary\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,'Os quatro indicadores de desempenho devem reorganizar em duas colunas em celulares, sem comprimir os rótulos.');
+assert.match(routineSource,/\.page-content #employeeRoutineModelList\{display:grid;gap:8px;margin-top:10px\}/,'As rotinas atribuídas no cadastro devem aparecer como lista organizada e responsiva.');
+assert.match(routineSource,/\.page-content #employeeRoutineModelList>\.it\[data-model-id\]>\.bt\.d\{[^}]*background:transparent;[^}]*color:var\(--no\)/,'A remoção de uma atribuição deve ser uma ação compacta e discreta, sem um botão destrutivo dominante.');
+
+const routinePageHeadingMarkup='class="page-heading rt-page-heading"';
+assert.equal(routineSource.split(routinePageHeadingMarkup).length-1,3,'As telas diária, desempenho e modelos da Rotina devem reutilizar o cabeçalho global.');
+assert.ok(routineSource.includes('.rt-page-heading{margin-bottom:14px}')&&routineSource.includes('@media(max-width:520px){.rt-page-heading{align-items:flex-start;flex-direction:column}'),'As ações dos cabeçalhos da Rotina devem quebrar em telas estreitas sem sobrepor o título.');
+const historyHeadingStart=routineSource.indexOf('function historyScreen()');
+assert.ok(routineSource.slice(historyHeadingStart,historyHeadingStart+1800).includes('<h1>Desempenho da equipe</h1>'),'O histórico da Rotina deve usar título semântico de primeiro nível.');
+const modelHeadingStart=routineSource.indexOf('function modelPage()');
+assert.ok(routineSource.slice(modelHeadingStart,modelHeadingStart+1300).includes('<h1>Modelos de Rotina</h1>'),'A lista de modelos deve usar título semântico de primeiro nível.');
+const todayHeadingStart=routineSource.indexOf('function todayScreen()');
+assert.ok(routineSource.slice(todayHeadingStart,todayHeadingStart+1900).includes('<h1>Rotina de hoje</h1>'),'A tela diária deve usar título semântico de primeiro nível.');
