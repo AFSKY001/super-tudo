@@ -1117,3 +1117,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - **Segurança:** a condição nova não contempla `main` nem `workflow_dispatch`; o passo de produção continua condicionado a `main` + confirmação `yes`. A prévia continua usando o mesmo código de configuração Supabase embutido no aplicativo; portanto, deve ser usada apenas para inspeção visual e sem cadastrar, editar ou excluir dados. A URL será pública salvo configuração de Access no Cloudflare.
 - **Alteração:** `.github/workflows/build-protected.yml`, commit `dfc1398a8010dc1cda4923bf3c00c33f97d499aa`. Deploy isolado ainda depende do secret `CLOUDFLARE_API_TOKEN` já usado pelo fluxo de prévia.
 - **Validação pendente:** aguardar CI e confirmar no log que `Deploy isolated test preview` executou (não foi `skipped` nem apenas ignorado por ausência de secret). Depois testar HTTP da URL e registrar o resultado. Nenhuma alteração na `main`, merge ou deploy de produção.
+
+## 76. Prévia isolada de avatares publicada (2026-12-05)
+
+- **CI:** execução [47524989213](https://github.com/AFSKY001/super-tudo/actions/runs/47524989213), commit `1ff62becd0344333b142a00b67fcbee2c1cec8fd` — conclusão **success**. Build protegido, verificação global de UI, validação dos cinco assets e etapa `Deploy isolated test preview` passaram.
+- **Worker isolado publicado:** `super-tudo-profile-avatars` no subdomínio `josealissondos.workers.dev`. URL estável: https://super-tudo-profile-avatars.josealissondos.workers.dev
+- **Confirmação via API Cloudflare (somente leitura após deploy):** subdomínio habilitado; deployment ID `79872fc5-35d5-4016-8b86-20b00352537d`, versão `a95c472e-7caf-471f-8138-389df13ca171`, 100% do tráfego do Worker isolado, criado em `2026-12-05T13:26:47Z`.
+- **Limite importante:** Worker separado da produção, mas o JavaScript do aplicativo continua apontando para o mesmo projeto Supabase configurado no repositório. Usar a prévia somente para inspeção visual; não cadastrar, editar ou excluir dados nem testar operações de gravação. A URL é pública e não foi configurado Cloudflare Access.
+- **Produção:** deploy de `main` permaneceu `skipped`; nenhuma alteração na `main`, merge, migration Supabase ou publicação do Worker oficial.
+- **Próxima etapa:** inspeção visual da prévia em Android/Chrome, desktop, tema claro e escuro; conferir os cinco avatares e os pontos de exibição de pessoas. Se a prévia carregar com erro de backend, não realizar operações e registrar o problema separadamente.
