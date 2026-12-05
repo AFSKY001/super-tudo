@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 -- Seed Storage objects as the database owner. These rows model same-org,
 -- other-org, inactive-membership, and malformed-path objects.
@@ -158,6 +158,15 @@ select is_empty(
       and name = '22222222-2222-4222-8222-222222222222/avatar.webp'
     returning name$$,
   'user A cannot replace another user avatar object'
+);
+
+select throws_ok(
+  $update public.profiles
+      set avatar_key = null,
+          avatar_path = '22222222-2222-4222-8222-222222222222/avatar.webp'
+    where id = '11111111-1111-4111-8111-111111111111'$,
+  '23514', null,
+  'user A cannot point their profile at another user avatar path'
 );
 
 -- User D has an inactive organization membership. Self-access must still work.
