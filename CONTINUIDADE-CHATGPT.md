@@ -1758,3 +1758,17 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Adicionado teste de contrato em `scripts/check-ui-standards.mjs` e documentada a regra no design system.
 - Arquivos: `index.html`, `scripts/check-ui-standards.mjs`, `docs/UI-DESIGN-SYSTEM.md` e este documento. Nenhuma mudança em permissões, ações, autenticação, sincronização, Supabase ou produção.
 - CI deste HEAD pendente. PR #383 permanece draft; a prévia só deve ser usada para inspeção visual sem login ou gravação enquanto apontar ao backend de produção.
+
+## 140. Auditoria estrutural dos menus Gestão e Ajustes — 05/12/2026
+
+- Retomada feita sobre a branch `integration/consolidated-ui-routine-20261205`, sem reaplicar commits antigos nem substituir arquivos inteiros.
+- Regras obrigatórias relidas: `AGENTS.md` e `docs/UI-DESIGN-SYSTEM.md`.
+- Ajustes: conferidos o agrupamento semântico (Conta, Preferências, Notificações, Ajuda, Administração e Sistema), o filtro de busca, o estado vazio acessível e a montagem dos cartões por `configMenuCard()`/grade compartilhada. Os cartões usam ícones SVG decorativos, título + descrição visíveis e ação no próprio botão.
+- Dimensões de Ajustes confirmadas no CSS: mínimo de 82px e padding de 12px em telas maiores; 76px e 10px no breakpoint mobile. Espaçamento entre grupos e grade são próprios do layout, sem alterar o contrato global dos controles.
+- Gestão e os demais menus reutilizam `.reg-menu-tile` e `.reg-menu-grid`; o contrato global de navegação mantém dimensões responsivas, foco compartilhado, hover/toque e movimento reduzido. O histórico do design system já registra a remoção dos overrides locais de superfície, toque e foco.
+- Não foi encontrada, nesta leitura estática, uma regressão objetiva que justifique alterar espaçamentos, reduzir cartões ou adicionar overrides. Não foi feita mudança de código visual sem evidência de problema; isso evita criar mais uma camada CSS.
+- O commit `b379e85c61a207a79bf4116b8bf7e7ec66b370e1` reforça o teste do foco violeta compartilhado, exigindo também `outline-offset: 2px`. Workflows associados ao commit: build/distribuição protegida, Node.js, auditoria/remediação de dependências, Windows e restauração de sessão — todos concluídos com sucesso.
+- PR #383 permanece draft. Esta auditoria foi estática; não equivale a inspeção visual real em Android/Chrome e desktop, nos temas claro/escuro. A prévia continua apontando para o Supabase de produção: usar somente para inspeção visual, sem login ou gravação.
+- Nenhuma alteração em autenticação, permissões, sincronização, banco, migrations, RLS, Supabase remoto ou Worker de produção.
+- Próxima etapa: continuar a auditoria visual dos módulos/submenus que ainda não foram revisados, comparando o resultado real em celular e desktop. Se a prévia não puder ser validada visualmente com segurança, manter a PR em draft e avançar apenas em verificações estáticas/testes automatizados.
+- Prevenção de perdas continua adiada.
