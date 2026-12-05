@@ -1525,3 +1525,43 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Rechecagem de comparação e dos seis workflows concluída.
 - Confirmado que os três commits atrás são exclusivamente documentais.
 - Nenhuma alteração funcional, merge, deploy ou operação no Supabase foi executada nesta etapa.
+
+
+
+## 118. Integração seletiva do redesign do Bloco de Notas — 05/12/2026
+
+### Alterações realizadas na branch da PR #376
+- Branch: `integration/reconciliacao-visual-mainline-20261205`.
+- PR #376 continua aberta e em draft; HEAD confirmado após o bloco: `16bd1952569023cc3ca67b7428faf15b0731f370`.
+- `notes.js`: incorporado o redesign da #369 com lista compacta; título e prévia escapados; autor/data; menu de ações por linha com rótulos acessíveis; estados `aria-pressed`; modo unificado de escrita/checklist/desenho; títulos H1/H2 permitidos pela sanitização; paleta dispensável como painel inferior.
+- `index.html`: transplantadas somente as regras CSS específicas de Notas da #369, sem substituir o arquivo inteiro nem importar as demais mudanças de UI da branch histórica. Removidas regras obsoletas de grade/post-it. Preservada a reserva inferior de 168px + safe area para o FAB da #376.
+- `scripts/check-notes.mjs`: mantidos os contratos já existentes na #376 e adicionados 55 trechos de verificação da linha compacta, editor, paleta, acessibilidade e renderização segura. Um teste não relacionado ao módulo de Notas (ícones do Registro) foi deixado fora deste bloco.
+- Versão atualizada de `3.75.36` para `3.75.37` em `package.json`, `package-lock.json`, `index.html` e `sw.js`, para invalidar o cache do módulo. A versão histórica `3.75.64` da #369 não foi importada.
+- `docs/UI-DESIGN-SYSTEM.md` atualizado com o contrato visual e referências Apple/Android.
+
+### Referências e critérios aplicados
+- Apple HIG — Lists and tables: preferir linhas para conteúdo textual fácil de examinar e rótulos sucintos.
+- Apple HIG — Menus: agrupar ações relacionadas, priorizar ações frequentes e usar rótulos claros.
+- Android Developers — Layouts and navigation patterns: manter o FAB para ação primária e mover ações secundárias para overflow.
+- Android Developers — Accessibility: nomes acessíveis, contraste, legibilidade e áreas de toque adequadas.
+- URLs registradas também em `docs/UI-DESIGN-SYSTEM.md`.
+
+### Limites e segurança
+- Não houve alteração em schema, tabela `notas`, permissões, RLS, compartilhamento, autosave, IndexedDB, Realtime, sincronização ou dados.
+- Não foi importado `routine.js` antigo, `avaliacao.html`, migrações, SQL, `package.json` antigo ou Service Worker antigo da #369.
+- Não houve merge para `main`, deploy de produção, login de teste ou gravação no Supabase.
+- A comparação atual da #376 permanece divergente: 22 commits à frente e 3 atrás; os três commits atrás continuam sendo apenas atualizações documentais da `main`.
+- A consulta ao CI para o novo HEAD `16bd195` ainda não retornou workflow runs nem status checks. A validação automatizada deste bloco está **pendente de CI**, não presumir aprovação.
+- A aprovação visual em Android/Chrome e desktop, claro/escuro, continua pendente.
+
+### Próxima ação exata
+1. Reconsultar os Actions e resolver qualquer falha do checker de Notas/build.
+2. Confirmar que o CI passou no HEAD atualizado e que a PR continua sem alterações não relacionadas.
+3. Preparar/revisar a prévia isolada somente visual, sem autenticação nem gravação, após confirmar o backend e o isolamento do Supabase.
+4. Em seguida, auditar o helper `syncEmployeeProfileRoutineAssignments` da #369 de forma isolada, sem copiar o `routine.js` inteiro.
+5. Auditar a PR #373 para avatares depois, sem executar migration remota. Prevenção de perdas permanece fora do escopo.
+
+### Resultado desta etapa
+- O redesign compacto de Notas foi aplicado seletivamente na branch #376.
+- O arquivo de continuidade e o design system foram atualizados.
+- Nenhuma alteração foi publicada na `main` ou em produção.
