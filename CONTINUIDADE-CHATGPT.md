@@ -1483,3 +1483,31 @@ Consulta em 2026-12-05:
 - O HTML tem aproximadamente 1.049.828 caracteres e mistura CSS, markup e JavaScript; qualquer alteração deve ser pontual, baseada em âncoras verificadas e coberta por checker. SHA do blob inspecionado: `895fb91473d9040dba2140c2854df30f26f225bf`.
 - Pesquisa oficial adicional consultada: Apple HIG — Layout (https://developer.apple.com/design/human-interface-guidelines/layout) e Design principles (https://developer.apple.com/design/human-interface-guidelines/design-principles); MDN — prefers-reduced-motion (https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion). Os princípios aplicados são hierarquia e divulgação progressiva, adaptação de layout e respeito à preferência de movimento reduzido.
 - Nenhum código do aplicativo foi alterado nesta auditoria; a atualização do documento de continuidade é o único artefato gravado nesta etapa.
+
+
+## 92. Bloco A — primeira consolidação do contrato de cartões (2026-12-05)
+
+### Alterações realizadas na branch `integration/ui-global-mainline-20261205`
+- `index.html`: o token global `--ui-card-background` agora usa degradê azul-violeta discreto derivado dos tokens semânticos do tema (8% no início e 2% no trecho intermediário), sem HEX fixo.
+- `index.html`: cartões aninhados em `.c .c` agora usam superfície neutra `--sf` e não recebem sombra própria; permanecem com padding, raio concêntrico e borda translúcida já definidos.
+- `scripts/check-ui-standards.mjs`: adicionada verificação automatizada para garantir o token gradiente compartilhado e a neutralidade/ausência de sombra dos cartões internos; atualizada a expectativa do token global.
+- `docs/UI-DESIGN-SYSTEM.md`: documentada a regra e a necessidade de validação visual antes de considerar a identidade aprovada.
+- Não foram alterados dados, estrutura funcional, JavaScript, permissões, autenticação, sincronização, Supabase remoto, nem a branch main.
+
+### Pesquisa oficial consultada antes da alteração (2026-12-05)
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — hierarquia, agrupamento, adaptação e espaço para informação prioritária.
+- Apple HIG — Accessibility: https://developer.apple.com/design/human-interface-guidelines/accessibility — contraste, indicadores além da cor e tamanhos confortáveis de interação.
+- Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — contraste mínimo, semântica de ícones e alvos de toque 48dp.
+- Android Developers — Material 3 theming: https://developer.android.com/codelabs/m3-design-theming — cor primária reservada a ações/destaques prioritários, sem colorir todos os elementos.
+- Decisão: adotar o gradiente como variação de superfície muito sutil, manter os cartões internos neutros e preservar cores semânticas de sucesso/alerta/erro.
+
+### Commits confirmados
+- `index.html`: `bbb98241772422366257fbf4089b469796bbd000`.
+- `scripts/check-ui-standards.mjs`: `63f11161812517b4e73b4d4438398283808a15c1`.
+- `docs/UI-DESIGN-SYSTEM.md`: `6aa4e13a5d8ac1af034a7fd7e18400573b6f83a9`.
+
+### Validação e pendências
+- As alterações foram gravadas na branch de integração; ainda não há confirmação de execução do CI nesta branch nesta etapa.
+- A validação visual real em Android/Chrome e desktop, claro/escuro, permanece pendente.
+- Não usar o preview Cloudflare conectado ao Supabase para login ou operações de gravação. Criar/confirmar isolamento antes de qualquer teste funcional.
+- Próximo passo: executar a suíte automatizada da branch, corrigir eventuais falhas e continuar o mesmo bloco A consolidando navegação/Home e demais componentes globais, sem importar as alterações funcionais de Rotina e Notas de PR antiga.
