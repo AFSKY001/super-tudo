@@ -85,7 +85,7 @@ for(const [label,rule] of [
 const introStart=cssEnd,introEnd=html.indexOf('/* Contrato global de dimensões dos controles',introStart);
 assert.ok(introEnd>introStart,'The Home editorial header styles must remain in the shared stylesheet.');
 const introCss=html.slice(introStart,introEnd);
-assert.ok(introCss.includes('border-left:3px solid var(--ui-dashboard-accent)')&&introCss.includes('background:var(--cd)')&&introCss.includes('border-radius:16px'),'The Home header must use the restrained editorial surface from the shared design system.');
+assert.ok(introCss.includes('border-left:3px solid var(--ui-dashboard-accent)')&&introCss.includes('background:var(--cd)')&&introCss.includes('border-radius:var(--ui-card-radius)'),'The Home header must use the restrained editorial surface from the shared design system.');
 assert.ok(introCss.includes('.dashboard-date')&&introCss.includes('box-shadow:none'),'The Home date must remain a compact, low-emphasis context control.');
 assert.ok(introCss.includes('.dashboard-date')&&introCss.includes('text-transform:capitalize'),'The local date chip must remain legible and contextual.');
 
