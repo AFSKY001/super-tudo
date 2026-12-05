@@ -56,16 +56,16 @@ async function listAsUser(userId, folderId) {
   const ownDelete = await remove(userA, pathA);
   if (!ownDelete.ok) throw new Error('Own deletion failed: ' + ownDelete.status + ' ' + await ownDelete.text());
   const afterOwnDelete = await listAsUser(userA, userA);
-  if (afterOwnDelete.some(item => item.name === 'avatar.webp')) {
+  if (afterOwnDelete.includes('avatar.webp')) {
     throw new Error('Own avatar still exists after deletion: ' + JSON.stringify(afterOwnDelete));
   }
   const peerAfterOwnDelete = await listAsUser(userA, userB);
-  if (!peerAfterOwnDelete.some(item => item.name === 'avatar.webp')) {
+  if (!peerAfterOwnDelete.includes('avatar.webp')) {
     throw new Error('Same-organization peer avatar should remain visible: ' + JSON.stringify(peerAfterOwnDelete));
   }
   await remove(userA, pathB);
   const afterForeignDelete = await listAsUser(userA, userB);
-  if (!afterForeignDelete.some(item => item.name === 'avatar.webp')) {
+  if (!afterForeignDelete.includes('avatar.webp')) {
     throw new Error('Cross-user deletion was not blocked: ' + JSON.stringify(afterForeignDelete));
   }
   console.log('Storage API delete checks passed: own object deleted; same-organization peer object preserved.');
