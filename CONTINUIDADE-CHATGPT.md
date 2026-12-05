@@ -648,3 +648,17 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Resultado: nenhuma alteração de runtime nesta etapa. A auditoria estática não apontou outlier comprovado nesses três módulos; não confundir dimensões funcionais com excesso visual. A validação final depende de comparar telas reais da prévia no Android.
 - Próxima etapa: seguir para Desempenho, Atribuições/Equipe, Gestão, Ajustes e submenus. Priorizar apenas outliers comprovados por renderização ou captura, consolidar na regra de origem e rodar CI antes de considerar qualquer mudança concluída.
 - Segurança: PR #369 continua isolada; sem merge, rebase, force-push ou deploy oficial. O build e a prévia do commit `d4b04b5` foram aprovados no run `47508579214`; o deploy oficial foi `skipped`.
+
+
+## 32. Auditoria de Desempenho, Gestão, Ajustes e cartões de navegação — 05/12/2026
+
+- Reinspecionada a folha `index.html` completa na branch #369 e rastreadas as regras efetivas de navegação, Ajustes, setores e cartões de resumo.
+- Menus principais: a regra canônica posterior define `.reg-menu-tile` com mínimo 84px, padding 16px e tokens globais; em viewport estreita há regra responsiva de 76px e padding 13px. A regra histórica de 98px aparece antes e é substituída pela canônica. Não alterar a regra antiga isoladamente nem adicionar override.
+- Ajustes: `.config-menu-card` usa mínimo 82px e padding 12px; em mobile até 1023px cai para 76px e padding 10px. É coerente com os atalhos principais e não há evidência estática de excesso.
+- Gestão/setores: cartões de setor `.sh-sector-card` usam padding 10px 12px; subsetores usam padding 10px e margem superior 8px. A estrutura é compacta e hierárquica; não reduzir controles de ação que têm mínimos de 40–44px.
+- Desempenho: os itens de gestão `.perf-management-person` usam composição em linha, com conteúdo textual flexível; a regra identificada não impõe altura fixa. Não há base para reduzir altura global sem screenshot da tela com dados reais.
+- Avaliações internas: resumo de equipe usa cartão overview com padding 20px 22px e, em telas até 420px, 17px; esse espaço acomoda valor principal e contagem. Manter até haver evidência visual de que o resumo está desproporcional.
+- Notas: a lista usa linhas compactas sem fundo individual, com `min-height:0`, padding 11px 4px, uma linha de prévia e metadados pequenos. A lista já segue densidade compacta; não aplicar compactação global.
+- Resultado: nenhum novo outlier comprovado por análise estática e nenhuma alteração de runtime nesta etapa. A revisão identificou que vários módulos já foram refinados em commits anteriores; não repetir essas mudanças.
+- Próxima etapa: validar a Home/Alertas visualmente na prévia com o usuário e recolher capturas de Desempenho/Gestão/Ajustes somente se algum cartão ainda parecer excessivo. Sem evidência visual, preservar as dimensões funcionais e seguir com auditoria de interações/consistência, não reduzir todos os cartões por igual.
+- Documento atualizado nas branches `main` e `integration/mainline-ui-notes-20261203`; PR #369 permanece isolada, sem merge ou deploy oficial.
