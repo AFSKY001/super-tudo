@@ -590,6 +590,35 @@ requireCheck(
   'Leader personal progress summary must show the shared profile avatar.'
 );
 
+const evaluationHomeStart = html.indexOf('function rAva(){');
+const evaluationHomeEnd = html.indexOf('function ', evaluationHomeStart + 20);
+const evaluationHome = evaluationHomeStart >= 0 && evaluationHomeEnd > evaluationHomeStart
+  ? html.slice(evaluationHomeStart, evaluationHomeEnd)
+  : '';
+const individualEvaluationStart = html.indexOf('function rAvaInd(){');
+const individualEvaluationEnd = html.indexOf('function ', individualEvaluationStart + 20);
+const individualEvaluation = individualEvaluationStart >= 0 && individualEvaluationEnd > individualEvaluationStart
+  ? html.slice(individualEvaluationStart, individualEvaluationEnd)
+  : '';
+const customEvaluationStart = html.indexOf('function rAvaCus(');
+const customEvaluationEnd = html.indexOf('function ', customEvaluationStart + 20);
+const customEvaluation = customEvaluationStart >= 0 && customEvaluationEnd > customEvaluationStart
+  ? html.slice(customEvaluationStart, customEvaluationEnd)
+  : '';
+requireCheck(
+  evaluationHome.includes("profileAvatarMarkup(_0x125763['p'],_0x125763['p']['n'])"),
+  'Employee evaluation ranking must show the shared avatar for the linked employee record.'
+);
+requireCheck(
+  individualEvaluation.includes("profileAvatarMarkup(_0x21fe8e,_0x21fe8e['n'])") &&
+  individualEvaluation.includes("profileAvatarMarkup(_0x6e45c8['p'],_0x6e45c8['p']['n'])"),
+  'Individual evaluation history and ranking must show avatars only for verified employee records.'
+);
+requireCheck(
+  customEvaluation.includes("profileAvatarMarkup(_0x53b402,_0x53b402['n'])"),
+  'Custom evaluation history must show avatars only when the record resolves to a real employee.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
