@@ -1641,3 +1641,32 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A PR #373 ainda não deve ser mesclada: continua draft, e revisão visual/fluxo real de troca de conta ainda estão pendentes.
 - A migration continua não aplicada ao projeto conectado. Nenhuma migration deve ser aplicada sem aprovação explícita e validação final.
 - Próxima ação: reconciliar os commits documentais da main na #376 sem perder este checkpoint; depois verificar o CI da #376 no HEAD atual e preparar uma prévia visual isolada somente depois de comprovar backend e isolamento. Avatares ficam em revisão separada até a aprovação visual. Prevenção de perdas permanece adiada.
+
+
+
+## 121. Reconciliação documental e estado de validação — 05/12/2026
+
+### Comparação atual da PR #376
+- Head atual observado após os registros 120: `7e53a6a1feee6a897d05cead7e9f3745cefd8e3c`.
+- PR #376 permanece aberta, draft, sem merge e com `mergeable=false`.
+- Comparação com `main`: divergente, 34 commits à frente e 3 atrás; 16 arquivos no diff.
+- Os três commits atrás alteram somente `CONTINUIDADE-CHATGPT.md`. A conferência dos títulos e do conteúdo mostrou que as seções 114, 115 e 116 já estão presentes na branch #376. Não há conteúdo documental ausente a copiar e não foi feito merge/rebase apenas para igualar histórico.
+- A branch contém as seções 117 a 121 com o progresso desta retomada.
+
+### CI
+- Para o HEAD atual `7e53a6a`, a consulta de workflow runs do evento `pull_request` retornou lista vazia e o combined status não apresentou checks. Portanto, não declarar CI verde no HEAD atual.
+- O CI de avatares #373 no HEAD `5a55b0a6119f0584e899da69b515bd7b60dd0c22` teve sucesso em quatro workflows: login/session, build protegido (deploys skipped), Node 22/24 e validação de avatares.
+- A validação da #373 não substitui o CI da #376, pois são branches e commits diferentes.
+
+### Decisões
+- Não cherry-pickar os três commits documentais: seu conteúdo já está presente na branch e a diferença é de ancestralidade.
+- Não criar commit artificial para forçar CI, não executar deploy e não mesclar PR.
+- Próximo passo: obter CI da #376 no HEAD de código que inclui Notas e atribuições da Rotina. Se o GitHub não iniciar os workflows automaticamente, solicitar execução/revisão do CI sem inserir alteração funcional fictícia.
+- Prévia visual continua pendente; só preparar depois de verificar URL de preview, backend configurado e isolamento do Supabase.
+- PR #373 segue em revisão separada; migration não aplicada ao projeto conectado.
+- Prevenção de perdas permanece adiada.
+
+### Resultado
+- Confirmado que a divergência de três commits é documental e já está reconciliada em conteúdo.
+- Auditoria read-only de privilégios do projeto de teste foi registrada na seção 120.
+- Nenhuma alteração foi feita na `main`, no banco remoto ou na produção.
