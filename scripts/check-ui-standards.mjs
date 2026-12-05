@@ -211,6 +211,43 @@ requireCheck(
   'The equipment select must use an explicit empty-state label without changing other dash placeholders.'
 );
 
+const motionRouteStart = html.lastIndexOf('function routeKey()');
+const motionRouteEnd = html.indexOf('function indicator()', motionRouteStart);
+const motionRouteBlock = motionRouteStart >= 0 && motionRouteEnd > motionRouteStart
+  ? html.slice(motionRouteStart, motionRouteEnd)
+  : '';
+const motionScanStart = html.indexOf('function scan()', motionRouteEnd);
+const motionScanEnd = html.indexOf('function schedule()', motionScanStart);
+const motionScanBlock = motionScanStart >= 0 && motionScanEnd > motionScanStart
+  ? html.slice(motionScanStart, motionScanEnd)
+  : '';
+const motionInitStart = html.indexOf('function init()', motionScanEnd);
+const motionInitEnd = html.indexOf('window.addEventListener', motionInitStart);
+const motionInitBlock = motionInitStart >= 0 && motionInitEnd > motionInitStart
+  ? html.slice(motionInitStart, motionInitEnd)
+  : '';
+requireCheck(
+  motionRouteBlock.includes("String(V.sg||'')") &&
+  motionRouteBlock.includes('lastMotionScreenKey') &&
+  motionRouteBlock.includes('if(key===lastMotionScreenKey)return false') &&
+  motionRouteBlock.includes('forEach(countUp)') &&
+  motionRouteBlock.includes('(now-start)/420'),
+  'Dashboard number count-up must run only once per screen entry and use the short 420ms easing.'
+);
+requireCheck(
+  motionScanBlock.includes('applyEntryMotion(root,sheet)') &&
+  !motionScanBlock.includes('forEach(countUp)') &&
+  !motionScanBlock.includes('cards(root);') &&
+  !motionScanBlock.includes('lines(root);'),
+  'Background DOM mutations must not replay card, chart-line or count-up entry animations.'
+);
+requireCheck(
+  motionInitBlock.includes('applyEntryMotion(root,sheet)') &&
+  html.includes('let lastScreenKey=routeKey()') &&
+  html.includes('if(key===lastScreenKey)return'),
+  'Initial load and true route changes must initialize motion; same-route rerenders must not trigger a screen flash.'
+);
+
 const requiredPatterns = [
   ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],

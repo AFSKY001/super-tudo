@@ -1869,3 +1869,31 @@ Consulta em 2026-12-05:
 - O preview usa Worker separado, mas o backend Supabase pode continuar sendo o mesmo endpoint configurado no cliente; não autenticar nem executar ações de escrita até comprovar isolamento.
 - Próximo bloco: seguir para animações leves com os tokens existentes e respeitar `prefers-reduced-motion`, após validação visual do usuário da prévia atual. O quadrado rosa vazio no cabeçalho do login foi observado e permanece sem alteração até confirmar sua função.
 - Referências: Cloudflare Workers Static Assets Headers https://developers.cloudflare.com/workers/static-assets/headers/ ; Cloudflare Workers Previews https://developers.cloudflare.com/workers/previews/ ; Cloudflare Builds https://developers.cloudflare.com/workers/ci-cd/builds/ ; GitHub Advisory GHSA-3924-r96c-gp9w https://github.com/advisories/GHSA-3924-r96c-gp9w ; MDN X-Frame-Options https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options.
+
+
+## 104. Bloco B2 — impedir replay de animações em sincronizações de fundo (05/12/2026)
+
+### Diagnóstico confirmado no código
+- `R0()` recria `#app.innerHTML` mesmo quando a chave da tela `V.sg` não muda.
+- O observador global de DOM chamava `cards(root)`, `lines(root)` e `countUp()` em toda mutação; por isso, cards, gráficos e números podiam repetir animações durante sincronizações sem navegação.
+- O observador de transição comparava somente a identidade do primeiro nó DOM. Como o nó é recriado em atualizações da mesma tela, podia adicionar `st-screen-transition` sem mudança real de rota. Isso é incompatível com a exigência de não piscar a tela durante sync.
+
+### Alterações implementadas na branch
+- `index.html`: adicionado `routeKey()` baseado em `V.sg` e `applyEntryMotion()`, que executa animações de entrada somente uma vez por chave de tela.
+- `index.html`: `scan()` continua atualizando checklists e controles, mas não repete cards, linhas de gráfico ou contador em mutações da mesma tela.
+- `index.html`: o observador de transição compara a chave da tela, não a identidade do nó DOM; sincronização sem mudança de tela não aciona `st-screen-transition`.
+- `index.html`: contador do Painel reduzido de 680ms para 420ms; preserva easing, pt-BR e `prefers-reduced-motion`.
+- `routine.js`: pop do checkbox passa a usar `var(--st-motion-base,180ms)`; onda de conclusão, onda de desmarque e risco de 2s preservados.
+- `scripts/check-ui-standards.mjs`: novas asserções verificam a chave de tela, duração do contador e ausência de animações de entrada dentro do scan de mutações.
+- `scripts/check-routine.mjs`: nova asserção garante que o pop use o token global e não volte a uma duração fixa.
+- `docs/UI-REVIEW-2026-12-05.md`: registrada a auditoria dos itens 21–25 e a correção de replay.
+
+### Validação pendente
+- Aguardar CI completo e Workers Preview para o novo HEAD.
+- A inspeção visual anterior cobriu somente a tela de login, sem autenticação. A validação funcional das telas Painel, Desempenho e Rotina deve ser feita sem criar/alterar dados; até lá, considerar a correção validada estaticamente e por CI, não visualmente em todas as rotas.
+
+### Referências consultadas
+- Apple HIG Motion: https://developer.apple.com/design/human-interface-guidelines/motion — movimento como feedback e orientação, sem distrair.
+- Android Developers — Motion: https://developer.android.com/develop/ui/views/animations — animações de transição e propriedades.
+- MDN MutationObserver: https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver — observação de alterações do DOM; separar mutação de conteúdo de mudança real de navegação.
+- MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion — respeitar preferências de movimento reduzido.

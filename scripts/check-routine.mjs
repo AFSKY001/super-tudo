@@ -134,6 +134,7 @@ assert.match(indexSource,/const baseMax=maxHeightFor\(sheet,false\),expandedMax=
 assert.match(indexSource,/sheet\.classList\.toggle\('st-sheet-expanded',to>\(baseMax\+expandedMax\)\/2\)/,'A janela deve manter o ponto de parada expandido ou parcial após a mola.');
 assert.match(indexSource,/\.sheet\.st-sheet-expanded\{max-height:calc\(88vh \+ var\(--extra\)\)!important;max-height:calc\(88svh \+ var\(--extra\)\)!important/,'Janelas expandidas devem preservar espaço para rolagem interna quase até o topo.');
 assert.match(routineSource,/function installRoutineStyles[\s\S]{0,9000}rt-task-check[\s\S]{0,5000}rt-paper-strike[\s\S]{0,9000}rt-details-sheet/,'A lista deve ter ondas no checkbox e risco animado na legenda.');
+assert.ok(routineSource.includes('rt-task-row.is-completing .rt-task-check{animation:rt-check-pop var(--st-motion-base,180ms)'), 'O pop do checkbox deve usar o token global de movimento, sem duração rígida de 420ms.');
 assert.match(routineSource,/function refreshTaskRow\(id,motion\)[\s\S]{0,900}row\.outerHTML=card\(o\)/,'Marcar e desmarcar devem atualizar somente a linha da atividade, sem redesenhar a tela inteira.');
 assert.match(routineSource,/function refreshRoutineIndicators\(\)[\s\S]{0,5000}Core\.progress\(items\)/,'A conclusão local deve recalcular o progresso com o mesmo núcleo de cálculo da tela.');
 assert.match(routineSource,/rt-day-progress-value[\s\S]{0,500}rt-day-progress-count[\s\S]{0,500}rt-day-progress-ring/,'A tela deve expor os alvos do percentual, contagem e anel de progresso.');
