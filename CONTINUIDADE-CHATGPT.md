@@ -504,3 +504,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Dependency security audit (run 47505097720) também concluiu com sucesso.
 - No build principal da PR (run 47505097704), passaram todos os contratos até o build protegido: sync, setores, Progresso, Home, navegação, sons, UI global, confiabilidade de notificações, Rotina/calendário, Service Worker, pickers, receitas/Lançamentos, Notas e segurança, importações CSV, versão, configuração Cloudflare e verificação da distribuição.
 - A etapa de preview isolado estava em andamento na última consulta. Ainda não declarar o workflow completo nem a publicação da prévia até confirmar o resultado final. O deploy protegido de produção segue condicionado e não foi autorizado.
+
+
+### Preview da #369 atualizado após a limpeza das Notas — 05/12/2026
+
+- No HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8, o workflow Prepare deployment distribution (run 47505097704) concluiu com sucesso, incluindo todos os contratos e build protegido.
+- A prévia isolada foi implantada com sucesso no Worker super-tudo-pr369: https://super-tudo-pr369.josealissondos.workers.dev. O log confirma o deploy do HEAD atualizado.
+- O deploy protegido de produção ficou skipped. O artefato protegido foi gerado e enviado como artefato de CI, não publicado em produção.
+- Node.js 22/24, auditoria, remediação, login/sessão e distribuição já passaram. A validação Windows ainda estava em andamento na última consulta.
+- PR #369 continua draft. O campo mergeable voltou a false na consulta, apesar da comparação da branch com a main atual indicar ausência de commits pendentes da main; não forçar atualização nem tentar merge enquanto o GitHub não esclarecer o estado. A inspeção visual humana da prévia continua pendente.
