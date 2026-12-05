@@ -1003,3 +1003,11 @@ Referências consultadas em 05/12/2026:
 - Entre 720px e 1023px, a navegação inferior continua presente e o FAB mantém seu posicionamento mobile. O posicionamento inferior de 26px só é aplicado a partir de 1024px, quando o layout passa ao modo amplo.
 - Não criar um contêiner de rolagem aninhado para resolver sobreposição. Preservar o fluxo de rolagem atual e respeitar safe areas.
 - Referências: Apple HIG Layout e Scroll Views; Android Developers Adapt layouts e Layout basics. O objetivo é respeitar áreas seguras, manter ações visíveis e adaptar a apresentação à largura disponível.
+
+
+## 17. Versão do aplicativo e estado vazio do select de equipamento
+
+- A versão instalada deve ficar no diagnóstico do aparelho em Ajustes, junto dos dados técnicos locais. Não deve aparecer como texto solto no fim dos menus de Gestão/Registro.
+- O diagnóstico continua somente leitura e não envia nem altera dados.
+- O select de equipamento usa o texto “Selecionar equipamento” quando nenhum item está escolhido. Não substituir globalmente o traço “—”: em avaliações, indicadores e históricos ele pode representar um estado diferente.
+- O renderer do select de equipamento mantém os IDs/valores e a seleção dos equipamentos existentes; somente o rótulo da opção vazia muda.

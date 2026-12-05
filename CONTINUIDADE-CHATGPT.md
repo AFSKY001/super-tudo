@@ -1740,3 +1740,21 @@ Consulta em 2026-12-05:
 - Android Developers Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout
 - Android Developers Layout basics: https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-basics
 - Aplicação: preservar a rolagem natural, respeitar safe areas e não deixar controles fixos cobrirem conteúdo.
+
+
+## 96. Bloco A — versão no diagnóstico e placeholder específico de equipamento (05/12/2026)
+
+### Alterações realizadas na branch `integration/ui-global-mainline-20261205-clean`
+- `index.html`: removida a versão solta dos menus de Registro/Gestão e de outros pontos que reutilizavam `regMenuVersion()`; a função não gera mais conteúdo.
+- `index.html`: a tela de diagnóstico do aparelho em Ajustes agora mostra a versão instalada em uma linha própria, preservando a consulta somente leitura.
+- `index.html`: somente o renderer do campo de equipamento passou a exibir “Selecionar equipamento” na opção vazia. Os demais selects e usos do traço “—” foram preservados.
+- `index.html`: removida a regra CSS sem uso `.reg-menu-version`.
+- `scripts/check-ui-standards.mjs`: adicionadas verificações para garantir que a versão apareça no diagnóstico e que somente o select de equipamento use o novo placeholder.
+- `docs/UI-DESIGN-SYSTEM.md`: documentada a posição da versão e a regra de não substituir globalmente estados “—”.
+- Não houve mudança em dados, versão do pacote, cache do Service Worker, rotas, autenticação, permissões, sincronização ou Supabase.
+
+### Validação
+- O commit anterior `30e01d9373694db0ef0015b7f93f6a79e33705cd` passou os três workflows: build/distribuição, Node.js e login/restauração de sessão.
+- As alterações desta seção ainda precisam passar pelo CI no novo HEAD; não declarar concluídas até a execução final.
+- A prévia do commit anterior não foi atualizada nesta consulta; não apresentar URL antiga como prévia do novo código.
+- Nenhuma migration remota, gravação de dados, merge ou publicação em produção.

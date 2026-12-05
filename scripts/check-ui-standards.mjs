@@ -192,6 +192,24 @@ requireCheck(
   'Notes content must scroll clear of its fixed FAB; the desktop FAB offset must not apply while the bottom navigation is present.'
 );
 
+const equipmentFieldStart = html.indexOf("function fld(");
+const equipmentFieldEnd = html.indexOf("const fv=", equipmentFieldStart);
+const equipmentFieldMarkup = equipmentFieldStart >= 0 && equipmentFieldEnd > equipmentFieldStart
+  ? html.slice(equipmentFieldStart, equipmentFieldEnd)
+  : '';
+requireCheck(
+  html.includes("function regMenuVersion(){return'';}") &&
+  html.includes("appDiagRow('Versão do aplicativo','v'+APP_VERSION,'Versão instalada neste aplicativo.')") &&
+  !html.includes('reg-menu-version'),
+  'The app version must appear in read-only device diagnostics, not as loose text in registry menus.'
+);
+requireCheck(
+  equipmentFieldMarkup.includes("'e'===_0x15a629['t']") &&
+  equipmentFieldMarkup.includes('Selecionar equipamento') &&
+  !equipmentFieldMarkup.includes('>—</option>'),
+  'The equipment select must use an explicit empty-state label without changing other dash placeholders.'
+);
+
 const requiredPatterns = [
   ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],
