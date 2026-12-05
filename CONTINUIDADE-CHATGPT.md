@@ -1798,3 +1798,11 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Nenhuma alteração foi feita em `main`, produção ou Supabase remoto. A migration de avatar continua apenas na PR e nos testes efêmeros.
 - PR #377 continua draft; não mesclar sem validação visual real e revisão final. PR #376 continua draft e sem rebase/merge nesta etapa.
 - Prevenção de perdas segue fora do escopo, conforme decisão do usuário.
+
+
+### 126.1. Atualização do workflow de avatares — 05/12/2026
+- Após o primeiro ajuste de mascaramento, a revisão do YAML encontrou um escape duplicado no `printf` de `::add-mask::`; corrigido para emitir o delimitador de linha real (`\n`) reconhecido pelo GitHub Actions.
+- O workflow agora mantém o resumo de `supabase start` em arquivo temporário fora dos logs, mascara as credenciais locais obtidas por `supabase status -o env` e observa a branch reconciliada no filtro de push.
+- Commit mais recente da PR #377: `fcb5ef85a288c8ee7f39d2743de87c5aaf2c221b`; PR continua draft e `mergeable=true`. Build protegido e matriz Node 22/24 passaram no commit imediatamente anterior `123552e`; login/restauração também passou. A validação Supabase local do commit `123552e` foi cancelada automaticamente quando o commit seguinte substituiu a execução; a nova execução no HEAD `fcb5ef8` estava pendente/em inicialização no momento do registro. Não declarar o novo CI integralmente verde até finalizar.
+- Pesquisa técnica adicional: GitHub Actions Workflow Commands (https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands) e Secure Use (https://docs.github.com/en/actions/reference/security/secure-use) orientam `::add-mask::` para dados sensíveis gerados e revisão dos logs; Supabase Local Development (https://supabase.com/docs/guides/local-development/running-multiple-local-projects) documenta que o CLI imprime chaves locais no resumo de inicialização e oferece saída estruturada/env. Aplicado: suprimir resumo de inicialização e mascarar valores antes dos testes.
+- O log anterior expôs apenas credenciais S3 geradas pela stack temporária local; a stack foi encerrada com `supabase stop --no-backup`, sem conexão com o Supabase hospedado. Não há segredo de produção a rotacionar. Não foi possível remover o log pela integração disponível; evitar nova exposição com o workflow corrigido.
