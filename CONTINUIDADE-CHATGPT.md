@@ -1697,3 +1697,32 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta retomada
 - Rechecados PR, comparação, workflows e patches de Notas; confirmado que os blocos de Notas e atribuições da Rotina já estão na #376 e não devem ser repetidos.
 - Nenhum código funcional, dado, permissão, migration, produção ou `main` foi alterado nesta sessão. Este registro é documental e foi gravado apenas na branch da PR #376.
+
+
+## 123. Auditoria de prévia e avatares — 05/12/2026
+
+### Prévia da PR #376
+- O comentário oficial do Cloudflare Workers bot na #376 informa deployment de preview no commit `a89d4cf57090ad7cd4ab21c99ca003827edb17ed`, URL `https://900f6452-super-tudo.josealissondos.workers.dev`.
+- Esse deployment é anterior ao HEAD atual da PR (`eae81c8fd29d25ec9151d6c7b1da84992e96c815`) e não comprova que a versão atual esteja publicada.
+- `wrangler.jsonc` não define variáveis ou bindings de Supabase; `index.html` contém uma URL fixa de projeto Supabase (`https://xsvcjfsgkropzdfcehsh.supabase.co`). Não há evidência de backend de teste separado nem de isolamento de credenciais/dados.
+- Decisão: não usar essa prévia para login, teste com conta real ou qualquer gravação. Não anunciar como preview atual. Para liberar preview de teste, será necessário backend Supabase isolado e configuração explícita por ambiente; a prévia estritamente visual ainda pode ser avaliada somente depois de comprovar que não há autenticação nem escrita possível.
+
+### Auditoria da PR #373 — avatares
+- PR #373 segue aberta e draft; head `5a55b0a6119f0584e899da69b515bd7b60dd0c22`; base registrado `f7a81b206130bcb12b7d7c23c8ac1f62d2beacbc`.
+- Comparação atual com `main`: divergente, 36 commits à frente e 15 atrás; 16 arquivos no diff. Não mesclar nem fazer cherry-pick amplo. Primeiro atualizar/reconciliar sobre `main` atual e revisar conflitos funcionais de `index.html`/`routine.js`.
+- Quatro workflows no HEAD da #373 foram confirmados como concluídos com sucesso: login/restauração de sessão; build protegido; compatibilidade Node 22/24; validação privada de avatares.
+- A migration `20261205111637_add_private_profile_avatars.sql` cria campos `avatar_key`/`avatar_path`, concede UPDATE apenas nessas colunas, mantém a política de visibilidade do perfil, cria bucket privado `profile-avatars` com WebP e limite 100 KiB e restringe leitura à própria foto ou membros autorizados pela `private.can_view_profile`; escrita/substituição/exclusão ficam restritas ao caminho determinístico do próprio usuário.
+- O pgTAP declara `plan(25)` e contém 25 assertions. Testa grants por coluna, privacidade do bucket, acesso por organização, membros inativos, caminhos malformados, seleção exclusiva de avatar, upload/substituição e bloqueio de alteração de fotos/perfis de terceiros.
+- O workflow de avatares prepara uma stack Supabase temporária no runner, aplica as migrations nesse ambiente local efêmero, roda pgTAP e teste da Storage API. Isso não aplica migration ao projeto conectado.
+- Mantida a auditoria read-only já registrada no item 120: no projeto conectado consultado, authenticated tinha apenas SELECT em `public.profiles`; sem UPDATE de tabela/colunas naquele estado antes da migration. Nenhuma migration foi aplicada remotamente nesta retomada.
+
+### Próxima ação segura
+1. Reconciliar a #373 com os 15 commits atuais da `main`, preservando só as alterações de avatar e evitando sobrescrever mudanças recentes de navegação, Rotina e perfil.
+2. Reexecutar os quatro workflows no novo HEAD e revisar o fluxo de upload/remoção e troca de conta em ambiente realmente isolado.
+3. Retomar a #376 depois de entender por que não há Actions run para o HEAD atual; não fabricar commit funcional e não acionar deploy de produção.
+4. Não executar migration remota, não autenticar na prévia Cloudflare atual e manter prevenção de perdas fora do escopo.
+
+### Resultado desta etapa
+- Confirmada a existência de preview Cloudflare antigo, porém sem comprovação de isolamento de Supabase; teste com login/dados foi bloqueado por segurança.
+- Auditoria documental da migration, dos 25 testes pgTAP e dos quatro workflows verdes da #373 concluída.
+- Nenhum código funcional, `main`, Supabase remoto, migration, dado ou produção foi alterado nesta etapa.
