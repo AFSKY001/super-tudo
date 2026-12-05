@@ -568,3 +568,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Resultado desta etapa: auditoria estática concluída; nenhuma dimensão ou regra visual foi alterada e nenhum teste foi declarado como validação visual. A prévia #369 continua sendo a referência para inspeção humana, mas não foi possível confirmar o renderizado real em Android/Chrome/desktop nesta etapa.
 - Próxima alteração recomendada: compactar apenas a composição do cartão de Progresso diário e reequilibrar o widget de Alertas se a prévia confirmar excesso, preservando a hierarquia e os dados. Em seguida, revisar visualmente os cartões dos demais módulos em telas reais antes de mexer nas medidas globais.
 - Segurança de integração: a auditoria foi feita na branch isolada da PR #369; o arquivo oficial de continuidade foi atualizado na main sem transportar código da PR. Não houve merge, rebase, force push, publicação em produção, mudança de dados, permissões, autenticação ou sincronização.
+
+## 23. Compactação controlada do cartão de Progresso diário — 05/12/2026
+
+- Na branch isolada integration/mainline-ui-notes-20261203 (PR #369), alteradas diretamente as duas regras canônicas que definiam min-height:190px no conteúdo do cartão de Progresso diário e no breakpoint mobile para min-height:160px. Redução de 30px (~15,8%), mantendo a estrutura, o SVG de 104px, textos, padding, cores, gradiente e responsividade.
+- Não foram alterados os cartões de Alertas nem tokens globais: sua altura é determinada pelo conteúdo e não há evidência suficiente para comprimir sem risco de cortar informação. Os demais módulos permanecem intactos nesta etapa.
+- Commit da alteração visual: aea983a09c4c02dc6a1a7ef2bdddac878b6aee5d. O arquivo index.html foi lido antes e depois da alteração; exatamente duas ocorrências foram substituídas. Nenhum override foi acrescentado.
+- A validação automática pós-commit ainda precisa ser consultada no GitHub Actions. A validação visual em Android/desktop também permanece pendente. Preview de referência: https://super-tudo-pr369.josealissondos.workers.dev.
+- A atualização deste checkpoint foi gravada separadamente na main; não sincronizar nem mesclar a branch da PR sem reconciliação explícita do histórico divergente registrado na seção 21. Nenhuma publicação em produção foi feita.
