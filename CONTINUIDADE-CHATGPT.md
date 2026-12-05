@@ -636,3 +636,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Os 21 checks de contrato/qualidade já tinham terminado com sucesso na tentativa inicial; na reexecução, a etapa de build e as etapas posteriores de verificação/publicação de prévia completaram sem falha. O estado consolidado do job é `success`.
 - A prévia isolada atualizada da PR #369 pode ser conferida em `https://super-tudo-pr369.josealissondos.workers.dev`. Ainda depende de inspeção visual real no Android para validar a altura final do cartão Alertas; o CI não substitui o aceite visual.
 - Documento atualizado nas branches `main` e `integration/mainline-ui-notes-20261203`. Próxima etapa: conferir visualmente Alertas na prévia; em seguida, analisar Resumo de hoje sem reduzir gráfico/CTA e continuar revisão dos cartões de Rotina, Desempenho/Atribuições, Gestão e Ajustes. Não mesclar PRs nem publicar em produção sem aprovação explícita.
+
+
+## 31. Auditoria transversal de cartões — Rotina, Notas e Avaliações — 05/12/2026
+
+- Revisados `routine.js`, `notes.js`, `avaliacao.html` e `docs/UI-DESIGN-SYSTEM.md` na branch `integration/mainline-ui-notes-20261203`.
+- Rotina: cartões de modelos, avisos, vazios, atribuições, pessoas e progresso reutilizam tokens globais de superfície, borda, raio e sombra. Modelos/atribuições usam padding 14px; linhas de tarefa têm mínimo de 68px e padding 10px 12px; o botão visual de checkbox mede 28px, enquanto a área clicável da ação é maior. Cabeçalho de pessoa tem mínimo 54px. Essas dimensões atendem leitura e toque; sem captura específica mostrando excesso, não reduzi.
+- Rotina: o painel de atribuições dentro de cartão pai já tem tratamento de cartão aninhado, com superfície neutra, divisor translúcido, raio interno e sem sombra duplicada. Não criar nova camada CSS.
+- Notas: `notes.js` monta itens de mural `.nt-card.nt-row`; são linhas com conteúdo e ações, não cartões de dashboard. O CSS efetivo e a densidade visual dependem da prévia do módulo. Não aplicar redução global nem alterar alturas sem evidência renderizada.
+- Avaliação pública: `avaliacao.html` usa cartões de pergunta com padding 19px 18px no desktop e 16px 14px no mobile; as opções de resposta têm alvos mínimos de 48px/46px. Os espaçamentos dão suporte à leitura e seleção por toque. Não reduzir agora; qualquer ajuste deve preservar os alvos e o critério da pergunta.
+- Resultado: nenhuma alteração de runtime nesta etapa. A auditoria estática não apontou outlier comprovado nesses três módulos; não confundir dimensões funcionais com excesso visual. A validação final depende de comparar telas reais da prévia no Android.
+- Próxima etapa: seguir para Desempenho, Atribuições/Equipe, Gestão, Ajustes e submenus. Priorizar apenas outliers comprovados por renderização ou captura, consolidar na regra de origem e rodar CI antes de considerar qualquer mudança concluída.
+- Segurança: PR #369 continua isolada; sem merge, rebase, force-push ou deploy oficial. O build e a prévia do commit `d4b04b5` foram aprovados no run `47508579214`; o deploy oficial foi `skipped`.
