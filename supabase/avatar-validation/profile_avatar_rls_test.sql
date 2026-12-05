@@ -161,10 +161,10 @@ select is_empty(
 );
 
 select throws_ok(
-  $update public.profiles
+  $avatar_test$update public.profiles
       set avatar_key = null,
           avatar_path = '22222222-2222-4222-8222-222222222222/avatar.webp'
-    where id = '11111111-1111-4111-8111-111111111111'$,
+    where id = '11111111-1111-4111-8111-111111111111'$avatar_test$,
   '23514', null,
   'user A cannot point their profile at another user avatar path'
 );
