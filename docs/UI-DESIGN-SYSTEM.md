@@ -1011,3 +1011,22 @@ Referências consultadas em 05/12/2026:
 - O diagnóstico continua somente leitura e não envia nem altera dados.
 - O select de equipamento usa o texto “Selecionar equipamento” quando nenhum item está escolhido. Não substituir globalmente o traço “—”: em avaliações, indicadores e históricos ele pode representar um estado diferente.
 - O renderer do select de equipamento mantém os IDs/valores e a seleção dos equipamentos existentes; somente o rótulo da opção vazia muda.
+
+
+
+## 18. Bloco de Notas — lista compacta e ações por item (05/12/2026)
+
+- A visualização principal usa linhas compactas em vez de cartões tipo post-it. Cada linha apresenta título, prévia textual escapada, autor e data; o corpo é limitado a uma linha para facilitar a leitura rápida.
+- Ações secundárias da nota (fixar/desafixar, arquivar/restaurar, excluir) ficam em um menu contextual por linha. A exclusão na lixeira oferece rótulo distinto para exclusão definitiva; não misturar essa ação com a exclusão comum.
+- O botão de nova nota permanece fixo fora da lista rolável, com reserva de espaço no final da página e respeito à safe area. Ao entrar no editor ou sair do módulo, o FAB global é removido.
+- Filtros de cor informam o estado selecionado com `aria-pressed`; as ações possuem nomes acessíveis, sem depender apenas de ícones.
+- O editor mantém superfícies e textos ligados aos tokens semânticos do tema, barra de formatação horizontal, paleta em painel inferior dispensável, checklist, desenho e títulos H1/H2 sanitizados. O estado reduzido de movimento continua respeitado.
+- A implementação não altera o modelo de dados, tabela `notas`, permissões `r:notes/l:notes/m:notes`, compartilhamento, autosave, rascunhos locais, Realtime ou regras de acesso.
+- A reserva mobile de 168px mais safe area foi preservada para que o FAB não cubra a última linha. Em telas amplas, o posicionamento desktop do FAB permanece separado.
+- A versão do app foi incrementada de 3.75.36 para 3.75.37 e alinhada entre `package.json`, `package-lock.json`, `index.html` e `sw.js`, invalidando o cache antigo sem importar a versão 3.75.64 da branch histórica.
+
+Referências consultadas em 05/12/2026:
+- Apple Human Interface Guidelines — Lists and tables: https://developer.apple.com/design/human-interface-guidelines/lists-and-tables — favorece listas quando o conteúdo é textual e precisa ser fácil de examinar; recomenda rótulos concisos e preservação de legibilidade em larguras estreitas.
+- Apple Human Interface Guidelines — Menus: https://developer.apple.com/design/human-interface-guidelines/menus — recomenda priorizar ações frequentes, agrupar comandos relacionados, manter rótulos claros e limitar menus longos.
+- Android Developers — Layouts and navigation patterns: https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns — recomenda manter o FAB fixo quando representa a ação primária e reservar ações secundárias em menus de overflow.
+- Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — orienta descrições de controles, legibilidade, contraste e alvos de toque adequados.
