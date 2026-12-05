@@ -1049,3 +1049,14 @@ Referências consultadas em 05/12/2026:
 - Apple Human Interface Guidelines — Lists and tables: https://developer.apple.com/design/human-interface-guidelines/lists-and-tables — usar linhas para conteúdo textual escaneável e feedback claro ao selecionar/remover.
 - Android Developers — Material Components: https://developer.android.com/design/ui/mobile/guides/components/material-overview — agrupar opções e controles de seleção de forma consistente.
 - Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — rótulos de controles, legibilidade e alvos de toque acessíveis.
+
+
+
+## 20. Avatares — segurança revisada na PR #373 (05/12/2026)
+
+- Avatares predefinidos são assets estáticos WebP; fotos pessoais usam bucket privado, WebP e limite de 100 KiB.
+- Caminho de foto pessoal é determinístico por usuário: `<uid>/avatar.webp`; URL assinada não é persistida no perfil.
+- Leitura de foto de colegas depende da visibilidade de perfil na mesma organização; leitura própria permanece possível sem vínculo ativo.
+- Upload, substituição e exclusão são limitados ao próprio caminho no Storage. O perfil só permite atualizar a própria linha.
+- Revisão somente leitura do catálogo de privilégios do projeto conectado em 05/12/2026 confirmou que `authenticated` não tem UPDATE em nível de tabela para `public.profiles`; as colunas consultadas tinham apenas SELECT antes da migration. A migration concede UPDATE apenas em `avatar_key` e `avatar_path`.
+- Não aplicar a migration no projeto conectado durante a etapa de desenvolvimento. Os testes do CI rodam em Supabase local efêmero.
