@@ -83,6 +83,15 @@ requireCheck(
   'All authenticated routes must retain the shared page shell, heading hierarchy and content typography.'
 );
 
+requireCheck(
+  html.includes('content:"ÁREA ATUAL"') &&
+  html.includes('aria-label="Conta conectada"') &&
+  html.includes('class="config-profile-username"') &&
+  html.includes('class="config-profile-role"') &&
+  !html.includes('account-indicator'),
+  'Authenticated module headings must be shared and account identity (name, username and role) must appear only in Settings.'
+);
+
 
 requireCheck(
   html.includes('function bar(value){') && html.includes('role="progressbar"') && html.includes('<svg viewBox="0 0 100 6"') && html.includes('width=') && html.includes('.bar svg{display:block;width:100%;height:100%}') && html.includes('.bar rect{fill:var(--ok)}'),
