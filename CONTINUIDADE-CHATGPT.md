@@ -1220,3 +1220,79 @@ Esta revisão foi solicitada pelo usuário para procurar pedidos antigos que pod
 - Foram recuperados os contextos de conversas e itens de projeto disponíveis para esta sessão e conferidos contra o arquivo e o estado atual de issues/PRs. Isso não significa acesso literal a cada mensagem de todos os chats antigos nem comprova que itens históricos ainda reproduzem bugs.
 - Nenhum código do aplicativo foi alterado nesta auditoria. Nenhuma issue foi fechada/reaberta, nenhuma PR foi mesclada, nenhum deploy/preview novo foi publicado, nenhuma migration remota foi aplicada e nenhum dado/permissão/secrets foi modificado.
 - O conteúdo anterior do documento foi preservado; esta atualização foi anexada ao final para evitar perda de histórico.
+
+
+## 87. Estratégia de execução em blocos grandes e coesos (2026-12-05)
+
+O usuário autorizou organizar as próximas modificações em blocos maiores para acelerar o processo, reduzindo ciclos pequenos de implementação/CI, sem sacrificar segurança, revisão ou prévia visual.
+
+### 87.1 Regra de trabalho para todos os blocos
+
+- Antes de codificar: atualizar a branch de trabalho em relação à main, ler issues/PRs relacionadas, revisar o diff já existente e pesquisar referências atuais oficiais (Apple HIG, documentação da tecnologia e fontes de UI/UX reconhecidas). Registrar links e decisões neste arquivo.
+- Agrupar mudanças que compartilham componentes, estado, contratos ou fluxo de dados. Não juntar tarefas independentes apenas para aumentar o tamanho do commit.
+- Fazer auditoria do comportamento atual antes de modificar; preservar funcionalidades existentes, remover duplicação e evitar CSS/JS paralelo ou correções pontuais contraditórias.
+- Implementar o bloco em branch de integração própria, com commits coerentes e descrição completa. Executar validações estáticas, testes unitários/integração, build e verificações de segurança aplicáveis uma vez ao final do conjunto, repetindo apenas quando uma falha exigir correção.
+- Atualizar este documento ao fim de cada bloco, com arquivos, commits, testes, resultado, pendências e link da PR/preview.
+- Manter PRs em draft até revisão e testes; nunca alterar `main`, mesclar ou publicar produção sem autorização explícita.
+- Para mudanças visuais, produzir uma prévia integrada e comparável à versão atual. Não confundir preview de PRs diferentes. Antes de disponibilizar interação, impedir gravações no Supabase conectado ou usar backend descartável. Não usar dados reais como massa de teste.
+- Se uma mudança exigir migration remota, secret, permissões, dados reais, cobrança ou ação irreversível, separar essa etapa e pedir autorização. Não deixar o bloco grande ultrapassar esses limites.
+
+### 87.2 Preparação obrigatória antes dos novos blocos
+
+**Fechar o ciclo já iniciado da PR #373:** confirmar CI no SHA mais recente, revisar diff final e registrar o que está pronto versus o que ainda depende de migration, validação visual ou autorização. Não abrir uma nova frente de implementação em paralelo antes de conhecer esse resultado. A PR permanece draft até validação.
+
+**Reconciliar as PRs de UI #369 e #372:** comparar os dois diffs com a main e entre si, identificar sobreposição, commits exclusivos e possíveis regressões. A meta é uma única linha visual integrada, não três previews divergentes. Não mesclar automaticamente nem descartar commits.
+
+### 87.3 Blocos de implementação propostos
+
+**Bloco A — Sistema visual e experiência global**
+- Consolidar identidade/tokens (cores, tipografia, espaçamentos, raios, sombras, ícones, estados e acessibilidade).
+- Revisar Home e cartões de todos os módulos, incluindo densidade/tamanho, hierarquia, responsividade e alvos de toque.
+- Unificar cabeçalhos, navegação inferior, folhas inferiores, diálogos, formulários, filtros, listas, estados vazios e feedback de sincronização.
+- Corrigir comportamentos globais já pedidos: re-toque na aba retorna à raiz do módulo, rótulos/ícones, remoção de Configuração duplicada, acesso Estoque em Gestão, rodapé sem crédito público e ausência de flash total periódico.
+- Integrar o que for aproveitável das PRs #369 e #372 sem perder as decisões visuais já aprovadas. Validar todos os menus e submenus em viewport móvel e desktop, tema claro/escuro.
+
+**Bloco B — Rotina ponta a ponta**
+- Consolidar atribuição de modelos e apresentação de atividades individuais; múltiplos vínculos/setores e hierarquia de visualização.
+- Resolver permissões de marcação por papel, visão de subordinados, painel compacto Master/Admin e prevenção de duplicidade de contagem.
+- Corrigir persistência de atribuições e marcações, exclusões que ressurgem, filas antigas e isolamento de sessão/usuário no mesmo aparelho.
+- Integrar atualização em tempo real sem refresh/flash, feedback de marcação e tratamento de falhas/offline.
+- Finalizar editor acordeão, avanço após salvar, preservação de scroll, seletor de horário e calendário em folha inferior.
+- Testar cenários com contas distintas e todos os níveis de acesso; não limpar fila antiga sem identificar origem e proprietário.
+
+**Bloco C — Cadastro, setores, avaliações e desempenho**
+- Suportar múltiplos setores principais e subsetores por pessoa, com seleção em cascata e checkbox tri-state derivado.
+- Consolidar regras de agregação de totais sem duplicidade e validar filtros/visibilidade por hierarquia.
+- Revisar integração entre cadastro, Avaliações, Desempenho, indicadores e relatórios para usuários com vários setores.
+- Preservar dados e contratos existentes; revisar issue #349 antes de decidir qualquer alteração de schema.
+
+**Bloco D — Perfil, avatares e identidade de pessoas**
+- Concluir a PR #373: CI, contrato de sessão/organização, limpeza de cache, fallback, compressão e interface do perfil.
+- Expandir o componente compartilhado para todas as superfícies pertinentes (cadastro, diretório, detalhes, líderes/subordinados, Rotina, Avaliações e Desempenho).
+- Testar upload, substituição, remoção, limites de tamanho, cache e privacidade em ambiente isolado. Migration remota e ativação no Supabase conectado continuam dependentes de autorização.
+- Evitar armazenar fotos grandes; manter WebP 128×128 e limite definido no trabalho atual salvo evidência técnica que justifique revisão.
+
+**Bloco E — Notas, offline e resiliência**
+- Consolidar mural/editor compacto, título, filtros, ações, teclado, safe-area, acessibilidade e preservação de todos os comportamentos de Notas.
+- Validar primeira carga, abrir/editar/salvar/reabrir, offline, reconexão, sincronização e múltiplos dispositivos.
+- Testar quota cheia, falhas de leitura/gravação, recuperação, duas abas, encerramento forçado e troca de usuário/empresa em Android/Chrome.
+- Avaliar PR #212 (snapshot IndexedDB) como protótipo separado: integrar somente após decisão arquitetural e testes, sem criar mecanismos concorrentes de persistência.
+
+### 87.4 Ordem de execução
+
+1. Fechar e documentar CI/revisão da PR #373, sem merge.
+2. Reconciliar #369 e #372 e preparar o Bloco A como uma única experiência visual integrada e segura para preview.
+3. Executar Bloco B (Rotina), com testes de papéis e persistência.
+4. Executar Bloco C (cadastro/setores/avaliações/desempenho).
+5. Completar Bloco D (cobertura de avatares), podendo antecipar apenas os pontos de perfil que dependam diretamente da PR #373 e sem duplicar trabalho.
+6. Executar Bloco E (Notas/offline/resiliência).
+7. Ao final, fazer regressão transversal de navegação, permissões, sincronização, responsividade e acessibilidade.
+
+A ordem pode ser ajustada se a análise de dependências mostrar que um bloco precisa ser dividido para manter isolamento ou se uma correção bloqueante aparecer. O objetivo é entregar conjuntos completos, não obedecer a uma sequência rígida.
+
+### 87.5 Estado desta decisão
+
+- Estratégia de blocos grandes aprovada pelo usuário em conversa de 2026-12-05.
+- PRs abertas confirmadas nesta revisão: #373, #369, #372 e #212; todas draft.
+- Issues ainda abertas relacionadas: #371, #370, #350, #358, #351, #184, #349, #364 e #359.
+- Esta seção registra o plano; não representa implementação dos blocos nem aprovação de preview/merge/deploy.
