@@ -1772,3 +1772,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Nenhuma alteração em autenticação, permissões, sincronização, banco, migrations, RLS, Supabase remoto ou Worker de produção.
 - Próxima etapa: continuar a auditoria visual dos módulos/submenus que ainda não foram revisados, comparando o resultado real em celular e desktop. Se a prévia não puder ser validada visualmente com segurança, manter a PR em draft e avançar apenas em verificações estáticas/testes automatizados.
 - Prevenção de perdas continua adiada.
+
+## 141. Auditoria estática de Registro, Lançamentos e Estoque — 05/12/2026
+
+- Revisados os renderizadores `rRegLaunchMenu()`, `rReg()`, `rRegLancMain()`, `rEstoque()` e os auxiliares de navegação/histórico.
+- Os cartões de Lançamentos reutilizam `.reg-menu-tile`/ `.reg-menu-grid`, exibem título e dica, e retornam ao menu Registro por ação explícita. Os formulários e históricos usam os cabeçalhos e componentes compartilhados de Gestão.
+- O Estoque consolida registros dos módulos de perdas/avarias/ruptura/vencimento, desperdício, transformação, requisições, lotes, pedidos, movimentações, produtos sem venda e conferências; mantém histórico individual por produto e ordena por data decrescente.
+- Os dados dinâmicos apresentados no catálogo e histórico passam por `esc()`; as ações de abrir/voltar usam chave de produto em `dataset`, sem inserir HTML vindo diretamente do registro. O agrupamento evita unir produtos com códigos de barras/códigos conflitantes e evita duplicar eventos identificados.
+- A busca do catálogo é normalizada para acentos/caixa e aplicada ao nome, código e código de barras. Ela é confirmada por `change` (não por `input`): preserva o foco durante a digitação porque a tela usa renderização completa; não foi alterada sem uma solução de busca incremental que preserve o cursor.
+- O histórico de produto vazio informa que ainda não há registros importados; o catálogo vazio também comunica ausência de produtos. Não foi identificada falha reproduzível que justifique mudança funcional ou visual nesta leitura estática.
+- Não houve alteração de código, dados, permissões, autenticação, sincronização, Supabase, migrations, RLS ou produção nesta etapa. Esta revisão não substitui teste visual/funcional em ambiente isolado.
+- Próxima etapa: auditoria dos fluxos internos de Avaliações e Desempenho, especialmente cabeçalhos, estados vazios, filtros e cartões em telas estreitas; preservar a PR #383 em draft até staging e revisão visual segura.
+- Prevenção de perdas continua adiada.
