@@ -1705,3 +1705,17 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Atenção: `index.html` contém URL do projeto Supabase de produção embutida no cliente. Portanto, a preview atualizada serve para inspeção visual, mas não deve ser usada para login, gravações ou testes com contas reais. Para teste funcional completo, preparar primeiro um projeto Supabase de staging isolado e apontar a preview para ele.
 - A PR #382 permanece em rascunho e não foi mesclada. Após staging isolado, executar roteiro manual no preview/Android Chrome: atribuir/remover/salvar/refresh/login, marcação persistente, sincronização e troca de usuário. Não fechar a issue #370 nem afirmar correção end-to-end até validar remoção + salvar + refresh + login do funcionário, sincronização e troca de usuário.
 - Prevenção de perdas permanece adiada.
+
+
+## 137. Padronização dos endereços Cloudflare — 05/12/2026
+
+- Objetivo solicitado: manter somente dois endereços públicos para o app: um estável e um para revisar as modificações em andamento.
+- Endereço estável mantido: https://super-tudo.josealissondos.workers.dev (Worker `super-tudo`). O Worker principal e a disponibilidade de workers.dev/Previews permaneceram habilitados.
+- Endereço de revisão mantido para a branch atual: https://fix-routine-profile-assignment-bridge-20261205-super-tudo.josealissondos.workers.dev. URL imutável do build específico: https://0a5e932e-super-tudo.josealissondos.workers.dev.
+- Desativada a publicação pública workers.dev e de Preview dos Workers antigos `super-tudo-pr192`, `super-tudo-pr337`, `super-tudo-pr338`, `super-tudo-pr345`, `super-tudo-pr348`, `super-tudo-pr369`, `super-tudo-pr372` e `super-tudo-profile-avatars`.
+- A desativação foi confirmada pela API do Cloudflare em todos os oito Workers: `enabled=false` e `previews_enabled=false`. Os scripts, versões, deployments e históricos NÃO foram apagados; a alteração é reversível.
+- A revisão do código da main confirmou que as fotos de perfil usam diretamente o bucket Supabase Storage `profile-avatars` e não dependem do Worker homônimo. Ainda assim, o Worker foi apenas ocultado do workers.dev, não removido.
+- O Worker principal `super-tudo` continua com `enabled=true` e `previews_enabled=true`; assim, a raiz estável e a prévia da branch atual coexistem sob a mesma base, sem um Worker separado por PR.
+- Não foi alterado o código do app, o deploy estável, o banco, o Supabase ou os dados. A URL de revisão não foi validada visualmente pelo navegador integrado (o acesso retornou erro interno); a configuração dos endereços foi validada por leitura posterior da API Cloudflare.
+- Atenção: a prévia atual continua apontando para o Supabase de produção conforme o código atual. Usar somente para inspeção visual; não fazer login, gravações ou testes com contas reais até existir staging isolado.
+- Próximo passo: abrir o endereço de revisão no navegador do usuário e aprovar/reprovar as mudanças da PR #382. Só depois da aprovação e CI final decidir o merge. Não publicar em produção sem aprovação.
