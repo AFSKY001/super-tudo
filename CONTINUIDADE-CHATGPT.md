@@ -1784,3 +1784,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Não houve alteração de código, dados, permissões, autenticação, sincronização, Supabase, migrations, RLS ou produção nesta etapa. Esta revisão não substitui teste visual/funcional em ambiente isolado.
 - Próxima etapa: auditoria dos fluxos internos de Avaliações e Desempenho, especialmente cabeçalhos, estados vazios, filtros e cartões em telas estreitas; preservar a PR #383 em draft até staging e revisão visual segura.
 - Prevenção de perdas continua adiada.
+
+## 142. Auditoria de Avaliações e Desempenho — 05/12/2026
+
+- Revisados os fluxos de avaliação interna e externa (renderizador de Avaliações, histórico, links públicos e avaliacao.html), além dos cálculos de Desempenho: agregação de Rotina/checklists/avaliações, índices por pessoa e mês, comparação por setor, estados sem dados e exportação CSV.
+- O formulário externo mantém token obrigatório, aviso de anonimato, estados acessíveis de carregamento/erro/sucesso, perguntas obrigatórias, bloqueio de envio duplicado e possibilidade de tentar novamente após falha. A montagem das perguntas usa nós DOM e textContent, sem inserir texto de perguntas como HTML.
+- Encontrada inconsistência objetiva no alvo de toque: a escala de respostas tinha 48px no padrão, mas uma regra mobile reduzia para 46px. Corrigido para manter 48px em telas estreitas.
+- Reforçado scripts/check-public-evaluation.mjs com um contrato adicional para impedir que a regra mobile reduza as opções abaixo de 48px.
+- Arquivos alterados nesta etapa: avaliacao.html e scripts/check-public-evaluation.mjs. Commits: 395e29cf9aabe2a4e9798f54139779377b2b2150 (correção) e 24963c095ee3b3c922b91f0724218518ece9486e (teste).
+- CI iniciado para o novo HEAD; no momento do registro, os workflows de compatibilidade Node.js e distribuição protegida estavam em andamento. Confirmar conclusão verde antes de considerar a correção validada.
+- Auditoria do Desempenho foi estática; não foi feito login nem teste de gravação na prévia porque ela continua apontando para o Supabase de produção. Não foram alterados dados, autenticação, permissões, sincronização, schema, RLS, migrations, Supabase remoto ou Worker de produção.
+- PR #383 permanece em draft. Próxima etapa: conferir o resultado final do CI, seguir a revisão dos módulos restantes e realizar inspeção visual somente em ambiente seguro/staging.
+- Prevenção de perdas continua adiada.
