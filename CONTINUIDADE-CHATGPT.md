@@ -1568,3 +1568,12 @@ Consulta em 2026-12-05:
 - Corrigida a regex para exigir o token `linear-gradient(135deg,...)`, evitando que o teste contradiga a alteração de estilo.
 - Commit confirmado: `da74835ed91b7a796f580f0b62ddd07d417cdd2a`.
 - CI ainda pendente; não declarar a etapa aprovada até a execução real.
+
+
+## 94. Rebase lógico do Bloco A sobre a main atual — 2026-12-05
+
+- A main recebeu quatro commits de documentação após a criação da branch anterior, incluindo `docs/UI-REVIEW-2026-12-05.md`. A comparação mostrou a branch antiga divergida e 4 commits atrás; a PR #374 foi reportada inicialmente com `mergeable=false`.
+- Para evitar importar histórico divergente e preservar a revisão nova, criada a branch limpa `integration/ui-global-mainline-20261205-clean` diretamente da main atual.
+- Portados para a branch limpa somente os quatro arquivos do Bloco A: `index.html`, `scripts/check-ui-standards.mjs`, `docs/UI-DESIGN-SYSTEM.md` e `CONTINUIDADE-CHATGPT.md`. O novo documento `docs/UI-REVIEW-2026-12-05.md` da main foi preservado por estar na base.
+- Não houve merge, deploy ou alteração na main. A branch anterior/PR #374 será tratada como substituída pela nova PR draft, após confirmar a criação.
+- Próximas verificações: abrir PR draft sobre main, conferir mergeability e aguardar CI. Se o checker falhar, corrigir antes de prosseguir com outros ajustes visuais.
