@@ -1296,3 +1296,62 @@ A ordem pode ser ajustada se a análise de dependências mostrar que um bloco pr
 - PRs abertas confirmadas nesta revisão: #373, #369, #372 e #212; todas draft.
 - Issues ainda abertas relacionadas: #371, #370, #350, #358, #351, #184, #349, #364 e #359.
 - Esta seção registra o plano; não representa implementação dos blocos nem aprovação de preview/merge/deploy.
+
+
+## 88. Regra permanente de pesquisa, rastreabilidade e registro de progresso (2026-12-05)
+
+O usuário reforçou expressamente que **todo o progresso deve ser registrado continuamente** e que **toda modificação deve ser precedida por pesquisa atualizada na internet**, com prioridade para documentação oficial da Apple e do Google.
+
+### 88.1 Pesquisa obrigatória antes de cada modificação
+- Antes de alterar interface, comportamento, arquitetura, segurança, armazenamento, sincronização, acessibilidade ou integração, pesquisar referências atuais e diretamente relacionadas ao problema.
+- Prioridade para fontes primárias:
+  1. **Apple** — Human Interface Guidelines (HIG), documentação de frameworks e recomendações oficiais pertinentes.
+  2. **Google** — Android Developers, Material Design 3, documentação oficial de acessibilidade, arquitetura e plataforma.
+  3. **Documentação oficial da tecnologia usada no trecho** (por exemplo, Supabase, JavaScript/HTML/CSS, Cloudflare e GitHub).
+  4. Fontes reconhecidas de UI/UX e engenharia somente para complementar; não substituir documentação oficial quando ela existir.
+- Não pesquisar apenas por formalidade: selecionar orientações aplicáveis ao caso, comparar com o código e com a experiência atual do Super Tudo e explicar quais princípios serão usados ou por que uma recomendação não se aplica.
+- Registrar no documento os links exatos consultados, data da consulta, achados relevantes e decisões resultantes. Se uma mudança for puramente documental ou mecânica e não tiver impacto técnico/visual, registrar a justificativa para não exigir pesquisa especializada.
+- Se as orientações da Apple e do Google divergirem por convenções de plataforma, não copiar cegamente uma plataforma: adaptar ao Super Tudo, que é uma aplicação web usada principalmente em Android, mantendo consistência e acessibilidade.
+
+### 88.2 Registro obrigatório de cada etapa
+Ao concluir cada etapa relevante — análise, correção, bloco de implementação, teste, revisão ou preview — atualizar este arquivo na mesma branch de trabalho, sem esperar o fim de todo o projeto. Cada registro deve indicar:
+- data, seção/bloco e objetivo;
+- situação anterior e problema observado;
+- arquivos/componentes/fluxos analisados e alterados;
+- o que foi efetivamente modificado e o que foi apenas proposto;
+- referências consultadas e princípios aplicados;
+- commits/SHA e branch/PR correspondentes;
+- testes executados, ambiente, resultados e limitações;
+- o que ficou pendente, bloqueado ou depende de validação humana/autorização;
+- link verificável para PR, commit e preview, quando existirem.
+
+### 88.3 Controle de verdade e preservação do histórico
+- Manter listas separadas de **feito**, **em andamento**, **pendente**, **bloqueado por autorização** e **aguardando validação do usuário**.
+- Nunca marcar como feito algo apenas planejado, codificado sem teste ou aprovado somente pelo CI.
+- Não apagar itens antigos do histórico; corrigir status com data e explicação, preservando o registro anterior.
+- Antes de começar um bloco, conferir o documento, issues, PRs, commits e diffs para não repetir trabalho nem perder alterações já feitas.
+- Após cada alteração no próprio documento, confirmar SHA/commit e link da branch. Não afirmar que foi salvo sem confirmação do GitHub.
+- Se não houver acesso ao repositório ou a uma fonte, declarar a limitação e não inventar atualização, teste, referência ou resultado.
+
+### 88.4 Referências oficiais consultadas nesta atualização
+Consulta realizada em 2026-12-05:
+- Apple Human Interface Guidelines: https://developer.apple.com/design/human-interface-guidelines/
+- Apple Design Principles: https://developer.apple.com/design/human-interface-guidelines/design-principles
+- Apple Layout: https://developer.apple.com/design/human-interface-guidelines/layout
+- Apple Accessibility: https://developer.apple.com/design/human-interface-guidelines/accessibility
+- Apple UI Design Dos and Don'ts: https://developer.apple.com/design/tips/
+- Google Android Design & Plan: https://developer.android.com/design
+- Google Android Mobile Design: https://developer.android.com/design/ui/mobile
+- Google Android Adaptive Layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout
+- Google Android Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility
+- Google Adaptive Apps guidance: https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps
+
+Princípios extraídos para orientar as próximas mudanças:
+- Apple: clareza, consistência, hierarquia visual, simplicidade, feedback compreensível, preservação de contexto, recuperação de erros, acessibilidade e respeito à privacidade.
+- Google: layouts adaptáveis ao tamanho real da janela, conteúdo com largura controlada, navegação coerente, alvos de toque adequados, contraste e tipografia legíveis, descrições para leitores de tela e alternativas a gestos exclusivos.
+- Aplicação ao Super Tudo: pesquisar também a documentação específica da tecnologia de cada bloco; validar em Android/Chrome e desktop; não reduzir cards ou controles sem avaliar legibilidade, densidade e área de toque.
+
+### 88.5 Estado desta atualização
+- Atualizada a regra de trabalho e documentação; nenhuma alteração no código do aplicativo foi feita nesta etapa.
+- Nenhum PR foi mesclado, nenhum deploy foi realizado e nenhuma migration remota foi aplicada.
+- Esta regra passa a valer para todos os blocos A–E e para correções futuras, inclusive quando o usuário disser apenas “Continue”.
