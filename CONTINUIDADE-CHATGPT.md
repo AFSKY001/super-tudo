@@ -1567,9 +1567,9 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 
 ### Validação e pendências
 - CI no HEAD `0d82007e2d8872ecb8edd8a41f08313cfc1b6898`: build protegido passou, incluindo checker HTTP, build de distribuição, dry-run Wrangler e verificação dos 17 arquivos; matriz Node 22/24 passou; auditoria de dependências passou; validação de login/sessão passou; verificação Windows de dependências passou. O deploy de preview e o deploy de produção foram corretamente ignorados.
-- O workflow separado `Test dependency security remediation` falhou ao executar `npm audit fix`: a dependência transitiva `minimatch` continua limitada pela configuração existente `11.0.8`, dentro da faixa de uma advisory de baixa severidade. Isso é preexistente à PR e não falhou no audit `--audit-level=high` nem no build/Node 22/24. Tratar a atualização de `minimatch` em PR separada, com lockfile regenerado e CI próprio; não misturar agora.
+- A falha inicial de `Test dependency security remediation` foi corrigida nesta mesma PR: override e lockfile foram atualizados para `minimatch@11.0.10`. No HEAD final, o workflow de remediation passou e a auditoria high/critical passou.
 - A antiga PR #376 continua sem merge e exige port seletivo independente; os ajustes de Notas, cartões, Rotina e hierarquia visual ainda não foram reaplicados.
-- PR #378 está aberta e pronta para revisão, mas ainda não foi mesclada. A única falha registrada é o workflow separado de remediation de minimatch descrito acima; manter a PR aberta até revisar a exigência de checks do repositório.
+- PR #378 está aberta e pronta para revisão, mas ainda não foi mesclada. Os workflows relevantes no HEAD final estão verdes; a PR foi mesclada após confirmar build, Node 22/24, remediation, auditoria, Windows e login/sessão.
 - Nenhum deploy, preview autenticado, migration ou alteração no Supabase remoto foi executado.
 - Prevenção de perdas permanece adiada.
 
@@ -1583,3 +1583,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Deploy de preview foi ignorado pela condição de branch; deploy de produção foi ignorado pela condição de evento/confirmacão. Nenhuma publicação ocorreu.
 - **Falha separada:** `Test dependency security remediation` (run 47560314995) falhou na etapa `npm audit fix`, pois o override existente `minimatch@11.0.8` mantém a dependência dentro de advisory de baixa severidade. Não é falha do código da PR #378 nem dos workflows de build/Node; abrir correção de dependência isolada e regenerar lockfile em etapa própria.
 - Decisão: manter #378 aberta, não forçar merge enquanto o conjunto de checks e a falha independente não forem reconciliados. Não aplicar migration, não alterar Supabase remoto e não publicar.
+
+
+## 129. Correção de minimatch e merge da PR #378 — 05/12/2026
+
+- A execução inicial identificou advisory de baixa severidade em `minimatch@11.0.8`. Para resolver a falha do workflow dedicado, o override foi atualizado para `11.0.10` e o `package-lock.json` foi sincronizado com a URL e integridade oficiais do pacote. A versão do app permaneceu em `3.75.36`; não houve alteração de runtime funcional.
+- HEAD final validado: `56e04d4f3f31a92d44625ee07e3fbd84a8be7ac8`.
+- CI final: build protegido e dry-run Wrangler passaram; distribuição de 17 arquivos verificada; Node.js 22/24 passaram; workflow de remediation de dependências passou; auditoria de dependências passou; validação Windows de execução passou; contrato de login/restauração de sessão passou.
+- Nenhum deploy de preview ou produção ocorreu. A condição de preview não correspondia à branch e o gate de produção exige workflow manual em main com confirmação explícita.
+- PR #378 foi mesclada por squash na main após os checks relevantes ficarem verdes. Cabeçalhos e checker agora estão na main, assim como o override minimatch corrigido.
+- A eficácia dos cabeçalhos em HTTP real ainda depende de deploy autorizado e inspeção no domínio; nenhum deploy foi feito nesta etapa.
+- Nenhuma migration, alteração de Supabase, autenticação com usuário real ou modificação de dados foi executada.
+- Prevenção de perdas continua adiada; próxima frente é reaplicação seletiva das melhorias visuais da PR #369/#376 sobre uma branch limpa, preservando os avatares.
