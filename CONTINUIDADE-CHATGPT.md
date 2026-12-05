@@ -1685,3 +1685,16 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A PR antiga #369 continua divergente e não deve ser mesclada; PRs antigas #372/#375/#376 também não devem ser integradas em bloco. Reaplicar somente alterações isoladas e comprovadas sobre a main.
 - Próxima frente: auditoria funcional da atribuição individual de modelos da Rotina por funcionário e dos estados de sincronização/persistência, usando os testes existentes e sem alterar backend ou permissões sem diagnóstico. Em paralelo, seguir a auditoria da identidade visual dos menus/submenus que ainda não receberam revisão, em blocos coerentes.
 - Prevenção de perdas permanece adiada.
+
+
+## 136. Correção da ponte entre cadastro de funcionário e Rotina — 05/12/2026
+
+- A auditoria da main após o merge #381 identificou uma integração incompleta: `index.html` já chama `window.rtSyncEmployeeProfileRoutineAssignments` ao salvar o cadastro, mas `routine.js` não exportava/implementava essa função. Assim, a seleção visual de modelos no cadastro podia não criar/encerrar as atribuições nativas da Rotina.
+- Criada branch limpa `fix/routine-profile-assignment-bridge-20261205` sobre a main.
+- Adicionada a função `syncEmployeeProfileRoutineAssignments` em `routine.js`, com a mesma validação de acesso já usada por `canAssignModels`; ela cria modelos vinculados a checklists selecionados quando necessário, cria atribuições individuais, encerra atribuições removidas sem apagar histórico e materializa o dia atual. Exporta a função com o nome já esperado pelo cadastro.
+- Adicionado teste runtime isolado em `scripts/check-routine.mjs`: criação de modelo novo, IDs inválidos, remoção, reatribuição sem duplicidade, preservação de histórico concluído, preservação de atribuições manuais e bloqueio sem permissão.
+- Não alterados `index.html`, regras de permissão, sync, migrations, RLS, banco, dados remotos, autenticação ou cache. A chamada e o rollback existentes no cadastro foram preservados.
+- Pesquisa consultada antes da implementação: Apple HIG — Entering Data (preferir escolhas a digitação e validar de modo previsível) e Design Principles (recuperação de erros e transparência); Google Android Developers — Material 3 Chips (InputChip removível para seleções) e acessibilidade/semântica; Supabase — Row Level Security (autorização no banco, não confiar somente no cliente). Aplicação: preservar o seletor existente, garantir ponte real de dados, manter guardas de permissão e não contornar RLS.
+- Fontes: https://developer.apple.com/design/human-interface-guidelines/entering-data ; https://developer.apple.com/design/human-interface-guidelines/design-principles ; https://developer.android.com/develop/ui/compose/components/chip ; https://developer.android.com/develop/ui/compose/accessibility/semantics ; https://supabase.com/docs/guides/database/postgres/row-level-security.
+- Validação pendente: CI completo do novo head, revisão do diff e roteiro manual com contas de teste no preview/Android Chrome. Não fechar a issue #370 nem afirmar correção end-to-end até validar remoção + salvar + refresh + login do funcionário, sincronização e troca de usuário.
+- Prevenção de perdas permanece adiada.
