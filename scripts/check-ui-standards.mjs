@@ -103,7 +103,7 @@ requireCheck(loginFlow.includes('if(V.lgL)return;') &&
 
 
 requireCheck(cacheVersion?.[1] === pkg.version, 'sw.js cache version must match package.json.');
-requireCheck(html.includes('<script src="/routine.js"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
+requireCheck(html.includes('<script src="/routine.js?v=3.75.36&ui=20261205"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
 requireCheck(!routine.includes('toISOString') && routine.includes("indexedDB.open('super-tudo-routine-photos'") && routine.includes("'image/jpeg',.7") && routine.includes('900/Math.max'), 'Routine dates must stay local and proof photos must be compressed into IndexedDB.');
 requireCheck(routine.includes('routine-v1') && routine.includes('routineOccurrences') && routine.includes('assignmentId') && routine.includes('updatedAt'), 'Routine migration, occurrence history, and update timestamps must be present.');
 requireCheck(html.includes('function rRotChecklistHub(){if(V.ce)return rCe();') && html.includes('rotChecklistModels()'), 'Checklist model editor must take priority over a previously selected execution checklist.');
@@ -188,9 +188,11 @@ const requiredPatterns = [
   ['global card radius token', /--ui-card-radius\s*:\s*16px/i],
   ['global card margin token', /--ui-card-margin\s*:\s*9px/i],
   ['global card shadow token', /--ui-card-shadow\s*:\s*var\(--sh1\)/i],
-  ['global card surface token', /--ui-card-background\s*:\s*var\(--cd\)/i],
+  ['global card surface token', /--ui-card-background\s*:\s*linear-gradient\(135deg,/i],
   ['nested card radius derived from outer radius and padding', /\.c\s+\.c\s*\{[^}]*border-radius:max\(0px,calc\(var\(--ui-card-radius\) - var\(--ui-card-nested-padding\)\)\)!important/s],
   ['nested card translucent border', /\.c\s+\.c\s*\{[^}]*border:1px solid color-mix\(in srgb,var\(--bd\) 58%,transparent\)!important/s],
+  ['nested card neutral surface', /\.c\s+\.c\s*\{[^}]*background:var\(--sf\)!important/s],
+  ['nested card without extra shadow', /\.c\s+\.c\s*\{[^}]*box-shadow:none!important/s],
   ['global card sizing contract', /\.c,\s*\.page-content \.c,\s*\.dashboard-home \.c\s*\{[^}]*padding:\s*var\(--ui-card-padding\)!important/s],
 ['global motion feedback token', /--ui-motion-feedback\s*:\s*120ms/i],
   ['global motion state token', /--ui-motion-state\s*:\s*190ms/i],
