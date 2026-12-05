@@ -950,3 +950,10 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Commit de correção: `dc8e1a308b3847e3f4580da0f2182e62625b6788`. Nova execução #12 `47516796771`: https://github.com/AFSKY001/super-tudo/actions/runs/47516796771, em andamento. A validação estática confirma plano 25 e 25 chamadas pgTAP.
 - Teste de upload acima de 100 KiB permanece no script HTTP, ainda não executado por causa da falha anterior. A stack temporária foi encerrada com sucesso.
 - Nenhuma alteração remota, deploy, PR, merge ou custo adicional. Assets de avatar ainda não foram adicionados ao repositório nem conectados à UI.
+
+## 58. Correção de assertion pgTAP e nova validação em andamento (2026-12-05)
+- O run `47516595239` falhou no pgTAP antes de executar o teste HTTP. A falha foi sintática na chamada `throws_ok`: o delimitador SQL customizado foi interpretado incorretamente pelo parser do teste. A migration aplicou normalmente no stack local; a falha não indica problema na constraint ou no Storage.
+- Corrigi a assertion usando string SQL com aspas escapadas, commit `1c8d4e1b38b4a3a6d3699dad454a7649e02f6344` na branch `feature/profile-avatars`.
+- Nova execução `47516796771`: https://github.com/AFSKY001/super-tudo/actions/runs/47516796771. Checkout, CLI e preparação passaram; stack local está sendo iniciada. Ainda não declarar 25/25 nem limite de upload aprovado até concluir os passos pgTAP e Storage HTTP.
+- A execução anterior já mostrou que o stack é iniciado e encerrado corretamente; os testes originais 24/24 passaram no run `47516235190`. A extensão agora inclui a verificação de caminho pertencente a outro usuário e rejeição de upload acima de 100 KiB.
+- Nenhuma alteração foi feita no banco remoto, em produção, nas funções de login ou na interface; sem deploy, merge, recurso pago ou alteração de visibilidade do repositório.
