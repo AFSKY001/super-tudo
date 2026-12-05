@@ -1452,3 +1452,40 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta etapa
 - A falha de CI foi corrigida; seis workflows ficaram verdes no commit de código.
 - A PR #376 segue aberta em draft, sem merge e sem publicação de produção.
+
+
+## 116. Auditoria seletiva da linha funcional #369 e avatares #373 — 05/12/2026
+
+### PR #369 — conteúdo confirmado
+- Título: `feat(ui): integrar identidade visual e Notas sobre a main atual`; continua draft e aberta.
+- Arquivos alterados incluem `avaliacao.html`, `notes.js`, `routine.js`, `index.html`, `sw.js`, contratos de teste e documentação.
+- O texto da PR afirma que a branch deveria portar a identidade visual, formulário público de avaliação, mural/editor de Notas, ajuste de atribuições individuais da Rotina, versão/cache do Service Worker e auditoria visual.
+- A comparação atual de `main` com a branch antiga ainda mostra histórico muito divergente (582 commits à frente e 80 atrás; 27 arquivos no diff). Não fazer merge direto.
+- Delta observado em `notes.js`: editor mais completo, cartões de nota em linhas compactas com preview de texto escapado, ações acessíveis, filtro com `aria-pressed`, título sem conteúdo HTML executável, FAB global fora da área rolável e modo de edição que remove o FAB. A alteração também permite tags H1/H2 na sanitização, com checker associado. É um candidato real a integração seletiva, mas exige conferir o CSS correspondente e executar o checker/testes.
+- Delta observado em `routine.js`: sincronização de atribuições de modelos entre cadastro de funcionário e Rotina individual, mudanças no histórico e no cabeçalho, ícone SVG de foto, corpo rolável na folha de detalhes e rótulos do calendário. O helper `syncEmployeeProfileRoutineAssignments` merece auditoria de permissões, origem da atribuição, cancelamento e persistência antes de ser aplicado.
+- Delta observado em `avaliacao.html`: reformulação visual responsiva com tema claro/escuro, foco, estados acessíveis e reduced-motion; requer checagem do fluxo público e do contrato de avaliação antes de copiar.
+- Há testes adicionais de calendário, notas, importação CSV e salvamento de conferências. Não copiar testes sem verificar se o código-alvo correspondente também está presente.
+- A PR #369 não deve ser tratada como “funcionalidade toda pronta”: o diff inclui CSS, lógica, documentação e testes com dependências entre si. Não transferir `index.html` inteiro.
+
+### PR #373 — conteúdo confirmado
+- Cinco assets de avatar WebP, mudanças em `index.html`, `routine.js`, checker e workflows de validação.
+- Contém SQL de validação e uma migration para armazenamento privado de fotos. Não executar a migration nem alterar Supabase remoto.
+- A branch segue divergente (36 commits à frente e 14 atrás na comparação atual); continuar com extração seletiva e auditoria de schema/RLS/storage, sem merge direto.
+- Upload, edição e exclusão de foto só devem ser considerados concluídos depois de validar permissões, isolamento por organização, troca de conta e limpeza de cache; não confundir testes SQL/fixtures com validação real do fluxo no aparelho.
+
+### Estado da integração visual #376
+- A PR #376 contém o bloco visual reconciliado e o movimento de entrada corrigido; os seis workflows passaram no commit de código `46329f3d097af054c84b629fb92b77af15a85842`.
+- A última atualização do checkpoint da branch foi documental (`46876e0702574429906991179fb1b3f4076d1bad)); o último commit da branch não recebeu execução própria de CI, embora o código imediatamente anterior esteja verde.
+- A PR #376 permanece draft. Ainda falta validação visual manual e aprovação do usuário; não mesclar.
+
+### Próxima ação exata
+1. Na branch da PR #376, integrar o redesign de `notes.js` da #369 como bloco independente, trazendo junto somente os estilos/checkers necessários e conferindo se a CSS não duplica a reserva do FAB que já entrou na #376.
+2. Em seguida, extrair o ajuste de atribuições individuais da Rotina, mas só após revisar a função inteira, a origem dos modelos e os contratos de permissão; não trazer mudanças de calendário adiadas sem autorização.
+3. Tratar `avaliacao.html` como bloco separado, validar formulário público e fluxo anônimo.
+4. Auditar #373 depois dos blocos acima; migrations continuam proibidas sem autorização.
+5. Rodar novamente todos os workflows, criar prévia para inspeção visual sem autenticação e atualizar este arquivo após cada bloco concluído.
+6. Prevenção de perdas continua adiada e fora de todos os próximos blocos.
+
+### Resultado desta auditoria
+- Foram lidos os arquivos alterados e patches de #369 e #373 e identificados candidatos seletivos.
+- Nenhuma mudança dessas duas PRs foi copiada para #376 nesta etapa; evita-se trazer lógica antiga junto com a UI.
