@@ -1511,3 +1511,53 @@ Consulta em 2026-12-05:
 - A validação visual real em Android/Chrome e desktop, claro/escuro, permanece pendente.
 - Não usar o preview Cloudflare conectado ao Supabase para login ou operações de gravação. Criar/confirmar isolamento antes de qualquer teste funcional.
 - Próximo passo: executar a suíte automatizada da branch, corrigir eventuais falhas e continuar o mesmo bloco A consolidando navegação/Home e demais componentes globais, sem importar as alterações funcionais de Rotina e Notas de PR antiga.
+
+
+## 93. Incorporação da revisão visual/técnica publicada na main em 05/12/2026
+
+### Fonte incorporada
+- Documento: [docs/UI-REVIEW-2026-12-05.md](https://github.com/AFSKY001/super-tudo/blob/main/docs/UI-REVIEW-2026-12-05.md).
+- A revisão contém 17 achados em navegação, espaçamento de conteúdo, sobreposição de FAB, formatação de datas, versão em Gestão, placeholders, Supabase Auth, ACL/RLS, sincronização incremental, PWA, ícones, SRI e escalabilidade tipográfica.
+- O documento afirma que os achados foram registrados sem alteração de código/configuração nessa revisão; tratar os itens como investigação/recomendação, não como correções já aplicadas.
+
+### Priorização integrada ao plano acelerado
+**Correções visuais de baixo risco para agrupar no Bloco A, após confirmar seletores e comportamento:**
+- Item 2: conteúdo de Avaliações parcialmente escondido atrás da navegação inferior; verificar altura real do nav e safe-area antes de ajustar o padding.
+- Item 3: FAB do Bloco de Notas sobrepondo ação “Mais”; confirmar seletores reais em `notes.js` antes de alterar.
+- Item 4: datas em ISO cru e capitalização “Dezembro De”; revisar fonte dos dados e formatação pt-BR antes de ajustar.
+- Item 5: versão solta em Gestão; mover somente após confirmar tela de diagnóstico em Ajustes e preservar acesso à informação.
+- Item 6: placeholder “—” ambíguo em select; substituir apenas quando confirmado o contexto e o estado sem seleção.
+
+**Decisão aguardando o usuário:**
+- Item 1: opção A da revisão sugere remover Avaliações da barra física e criar atalho em Gestão, mantendo a rota. Isso reduz de seis para cinco abas, mas altera navegação conhecida. Não aplicar até o usuário aprovar.
+- Item 7: card órfão na grade de Gestão pode ser resolvido em conjunto com o item 1; manter como dependente da decisão.
+
+**Investigação técnica, sem mudanças remotas:**
+- Item 8: proteção contra senhas vazadas desativada; confirmar plano/entitlement e avaliar com o usuário antes de alterar Auth remoto.
+- Item 9: conferir ACL das cinco tabelas adicionais listadas na revisão; RLS habilitado sem policy não prova, sozinho, exposição ou segurança. Verificar grants efetivos para anon/authenticated.
+- Item 10: documentar por comentário SQL a intenção de `sync_pull`/`sync_push` somente após confirmar definição e checagens internas; não revogar EXECUTE.
+- Item 11: sincronização incremental exige cursor monotônico de servidor e projeto próprio; não trocar `p_since:null` por timestamp local.
+- Item 12: índices não usados ficam fora da rodada rápida; não remover sem telemetria real.
+- Item 14: `capture_links` deve ser testado em Chromium/PWA e no navegador in-app do WhatsApp antes de concluir que resolve o comportamento.
+- Item 16: SRI para Supabase CDN só depois de confirmar hash exato e testar carregamento em prévia isolada.
+- Itens 13 e 17: não refatorar o `index.html` ofuscado em massa nem migrar tipografia inteira para rem nesta rodada; registrar como débito de manutenção/acessibilidade de longo prazo.
+
+**PWA e ícones:**
+- Item 15: verificar se já existe arte de 512×512 ou se precisa criar; validar manifest, purpose e MIME real antes de referenciar arquivo novo.
+
+### Ordem atualizada para reduzir prazo sem perder segurança
+1. Fechar Bloco A: superfícies globais + correções visuais seguras dos itens 2–6, com testes.
+2. Preparar comparação visual consolidada e pedir decisão do item 1 (navegação) no momento certo.
+3. Bloco B: Rotina, atribuições, sincronização e permissões.
+4. Bloco C: cadastro/setores e hierarquia.
+5. Bloco D: concluir revisão/integração dos avatares da PR #373.
+6. Bloco E: Notas/offline e sobreposição FAB.
+7. Segurança/PWA: executar investigações que não dependem de mudança remota; pedir autorização explícita antes de mudar Supabase/Auth/ACL.
+8. Regressão geral, validação Android/Chrome e desktop.
+
+### Estado da PR #374
+- PR draft criada: https://github.com/AFSKY001/super-tudo/pull/374.
+- Branch: `integration/ui-global-mainline-20261205`.
+- Head registrado na abertura: `11bb7173c78bea00b5f7660da37bb6f79612ae9e`.
+- Na comparação consultada, a main avançou quatro commits (apenas o novo documento de revisão), portanto a branch está 4 commits atrás e o estado inicial de mergeability foi reportado como `false`. Não mesclar. Reavaliar conflitos/atualização da branch antes de qualquer integração.
+- CI para o head ainda não havia retornado runs no momento da consulta.
