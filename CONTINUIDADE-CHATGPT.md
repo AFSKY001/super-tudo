@@ -1544,3 +1544,54 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - #377 integrada na `main` com quatro workflows verdes; migration apenas versionada.
 - Linha visual #376 passou build protegido e Node 22/24 no HEAD `f39f362`, mas ainda requer reaplicação sobre a main pós-avatares.
 - Nenhum deploy de produção ou alteração no Supabase remoto.
+
+
+## 127. Hardening de cabeçalhos HTTP na distribuição estática — 05/12/2026
+
+### Escopo implementado em branch limpa
+- Criada a branch `integration/security-headers-mainline-20261205` diretamente sobre a `main` confirmada em `b623c393330013101bfe4b4fb544320ec316e1df`; nenhum arquivo da antiga PR visual foi copiado em bloco.
+- Adicionado `_headers` com quatro cabeçalhos conservadores para Workers Static Assets: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` e `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
+- A câmera permanece permitida na própria origem para não bloquear o fluxo de captura de foto do perfil. Microfone e geolocalização ficam desabilitados.
+- Não foi adicionado Content-Security-Policy: a aplicação ainda depende de scripts inline/CDNs e não há plano testado de nonce/hash; adicionar CSP sem esse inventário poderia quebrar o login e os módulos.
+- O build protegido agora copia `_headers` para `dist`. O total esperado passa de 16 para 17 arquivos, preservando os cinco avatares WebP já integrados na main.
+- Adicionado `scripts/check-security-headers.mjs`, ligado a `build:deploy` e aos workflows. Os contratos verificam os quatro cabeçalhos, ausência de CSP prematura, permissão de câmera same-origin, inclusão no build e validação de distribuição.
+- Os filtros de push dos workflows passam a aceitar `integration/**`, evitando hardcode de branch temporária. A condição de deploy de preview e a confirmação explícita de produção continuam intactas.
+- `package-lock.json` não precisa de alteração: não houve dependência nova nem mudança de versão.
+
+### Pesquisa e limites técnicos
+- Cloudflare Workers Static Assets — Headers: https://developers.cloudflare.com/workers/static-assets/headers/ — confirma o suporte ao arquivo `_headers` e esclarece que ele só afeta respostas de assets estáticos, não respostas produzidas pelo código do Worker.
+- Cloudflare Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/ — confirma o diretório de assets e o comportamento de entrega.
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — manter a adaptação e as áreas seguras na interface.
+- Google Material Design 3 Foundations: https://m3.material.io/foundations/ — consistência de tokens, layout, estados e acessibilidade.
+- Esta aplicação usa `wrangler.jsonc` com diretório `./dist` e sem entrypoint de Worker; a regra é destinada às respostas de assets. Ainda assim, a eficácia dos cabeçalhos só poderá ser confirmada após deploy autorizado e inspeção HTTP no domínio real.
+
+### Validação e pendências
+- CI no HEAD `0d82007e2d8872ecb8edd8a41f08313cfc1b6898`: build protegido passou, incluindo checker HTTP, build de distribuição, dry-run Wrangler e verificação dos 17 arquivos; matriz Node 22/24 passou; auditoria de dependências passou; validação de login/sessão passou; verificação Windows de dependências passou. O deploy de preview e o deploy de produção foram corretamente ignorados.
+- A falha inicial de `Test dependency security remediation` foi corrigida nesta mesma PR: override e lockfile foram atualizados para `minimatch@11.0.10`. No HEAD final, o workflow de remediation passou e a auditoria high/critical passou.
+- A antiga PR #376 continua sem merge e exige port seletivo independente; os ajustes de Notas, cartões, Rotina e hierarquia visual ainda não foram reaplicados.
+- PR #378 está aberta e pronta para revisão, mas ainda não foi mesclada. Os workflows relevantes no HEAD final estão verdes; a PR foi mesclada após confirmar build, Node 22/24, remediation, auditoria, Windows e login/sessão.
+- Nenhum deploy, preview autenticado, migration ou alteração no Supabase remoto foi executado.
+- Prevenção de perdas permanece adiada.
+
+
+## 128. Resultado de CI da PR #378 — 05/12/2026
+
+- PR #378: https://github.com/AFSKY001/super-tudo/pull/378 — pronta para revisão, ainda não mesclada.
+- HEAD validado: `0d82007e2d8872ecb8edd8a41f08313cfc1b6898`.
+- **Passaram:** Prepare deployment distribution (run 47560314882), Node.js 22/24 (run 47560316084), Dependency security audit (run 47560314807), Validate dependency remediation on Windows (run 47560314790), Validate login and session restoration (run 47560314926).
+- O checker `check:security-headers` passou; build protegido incluiu `dist/_headers`, os cinco avatares e validou a distribuição com 17 arquivos. Wrangler dry-run e audit high/critical passaram.
+- Deploy de preview foi ignorado pela condição de branch; deploy de produção foi ignorado pela condição de evento/confirmacão. Nenhuma publicação ocorreu.
+- **Falha separada:** `Test dependency security remediation` (run 47560314995) falhou na etapa `npm audit fix`, pois o override existente `minimatch@11.0.8` mantém a dependência dentro de advisory de baixa severidade. Não é falha do código da PR #378 nem dos workflows de build/Node; abrir correção de dependência isolada e regenerar lockfile em etapa própria.
+- Decisão: manter #378 aberta, não forçar merge enquanto o conjunto de checks e a falha independente não forem reconciliados. Não aplicar migration, não alterar Supabase remoto e não publicar.
+
+
+## 129. Correção de minimatch e merge da PR #378 — 05/12/2026
+
+- A execução inicial identificou advisory de baixa severidade em `minimatch@11.0.8`. Para resolver a falha do workflow dedicado, o override foi atualizado para `11.0.10` e o `package-lock.json` foi sincronizado com a URL e integridade oficiais do pacote. A versão do app permaneceu em `3.75.36`; não houve alteração de runtime funcional.
+- HEAD final validado: `56e04d4f3f31a92d44625ee07e3fbd84a8be7ac8`.
+- CI final: build protegido e dry-run Wrangler passaram; distribuição de 17 arquivos verificada; Node.js 22/24 passaram; workflow de remediation de dependências passou; auditoria de dependências passou; validação Windows de execução passou; contrato de login/restauração de sessão passou.
+- Nenhum deploy de preview ou produção ocorreu. A condição de preview não correspondia à branch e o gate de produção exige workflow manual em main com confirmação explícita.
+- PR #378 foi mesclada por squash na main após os checks relevantes ficarem verdes. Cabeçalhos e checker agora estão na main, assim como o override minimatch corrigido.
+- A eficácia dos cabeçalhos em HTTP real ainda depende de deploy autorizado e inspeção no domínio; nenhum deploy foi feito nesta etapa.
+- Nenhuma migration, alteração de Supabase, autenticação com usuário real ou modificação de dados foi executada.
+- Prevenção de perdas continua adiada; próxima frente é reaplicação seletiva das melhorias visuais da PR #369/#376 sobre uma branch limpa, preservando os avatares.
