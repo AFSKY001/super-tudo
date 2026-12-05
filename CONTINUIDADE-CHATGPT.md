@@ -1338,3 +1338,35 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 ### Resultado desta etapa
 - Auditoria e pesquisa documental concluídas; nenhum código do aplicativo foi alterado.
 - A decisão de integração foi refinada: #375 é a base visual prioritária; #372 é redundante quanto ao token do degradê; #369 e #373 exigem extração seletiva por causa da divergência de histórico.
+
+
+## 113. Leitura da revisão visual #375 e decisões de escopo — 05/12/2026
+
+### Achados conferidos
+- O documento `docs/UI-REVIEW-2026-12-05.md` da branch #375 foi lido integralmente. Ele consolida 25 achados/ideias visuais, funcionais, de segurança, PWA, performance e animação; nem todos fazem parte da PR #375.
+- Achado 1 (reduzir a navegação inferior de seis para cinco itens): **não executar**. O usuário já definiu a navegação de seis itens como requisito do Super Tudo. Não remover Avaliações, não deslocar a rota para Gestão e não fundir Avaliações com Desempenho sem nova autorização.
+- Achado 2 (conteúdo de Avaliações encoberto pela navegação inferior): a branch #375 contém reserva global de 90px mais safe area em `.page-content`. Precisa validar que a regra não cria espaço excessivo nem afeta folhas/diálogos e telas com rolagem própria.
+- Achado 3 (FAB do Bloco de Notas sobrepondo “Mais”): não foi confirmado como corrigido pela inspeção do trecho CSS; permanece pendente de conferência em `notes.js` e validação visual.
+- Achado 4 (data ISO e capitalização do mês na Rotina): a descrição da #375 registra as duas correções; verificar no código/teste antes de aceitar como concluídas.
+- Achado 5 (versão solta em Gestão): a revisão recomenda movê-la para Ajustes/diagnóstico. Ainda não há confirmação suficiente nesta etapa de que a alteração foi implementada.
+- Achado 6 (placeholder do equipamento): a branch #375 contém o texto “Selecionar equipamento”; verificar se só afeta o select de equipamento e não outros usos semânticos de “—”.
+- Achado 7 (card órfão em Gestão): dependia da alteração de navegação do achado 1; manter sem mudança enquanto os seis itens forem preservados.
+- Achados 8–20 incluem itens de autenticação, ACL/RLS, sincronização incremental, índices, refatoração do arquivo ofuscado, captura de links PWA, ícone 512, SRI, tipografia, cabeçalhos HTTP, orçamento de performance e Edge Function. Não executar ações de banco/segurança/autenticação nem refatorações amplas como efeito colateral da rodada visual. O item 18 (cabeçalhos HTTP) já foi implementado e testado na branch #375 conforme o próprio relatório, mas ainda depende de reconciliação e validação.
+- Achados 21–25 são propostas de animação, mas o relatório registra que contador, anéis, ondas, risco, entrada de cartões e celebração já existem. Não criar animações duplicadas; preservar a correção que impede replay em sincronizações da mesma tela.
+
+### Referências e critérios aplicados
+- Apple HIG recomenda hierarquia e consistência sem sacrificar a clareza; cores devem ter significado estável e funcionar em claro/escuro. Referências: https://developer.apple.com/design/human-interface-guidelines/design-principles/ e https://developer.apple.com/design/human-interface-guidelines/color.
+- Google Material 3 usa superfícies para conter conteúdo e direcionar a leitura; cor primária deve ser reservada para maior ênfase, e elevação tonal não deve virar sombra decorativa excessiva. Referências: https://developer.android.com/codelabs/m3-design-theming e https://developer.android.com/develop/ui/compose/designsystems/material3.
+- A validação deve incluir contraste e alvos de toque; referência: https://developer.android.com/guide/topics/ui/accessibility/testing.
+- Não fazer a mudança de navegação sugerida pelo relatório porque conflita com decisão expressa anterior do usuário.
+
+### Próxima ação exata
+- Reconciliar primeiro o bloco visual #375 em uma branch limpa baseada no HEAD atual de `main`, preservando o checkpoint mais recente e os seis itens da navegação.
+- Antes de copiar arquivos inteiros, revisar os deltas por arquivo (especialmente `index.html`, `routine.js`, `package*.json`, `_headers` e workflows) para não apagar as duas atualizações posteriores da `main`.
+- Aplicar em um único bloco coerente somente os ajustes visuais e de build já cobertos pelos testes: superfície global dos cartões, reserva inferior, datas da Rotina, placeholder específico do equipamento e cabeçalhos HTTP, se a reconciliação confirmar que cada delta é seguro.
+- Manter como pendências separadas: FAB do Notas, posição da versão, validação visual Android/Chrome e desktop em claro/escuro, achados de segurança que exigem auditoria/autorizações, e extração seletiva da #369 e #373.
+- Nenhuma alteração de navegação, migration, RLS, Supabase remoto, dados ou produção sem autorização explícita.
+
+### Resultado desta leitura
+- Revisão técnica e visual lida; decisões do usuário preservadas.
+- Nenhum código funcional foi alterado nesta etapa.
