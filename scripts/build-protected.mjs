@@ -37,6 +37,18 @@ for (const file of runtimeFiles) {
   await fs.copyFile(source, target);
 }
 
+const avatarFiles = ['animada.webp', 'classico.webp', 'determinado.webp', 'inteligente.webp', 'moderna.webp'];
+const avatarSourceDir = path.join(root, 'assets', 'avatars');
+const avatarDistDir = path.join(dist, 'assets', 'avatars');
+await fs.mkdir(avatarDistDir, { recursive: true });
+for (const file of avatarFiles) {
+  const source = path.join(avatarSourceDir, file);
+  const target = path.join(avatarDistDir, file);
+  const stat = await fs.stat(source).catch(() => null);
+  if (!stat?.isFile()) throw new Error('Required profile avatar is missing: ' + file);
+  await fs.copyFile(source, target);
+}
+
 const obfuscationOptions = {
   compact: true,
   identifierNamesGenerator: 'hexadecimal',
@@ -152,9 +164,13 @@ new Function(protectedSw);
 await fs.writeFile(swPath, protectedSw, 'utf8');
 
 const actualFiles = (await fs.readdir(dist)).sort();
-const expectedFiles = [...runtimeFiles].sort();
+const expectedFiles = [...runtimeFiles, 'assets'].sort();
 if (JSON.stringify(actualFiles) !== JSON.stringify(expectedFiles)) {
   throw new Error('Unexpected distribution contents: ' + actualFiles.join(', '));
+}
+const actualAvatarFiles = (await fs.readdir(avatarDistDir)).sort();
+if (JSON.stringify(actualAvatarFiles) !== JSON.stringify(avatarFiles.slice().sort())) {
+  throw new Error('Unexpected profile avatar distribution contents: ' + actualAvatarFiles.join(', '));
 }
 
 const forbiddenPatterns = [

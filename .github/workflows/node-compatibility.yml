@@ -9,7 +9,7 @@ on:
       - ".github/workflows/**"
       - "scripts/**"
   push:
-    branches: [integration/setores-rotina-segura-20261201, integration/finalizacao-bloco1-20261203]
+    branches: [integration/setores-rotina-segura-20261201, integration/finalizacao-bloco1-20261203, integration/profile-avatars-mainline-20261205]
     paths:
       - "package.json"
       - "package-lock.json"
@@ -58,6 +58,11 @@ jobs:
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
           test -s dist/logo.webp
+          test -s dist/assets/avatars/animada.webp
+          test -s dist/assets/avatars/classico.webp
+          test -s dist/assets/avatars/determinado.webp
+          test -s dist/assets/avatars/inteligente.webp
+          test -s dist/assets/avatars/moderna.webp
           test -s dist/icon.svg
           test -s dist/routine.js
           test -s dist/pickers.js
@@ -69,5 +74,5 @@ jobs:
           test ! -d dist/scripts
           test ! -f dist/package.json
           test ! -f dist/package-lock.json
-          test "$(find dist -type f | wc -l | tr -d ' ')" = "11"
+          test "$(find dist -type f | wc -l | tr -d ' ')" = "16"
           ! find dist -type f -name '*.map' | grep .

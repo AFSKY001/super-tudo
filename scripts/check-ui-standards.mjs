@@ -571,6 +571,64 @@ requireCheck(html.includes("configMenuCard('diag','Diagnóstico do aparelho'")&&
 requireCheck(html.includes('Nenhum dado será apagado ou enviado.')&&html.includes('navigator.storage.estimate')&&html.includes('navigator.serviceWorker.controller')&&html.includes('caches.keys'), 'Device diagnostics must remain read-only and inspect storage, cache and Service Worker state.');
 requireCheck(html.includes("group('Notificações',notifications)")&&html.includes("group('Ajuda',help)"), 'Settings options must be grouped by subject rather than mixing notifications and help into account actions.');
 
+
+requireCheck(
+  html.split('function configProfileHeader(').length === 2 &&
+  html.includes('profileAvatarImageMarkup(name)'),
+  'Profile header must have one declaration and render the shared avatar.'
+);
+requireCheck(
+  html.includes("const PROFILE_AVATAR_KEYS=['classico','moderna','inteligente','animada','determinado']") &&
+  html.includes('function profileAvatarMarkup(person,name)') &&
+  html.includes('window.stProfileAvatarMarkup') &&
+  html.includes('function profileAvatarLoadTeamMeta()'),
+  'Profile avatars must use one shared renderer and organization-scoped metadata loader.'
+);
+requireCheck(
+  html.includes("createImageBitmap(file)") &&
+  html.includes("canvas.toBlob(resolve,'image/webp',quality)") &&
+  html.includes('blob.size<=102400') &&
+  html.includes("accept=\"image/*\""),
+  'Personal photos must be cropped and compressed to WebP within the 100 KiB limit.'
+);
+requireCheck(
+  html.includes("function profileAvatarEditorOpen()") &&
+  html.includes('profileAvatarSchemaAvailable') &&
+  html.includes('A edição de fotos será liberada após a atualização segura do banco de dados.') &&
+  html.includes("supa.storage.from('profile-avatars').upload"),
+  'Photo editing must remain gated until the avatar schema is available and use the private bucket.'
+);
+requireCheck(
+  html.includes("profileAvatarMarkup(_0x6cf3c,_0x6cf3c['n'])") &&
+  html.includes("profileAvatarMarkup(_0x34c024,_0x34c024['n'])") &&
+  html.includes("profileAvatarMarkup(leader,leader.n||'Líder')") &&
+  html.includes("profileAvatarMarkup(member,member.n)"),
+  'Employee directory, profile details, leadership and subordinate cards must use the shared avatar renderer.'
+);
+requireCheck(
+  html.includes("profileAvatarUpdateSelectPreview") &&
+  html.includes('id=\"pel_person_preview\"') &&
+  html.includes('<select id=\"pel_person\"'),
+  'Evaluation employee selection must remain a native select with an adjacent avatar preview.'
+);
+requireCheck(
+  routine.includes('root.stProfileAvatarMarkup') &&
+  routine.includes('rt-history-person-head'),
+  'Routine history must use the shared avatar bridge without duplicating profile queries.'
+);
+requireCheck(
+  routine.includes("+'</span></div></div></button>'+(expanded?"),
+  'Routine history must close the avatar/name row before its disclosure controls.'
+);
+
+
+requireCheck(
+  html.includes("if(profileAvatarTeamOrg!==org){profileAvatarClearTeamCache();profileAvatarTeamOrg=org;}") &&
+  html.includes("if(profileAvatarTeamLoadPromise===pending)profileAvatarTeamLoadPromise=null;") &&
+  html.includes("stopCloudSync();\n        profileAvatarClearCache();"),
+  'Avatar metadata requests must be isolated by organization and all private image caches cleared on sign-out.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
