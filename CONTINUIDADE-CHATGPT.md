@@ -1281,3 +1281,24 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - As seções 107–109 foram copiadas integralmente para a `main` antes deste protocolo, preservando o texto e o histórico.
 - Este commit é documental; não contém alteração funcional do aplicativo.
 - A próxima ação do projeto continua sendo a sequência definida na seção 109: consolidar #369 com o delta visual de #375, reconciliar #373 e produzir uma preview integrada, sem perder correções funcionais e sem publicar em produção.
+
+
+## 111. Reforço das prioridades e regras permanentes confirmadas pelo usuário — 05/12/2026
+
+### Prioridades e escopo
+- **Implementar em blocos grandes e coerentes**: o usuário pediu explicitamente agrupar modificações relacionadas em blocos maiores para acelerar o processo e reduzir idas e vindas. Isso não autoriza misturar mudanças sem relação, pular testes ou criar um commit impossível de revisar. Cada bloco deve ter escopo definido, critérios de conclusão e validação rastreável.
+- **Prevenção de perdas está ADIADA**: o usuário confirmou que não quer executar essa frente agora. Não iniciar módulo, fluxo, telas, checklists, levantamento operacional aprofundado nem alterações relacionadas à prevenção de perdas até nova autorização explícita. Manter apenas como requisito futuro registrado.
+- **Continuidade obrigatória**: ao concluir qualquer processo/bloco que possa ser continuado em outra conversa, atualizar este arquivo no mesmo momento, com o estado real, decisões, alterações, commits, testes, pendências e a próxima ação exata. A atualização deve ser feita na raiz de `main` sempre que possível; se não for possível, registrar claramente a divergência e não alegar sincronização.
+- **Pesquisa obrigatória antes de cada trabalho técnico ou visual**: pesquisar referências atuais na internet antes de decidir/implementar, priorizando fontes oficiais da Apple e do Google (incluindo Apple Human Interface Guidelines, Android Developers e Material Design, conforme aplicável), além da documentação oficial da tecnologia/ferramenta envolvida. A pesquisa deve ser específica ao bloco, não apenas uma lista genérica de links. Registrar URLs, data, princípios/requisitos relevantes e como foram aplicados. Não inventar referências nem afirmar consulta que não ocorreu.
+
+### Checklist de encerramento de cada bloco
+1. Consolidar as mudanças relacionadas em um bloco amplo, sem incluir a frente de prevenção de perdas enquanto estiver adiada.
+2. Pesquisar e registrar as referências oficiais pertinentes antes da implementação.
+3. Implementar com segurança, preservando funcionalidades e decisões anteriores.
+4. Executar e registrar testes compatíveis com o escopo; separar CI, testes automatizados, validação visual e teste manual real.
+5. Atualizar este arquivo com resumo, arquivos/áreas alterados, branch e hashes, testes/resultados, limitações, pendências e **PRÓXIMA AÇÃO EXATA**.
+6. Verificar no GitHub que o registro foi realmente gravado na fonte canônica; informar ao usuário o link e o commit confirmado.
+7. Na conversa seguinte, reler a fonte canônica em `main` e conferir o estado real do repositório antes de continuar, sem pedir ao usuário para repetir estas regras.
+
+### Confirmação do usuário
+Estas são instruções permanentes de prioridade e processo para o Super Tudo. Não são sugestões temporárias nem autorização para publicar, mesclar, executar migrations ou alterar produção. A prevenção de perdas permanece explicitamente fora do escopo atual até o usuário reabrir essa frente.
