@@ -1598,3 +1598,25 @@ Consulta em 2026-12-05:
 - Commit: `8293b160b0e3dbf7674f0551af44c23759a83acb`.
 - Verificação local do texto recuperado: regex compilou e retornou `true` para o token esperado. Ainda aguardando nova execução CI para validar o checker completo e o build.
 - Referências consultadas para orientar o bloco visual: Apple HIG Layout https://developer.apple.com/design/human-interface-guidelines/layout e Tab bars https://developer.apple.com/design/human-interface-guidelines/tab-bars; MDN env() https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env. Princípios: respeitar safe areas, manter conteúdo sem obstrução e adaptar a navegação sem remover acesso sem decisão de produto.
+
+
+## 97. CI verde após correção do checker — PR #375 (2026-12-05)
+
+### Resultado dos workflows no head `dd43e987017e7956c5a69fd2252129f185d8bf14`
+- `Prepare deployment distribution`: sucesso — run 47539215574.
+  - Checker global de UI: sucesso.
+  - Contratos de navegação, Rotina, setores, sync, Notas, Service Worker, pickers, receitas, importação CSV e versão: sucesso.
+  - Build protegido e validação da configuração Cloudflare sem publicação: sucesso.
+- `Validate login and session restoration`: sucesso — run 47539215582.
+- `Test Node.js compatibility`: sucesso — run 47539215575, matrizes Node.js 22 e 24 aprovadas.
+- Links:
+  - https://github.com/AFSKY001/super-tudo/actions/runs/47539215574
+  - https://github.com/AFSKY001/super-tudo/actions/runs/47539215582
+  - https://github.com/AFSKY001/super-tudo/actions/runs/47539215575
+
+### Revisão dos achados visuais 2–6 antes de alterações adicionais
+- Item 2 (conteúdo atrás da navegação): a base já tem `body{padding-bottom:112px}`, safe-area no nav e contrato `conteúdo reserva espaço inferior para barra e safe-area`, aprovado pelo checker de navegação. Não adicionar padding global duplicado sem reproduzir a tela de Avaliações; manter como validação visual pendente.
+- Item 3 (FAB/ações no Bloco de Notas): a implementação real usa `.nt-page`, `.nt-grid` e `.nt-fab`, não os seletores genéricos `.notes-list`/`.notes-fab` do relatório. `.nt-page` já tem padding inferior de 88px e o FAB fica 94px acima da base mais safe-area. A captura original precisa ser reproduzida para decidir se o espaço deve ser ampliado; não criar regra duplicada no escuro.
+- Item 4 (datas): `routine.js` já usa `toLocaleDateString('pt-BR')` e a função `calendarDateLabel` também usa locale pt-BR. O cabeçalho recebe texto nativo `dezembro de 2026`; capitalização “Dezembro De” pode vir de `text-transform:capitalize` aplicado por CSS. Investigar o seletor exato antes de mexer; a exibição ISO precisa localizar o componente específico que imprime a data crua.
+- Itens 5 e 6 (versão em Gestão e placeholder “—”): funções de navegação/menu em `index.html` são parcialmente ofuscadas; localizar os pontos exatos e cobrir com checker antes de alteração. Não fazer substituição textual em massa.
+- Nesta etapa, nenhum código de UI adicional foi modificado. Decisão deliberada para evitar duplicar padding ou corrigir seletor inexistente com base apenas em sugestão do relatório.
