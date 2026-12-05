@@ -59,6 +59,15 @@ async function listAsUser(userId, folderId) {
   if (afterOwnDelete.includes('avatar.webp')) {
     throw new Error('Own avatar still exists after deletion: ' + JSON.stringify(afterOwnDelete));
   }
+  const oversized = await request(
+    userA, 'POST', '/storage/v1/object/profile-avatars/' + pathA,
+    Buffer.alloc(102401, 1), 'image/webp'
+  );
+  if (oversized.ok) {
+    throw new Error('Storage accepted an avatar larger than 100 KiB.');
+  }
+  console.log('Storage API correctly rejected an avatar larger than 100 KiB.');
+
   const peerAfterOwnDelete = await listAsUser(userA, userB);
   if (!peerAfterOwnDelete.includes('avatar.webp')) {
     throw new Error('Same-organization peer avatar should remain visible: ' + JSON.stringify(peerAfterOwnDelete));
