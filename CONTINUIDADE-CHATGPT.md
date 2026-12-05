@@ -1107,3 +1107,116 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A suíte Supabase local do SHA atual estava aguardando runner no run `47531452273`; não declarar a nova rodada de RLS/Storage concluída até aparecer resultado final. Os runs cancelados/falhos em SHAs intermediários foram substituídos por novas execuções após cada push.
 - O `npm audit --audit-level=high` não encontrou vulnerabilidade high/critical; reportou uma vulnerabilidade **low** em `minimatch` (11.0.6–11.0.9), fora do limiar bloqueante atual. Não atualizar dependências como parte desta correção de sessão/cache, para evitar mudança de escopo.
 - Próximo passo: aguardar os quatro fluxos no SHA final, conferir se todos concluíram, então registrar os resultados definitivos. Sem preview visual até estabelecer bloqueio de mutações no backend conectado. Sem migration remota, deploy, alteração da `main` ou merge.
+
+
+## 86. Auditoria cruzada de conversas anteriores e pendências ainda não consolidadas (2026-12-05)
+
+Esta revisão foi solicitada pelo usuário para procurar pedidos antigos que poderiam ter ficado fora do documento. Foram cruzados: o histórico recuperável de conversas do projeto, o conteúdo integral deste arquivo (1110 linhas no início da revisão), as issues abertas e as PRs abertas do repositório. O documento anterior foi preservado integralmente; esta seção acrescenta os itens encontrados e esclarece o que é pendência, o que está em andamento e o que foi apenas protótipo.
+
+### 86.1 Estado atual do GitHub confirmado nesta revisão
+
+**Issues abertas confirmadas na consulta:**
+- #371 — Redesign da composição da tela inicial e experiência dos módulos.
+- #370 — Atribuições e atividades individuais da Rotina, persistência e sincronização.
+- #350 — Identidade visual global (paleta, tipografia e ícones).
+- #358 — Redesign do mural/editor do Bloco de Notas.
+- #351 — Testes reais de persistência local sob quota cheia e falhas do navegador.
+- #184 — Validação prática do Bloco de Notas e recuperação offline em Android/Chrome.
+- #349 — Checkbox tri-state e seleção em cascata de setores/subsetores.
+- #364 — White Label/identidade por empresa: permanece explicitamente ADIADA.
+- #359 — Token de relatórios e proteção contra senhas vazadas: ações operacionais de segurança aguardando autorização.
+
+**Pull requests abertas confirmadas:**
+- #373 — avatares de perfil, draft; branch `integration/profile-avatars-mainline-20261205`. Não mesclada.
+- #369 — identidade visual, Avaliações, Notas e parte da Rotina, draft; ainda precisa validação visual/prática e reconciliação com o trabalho mais recente.
+- #372 — degradê global dos cartões, draft; preview próprio publicado em Worker separado, mas ligado à configuração Supabase do app. Inspeção visual apenas; não gravar dados.
+- #212 — protótipo de snapshot durável IndexedDB, draft e ainda não conectado ao fluxo real. Não integrar automaticamente.
+- PRs antigas #341/#342/#344/#345 e #307/#189/#190/#191 foram citadas em conversas anteriores como linhas de trabalho/pendências. Não presumir que continuam abertas ou que seu código deve ser reaplicado: verificar estado e relação com a main antes de qualquer ação. Em especial, o histórico de #190/#191 menciona migrações de segurança de Notas e acesso multiempresa aplicadas ao projeto de teste, mas PRs não integradas naquele momento; confirmar o estado atual antes de retomar.
+
+### 86.2 Itens recuperados de conversas que precisam ficar explícitos
+
+**Rotina — hierarquia, atribuições e visão por nível**
+- Conferir a hierarquia completa de pessoas e vínculos, não apenas a contagem de atividades: Junior deve visualizar Hermes conforme vínculo definido; Hermes deve visualizar Junior; Master deve visualizar a hierarquia completa. Não duplicar funcionários nem somar a mesma atividade duas vezes em níveis superiores.
+- Validar todos os níveis e papéis, incluindo Master, Admin, gerentes/supervisores, encarregados/líderes e repositores. A permissão de marcar atividade de subordinado deve respeitar a hierarquia; não presumir que todos podem marcar tudo.
+- No cadastro, modelos atribuídos devem aparecer como chips/linhas removíveis; no menu Rotina, o colaborador vê atividades individuais atribuídas, não o modelo inteiro.
+- O painel Master/Admin deve ser compacto por pessoa, mostrar nome e progresso (concluídas/total), permitir expandir uma pessoa por vez e abrir detalhes em folha inferior confortável.
+- Confirmar divergência histórica de funcionário que via 22 atividades quando deveria ver 16, sendo as 22 de outro colaborador. A correção só conta como concluída após teste com identidades separadas.
+- Confirmar que remoções de atribuições persistem após atualizar e entrar novamente; atividades marcadas por encarregado não podem voltar a pendentes depois do refresh.
+- Investigar filas antigas que ainda contenham alterações bloqueadas por permissões, inclusive referências históricas a `routineModels`, `legacy-assigned-checklist`, `forbidden`, `ck|pad` e erros de permissão 15/16/48. Não limpar fila ou apagar dados como atalho; identificar proprietário, versão e origem antes de qualquer descarte.
+- Testar o cenário de Master e funcionário usando o mesmo aparelho, com troca de sessão/usuário, garantindo que estado e fila locais de um não sejam aplicados ao outro.
+- Progresso precisa atualizar em tempo real entre usuários/dispositivos, sem refresh completo nem flash periódico. O feedback de marcação/desmarcação deve ser discreto, com possibilidade de desfazer e confirmação de sincronização real.
+
+**Rotina — atividades, editor e calendário**
+- Editor de checklist em acordeão na mesma folha inferior: um item aberto por vez; após salvar, avançar para o próximo editor.
+- Preservar posição de rolagem ao copiar/selecionar atividades de modelos.
+- Seletor de horário com botão visível “Salvar”; revisar o valor inicial 08:00 que apareceu indevidamente.
+- Calendário em folha inferior com semana compacta domingo–sábado, indicadores de status vermelho/azul/verde, ação “Hoje” e “Nova atividade”; manter eventos após atualização e corrigir expansão/arrasto, com parada de expansão próxima de 92%.
+- Detalhe de atividade deve manter instruções, foto obrigatória quando configurada e horário/prazo limite.
+- Não recriar módulo Cronograma: o conceito e navegação atuais são Rotina. Remover referências residuais de Cronograma somente após localizar usos reais e preservar compatibilidade.
+
+**Setores e avaliações**
+- Qualquer funcionário pode ter vários setores principais e subsetores; exemplo já discutido: Perecíveis (Açougue, Hortifruti, Padaria atendimento, Padaria produção), Mercearia (Bazar, Bebidas), Frente de loja. Um encarregado pode responder por Mercearia e Frente de loja simultaneamente.
+- Subtotais de subsetores sobem ao setor principal sem duplicidade; estado indeterminado do checkbox pai é derivado dos filhos e não deve ser salvo como dado independente. A issue #349 mantém esse trabalho na fila, sem reimplementar o modelo de dados que já existe.
+- Validar relatórios, avaliações e indicadores quando a pessoa possui múltiplos setores/subsetores e quando a hierarquia tem mais de um nível. Conferir filtros e visibilidade de dados conforme permissões.
+
+**Identidade visual e navegação global**
+- O usuário pediu revisão de todos os menus e submenus, não apenas da Home. A direção visual precisa ser consistente em Painel, Rotina, Avaliações, Desempenho, Gestão, Estoque, Ajustes, Notas, formulários, folhas inferiores, modais, filtros, listas e estados vazios.
+- A identidade ainda não deve ser marcada como concluída: o usuário relatou que uma atualização anterior praticamente não alterou o visual além de acrescentar vermelho. A cor da marca deve ser aplicada com moderação e sem transformar estados destrutivos/erro em cor decorativa.
+- Referência de cores já discutida: superfícies escuras próximas de #111827/#1B2637, azul #8AB4F8, violeta #A99BFF e transição azul→violeta; conciliar com a cor real da logo e os tokens da issue #350, sem impor uma paleta que conflite com a marca.
+- O usuário aprovou o conceito de cartões mais compactos após comparar tamanhos; revisar cartões do aplicativo inteiro, especialmente os primeiros cartões e os cartões de Painel/Alertas/Progresso. Não reduzir indiscriminadamente: conferir densidade, hierarquia, leitura e alvos de toque.
+- A proposta de degradê sutil nos cartões está na PR #372 e seu preview não é o mesmo da PR #369 nem da #373. Não confundir URLs/artefatos.
+- Repetir toque no item da barra inferior deve limpar a pilha interna e voltar à raiz daquele módulo; revisar rótulos/ícones (Avaliação → Avaliações; Desempenho com rótulo compacto), sem alterar a arquitetura de navegação aprovada.
+- Gestão precisa manter acesso claro ao Estoque e ao histórico de itens; histórico de vencidos/avariados permanece em Gestão. Remover Configuração duplicada em Ajustes.
+- O rodapé não deve exibir crédito público ao autor, conforme pedido; preservar avisos legais realmente necessários.
+- Evitar flash total da aplicação em ciclos de sincronização; a correção já tem commit histórico e precisa ser confirmada no dispositivo, sem reimplementar sem reprodução.
+
+**Perfil, avatares e fotos**
+- O usuário aprovou cinco avatares 3D: Clássico, Moderna, Inteligente, Animada e Determinado.
+- Foto de perfil deve ser pequena e fortemente comprimida para reduzir tráfego/armazenamento; a implementação da PR #373 usa WebP 128×128 e limite de upload de 100 KiB. Manter a compressão e fallback por iniciais.
+- Onde uma pessoa aparecer no aplicativo, usar a mesma identidade visual/avatar quando tecnicamente apropriado: perfil, cadastro/diretório, detalhe do funcionário, liderança, subordinados, progresso, histórico da Rotina e, após inspeção específica, Avaliações/Desempenho/relatórios.
+- A PR #373 já integra diversos pontos, mas falta validação visual em todos os contextos e teste de foto real após autorização/migration. O upload continua bloqueado até migration e schema estarem disponíveis; não aplicar migration no Supabase conectado sem autorização.
+- Verificar que troca de usuário/organização e logout limpam cache/URLs locais; a correção preventiva foi feita nos commits da seção 84, mas ainda precisa teste visual/prático de sessão.
+
+**Offline, notas e persistência**
+- O usuário espera testar a versão integrada publicada em ambiente de teste, porque não consegue validar de verdade apenas por CI. Para qualquer preview interativo, isolar escrita no Supabase conectado ou usar backend descartável; não usar dados reais para validar.
+- A PR #212 é somente um protótipo de snapshot durável IndexedDB, ainda não conectado ao app. Antes de integrar, testar navegador real/Android, quota cheia, falha de leitura/gravação, duas abas, versionchange, encerramento forçado e troca de usuário/empresa; definir estratégia arquitetural para não criar dois mecanismos concorrentes de persistência.
+- A issue #351 ainda exige cenários reais de quota cheia, fila preservada, rollback visual/dados, restauração do armazenamento, duas abas e troca de sessão em Android/Chrome. Os testes automatizados existentes não substituem essa validação.
+- A issue #184 ainda exige abrir/editar/salvar/reabrir Notas, fallback de primeira carga, uso offline, fechar/reabrir, reconectar e sincronizar entre usuários/dispositivos.
+- A issue #358 precisa validar mural compacto, título/editor, teclado, safe-area, FAB, filtros, ações e acessibilidade em telas estreitas. Parte do código está na #369; não repetir alterações já feitas sem comparar o diff atual.
+- Manter histórico de Notas, busca, filtros, ordenação, fixar, arquivar, lixeira, compartilhamento, salvamento e permissões; o redesign visual não pode remover comportamento.
+- Preservar drafts offline e recuperação; não confundir suporte IndexedDB de Notas com o protótipo global da PR #212.
+
+**Segurança e operação**
+- Issue #359 contém duas tarefas que não foram autorizadas para execução automática: revisar/renovar o secret `GITHUB_TOKEN` da Edge Function `bug-reports` (403; permissões Issues read/write e Metadata read) e habilitar proteção contra senhas vazadas no Auth do projeto de teste. Exigem acesso ao painel/secrets e confirmação do usuário.
+- Não revogar permissões de `sync_pull`/`sync_push` nem mudar SECURITY DEFINER sem auditoria própria: essas funções fazem parte do fluxo de sync e já possuem verificações internas.
+- Histórico de #190/#191 menciona segurança de Notas e acesso multiempresa; conferir migrações e código atual antes de reabrir. Não criar novo projeto Supabase: o usuário pediu para manter o projeto existente e não renomear o app agora.
+- White Label (#364) continua adiado; não renomear “Super Tudo”, não implementar marca dinâmica por empresa nem identidade SaaS até pedido expresso.
+
+### 86.3 Pendências que não podem ser declaradas concluídas por CI/commits
+
+1. Aprovação visual humana da identidade global e da composição da Home, incluindo comparação real antes/depois em Android/Chrome e desktop, tema claro/escuro.
+2. Validação funcional de todos os menus/submenus e tamanhos de cartões, sem assumir que preview de uma PR contém código de outra.
+3. Testes reais da Rotina com usuários distintos e todos os níveis hierárquicos, persistência após refresh/login, exclusões, filas antigas, offline/online e atualização multiusuário.
+4. Validação real do Bloco de Notas e da fila local em Android/Chrome (#184/#351).
+5. Tri-state do cadastro e validação de indicadores multi-setor (#349).
+6. Cobertura final dos avatares em todos os componentes de pessoa, sessão/troca de organização e fluxo de upload após autorização.
+7. Ações operacionais de segurança da #359, somente após autorização.
+8. Decisão arquitetural e testes de navegador para eventual integração do snapshot IndexedDB (#212), sem ativar protótipo automaticamente.
+9. Reconciliar PR #369, #372 e #373 com a main atual antes de qualquer integração; todas permanecem draft e nenhuma deve ser mesclada sem autorização.
+10. Verificar o estado atual das PRs/issues antigas (#189/#190/#191/#307/#341/#342/#344/#345) antes de reabrir trabalho; são referências históricas, não autorização para reaplicar código.
+
+### 86.4 Ordem de execução consolidada
+
+- **Agora:** concluir a validação da PR #373 e registrar o estado final dos workflows no SHA mais recente; não publicar preview enquanto o cliente puder gravar no Supabase conectado.
+- **Depois:** reconciliar visualmente #369 e #372 com a main e preparar uma prévia integrada segura que reúna o visual atual, sem perder os trabalhos já feitos.
+- **Em seguida:** executar roteiro prático de UI em Android/Chrome e desktop, começando por Home, cartões, Rotina, Avaliações, Gestão/Estoque, Ajustes e Notas.
+- **Depois da validação visual:** atacar os cenários funcionais da #370 (Rotina) e testes reais #351/#184, agrupando correções relacionadas e mantendo CI.
+- **Na sequência:** completar tri-state #349 e ampliar cobertura dos avatares aos demais componentes de pessoa.
+- **Separado e mediante autorização:** tarefas operacionais de segurança #359; qualquer migration remota; merge/publicação em produção.
+- **Adiado:** White Label #364. PR #212 permanece protótipo até decisão técnica e testes reais.
+
+### 86.5 Limites desta auditoria
+
+- Foram recuperados os contextos de conversas e itens de projeto disponíveis para esta sessão e conferidos contra o arquivo e o estado atual de issues/PRs. Isso não significa acesso literal a cada mensagem de todos os chats antigos nem comprova que itens históricos ainda reproduzem bugs.
+- Nenhum código do aplicativo foi alterado nesta auditoria. Nenhuma issue foi fechada/reaberta, nenhuma PR foi mesclada, nenhum deploy/preview novo foi publicado, nenhuma migration remota foi aplicada e nenhum dado/permissão/secrets foi modificado.
+- O conteúdo anterior do documento foi preservado; esta atualização foi anexada ao final para evitar perda de histórico.
