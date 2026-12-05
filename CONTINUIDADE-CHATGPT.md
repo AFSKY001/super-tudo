@@ -1809,3 +1809,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Nenhum teste foi executado contra dados reais ou Supabase remoto. Não foram alterados autenticação, permissões, sincronização, schema, RLS, migrations ou Worker de produção. PR #383 continua draft.
 - Próxima etapa: aguardar o workflow, então continuar a auditoria dos módulos restantes (Recebimento de frios, Equipamentos e rotinas administrativas), sem abrir a prévia para login/gravação enquanto usar o backend de produção.
 - Prevenção de perdas continua adiada.
+
+## 144. Retomada e reconciliação do estado GitHub — 05/12/2026
+
+- Retomada feita a partir do repositório, sem reaplicar alterações anteriores. A branch de integração desta PR é `integration/consolidated-ui-routine-20261205`; a PR #383 permanece aberta em draft.
+- Comparação atual contra `main`: branch com 39 commits à frente e 2 atrás; estado `diverged`. O diff reporta 26 arquivos, incluindo `index.html`, `routine.js`, `sw.js`, workflows, testes e documentação. **Não mesclar nem atualizar a referência da branch à força.** Antes de qualquer merge, reconciliar os dois commits novos da main e revisar especialmente os arquivos compartilhados/ofuscados.
+- A PR #383 documenta consolidação de UI, Notas, Estoque e Rotina, com versão declarada 3.75.65 e build protegido anterior aprovado no commit de código informado no corpo da PR. Isso não substitui CI do HEAD atual nem teste funcional real.
+- A documentação da própria branch já registra as etapas 142 (auditoria de Avaliações/Desempenho) e 143 (rollback de persistência na importação de Conferências). A correção de Avaliações manteve 48 px no alvo mobile; a correção de importação restaura o snapshot integral quando `save()` falha. Não repetir essas tarefas sem novo defeito reproduzível.
+- Consulta de workflows/status para o commit `f976ee216355831f06062dca3b8d49a417977f7d` não retornou execuções nem status associados. Portanto, não declarar esse commit validado por CI. Confirmar o HEAD exato da PR e seus checks antes de avançar para integração.
+- A PR #382 (atribuição de modelos de Rotina no cadastro) também permanece draft; o corpo descreve testes automatizados e preview, mas a prévia aponta para o Supabase de produção. Não autenticar, gravar, excluir ou testar dados nela.
+- Não houve merge, deploy de produção, migration, alteração remota do Supabase, RLS, autenticação ou dados reais nesta retomada.
+- Próximo passo seguro: obter o HEAD/checks atuais da PR #383, reconciliar os 2 commits de diferença com a main em branch limpa e só então continuar a auditoria dos módulos restantes (Recebimento de frios, Equipamentos e rotinas administrativas), com alterações pequenas por módulo e testes próprios.
+- Prevenção de perdas continua adiada.
