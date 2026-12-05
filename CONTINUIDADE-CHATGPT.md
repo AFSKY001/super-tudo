@@ -1796,3 +1796,16 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Auditoria do Desempenho foi estática; não foi feito login nem teste de gravação na prévia porque ela continua apontando para o Supabase de produção. Não foram alterados dados, autenticação, permissões, sincronização, schema, RLS, migrations, Supabase remoto ou Worker de produção.
 - PR #383 permanece em draft. Próxima etapa: conferir o resultado final do CI, seguir a revisão dos módulos restantes e realizar inspeção visual somente em ambiente seguro/staging.
 - Prevenção de perdas continua adiada.
+
+## 143. Rollback seguro na importação de planilhas de Conferências — 05/12/2026
+
+- A auditoria dos fluxos de Conferências/Importações encontrou uma falha concreta em impXL(): os registros e o histórico da importação eram adicionados ao estado S antes de save(), mas a falha de persistência não restaurava o estado anterior.
+- Corrigido com snapshot integral do estado antes da primeira mutação. Se save() falhar, as chaves atuais são removidas, o snapshot é restaurado e a interface informa que nada foi importado; o estado não fica pendente para um salvamento posterior. Em caso de sucesso, o comportamento e a confirmação existentes são preservados.
+- Adicionado contrato em scripts/check-imports.mjs para exigir snapshot antes da mutação e restauração integral no ramo de falha. Esse script já faz parte de check:imports, executado pelo build protegido.
+- Arquivos: index.html e scripts/check-imports.mjs. Commits da correção/teste: 812c7082851298aa9f37c22a36412de1b614caa7, 4483c517a3c9ac6b9299a45f93788b09958c8763 e ajuste de sintaxe 4f96269e7caa9a2a1f64f03f71d1c3fd9d488018.
+- Conferidas as rotinas existentes de rollback para salvar/excluir conferências, excluir itens/listas, pedidos vinculados e salvar divergências. Os testes existentes cobrem restauração de estado, manutenção de rascunho e envio de notificações somente após persistência.
+- O parser CSV já possui testes para BOM, delimitadores, aspas escapadas, campos multilinha, CRLF, aspas inválidas, duplicatas e impressão digital de arquivo/setor. Não foram alterados os critérios de importação nem os dados existentes.
+- Workflow de push do commit final estava em andamento no momento do registro. A validação final depende do CI verde; não declarar a correção aprovada antes disso.
+- Nenhum teste foi executado contra dados reais ou Supabase remoto. Não foram alterados autenticação, permissões, sincronização, schema, RLS, migrations ou Worker de produção. PR #383 continua draft.
+- Próxima etapa: aguardar o workflow, então continuar a auditoria dos módulos restantes (Recebimento de frios, Equipamentos e rotinas administrativas), sem abrir a prévia para login/gravação enquanto usar o backend de produção.
+- Prevenção de perdas continua adiada.
