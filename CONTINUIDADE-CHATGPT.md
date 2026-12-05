@@ -450,3 +450,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O deploy protegido de produção ficou **skipped**. A etapa antiga de preview também ficou skipped; a nova etapa exclusiva da #372 foi a que publicou a prévia.
 - A prévia foi confirmada pelos logs do workflow. Ainda falta inspeção visual humana em claro/escuro, celular e desktop; o endpoint não pôde ser aberto pelo leitor web desta sessão. Não declarar aprovação visual final.
 - PR #372 permanece draft e não foi mesclada. Próxima etapa: inspecionar a prévia em navegador real, registrar diferenças e ajustar somente se necessário; depois aguardar aprovação do usuário antes de qualquer merge/publicação.
+
+
+## 15. Reconciliação visual das PRs #369 e #372 — 05/12/2026
+
+- Releitura das duas PRs e comparação dos arquivos efetivos confirmou que a #369 é a linha visual que deve ser preservada. Ela já define `--ui-dashboard-card-surface` como degradê azul-violeta discreto (7% de acento no início e 5% no final, com superfície do tema no meio), liga `--ui-card-surface` a esse token e usa `--ui-card-background:var(--ui-card-surface,var(--cd))` como fallback global.
+- O portal administrativo também consome `--ui-card-background`; portanto, na árvore da #369 ele já recebe a superfície global sem precisar copiar a declaração literal de degradê proposta pela #372.
+- A #372 foi criada sobre uma árvore anterior da main e muda diretamente `--ui-card-background` para um segundo degradê, além de alterar documentação e verificadores. Essa implementação não deve ser aplicada por cherry-pick sobre a #369: seria redundante para os cartões gerais e poderia criar duas fontes de verdade para a superfície global.
+- O contrato de cartões internos da #369 permanece correto: superfície neutra contextual, padding de 12px, raio derivado de 16px − 12px = 4px e borda translúcida. Não alterar essa regra.
+- Estado consultado: PR #369 aberta/draft, HEAD informado pelo GitHub `51f85878b4e6317ab52f6de036e00a03acb95ea7`, mergeable=true; seis workflows associados a esse HEAD concluídos com sucesso. Preview isolado informado na discussão da PR: https://super-tudo-pr369.josealissondos.workers.dev. CI verde não substitui revisão visual manual.
+- PR #372 permanece aberta/draft, HEAD `f5aaef1b372594f50e2d78af69bf468d74f8c68c`, base registrada `098f4d552e4f69fc6053b07b74b74795e7b8e773`. Não foi mesclada nem alterada nesta etapa.
+- Nenhuma PR foi mesclada, nenhum deploy de produção foi executado e não houve alteração de banco, migrations, permissões ou dados.
+- Próxima etapa: validar a prévia da #369 em navegador/aparelho real (Home, Avaliações, Notas, cartões em claro/escuro e responsividade). Se houver defeitos, corrigir na linha #369 com alteração localizada e nova rodada de CI. Manter #372 sem cherry-pick até revisão visual; não promover #369 para ready nem mesclar sem aprovação explícita.
