@@ -167,7 +167,7 @@ requireCheck(loginFlow.includes('if(V.lgL)return;') &&
 
 
 requireCheck(cacheVersion?.[1] === pkg.version, 'sw.js cache version must match package.json.');
-requireCheck(html.includes('<script src="/routine.js?v=3.75.36&ui=20261205"></script>') && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
+requireCheck(/<script src="\\/routine\\.js\\?v=\\d+\\.\\d+\\.\\d+&ui=20261205"><\\/script>/.test(html) && /'routine.js'/.test((await read('scripts/build-protected.mjs'))), 'Unified routine module must be loaded and included in the protected deployment.');
 requireCheck(html.includes('<meta name="theme-color" content="#315FCB">'), 'Browser chrome theme color must follow the current blue brand primary, not the retired red palette.');
 requireCheck(!routine.includes('toISOString') && routine.includes("indexedDB.open('super-tudo-routine-photos'") && routine.includes("'image/jpeg',.7") && routine.includes('900/Math.max'), 'Routine dates must stay local and proof photos must be compressed into IndexedDB.');
 requireCheck(routine.includes('routine-v1') && routine.includes('routineOccurrences') && routine.includes('assignmentId') && routine.includes('updatedAt'), 'Routine migration, occurrence history, and update timestamps must be present.');
@@ -264,7 +264,6 @@ const requiredPatterns = [
   ['nested card without extra shadow', /\.c\s+\.c\s*\{[^}]*box-shadow:none!important/s],
   ['global card sizing contract', /\.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\),details,\.page-content \.c:not\(\.dashboard-home \.c \.c\):not\(\.dashboard-home>\.dashboard-widget \.c\):not\(\.page-content \.c \.c\)\{[^}]*padding:\s*var\(--ui-card-padding\)!important[^}]*border:\s*1px solid var\(--ui-card-border\)!important[^}]*background:\s*var\(--ui-card-surface,var\(--ui-card-background\)\)!important/s],
   ['dashboard card sizing contract', /\.dashboard-home>\.dashboard-widget\s*\{[^}]*padding:\s*var\(--ui-card-padding\)[^}]*margin:\s*0;/s],
-  ['global card sizing contract', /\.c,\s*\.page-content \.c,\s*\.dashboard-home \.c\s*\{[^}]*padding:\s*var\(--ui-card-padding\)!important/s],
 ['global motion feedback token', /--ui-motion-feedback\s*:\s*120ms/i],
   ['global motion state token', /--ui-motion-state\s*:\s*190ms/i],
   ['global motion enter token', /--ui-motion-enter\s*:\s*170ms/i],

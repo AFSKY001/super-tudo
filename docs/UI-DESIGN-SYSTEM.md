@@ -1340,3 +1340,10 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 - A marca, o estado global de sincronização e as notificações permanecem na faixa superior do aplicativo. Não duplicar esses indicadores em cada módulo.
 - O contrato é compartilhado por Painel, Rotina, Avaliações, Desempenho, Equipe, Gestão e Ajustes; telas internas podem ter subtítulos próprios sem substituir o cabeçalho comum.
 - Mobile-first: o título e a descrição mantêm uma coluna legível; informações de conta não disputam largura com o título do módulo. Preservar tema claro/escuro, foco, leitores de tela e os tokens globais.
+
+## 15. Contrato global de campos e foco
+
+**Baseline consolidada: versão 3.75.65.** Os formulários devem compartilhar o mesmo padrão de campos, estados de foco, validação e espaçamento. O foco precisa permanecer visível por teclado e toque assistivo; rótulos, mensagens e controles devem continuar associados semanticamente. Não criar variações locais quando o componente global já atende ao fluxo.
+
+O menu Gestão e Ajustes deve manter hierarquia, ícones SVG lineares e rótulos consistentes. A identidade visual aprovada permanece azul-marinho, azul e violeta, com superfícies discretas, cartões de raio consistente e bordas translúcidas.
+
