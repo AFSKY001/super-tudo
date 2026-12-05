@@ -1856,3 +1856,14 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Observação mantida da seção 146: falha ao persistir a fila de sincronização é distinta de falha ao gravar `S`. O estado principal pode ficar salvo localmente enquanto o indicador de sincronização sinaliza erro; este ajuste de Equipamentos restaura o estado somente quando a gravação local falha (`save() === false`), sem desfazer dados que foram salvos localmente apenas porque a sincronização está pausada.
 - Próxima etapa: contrato visual para o resumo de Recebimento de frios (mês atual, mês anterior e variação), seguido da revisão dos outros módulos administrativos. Manter a PR em draft até inspeção visual segura e staging; não abrir a prévia conectada ao Supabase de produção para login/gravação.
 - Prevenção de perdas continua adiada.
+
+## 148. Resumo visual de Recebimento de frios — 05/12/2026
+
+- O resumo de `rChRec()` deixou de ser um parágrafo simples e passou a usar o componente compartilhado `.launch-insight`, sem cartão externo redundante. Exibe três métricas: ocorrências do mês atual, ocorrências do mês anterior e variação absoluta/percentual.
+- A contagem continua usando `frCount()` e, portanto, apenas ocorrências salvas de Recebimento (`rc` e não `nw`) em `CK`. A comparação calcula corretamente a virada de ano; quando o mês anterior não tem registros, a terceira métrica informa que não há base anterior, sem dividir por zero.
+- Removido o parágrafo que envolvia o painel de métricas, evitando HTML inválido e preservando a navegação para Histórico e o cartão de orientação.
+- Criado `scripts/check-chilled-receiving-summary.mjs` com contrato estrutural e teste runtime para mês atual/anterior, variação percentual, ausência de base anterior e montagem do painel. Incluído como `check:chilled-receiving` em `package.json`, `build:deploy` e no workflow `build-protected.yml`.
+- HEAD de código/documentação antes deste checkpoint: `afd7c9b9630fcec576e1ac450a9f2f4df81ede86`. Os dois workflows do HEAD terminaram com sucesso: distribuição protegida e compatibilidade Node.js 22/24. Dentro da distribuição, os testes `Check equipment persistence rollback` e `Check chilled receiving monthly summary` passaram; build protegido e verificação da distribuição também passaram.
+- `Deploy isolated test preview` e `Deploy protected distribution to Cloudflare Workers` foram ignorados pelas condições do workflow. Não houve publicação de preview, deploy de produção, merge ou gravação em Supabase. PR #383 permanece aberta em draft e `mergeable=true`.
+- Próxima etapa: seguir a auditoria dos demais módulos administrativos e preparar inspeção visual em staging isolado; não usar a prévia conectada ao Supabase de produção para login ou gravação.
+- Prevenção de perdas continua adiada.
