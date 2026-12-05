@@ -1697,3 +1697,16 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A identidade final segue azul-marinho `#111827`, superfícies `#1B2637`, azul `#315FCB`/`#8AB4F8` e violeta `#A99BFF`; vermelho fica restrito a erro e ações destrutivas. O experimento de vermelho como primário não foi adotado.
 - **Validações pendentes nesta etapa:** CI completo, build protegido e inspeção visual da prévia. A prévia usa atualmente o endpoint Supabase de produção; não fazer login nem testes que gravem dados até haver ambiente Supabase de staging.
 - **Segurança:** nenhuma migration/RLS, banco remoto, dado real ou Worker de produção foi alterado nesta consolidação. Não mesclar à `main` nem publicar a versão estável sem aprovação do usuário.
+
+## Validação final da consolidação — 05/12/2026
+
+- Branch atual: `integration/consolidated-ui-routine-20261205`; PR #383 em rascunho, baseada na `main`. Último commit validado antes desta atualização documental: `235c144d0f81dd6de2da14a80e06f2efca809ba2`.
+- CI aprovado: build protegido; dashboard; navegação; identidade visual; avaliação pública; notificações; sincronização; hierarquia de setores; Rotina e calendário; pickers; receitas; notas; importação CSV/conferência; consistência de versão; cabeçalhos de segurança; auditoria de dependências; compatibilidade Node.js 22/24; teste Windows; login e restauração de sessão.
+- A tela de Rotina do dia usa o cabeçalho e cartões de progresso/pessoas da versão integrada; o formulário de funcionário mostra os modelos apenas para acesso completo e filtra IDs de modelos que já não existem. A ponte de atribuição restaura também `routineOccurrences` em caso de falha no salvamento.
+- CSS: identidade azul-marinho/azul/violeta preservada; superfícies de cartão vinculadas ao token de destaque; duplicações exatas de regras de Notas removidas; CSS legado `rot-task-detail-scroll` removido do shell e estilos atuais de Rotina mantidos no módulo próprio. Foto de perfil e controles de identidade preservados.
+- O build de preview `c46b8506-0aa9-4a1b-9818-d02e8441bcc6` terminou com sucesso, mas foi iniciado antes de corrigirmos o `build_command` do trigger (estava vazio). **Não usar esse preview como versão atual.**
+- Trigger de preview exclusivo da branch `integration/consolidated-ui-routine-20261205` atualizado em 05/12/2026 para `build_command: npm run build:protected` e `deploy_command: npx wrangler preview`. A próxima atualização desta branch gera uma prévia com `dist` recém-construído; o trigger de produção não foi alterado.
+- O workflow marcou como ignorados os passos de deploy de produção; nenhum Worker de produção, migration/RLS, banco Supabase ou dado real foi alterado.
+- **Segurança da prévia:** o app ainda referencia o endpoint Supabase de produção. A prévia serve para inspeção visual; não fazer login nem gravar dados até configurar/confirmar um Supabase de staging.
+- PRs #369 e #382 permanecem sem merge; nenhum código foi apagado dos históricos antigos. Não mesclar a #383 à `main` nem publicar a versão estável sem aprovação do usuário.
+
