@@ -67,6 +67,13 @@ jobs:
           cd "$RUNNER_TEMP/profile-avatar-supabase"
           supabase test db
 
+      - name: Test Storage API delete permissions
+        run: |
+          cd "$RUNNER_TEMP/profile-avatar-supabase"
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY JWT_SECRET
+          node "$GITHUB_WORKSPACE/supabase/avatar-validation/storage_api_delete_test.cjs"
+
       - name: Stop temporary Supabase stack
         if: always()
         run: |
