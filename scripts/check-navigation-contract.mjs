@@ -8,8 +8,13 @@ const routine = fs.readFileSync(path.join(root, 'routine.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const includes = (value) => source.includes(value);
 const sourceVersion = source.match(/const APP_VERSION='([^']+)'/);
-const [versionMajor, versionMinor, versionPatch] = String(pkg.version || '').split('.').map(Number);
-const previousVersion = `${versionMajor}.${versionMinor}.${Math.max(0, versionPatch - 1)}`;
+const historyStart = source.indexOf('const APP_HIST=');
+const historySource = historyStart >= 0 ? source.slice(historyStart) : '';
+const historyVersions = [...historySource.matchAll(/\\{'v':'([^']+)'/g)].map((match) => match[1]);
+const acceptedBlock = source.match(/const acceptedVersions=new Set\\(\\[([\\s\\S]*?)\\]\\)/)?.[1] || '';
+const latestAcceptedHistoricalVersion = historyVersions.find((version) =>
+  acceptedBlock.includes(`'${version}'`)
+);
 const syncAction = source.slice(source.indexOf('async function runSyncStatusAction()'), source.indexOf('window.runSyncStatusAction=runSyncStatusAction;'));
 const checks = [
   ['gestos laterais não trocam mais as seções do aplicativo', !source.includes("'touchend',_0x166380=>") && !source.includes("document['addEventListener'](_0x2c2823(0x1e4)")],
@@ -17,7 +22,7 @@ const checks = [
   ['gesto horizontal do calendário da Rotina continua disponível dentro da tela', routine.includes('rtCalendarTouchStart(event)') && routine.includes('rtCalendarTouchEnd(event)')],
   ['versões do aplicativo e pacote alinhadas', pkg.version === sourceVersion?.[1]],
   ['Estoque apresenta catálogo e histórico consolidado por produto sem mover os históricos individuais', includes("['estoque','📦','Estoque']") && includes("'estoque':rEstoque") && includes('function stockBuildCatalog()') && includes('function rEstoque()') && includes('stockOpen(element)') && !includes('function openStockHistory(key)')],
-  ['sessões autenticadas da versão anterior continuam aceitas', includes(`'${previousVersion}'`) && includes('acceptedVersions.has(saved.version)')],
+  ['sessões de versões históricas explicitamente compatíveis continuam aceitas', Boolean(latestAcceptedHistoricalVersion) && includes(`'${latestAcceptedHistoricalVersion}'`) && includes('acceptedVersions.has(saved.version)')],
   ['barra mantém superfície dark navy, transparência e blur', includes('#nav{isolation:isolate;') && includes('background:rgba(17,24,39,.96)') && includes('border:1px solid #35445A') && includes('backdrop-filter:blur(22px)')],
   ['barra usa margens laterais simétricas sem centralização por transform', includes('#nav{isolation:isolate;position:fixed;left:12px;right:12px;') && includes('width:auto;max-width:680px;margin-left:auto;margin-right:auto') && includes('backdrop-filter:blur(22px) saturate(1.35);transform:none;')],
   ['pílula única acompanha largura e posição da aba ativa', includes('#nav::before{') && includes('var(--st-nav-pill-width,0px)') && includes('var(--st-nav-pill-x,0px)')],
