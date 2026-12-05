@@ -1073,3 +1073,5 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Ajuste no próprio checker: o teste de unicidade da declaração de `configProfileHeader()` foi reescrito com contagem por `split()`, evitando escape duplo em expressão regular. O CI anterior identificou esse erro de sintaxe no checker; ele será reexecutado no commit mais recente.
 
 - Segunda correção do cabeçalho: a remoção anterior do bloco órfão também retirou o corpo da função nova, pois ambos começavam com a mesma declaração local. O cabeçalho completo foi restaurado a partir do código validado da branch de referência, mantendo a indicação de preparação do avatar. O CI de aplicação deve confirmar sintaxe e IDs antes de considerar a integração concluída.
+
+- O teste de unicidade do cabeçalho foi simplificado: a verificação anterior procurava uma sequência de variáveis que faz parte legítima do próprio corpo da função e gerava falso positivo. Agora verifica uma única declaração e a chamada do renderer compartilhado; a regra global continua detectando IDs duplicados.
