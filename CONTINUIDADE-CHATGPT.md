@@ -1655,3 +1655,30 @@ Consulta em 2026-12-05:
 - Ampliado o contexto da regex de 500 para 1000 caracteres; nenhuma lógica de produto foi alterada neste ajuste.
 - Commit do checker: `2ab2eff1aa70fe3a6f994fa7c0ffbc5aec66a766`.
 - Aguardar nova execução de `check:routine` para confirmar o resultado.
+
+
+## 99. CI aprovado após correções de data da Rotina — 2026-12-05
+
+### Head validado
+- Commit/head da PR #375: `17277a58f14c19616fbade469fb3848f374e50f2`.
+- `Prepare deployment distribution`: sucesso — run 47539456581.
+  - `check:ui`: passou.
+  - `check:routine`: passou após ampliar a janela da asserção de 500 para 1000 caracteres.
+  - Demais contratos (sync, hierarquia, performance, navegação, notificações, notas, service worker, pickers, receitas, imports e versão): passaram.
+  - Build protegido, verificação de distribuição e validação de configuração Cloudflare sem publicar: passaram.
+- `Validate login and session restoration`: sucesso — run 47539456553.
+- `Test Node.js compatibility`: sucesso — run 47539456582, Node 22 e 24.
+- Links:
+  - https://github.com/AFSKY001/super-tudo/actions/runs/47539456581
+  - https://github.com/AFSKY001/super-tudo/actions/runs/47539456553
+  - https://github.com/AFSKY001/super-tudo/actions/runs/47539456582
+
+### Situação da PR e próximos itens
+- PR #375 continua aberta em draft: https://github.com/AFSKY001/super-tudo/pull/375.
+- Comparação com main confirma branch limpa e sem commits atrás (15 commits à frente, 0 atrás no momento da consulta).
+- Item 4 da revisão visual foi corrigido no cabeçalho do calendário e no subtítulo “Rotina de hoje”; outros possíveis usos de datas cruas em telas distintas ainda precisam ser identificados.
+- Item 6: mapeadas ocorrências do traço em selects genéricos e em campos de avaliação; o campo de equipamento é gerado por função ofuscada `fld()`. Não trocar texto por substituição ampla; identificar com segurança a opção vazia real antes de aplicar placeholder específico “Selecionar equipamento”.
+- Item 5: versão aparece em vários contextos compartilhados de Registro/Ajustes. Não remover helper global inteiro; localizar a inserção exclusiva da tela Gestão e confirmar o local de diagnóstico em Ajustes antes de mover.
+- Item 3: o FAB/grade de Notas já têm espaçamento inferior, mas sobreposição precisa ser reproduzida visualmente para evitar adicionar padding duplicado ou deslocar o editor.
+- Item 2: contrato de espaço inferior e safe-area já passou; falta validação visual na tela Avaliações.
+- Não foi feita alteração em dados, Supabase remoto, autenticação, permissões ou produção. A prévia interativa continua bloqueada até provar isolamento do backend.
