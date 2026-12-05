@@ -26,8 +26,8 @@ requireCheck(headers.trimStart().startsWith('/*'), 'The global Workers Assets he
 for (const header of requiredHeaders) {
   requireCheck(headers.includes(header), 'Missing or changed security header: ' + header);
 }
-requireCheck(!/^\\s*Content-Security-Policy\\s*:/im.test(headers), 'Do not add CSP before the inline-script and CDN policy has a tested nonce/hash plan.');
-requireCheck(!/Permissions-Policy:[^\\n]*camera=\\(\\)/i.test(headers), 'Keep same-origin camera access available for the profile-photo capture flow.');
+requireCheck(!/^\s*Content-Security-Policy\s*:/im.test(headers), 'Do not add CSP before the inline-script and CDN policy has a tested nonce/hash plan.');
+requireCheck(!/Permissions-Policy:[^\n]*camera=\(\)/i.test(headers), 'Keep same-origin camera access available for the profile-photo capture flow.');
 requireCheck(build.includes("'_headers'"), 'The protected distribution must copy _headers into dist.');
 requireCheck(packageJson.scripts?.['build:deploy']?.includes('npm run check:security-headers'), 'The protected build command must run the security-header checker.');
 requireCheck(workflow.includes('run: npm run check:security-headers') && workflow.includes('test -s dist/_headers') && workflow.includes('= "17"'), 'GitHub CI must run the security-header checker and verify the 17-file distribution.');
