@@ -1888,9 +1888,12 @@ Consulta em 2026-12-05:
 - `scripts/check-routine.mjs`: nova asserção garante que o pop use o token global e não volte a uma duração fixa.
 - `docs/UI-REVIEW-2026-12-05.md`: registrada a auditoria dos itens 21–25 e a correção de replay.
 
-### Validação pendente
-- Aguardar CI completo e Workers Preview para o novo HEAD.
-- A inspeção visual anterior cobriu somente a tela de login, sem autenticação. A validação funcional das telas Painel, Desempenho e Rotina deve ser feita sem criar/alterar dados; até lá, considerar a correção validada estaticamente e por CI, não visualmente em todas as rotas.
+### Validação concluída no commit `45a0050`
+- CI completo aprovado: Node 22/24, build, Windows, npm audit, Test patched dependency tree, login-contract e Workers Builds.
+- O build protegido passou pelo checker de UI, checker de Rotina e checker de cabeçalhos; a distribuição foi preparada com 12 arquivos.
+- Workers Preview deployment nº 11 foi criado para o commit `45a0050`; a URL estável da branch permanece disponível abaixo na seção 106.
+- A inspeção visual cobre somente a tela de login em mobile e desktop, sem autenticação. A validação visual funcional de Painel, Desempenho e Rotina permanece pendente; a correção está validada por CI e por inspeção estática, não por uso autenticado.
+- Nenhum login, gravação ou mutação Supabase foi executado.
 
 ### Referências consultadas
 - Apple HIG Motion: https://developer.apple.com/design/human-interface-guidelines/motion — movimento como feedback e orientação, sem distrair.
@@ -1903,4 +1906,17 @@ Consulta em 2026-12-05:
 
 - O primeiro CI do commit `1206826` falhou no novo teste estático de UI em todas as matrizes Node e no login-contract porque a asserção procurava `(now-start)/420` dentro do bloco `routeKey/applyEntryMotion`, enquanto a função `countUp()` fica imediatamente antes dele.
 - O código de animação não falhou em sintaxe; a checagem de segurança HTTP passou. Corrigido o teste para verificar a duração de 420ms na função `countUp()` no HTML completo e manter as demais asserções de escopo por rota.
-- O erro foi do teste que acabamos de adicionar, não um motivo para reverter a proteção contra replay. Aguardar novo CI para validar.
+- O erro foi do teste que acabamos de adicionar, não um motivo para reverter a proteção contra replay. Após corrigir o escopo da asserção, o commit `45a0050` passou em todos os oito checks, inclusive `check:ui` e `check:routine`.
+
+
+## 106. Bloco B2 validado por CI e preview — 05/12/2026
+
+- HEAD de código: `45a005097486e30575893a8c7152d7bd6d5fc9cd` (`test(motion): corrigir escopo da asserção de count-up`).
+- Todos os oito checks passaram: Workers Builds, build, Node.js 22, Node.js 24, Windows dependency/command-spawn, Test patched dependency tree, login-contract e npm dependency audit.
+- Log do build confirma `Super Tudo UI standards check passed`, `check:routine` aprovado e `Read 12 files from the assets directory`.
+- Workers Preview deployment nº 11: `c0d71143-63a9-42b6-a61c-4fa016179c44`, tag `45a0050`, URL imutável https://c0d71143-super-tudo.josealissondos.workers.dev.
+- URL estável da branch: https://integration-ui-global-mainline-20261205-clean-super-tudo.josealissondos.workers.dev.
+- A raiz do preview respondeu HTTP 200 e confirmou os quatro cabeçalhos de segurança. Build da prévia executou `npm run build:deploy` e `npx wrangler preview`, sem publicar na produção.
+- PR #375 continua draft, `mergeable=true`, `mergeable_state=clean`; branch 27 commits à frente e 0 atrás de `main`.
+- A correção de movimento impede replays em atualizações de mesma tela. A parte autenticada ainda precisa de validação visual pelo usuário; nenhuma sessão foi aberta por esta inspeção.
+- Próximo passo: validar o preview com o usuário e, depois, avançar para o próximo bloco pendente da revisão, sem duplicar as animações já existentes.
