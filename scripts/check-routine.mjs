@@ -612,12 +612,14 @@ function extractRoutineFunction(source, signature) {
   const modelB = { id: 'model-b', name: 'Checklist B', sourceChecklistId: 'check-b', activities: [] };
   const profileModel = { id: 'model-profile', name: 'Checklist C', sourceChecklistId: 'check-c', activities: [] };
   const manualModel = { id: 'model-manual', name: 'Manual', activities: [] };
+  const checklistModel = { id: 'model-checklist', name: 'Checklist atribuído manualmente', sourceChecklistId: 'check-c', activities: [] };
   const assignmentA = { id: 'assignment-a', modelId: modelA.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'employee-profile-model' };
   const assignmentB = { id: 'assignment-b', modelId: modelB.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'employee-profile-model' };
   const profileAssignment = { id: 'assignment-profile', modelId: profileModel.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'person-profile' };
   const manualAssignment = { id: 'assignment-manual', modelId: manualModel.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'person-profile' };
+  const checklistAssignment = { id: 'assignment-checklist', modelId: checklistModel.id, executorId: 'employee-1', from: '2026-12-01', until: null, active: true, source: 'checklist-model' };
   const completed = { id: 'completed-a', assignmentId: assignmentA.id, activityId: 'activity-a', executorId: 'employee-1', date: '2026-12-03', status: 'done', madeAt: 123, snapshot: { title: 'Concluída' } };
-  const data = { models: [modelA, modelB, profileModel, manualModel], assignments: [assignmentA, assignmentB, profileAssignment, manualAssignment], occurrences: { [completed.id]: { ...completed } } };
+  const data = { models: [modelA, modelB, profileModel, manualModel, checklistModel], assignments: [assignmentA, assignmentB, profileAssignment, manualAssignment, checklistAssignment], occurrences: { [completed.id]: { ...completed } } };
   let nextId = 0, allowed = true, permissionCalls = 0, generatedDays = 0;
   const person = { id: 'employee-1', n: 'Funcionário', perm: [] };
   const sandbox = {
@@ -650,6 +652,7 @@ function extractRoutineFunction(source, signature) {
   assert.equal(assignmentA.until, '2026-12-04', 'a atribuição encerrada deve terminar no dia anterior à alteração.');
   assert.equal(assignmentB.active, true, 'o modelo que continua selecionado deve permanecer atribuído.');
   assert.equal(profileAssignment.active, true, 'atribuição manual via Rotina deve permanecer ativa mesmo quando o modelo veio de um checklist.');
+  assert.equal(checklistAssignment.active, true, 'atribuição feita pelo menu de checklists deve permanecer ativa quando o cadastro do funcionário for sincronizado.');
   assert.equal(manualAssignment.active, true, 'atribuições manuais sem vínculo com checklist não podem ser alteradas.');
   assert.deepEqual(data.occurrences[completed.id], completed, 'o histórico concluído deve permanecer intacto ao remover uma atribuição.');
   const newModel = data.models.find(item => item.sourceChecklistId === 'check-d');
@@ -668,6 +671,7 @@ function extractRoutineFunction(source, signature) {
   assert.equal(newAssignment.active, false, 'a atribuição do modelo novo deve ser encerrada ao remover a seleção.');
   assert.equal(manualAssignment.active, true, 'atribuições manuais sem vínculo com checklist devem continuar ativas.');
   assert.equal(profileAssignment.active, true, 'limpar as seleções do cadastro não pode encerrar uma atribuição manual de modelo derivado de checklist.');
+  assert.equal(checklistAssignment.active, true, 'limpar as seleções do cadastro não pode encerrar uma atribuição feita diretamente pelo menu de checklists.');
   assert.equal(permissionCalls, 3);
   assert.equal(generatedDays, 3);
 
