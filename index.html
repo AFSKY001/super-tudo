@@ -2773,17 +2773,17 @@ async function profileAvatarCompress(file){
 }
 async function profileAvatarUploadSelected(input){
  const file=input&&input.files&&input.files[0];if(!file)return;
- const uid=profileAvatarUid(),path=uid+'/avatar.webp';let uploaded=false;
+ const uid=profileAvatarUid(),path=uid+'/avatar.webp';let uploaded=false,metadataSaved=false;
  try{
   profileAvatarEditorStatus('Preparando foto…');const blob=await profileAvatarCompress(file);
   profileAvatarEditorStatus('Enviando foto ('+Math.ceil(blob.size/1024)+' KiB)…');
   const {error:uploadError}=await supa.storage.from('profile-avatars').upload(path,blob,{contentType:'image/webp',upsert:true,cacheControl:'0'});
   if(uploadError)throw uploadError;uploaded=true;
   const {error:updateError}=await supa.from('profiles').update({avatar_key:null,avatar_path:path}).eq('id',uid);
-  if(updateError)throw updateError;
+  if(updateError)throw updateError;metadataSaved=true;
   profileAvatarClearCache();await profileAvatarLoadSelf(true);rMenu();profileAvatarEditorOpen();profileAvatarEditorStatus('Foto atualizada.');
  }catch(error){
-  if(uploaded){const {error:cleanupError}=await supa.storage.from('profile-avatars').remove([path]);if(cleanupError)console.warn('Falha ao limpar foto enviada após erro:',cleanupError);}
+  if(uploaded&&!metadataSaved){const {error:cleanupError}=await supa.storage.from('profile-avatars').remove([path]);if(cleanupError)console.warn('Falha ao limpar foto enviada após erro:',cleanupError);}
   profileAvatarEditorStatus('Não foi possível atualizar a foto: '+String(error&&error.message||error));
  }finally{if(input)input.value='';}
 }
