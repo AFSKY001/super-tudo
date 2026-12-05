@@ -1651,3 +1651,17 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Main agora contém o merge acima. Não houve deploy de produção, migração remota, login real ou teste com dados reais.
 - Próximo bloco: revisar Dashboard e Rotina em branch nova sobre a main atual; reaplicar apenas alterações visuais comprovadas, sem copiar arquivos inteiros de branches divergentes. Consultar Apple HIG e Google Material 3 antes de cada bloco visual e registrar fontes/princípios.
 - Prevenção de perdas continua adiada.
+
+
+## 134. Bloco de cartões principais e refinamento visual da Rotina — 05/12/2026
+
+- Criada branch limpa `integration/dashboard-routine-polish-mainline-20261205` sobre a `main` atual após merge #380 e atualização documental.
+- Portado apenas o token global de cartões principais com degradê azul/violeta muito discreto (8%→2% da cor primária), mantendo cartões internos neutros, sem sombra e com raio derivado do cartão externo menos padding. A intenção é recuperar a identidade azul-violeta aprovada sem deixar todos os níveis saturados.
+- Rotina: data de hoje em formato pt-BR, mês do calendário com apenas a primeira letra em maiúscula e duração do pop do checkbox ligada ao token global `--st-motion-base`.
+- O histórico com avatar do usuário foi preservado; não foi copiado o trecho antigo da branch visual que removia avatares.
+- Cache de `routine.js` invalidado por query key `ui=20261205`; app version e cache global não foram alterados. Checker atualizado para reconhecer a URL com query.
+- Checkers de UI e Rotina atualizados com os contratos de superfície de cartões e datas/movimento.
+- Referências consultadas: Apple HIG Layout (https://developer.apple.com/design/human-interface-guidelines/layout), Apple HIG Pickers (https://developer.apple.com/design/human-interface-guidelines/pickers), Google Material 3 (https://developer.android.com/develop/ui/compose/designsystems/material3). Aplicados hierarquia, superfícies tonais, adaptação e seletores legíveis.
+- Ainda não há CI desta branch; PR ainda não criada. Nenhum deploy, login, migration ou alteração remota do Supabase.
+- Próximo passo: revisar diff, executar CI e depois seguir para auditoria funcional separada da atribuição de modelos por perfil, sem copiar helper antigo sem validar permissões.
+- Prevenção de perdas permanece adiada.
