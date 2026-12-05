@@ -1932,7 +1932,7 @@ Consulta em 2026-12-05:
 ### Inspeção visual somente leitura
 - Captura da prévia #375 em viewport mobile 412×915 confirmou que a rota pública carrega a tela de login, sem autenticar. O cabeçalho, marca, cartão de login e campos renderizaram; esta captura não valida cartões internos, Avaliações, Notas, Gestão ou Rotina.
 - A tentativa seguinte de captura foi limitada por HTTP 429 do Browser Rendering, que solicitou aguardar 10 segundos. Não repetir chamadas em sequência; retomar com intervalo adequado.
-- As URLs de preview continuam apontando para Workers de prévia separados, mas o cliente pode usar o endpoint Supabase configurado no código. Manter bloqueadas ações autenticadas até comprovar backend de teste isolado.
+- Verificação read-only do endpoint no index.html e da lista de projetos conectados do Supabase confirmou que o cliente aponta para https://xsvcjfsgkropzdfcehsh.supabase.co, projeto ativo super-tudo-teste (ref xsvcjfsgkropzdfcehsh). Portanto as prévias não apontam para produção. Atenção: os Workers são separados, mas todas as branches compartilham o mesmo backend de teste; alterações feitas em uma prévia aparecem no mesmo projeto de teste. Nenhuma ação autenticada foi executada nesta etapa.
 
 ### Auditoria estática dos achados 2, 3, 5 e 6 da revisão visual
 - Achado 2 (conteúdo atrás da navegação): o CSS atual contém .page-content{min-width:0} e, em mobile, padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)). A barra inferior usa botões de 58px, padding vertical de 7px e offset inferior de 8px. A regra já reserva espaço, mas a reclamação específica da tela Avaliações ainda precisa ser reproduzida em sessão de teste; não aumentar padding global sem confirmar qual contêiner realmente rola.
