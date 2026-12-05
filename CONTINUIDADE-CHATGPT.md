@@ -1662,6 +1662,12 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Cache de `routine.js` invalidado por query key `ui=20261205`; app version e cache global não foram alterados. Checker atualizado para reconhecer a URL com query.
 - Checkers de UI e Rotina atualizados com os contratos de superfície de cartões e datas/movimento.
 - Referências consultadas: Apple HIG Layout (https://developer.apple.com/design/human-interface-guidelines/layout), Apple HIG Pickers (https://developer.apple.com/design/human-interface-guidelines/pickers), Google Material 3 (https://developer.android.com/develop/ui/compose/designsystems/material3). Aplicados hierarquia, superfícies tonais, adaptação e seletores legíveis.
-- Ainda não há CI desta branch; PR ainda não criada. Nenhum deploy, login, migration ou alteração remota do Supabase.
+- PR #381 criada e pronta para revisão. A primeira rodada de CI apontou que o checker de seletores esperava a URL antiga de `routine.js`; o código usa uma query key de cache, então o checker foi ajustado para aceitar URL versionada. Nova rodada de CI pendente. Nenhum deploy, login, migration ou alteração remota do Supabase.
 - Próximo passo: revisar diff, executar CI e depois seguir para auditoria funcional separada da atribuição de modelos por perfil, sem copiar helper antigo sem validar permissões.
 - Prevenção de perdas permanece adiada.
+
+
+### Atualização do bloco 134 — 05/12/2026
+- PR #381: https://github.com/AFSKY001/super-tudo/pull/381.
+- Primeiro CI: login/session passou; build protegido falhou somente no checker de seletores por exigir `routine.js` sem query string. O teste foi corrigido para aceitar a URL versionada, sem relaxar os demais contratos.
+- Commit do ajuste do checker: `5ad6c82606f1fa0de2195d862af644ef885a59a2`. Reexecutar CI no HEAD atual antes de qualquer merge.
