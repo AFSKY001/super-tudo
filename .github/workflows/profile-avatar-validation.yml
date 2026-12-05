@@ -82,7 +82,7 @@ jobs:
           eval "$(supabase status -o env)"
           # Mask all generated local credentials before any test process can emit them.
           for value in "${ANON_KEY:-}" "${SERVICE_ROLE_KEY:-}" "${JWT_SECRET:-}" "${SECRET_KEY:-}"; do
-            if [ -n "$value" ]; then printf '::add-mask::%s\\n' "$value"; fi
+            if [ -n "$value" ]; then printf '::add-mask::%s\n' "$value"; fi
           done
           export API_URL ANON_KEY JWT_SECRET
           node "$GITHUB_WORKSPACE/supabase/avatar-validation/storage_api_delete_test.cjs"
