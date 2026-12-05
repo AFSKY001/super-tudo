@@ -621,7 +621,7 @@ requireCheck(
 requireCheck(
   html.includes("if(profileAvatarTeamOrg!==org){profileAvatarClearTeamCache();profileAvatarTeamOrg=org;}") &&
   html.includes("if(profileAvatarTeamLoadPromise===pending)profileAvatarTeamLoadPromise=null;") &&
-  html.includes("stopCloudSync();\\n        profileAvatarClearCache();"),
+  html.includes("stopCloudSync();\n        profileAvatarClearCache();"),
   'Avatar metadata requests must be isolated by organization and all private image caches cleared on sign-out.'
 );
 
