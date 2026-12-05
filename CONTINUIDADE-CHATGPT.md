@@ -709,3 +709,22 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - A alteração está salva na branch da PR #369. CI e prévia atualizada ainda precisam ser consultados após os commits; não declarar validação completa antes dos resultados.
 - PR #369 permanece aberta e draft; nenhuma mesclagem para `main` nem publicação em produção foi executada. A aprovação visual em Android/Chrome e desktop continua necessária.
 - Próximo passo: acompanhar os workflows, corrigir eventual falha de contrato e abrir a prévia isolada atualizada para conferir todos os módulos em celular e desktop, tema claro e escuro.
+
+
+## 37. Regra permanente de pesquisa antes de implementar — 05/12/2026
+
+- Diretriz solicitada pelo usuário: antes de qualquer implementação ou alteração no programa Super Tudo, pesquisar referências atuais na internet; priorizar documentação oficial da Apple (Human Interface Guidelines e documentação técnica pertinente), fontes reconhecidas de UI/UX e, em seguida, documentação oficial da tecnologia/serviço envolvido.
+- A pesquisa deve ser específica à tarefa. Para UI, consultar Apple HIG e sistemas de design/UI/UX reconhecidos; para Supabase, GitHub, Cloudflare, navegador, armazenamento, segurança ou outras tecnologias, consultar também suas documentações oficiais. Não usar apenas uma pesquisa genérica para justificar qualquer alteração.
+- Registrar neste arquivo, a cada etapa relevante: pergunta/escopo pesquisado, fontes e links, princípios/requisitos extraídos, decisão técnica, arquivos/commits alterados, testes executados e pendências. Se a pesquisa indicar risco ou custo, registrar antes de implementar.
+- Não confundir pesquisa com validação: referências orientam a solução, mas não substituem testes automatizados, inspeção visual real, teste em Android/desktop ou aprovação do usuário quando exigida.
+- Fontes consultadas ao registrar esta regra e para orientar o futuro recurso de avatar/foto de perfil:
+  - Apple Human Interface Guidelines — Image views: https://developer.apple.com/design/human-interface-guidelines/image-views (usar imagens para conteúdo fotográfico, manter escala/tamanho consistente e evitar tratar uma imagem passiva como controle interativo).
+  - Apple Human Interface Guidelines — Images: https://developer.apple.com/design/human-interface-guidelines/images (considerar fatores de escala/resolução, formato adequado e testar em dispositivos reais).
+  - Apple Human Interface Guidelines: https://developer.apple.com/design/human-interface-guidelines/ (princípios gerais de plataforma, acessibilidade, layout e componentes).
+  - Supabase Storage Image Transformations: https://supabase.com/docs/guides/storage/serving/image-transformations (redimensionamento, qualidade, WebP; transformação hospedada requer Pro ou superior conforme documentação consultada em 05/12/2026).
+  - Supabase Storage buckets: https://supabase.com/docs/guides/storage/buckets/fundamentals (diferença entre buckets públicos/privados e URLs assinadas).
+  - Supabase Storage access control: https://supabase.com/docs/guides/storage/security/access-control (políticas RLS controlam operações de arquivo).
+  - Supabase Storage optimization: https://supabase.com/docs/guides/storage/production/scaling (reduzir dimensões, limitar upload e usar cache-control para reduzir tráfego).
+  - Material Design 3 — Lists guidelines (referência de composição, alinhamento consistente de avatares e imagens na borda inicial das linhas): https://m3.material.io/components/lists/guidelines . A pesquisa encontrou também uma cópia espelhada com conteúdo de listas/avatares; preferir a fonte oficial Material quando disponível.
+- Decisões preliminares para avatar, ainda não implementadas: uma imagem otimizada por pessoa; recorte de rosto coerente; gerar miniatura no dispositivo para evitar depender de transformação paga; fallback com iniciais; exibir foto somente quando identificar pessoa acrescentar valor; alinhar avatar consistentemente à esquerda do nome; manter texto/nome como identificação acessível; cache e acesso privado com autorização por empresa/usuário. Dimensões/qualidade finais devem ser definidas após verificar o código, os perfis e as políticas existentes, não presumidas.
+- Este registro não autoriza por si só alterações de banco, políticas, autenticação, produção ou migrações. Preservar a regra de não publicar em produção nem fazer merge sem aprovação explícita.
