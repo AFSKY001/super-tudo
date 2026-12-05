@@ -617,6 +617,14 @@ requireCheck(
   'Routine history must use the shared avatar bridge without duplicating profile queries.'
 );
 
+
+requireCheck(
+  html.includes("if(profileAvatarTeamOrg!==org){profileAvatarClearTeamCache();profileAvatarTeamOrg=org;}") &&
+  html.includes("if(profileAvatarTeamLoadPromise===pending)profileAvatarTeamLoadPromise=null;") &&
+  html.includes("stopCloudSync();\\n        profileAvatarClearCache();"),
+  'Avatar metadata requests must be isolated by organization and all private image caches cleared on sign-out.'
+);
+
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
   for (const failure of failures) console.error('- ' + failure);
