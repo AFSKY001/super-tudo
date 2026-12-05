@@ -496,3 +496,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Os dois arquivos foram relidos após gravação. O lock contém uma única entrada node_modules/minimatch e ela aponta para 11.0.10; package.json e lockfile estão alinhados quanto ao override. A validação definitiva depende de npm ci, auditoria e build no CI.
 - A versão corrigida é apenas ferramenta de desenvolvimento/build; não altera o código servido nem a versão do aplicativo. Não houve mudança de autenticação, dados, permissões ou deploy.
 - Próxima etapa: confirmar que npm ci instala minimatch 11.0.10 e que o workflow de remediação conclui; depois conferir check:notes, UI global, build protegido e preview da PR #369. Se restar vulnerabilidade baixa sem correção, ajustar a política do workflow sem esconder ou rebaixar o alerta.
+
+
+### CI parcial após corrigir minimatch e limpar o mural — 05/12/2026
+
+- No HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8, o workflow Test dependency security remediation (run 47505097729) concluiu com sucesso: npm ci, npm audit fix, verificação de vulnerabilidades high/critical, contrato de sync, padrões globais de UI e upload do manifesto candidato passaram.
+- Dependency security audit (run 47505097720) também concluiu com sucesso.
+- No build principal da PR (run 47505097704), passaram todos os contratos até o build protegido: sync, setores, Progresso, Home, navegação, sons, UI global, confiabilidade de notificações, Rotina/calendário, Service Worker, pickers, receitas/Lançamentos, Notas e segurança, importações CSV, versão, configuração Cloudflare e verificação da distribuição.
+- A etapa de preview isolado estava em andamento na última consulta. Ainda não declarar o workflow completo nem a publicação da prévia até confirmar o resultado final. O deploy protegido de produção segue condicionado e não foi autorizado.
