@@ -1098,3 +1098,12 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Commits: `da5643be621420bc8cc8f3be0d05bad7610e15e5` (runtime); `a6cc3322aba65d9e2131f72d9646bcdbdfbcf535` (checker); `eb1b6adf7c29a920e2a9a1ad13067c6797640199` (documentação). A execução do CI foi iniciada para os novos commits; no momento deste registro, workflows de PR/build/Node/Supabase estavam em andamento. Não declarar aprovação até conclusão no SHA mais recente.
 - Testes/referências: a validação Supabase anterior no SHA `c8ba489de25b87df6dd6ba1e8eec860a5988917c` permaneceu verde (runs 47531059575, 47531059566, 47531059563 e 47531059639). Os novos runs iniciados são 47531392569, 47531392535, 47531392551, 47531392574 e 47531397648; verificar conclusão antes de qualquer preview.
 - Nenhuma migration remota, alteração de dados, mudança de permissões, preview/deploy ou alteração na `main`. PR #373 segue draft.
+
+
+## 85. Ajuste do checker e revalidação em andamento (2026-12-05)
+
+- A primeira execução do novo checker falhou por um falso negativo na própria asserção: a string de teste continha escape duplicado para a quebra de linha do listener `SIGNED_OUT`. Não era falha de runtime. Corrigido em `scripts/check-ui-standards.mjs`, commit `c2c763212791c1a462dced2bbbaf0fc2eeb72be4`.
+- No run `47531452247` (commit anterior `2d81b1f`, que já contém a correção de runtime e o checker), a etapa **Verify global UI standards** concluiu com sucesso. A etapa de build protegido ainda estava em andamento no momento da consulta. No run Node `47531446850`, Node 24 concluiu com sucesso e Node 22 seguia executando. O contrato de login no SHA atual `c2c7632` passou no run `47531452264`.
+- A suíte Supabase local do SHA atual estava aguardando runner no run `47531452273`; não declarar a nova rodada de RLS/Storage concluída até aparecer resultado final. Os runs cancelados/falhos em SHAs intermediários foram substituídos por novas execuções após cada push.
+- O `npm audit --audit-level=high` não encontrou vulnerabilidade high/critical; reportou uma vulnerabilidade **low** em `minimatch` (11.0.6–11.0.9), fora do limiar bloqueante atual. Não atualizar dependências como parte desta correção de sessão/cache, para evitar mudança de escopo.
+- Próximo passo: aguardar os quatro fluxos no SHA final, conferir se todos concluíram, então registrar os resultados definitivos. Sem preview visual até estabelecer bloqueio de mutações no backend conectado. Sem migration remota, deploy, alteração da `main` ou merge.
