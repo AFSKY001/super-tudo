@@ -40,7 +40,7 @@ assert.match(Pickers.segmentado([{v:'none',t:'Não'},{v:'required',t:'Obrigatór
 assert.match(Pickers.interruptor('Atividade obrigatória',true),/role="switch"/);
 assert.doesNotMatch(Pickers.interruptor('Atividade obrigatória',true),/type="checkbox"/);
 assert.match(Pickers.campoEscolha([{v:'x',t:'Função X'}],'x'),/<template data-picker-options>/);
-assert.match(index,/src="\/pickers\.js"><\/script><script src="\/routine\.js">/);
+assert.match(index,/src="\/pickers\.js"><\/script><script src="\/routine\.js(?:\?[^"]*)?">/);
 assert.match(index,/\.stp-days\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
 assert.match(index,/\.stp-activity-controls\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(index,/@media\(prefers-reduced-motion:reduce\)\{\.stp-field/);
