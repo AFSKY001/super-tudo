@@ -71,4 +71,14 @@ assert.notEqual(pimFingerprint('arquivo A','Açougue'),pimFingerprint('arquivo B
 assert.notEqual(pimFingerprint('mesmo arquivo','Açougue'),pimFingerprint('mesmo arquivo','Padaria'));
 assert.equal(pimFingerprint('mesmo arquivo','Açougue'),pimFingerprint('mesmo arquivo','Açougue'));
 
+
+const importStart=html.indexOf('async function impXL(');
+const importEnd=html.indexOf('const CFT=',importStart);
+assert.ok(importStart>=0&&importEnd>importStart,'Spreadsheet import handler must remain identifiable');
+const importHandler=html.slice(importStart,importEnd);
+const snapshotAt=importHandler.indexOf('_0ximportSnapshot=JSON.parse(JSON.stringify(S))');
+const mutationAt=importHandler.indexOf("S['log'][_0x3efa41]=S['log'][_0x3efa41]||[]");
+assert.ok(snapshotAt>=0&&mutationAt>snapshotAt,'Spreadsheet import must snapshot state before creating or mutating its destination log');
+assert.match(importHandler,/if\(save\(\)\)\{[\s\S]*?Object\.keys\(S\)\.forEach\(key=>delete S\[key\]\);Object\.assign\(S,_0ximportSnapshot\)/,'Failed spreadsheet persistence must restore the complete pre-import state');
+
 console.log('Import checks passed: CSV quoting/multiline, aliases, totals, duplicates, malformed quotes and fingerprints.');
