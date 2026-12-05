@@ -2245,7 +2245,7 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
 
 /* Bloco de notas — mural de post-its integrado ao design system */
 html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
-.nt-page{position:relative;min-height:65vh;padding:4px 0 88px;overflow-x:clip;overscroll-behavior-x:contain;animation:nt-fade .22s ease both}
+.nt-page{position:relative;min-height:65vh;padding:4px 0 calc(112px + env(safe-area-inset-bottom,0px));overflow-x:clip;overscroll-behavior-x:contain;animation:nt-fade .22s ease both}
 .nt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 2px 14px}
 .nt-head h2{margin:8px 0 2px;font-size:clamp(21px,4vw,27px);letter-spacing:-.04em}
 .nt-back{min-height:44px;padding:7px 11px;border:1px solid var(--ui-card-border);border-radius:12px;background:var(--superficie);color:var(--texto);font:600 13px system-ui}.nt-editor .nt-back{background:#ffffffa8;color:#202938;border-color:var(--ui-card-border)}
@@ -2337,9 +2337,7 @@ html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
 .nt-readonly{margin:8px 0 0;padding:9px 10px;border:1px solid var(--ui-card-border);border-radius:10px;background:var(--sf);color:var(--mu);font-size:11px}
 @keyframes nt-fade{from{opacity:0}to{opacity:1}}
 @keyframes nt-spin{to{transform:rotate(360deg)}}
-@media(min-width:720px){.nt-list{gap:10px}.nt-card{flex-direction:row;align-items:center;gap:14px}.nt-card-main{flex:1 1 auto}.nt-card-actions{flex:0 0 auto;justify-content:flex-end}.nt-page{padding-bottom:30px}.nt-fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:380px){.nt-card{padding:10px}.nt-card-actions button.nt-action{min-height:34px;padding:5px 8px;font-size:10px}}
-@media(prefers-reduced-motion:reduce){.nt-page,.nt-card,.nt-pin,.nt-empty,.nt-spinner,.nt-editor,.nt-fab,.nt-color-dot{animation:none;transition:none}.nt-spinner{border-top-color:var(--borda)}}
+@media(prefers-reduced-motion:reduce){.nt-page,.nt-pin,.nt-empty,.nt-spinner,.nt-editor,.nt-fab,.nt-color-dot{animation:none;transition:none}.nt-spinner{border-top-color:var(--borda)}}
 
 
 .nt-card-body .tc-vermelho{color:#8B1E2D}.nt-card-body .tc-azul{color:#164B87}.nt-card-body .tc-verde{color:#155A32}.nt-card-body .tc-roxo{color:#542477}
@@ -2384,22 +2382,13 @@ body.nt-editing .nt-editor{min-height:calc(100dvh - env(safe-area-inset-top,0px)
 
 /* Refinamento visual do mural e do editor de notas */
 .reg-module-svg{display:block;width:25px;height:25px;margin:0 auto 2px;color:var(--cor-primaria);}
-.nt-page{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
-.nt-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;}
-.nt-card{position:relative;min-height:126px;gap:10px;padding:16px;border:1px solid var(--ui-card-border);border-top:3px solid var(--nt-bg);border-left:1px solid var(--borda);border-radius:16px;background:linear-gradient(155deg,var(--superficie),var(--superficie-2));box-shadow:0 5px 16px #17202f0b;}
-.nt-card:active{background:var(--superficie-2);}
-.nt-card h3{font-size:15px;line-height:1.35;letter-spacing:-.02em;}
-.nt-card-body{margin-top:7px;font-size:13px;line-height:1.55;-webkit-line-clamp:3;}
-.nt-card footer{margin-top:12px;padding-top:9px;border-top:1px solid var(--borda);font-size:11px;}
-.nt-card-actions{padding-top:2px;}
-.nt-card-actions button.nt-action{border-radius:10px;background:var(--superficie);}
 .nt-editor{position:relative;min-height:calc(100dvh - 150px);margin:-4px -2px 0;padding:14px clamp(14px,3vw,22px);border:1px solid color-mix(in srgb,var(--tx) 12%,var(--bd));border-top:5px solid color-mix(in srgb,var(--nt-bg) 72%,var(--cd));border-radius:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--nt-bg) 24%,var(--cd)) 0,color-mix(in srgb,var(--nt-bg) 10%,var(--cd)) 150px,var(--cd) 290px);color:var(--tx);box-shadow:var(--ui-shadow-card,0 12px 32px color-mix(in srgb,var(--fundo) 8%,transparent));}
 .nt-editor-head{padding-bottom:11px;border-bottom:1px solid color-mix(in srgb,var(--tx) 14%,var(--bd));margin-bottom:14px;}
 .nt-editor .nt-title{min-height:58px;margin:5px 0 10px;padding:12px 2px;border-bottom:1px solid color-mix(in srgb,var(--tx) 18%,var(--bd));font-size:clamp(25px,5vw,30px);letter-spacing:-.04em;color:var(--tx);}
 .nt-editor .nt-body{min-height:42vh;padding:16px 3px 24px;font-size:16px;line-height:1.7;}
 .nt-editor-tools{flex-wrap:wrap;padding:5px;border:1px solid color-mix(in srgb,var(--bd) 82%,var(--cd));border-radius:15px;background:color-mix(in srgb,var(--cd) 88%,transparent);box-shadow:var(--ui-shadow-card,0 4px 14px color-mix(in srgb,var(--fundo) 7%,transparent));}
-@media(max-width:560px){.nt-list{grid-template-columns:minmax(0,1fr);}.nt-card{min-height:116px;padding:15px;}.nt-editor{margin:0 -4px;padding:12px 13px;border-radius:17px;}}
-@media(prefers-reduced-motion:reduce){.nt-card{transition:none;}}
+@media(max-width:560px){.nt-editor{margin:0 -4px;padding:12px 13px;border-radius:17px;}}
+
 .eval-type-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:6px}.eval-type-icon .reg-menu-svg{width:17px;height:17px;flex:0 0 17px}.eval-heading-icon{display:inline-flex;align-items:center;vertical-align:middle;margin-right:5px}
 
 /* Avaliações — resumo de equipe com hierarquia visual própria */
