@@ -505,6 +505,9 @@ assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=
 
 assert.ok(routineSource.includes('function syncEmployeeProfileRoutineAssignments(pid,selectedChecklistIds)'),,'O cadastro de funcionário precisa sincronizar a seleção de modelos com as atribuições nativas da Rotina.');
 assert.ok(routineSource.includes('root.rtSyncEmployeeProfileRoutineAssignments=syncEmployeeProfileRoutineAssignments')&&indexSource.includes('window.rtSyncEmployeeProfileRoutineAssignments'),'A ponte chamada pelo cadastro deve estar realmente exposta pelo módulo Rotina.');
+assert.ok(indexSource.includes("const _0xroutinePerson=")&&indexSource.includes("window.rtSyncEmployeeProfileRoutineAssignments(_0xroutinePerson['id'],_0x40cc98['ckModels'])"),'Salvar o cadastro deve executar a sincronização das seleções de checklist com a Rotina antes de confirmar o cadastro.');
+assert.ok(indexSource.includes("'ckModels':$('employeeRoutineModelValues')?_0x45c7e4('tckm'):(_0x381f2f&&Array.isArray(_0x381f2f.ckModels)?_0x381f2f.ckModels:[])'),'Quando o seletor não estiver disponível, o cadastro deve preservar as atribuições já existentes.');
+assert.ok(indexSource.includes("_0xroutineOccurrencesBefore=JSON['parse'](JSON['stringify'](S['routineOccurrences']||{}))")&&indexSource.includes("S['routineOccurrences']=_0xroutineOccurrencesBefore"),'Falha no salvamento deve restaurar também as ocorrências materializadas antes de tentar gravar a atribuição.');
 
 function extractRoutineFunction(source, signature) {
   const start = source.indexOf(signature);
