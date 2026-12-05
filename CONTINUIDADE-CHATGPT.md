@@ -1405,3 +1405,48 @@ Princípios extraídos para orientar as próximas mudanças:
 - Próximo passo técnico: abrir uma branch limpa a partir da main atual para a integração visual; reconciliar primeiro o contrato de tokens e a camada global de cartões; depois portar por partes as alterações de Home, navegação, menus, Notas, Avaliação e Rotina que passarem na comparação com o código atual.
 - A prévia visual integrada deverá ter uma barreira de escrita comprovável ou backend descartável antes de ser usada para testes funcionais. Não reutilizar a URL da PR #373 para gravação.
 - Nesta etapa não houve mudança no código do app, não foi criada branch nova, não houve merge, migration remota, gravação no Supabase, alteração de secrets/permissões ou deploy de produção. Este registro documenta a validação e a decisão de integração.
+
+
+## 90. Preparação da integração visual limpa — Bloco A (2026-12-05)
+
+### 90.1 Nova branch de trabalho
+- Criada a branch `integration/ui-global-mainline-20261205` diretamente da `main` atual, sem alterar `main` e sem mesclar PRs antigas.
+- Base confirmada: `f7a81b206130bcb12b7d7c23c8ac1f62d2beacbc`.
+- O histórico completo e atualizado deste documento foi transportado da branch de continuidade de avatares para a nova branch, preservando as seções anteriores. Commit do transporte: `4596b170be5da92587fb0a4907c4646f708baf23`.
+- A branch nova ainda não contém alterações de código do Bloco A; até aqui, somente o documento de continuidade foi copiado.
+
+### 90.2 Auditoria do baseline visual da main
+- Inspecionados `index.html`, `docs/UI-DESIGN-SYSTEM.md`, `scripts/check-ui-standards.mjs`, `routine.js`, `notes.js`, `wrangler.jsonc` e a auditoria visual anexada à PR #369.
+- O contrato global atual já possui `--ui-card-padding:16px`, `--ui-card-radius:16px`, `--ui-card-margin:9px`, `--ui-card-shadow` e `--ui-card-background:var(--cd)`; o checker da main ainda valida a superfície sólida.
+- A Home atual usa grade de 12 colunas no desktop e uma coluna no celular; o contrato de cartões globais aplica padding de 16px, raio 16px e margem 9px. A avaliação de densidade deve considerar os cartões iniciais que o usuário achou grandes, mas sem reduzir alvos de toque ou prejudicar leitura.
+- Os atalhos de menus de Registro têm altura mínima de 98px no CSS base e 76px no submenu; em desktop 104px. A PR #369 remove essas alturas e estilos locais para deixar o contrato global controlar o componente. Essa mudança pode compactar a grade, mas precisa ser verificada por breakpoint e não deve ser aplicada cegamente a todos os cartões.
+- O design system da main documenta o padrão antigo de cartões sólidos e reconhece camadas históricas de CSS. A implementação precisa consolidar o contrato efetivo, não acrescentar mais um bloco de overrides paralelo.
+- O token global `--ui-card-background` é declarado uma vez na main; a PR #372 propõe substituir seu valor por degradê sutil baseado em `--cor-primaria` e `--cd`. A PR #369 já referencia `--ui-card-surface` com fallback para `--ui-card-background`, portanto os dois trabalhos podem ser unificados com um único nome/fonte de verdade e uma única regra de cartão aninhado neutro.
+
+### 90.3 Direção de identidade visual — sem decisão final presumida
+- A auditoria visual incluída na PR #369 registra que a logo é vermelha, mas também registra que a proposta anterior de simplesmente trocar a interface para vermelho foi parcial e não foi aprovada pelo usuário.
+- O usuário já disse que a alteração que viu parecia a interface antiga com vermelho. Portanto, não repetir a troca isolada de cor nem declarar uma paleta vermelha como identidade final.
+- A preferência já registrada de azul e violeta deve permanecer como referência candidata: superfícies escuras `#111827` / `#1B2637`, azul `#8AB4F8`, violeta `#A99BFF` e degradê azul→violeta discreto. Vermelho funcional permanece reservado a erro/ações destrutivas até a comparação visual completa com a logo.
+- A PR #369 propõe tokens claros `#315FCB` e violeta `#6B5CE7`, e tokens escuros `#8AB4F8` / `#A99BFF`; são candidatos técnicos a comparar, não decisão final automática.
+- A nova proposta precisa mostrar uma mudança real de composição e hierarquia em Home, menus e cartões; não basta alterar uma cor ou aplicar gradiente a tudo.
+
+### 90.4 Pesquisa oficial consultada antes de iniciar a implementação
+Consulta em 2026-12-05:
+- Apple HIG — Image views: https://developer.apple.com/design/human-interface-guidelines/image-views — usar imagens em tamanho consistente, não tornar imagem decorativa acidentalmente interativa.
+- Apple HIG — Privacy: https://developer.apple.com/design/human-interface-guidelines/privacy — transparência e proteção de dados pessoais.
+- Apple HIG — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — agrupamento, hierarquia e adaptação do conteúdo ao espaço.
+- Apple HIG — Design principles: https://developer.apple.com/design/human-interface-guidelines/design-principles — clareza, consistência e feedback.
+- Google Android — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — contraste de texto de pelo menos 4,5:1, descrição de ícones/imagens, suporte a TalkBack e alvos de toque de 48dp.
+- Google Android — Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout — reflow, breakpoints adaptáveis e largura máxima de conteúdo para evitar esticar cartões e controles.
+- Cloudflare — Workers Previews: https://developers.cloudflare.com/workers/previews/get-started/ — previews públicos por padrão e configuração própria de variáveis/bindings; o cliente web do Super Tudo ainda precisa de backend isolado.
+- Cloudflare — Version URLs: https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/ — Version URLs usam os recursos de produção da versão e não equivalem a preview isolado.
+- Supabase JS — onAuthStateChange: https://supabase.com/docs/reference/javascript/auth-onauthstatechange — usar evento SIGNED_OUT para limpeza de dados de sessão.
+- Supabase JS — signOut: https://supabase.com/docs/reference/javascript/auth-signout — comportamento do logout local/global e eventos.
+- A aplicação ao Super Tudo será: hierarquia visual e densidade revisadas sem encolher indiscriminadamente os alvos; cartões e controles responsivos; imagens de avatar consistentes; preservar acessibilidade e privacidade.
+
+### 90.5 Estado e próximo passo
+- Feito: branch limpa criada a partir da main atual; histórico de continuidade preservado; baseline de cartões, Home, menus e identidade auditado; PRs #369/#372 comparadas e conflitos de contrato identificados.
+- Em andamento: revisão detalhada das alterações visuais da PR #369 para separar Home/identidade global das alterações de Rotina e Notas, que pertencem aos blocos B e E.
+- Pendente: definir o conjunto exato de alterações do Bloco A a portar; unificar `--ui-card-background` e `--ui-card-surface`; ajustar densidade dos cartões com comparação real; revisar todos os menus/submenus e estados.
+- Bloqueado: preview funcional interativo seguro até existir bloqueio verificável de escrita ou backend descartável. A URL da PR #373 continua apontando para o Supabase configurado no frontend e não deve ser usada para gravações.
+- Nenhuma alteração no código do app, migration remota, dados, permissões, secrets, merge ou deploy de produção foi feita nesta preparação.
