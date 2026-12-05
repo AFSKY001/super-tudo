@@ -822,6 +822,14 @@ requireCheck(!html.includes('.config-menu-card:active{') &&
   'Settings menu cards must use the shared touch and keyboard-focus behavior instead of isolated overrides.'
 );
 
+requireCheck(
+  html.includes('function configMenuCard(icon,label,hint,action){') &&
+  html.includes('function rRegMenuCard(key,label,action){') &&
+  !html.includes('class="reg-menu-tile config-menu-card" aria-label=') &&
+  !html.includes('class="reg-menu-tile" data-reg-area=') ,
+  'Menu cards must expose their visible title and hint as their accessible name instead of replacing them with a title-only aria-label.'
+);
+
 requireCheck(!html.includes('.reg-menu-tile:focus-visible{') &&
   html.includes('button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{') &&
   html.includes('outline:2px solid var(--vi)') && html.includes('outline-offset:2px'),
