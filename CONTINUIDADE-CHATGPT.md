@@ -662,3 +662,14 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Resultado: nenhum novo outlier comprovado por análise estática e nenhuma alteração de runtime nesta etapa. A revisão identificou que vários módulos já foram refinados em commits anteriores; não repetir essas mudanças.
 - Próxima etapa: validar a Home/Alertas visualmente na prévia com o usuário e recolher capturas de Desempenho/Gestão/Ajustes somente se algum cartão ainda parecer excessivo. Sem evidência visual, preservar as dimensões funcionais e seguir com auditoria de interações/consistência, não reduzir todos os cartões por igual.
 - Documento atualizado nas branches `main` e `integration/mainline-ui-notes-20261203`; PR #369 permanece isolada, sem merge ou deploy oficial.
+
+
+## 33. Consistência dos raios dos cartões da Home — 05/12/2026
+
+- Identificada uma divergência objetiva entre o contrato global (`--ui-card-radius:16px`) e a regra mobile da Home: `.dashboard-home>.dashboard-widget` forçava `border-radius:18px` em telas até 680px.
+- Corrigida a regra original no próprio bloco responsivo para `border-radius:var(--ui-card-radius)`. Nenhum override novo foi criado; não houve alteração de padding, altura, gráficos, conteúdo, cores, sombra, cartões internos ou outros módulos.
+- Commit da correção em `integration/mainline-ui-notes-20261203`: `8f04c843ed2bc8316b5288cdfaed9e4232efd31b`.
+- Consulta de workflows para o commit não retornou execução associada até o momento do registro. Portanto, correção ainda pendente de CI e de inspeção visual na prévia; não declarar validada.
+- Auditoria estática anterior: tokens globais definem raio 16px, padding 16px, nested padding 12px e raio interno calculado; cartões `.c .c` usam a fórmula concêntrica. Mantidos estados e exceções responsivas que não contradizem o contrato.
+- Próxima etapa: confirmar disparo/conclusão do CI e validar visualmente a Home em viewport mobile; depois revisar os mesmos tokens em superfícies de introdução, menus e cartões de módulos, sem padronizar elementos semanticamente diferentes como campos, chips e botões.
+- Sem merge, rebase, force-push ou publicação oficial.
