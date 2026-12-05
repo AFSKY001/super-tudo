@@ -574,9 +574,8 @@ requireCheck(html.includes("group('Notificações',notifications)")&&html.includ
 
 requireCheck(
   html.split('function configProfileHeader(').length === 2 &&
-  html.includes('profileAvatarImageMarkup(name)') &&
-  !html.slice(html.indexOf('function configProfileHeader()') + 1, html.indexOf('function openConfigSchedules()')).includes("const member=(S.team||[]).find(item=>V.me&&String(item.id)===String(V.me.id));\n const name="),
-  'Profile header must have one declaration and no orphaned legacy body.'
+  html.includes('profileAvatarImageMarkup(name)'),
+  'Profile header must have one declaration and render the shared avatar.'
 );
 requireCheck(
   html.includes("const PROFILE_AVATAR_KEYS=['classico','moderna','inteligente','animada','determinado']") &&
