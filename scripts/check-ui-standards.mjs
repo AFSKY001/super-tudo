@@ -822,6 +822,12 @@ requireCheck(!html.includes('.config-menu-card:active{') &&
   'Settings menu cards must use the shared touch and keyboard-focus behavior instead of isolated overrides.'
 );
 
+requireCheck(!html.includes('.reg-menu-tile:focus-visible{') &&
+  html.includes('button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{') &&
+  html.includes('outline:2px solid var(--vi)'),
+  'All module menu tiles must inherit the shared violet keyboard-focus indicator instead of overriding it locally.'
+);
+
 
 const nestedSurfaceRule = html.match(/\.page-content \.c \.c,\s*\.sheet > \.c \.c\{([^}]*)\}/)?.[1] || '';
 requireCheck(!!nestedSurfaceRule &&
