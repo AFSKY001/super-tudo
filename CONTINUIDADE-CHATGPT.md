@@ -697,3 +697,15 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Novo workflow `Prepare deployment distribution` para o commit documental `07bf53b` foi iniciado (run `47510418290`); no momento do registro, job `build` ainda estava em andamento. Não declarar CI concluído. A execução anterior `47510392795` foi cancelada pelo fluxo de execução.
 - Nenhuma mudança funcional em Rotina, permissões, autenticação, banco, dados ou versão do aplicativo. Sem merge, rebase, force-push ou deploy oficial.
 - Próxima etapa: acompanhar o CI atual, corrigir qualquer falha real com teste correspondente e depois inspecionar a prévia em Android/desktop e nos temas claro/escuro. Continuar a limpeza apenas em regras comprovadamente inativas; não apagar camadas que preservam estados ou responsividade.
+
+## 36. Cabeçalho compartilhado e identidade da conta em Ajustes — 05/12/2026
+
+- Aplicada a reorganização no componente compartilhado `R0()` de `index.html`, portanto alcança Painel, Rotina, Avaliações, Desempenho, Equipe, Gestão e Ajustes sem criar cabeçalhos isolados.
+- Removida do cabeçalho de cada módulo a caixa duplicada “Conta conectada” com nome/usuário. O cabeçalho comum passa a apresentar somente o título e a descrição do módulo, com o marcador discreto “ÁREA ATUAL”; a faixa superior da aplicação continua responsável pela marca, sincronização global e notificações.
+- O cartão de perfil já existente em Ajustes foi completado: nome da pessoa, `@usuário` quando disponível, tipo/função da conta (Master, Administrador, Gerente etc.) e estado de sincronização. O nome e a função permanecem conceitos separados.
+- CSS legado de `.account-indicator` removido, sem criar camada de override. Mantidos tokens, cores, identidade azul-violeta, cartões, navegação, permissões, autenticação, sincronização e lógica de negócio.
+- Commits na branch `integration/mainline-ui-notes-20261203`: `b0c29f2` (componente compartilhado), `5311dc7` (contrato automatizado) e `ee09a1c` (Design System).
+- O teste `scripts/check-ui-standards.mjs` agora exige cabeçalho compartilhado, presença de nome/usuário/função no perfil de Ajustes e ausência do indicador antigo.
+- A alteração está salva na branch da PR #369. CI e prévia atualizada ainda precisam ser consultados após os commits; não declarar validação completa antes dos resultados.
+- PR #369 permanece aberta e draft; nenhuma mesclagem para `main` nem publicação em produção foi executada. A aprovação visual em Android/Chrome e desktop continua necessária.
+- Próximo passo: acompanhar os workflows, corrigir eventual falha de contrato e abrir a prévia isolada atualizada para conferir todos os módulos em celular e desktop, tema claro e escuro.
