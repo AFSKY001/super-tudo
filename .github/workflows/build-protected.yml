@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, integration/setores-rotina-segura-20261201, integration/finalizacao-bloco1-20261203]
+    branches: [main, integration/setores-rotina-segura-20261201, integration/finalizacao-bloco1-20261203, feature/profile-avatars]
   workflow_dispatch:
     inputs:
       confirm_production:
