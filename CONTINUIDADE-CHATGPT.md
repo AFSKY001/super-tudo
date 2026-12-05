@@ -1710,3 +1710,14 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - **Segurança da prévia:** o app ainda referencia o endpoint Supabase de produção. A prévia serve para inspeção visual; não fazer login nem gravar dados até configurar/confirmar um Supabase de staging.
 - PRs #369 e #382 permanecem sem merge; nenhum código foi apagado dos históricos antigos. Não mesclar a #383 à `main` nem publicar a versão estável sem aprovação do usuário.
 
+## Prévia de desenvolvimento válida — 05/12/2026
+
+- Build atual: `7b3e3f0c-e54a-44a6-9f66-af4cc41617a1`, commit `3ed69c6152c1df0307992bfdc44ccc64f549515e`, branch `integration/consolidated-ui-routine-20261205`.
+- URL persistente da prévia: `https://integration-consolidated-ui-routine-20261205-super-tudo.josealissondos.workers.dev`.
+- URL única desta implantação: `https://0191cc64-super-tudo.josealissondos.workers.dev`.
+- Build confirmado nos logs: `npm run build:protected` executado; 19 arquivos em `dist`; `index.html` com 1.245.449 bytes; 7 scripts inline protegidos; Service Worker protegido; sem source maps; nenhum arquivo de projeto Supabase incluído.
+- Deploy executado por `npx wrangler preview`, com resultado `Preview: integration/consolidated-ui-routine-20261205 (updated)`. Não foi usado `wrangler deploy`; o Worker está isolado em preview. O build antigo `c46b8506-0aa9-4a1b-9818-d02e8441bcc6` foi anterior à correção do comando e deve ser ignorado.
+- Trigger de preview está limitado à branch de integração; `build_command` é `npm run build:protected` e `deploy_command` é `npx wrangler preview`. O trigger de produção não foi alterado.
+- CI do commit `3ed69c6152c1df0307992bfdc44ccc64f549515e` aprovado: build protegido, Node 22, Node 24, Windows, auditoria de dependências, árvore de dependências corrigida, login/sessão e Workers Builds.
+- A prévia continua ligada ao endpoint Supabase de produção: somente inspeção visual, sem login e sem gravação. A validação funcional requer staging Supabase.
+
