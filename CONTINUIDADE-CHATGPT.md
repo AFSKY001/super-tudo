@@ -1302,3 +1302,39 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 
 ### Confirmação do usuário
 Estas são instruções permanentes de prioridade e processo para o Super Tudo. Não são sugestões temporárias nem autorização para publicar, mesclar, executar migrations ou alterar produção. A prevenção de perdas permanece explicitamente fora do escopo atual até o usuário reabrir essa frente.
+
+
+## 112. Retomada do desenvolvimento — auditoria atual das PRs e referências oficiais (05/12/2026)
+
+### Estado confirmado na fonte canônica
+- A leitura foi feita diretamente da raiz de `main`; o HEAD observado no início desta etapa foi `0706304fc5679a020b53ffc48a884e858283032e`.
+- `AGENTS.md` foi lido. A aplicação concentra a interface em `index.html`; antes de alterações visuais, é obrigatório consultar `docs/UI-DESIGN-SYSTEM.md` e preservar os contratos JavaScript.
+- PRs abertas confirmadas: #369, #372, #373 e #375. Todas permanecem em draft; nenhuma foi mesclada nesta etapa.
+- A PR #375 está baseada na linha limpa `integration/ui-global-mainline-20261205-clean`. Comparação com `main`: branch 36 commits à frente e 2 atrás; alterações em 15 arquivos. É a candidata mais próxima para reconciliação, mas ainda não está pronta para merge/publicação.
+- A PR #369 usa `integration/mainline-ui-notes-20261203`; comparação com `main`: 582 commits à frente e 76 atrás, com divergência extensa. Não mesclar essa branch diretamente. Extrair somente mudanças necessárias por arquivo/funcionalidade após auditoria.
+- A PR #373 usa `integration/profile-avatars-mainline-20261205`; comparação com `main`: 36 commits à frente e 10 atrás. Contém cinco assets WebP, renderer/editor, testes isolados e uma migration privada. Não aplicar migration nem mesclar diretamente; reconciliar o código sobre a linha atual e manter gravação bloqueada até validação do schema e autorização.
+- A PR #372 usa `integration/global-card-surface-mainline-20261204`; comparação com `main`: 8 commits à frente e 69 atrás. Seu principal delta visual (token `--ui-card-background`) já está presente na PR #375. Não integrar #372 em separado para evitar duplicar o mesmo degradê. A prévia isolada #372 não comprova isolamento do Supabase: a própria descrição alerta que a URL Supabase configurada é a mesma do repositório.
+- O token no `index.html` de `main` permanece `var(--cd)`; na branch #375 já é o degradê azul-violeta discreto. Portanto, o delta ainda não entrou em `main`.
+- PR #375 também inclui atualizações de `_headers`, verificação de cabeçalhos de segurança, consistência do build e pequenos ajustes de exibição/calendário da Rotina. A descrição registra workflows automatizados aprovados, mas validação visual Android/Chrome e desktop, claro/escuro continua pendente.
+- A revisão da PR #375 lista achados visuais 2, 3, 5 e 6 ainda a reproduzir/corrigir e item 1 (navegação inferior) aguardando decisão do usuário. Não alterar navegação sem essa decisão.
+- Nenhuma alteração funcional, migration, permissão, dado, segredo, sessão, preview ou produção foi modificada nesta etapa.
+
+### Referências oficiais pesquisadas antes do próximo bloco visual
+- Apple Human Interface Guidelines — Materials: https://developer.apple.com/design/human-interface-guidelines/materials — usar materiais/superfícies para hierarquia, com efeitos discretos; evitar efeitos decorativos excessivos no conteúdo.
+- Apple Human Interface Guidelines — Color: https://developer.apple.com/design/human-interface-guidelines/color — cor com significado consistente, variantes claro/escuro e contraste; não depender só de cor para comunicar estado.
+- Apple Human Interface Guidelines — Design principles: https://developer.apple.com/design/human-interface-guidelines/design-principles/ — simplicidade, hierarquia e consistência.
+- Android Developers — Material 3 theming: https://developer.android.com/codelabs/m3-design-theming — superfícies para cartões e contêineres, cor primária reservada a ações de maior ênfase e hierarquia de cores.
+- Android Developers — Material 3 in Compose: https://developer.android.com/develop/ui/compose/designsystems/material3 — elevação tonal e sombra como meios distintos de hierarquia; manter pareamento de cores acessível.
+- Android Developers — Accessibility testing: https://developer.android.com/guide/topics/ui/accessibility/testing — validar contraste e alvos de toque, além de inspeção automatizada.
+- Aplicação ao Super Tudo: manter o degradê azul-violeta em um único token global, de baixa intensidade, preservar cartões internos neutros, validar temas claro/escuro e contraste; não acrescentar cores locais nem alterar semântica de estados.
+
+### Próxima ação exata
+1. Obter e revisar o documento `docs/UI-REVIEW-2026-12-05.md` da branch #375 e mapear cada achado aos seletores/telas reais.
+2. Reconciliar a PR #375 sobre o HEAD atual de `main`, preservando as duas alterações de `main` que faltavam na branch. Não fazer merge; preparar uma branch/PR de integração limpa com diffs revisáveis.
+3. Rodar os checkers e build protegido no novo estado. Fazer preview apenas para inspeção visual, sem login, cadastro, edição ou exclusão enquanto não houver comprovação de Supabase isolado.
+4. Depois da validação da base visual, extrair da #369 somente as correções funcionais que não estejam na `main`, e então reconciliar #373 sem executar migration remota.
+5. Manter #372 sem integração separada, #369/#373 sem merge direto e prevenção de perdas fora do escopo.
+
+### Resultado desta etapa
+- Auditoria e pesquisa documental concluídas; nenhum código do aplicativo foi alterado.
+- A decisão de integração foi refinada: #375 é a base visual prioritária; #372 é redundante quanto ao token do degradê; #369 e #373 exigem extração seletiva por causa da divergência de histórico.
