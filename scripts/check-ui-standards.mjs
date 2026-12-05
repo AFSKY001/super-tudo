@@ -824,7 +824,7 @@ requireCheck(!html.includes('.config-menu-card:active{') &&
 
 requireCheck(!html.includes('.reg-menu-tile:focus-visible{') &&
   html.includes('button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{') &&
-  html.includes('outline:2px solid var(--vi)'),
+  html.includes('outline:2px solid var(--vi)') && html.includes('outline-offset:2px'),
   'All module menu tiles must inherit the shared violet keyboard-focus indicator instead of overriding it locally.'
 );
 
