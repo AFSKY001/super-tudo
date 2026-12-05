@@ -1621,3 +1621,18 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A antiga PR #369 continua sem merge: contém histórico divergente e alterações sobrepostas. Não mesclar nem copiar arquivos inteiros dela.
 - Próximo bloco: reaplicar seletivamente o mural/editor de Notas e os refinamentos de cartões/cabeçalhos da linha visual, preservando os avatares e os novos cabeçalhos HTTP da main. Depois, avaliar Rotina e Dashboard separadamente com CI e validação visual.
 - Prevenção de perdas permanece adiada.
+
+
+## 132. Integração seletiva do mural e editor de Notas — 05/12/2026
+
+- Criada branch limpa `integration/notes-board-editor-mainline-20261205` sobre a main pós-#379 e pós-#378.
+- Portada seletivamente a evolução do módulo `notes.js` e somente os blocos CSS de Notas da linha visual antiga; nenhum CSS de navegação, Rotina, avatar ou Dashboard da branch antiga foi copiado.
+- O mural passa de cartões post-it grandes para lista compacta com título, prévia textual escapada, autor/data e menu por nota para fixar, arquivar, excluir ou restaurar. FAB de nova nota fica fora da área rolável e é removido ao sair do módulo.
+- Editor atualizado: uma única barra de ferramentas com modos texto/checklist/desenho, SVGs de linha, painel de cores dispensável, barra de formatação sticky e painel de paleta inferior que respeita teclado e safe-area. Corrigidos estados ARIA e comportamento de foco.
+- Mantidos endpoint/tabela Supabase, schema, RLS, permissões, rascunhos IndexedDB, autosave, conflito de edição, compartilhamento e limpeza de listeners. Nenhuma migration ou operação de dados.
+- Cache do módulo invalidado pela query key `&ui=20261205`; Service Worker atual usa URL completa como cache key e rede primeiro para os módulos locais. App shell e versão global permanecem inalterados.
+- Checker de Notas atualizado com contratos adicionais para tema claro/escuro, lista compacta, ações acessíveis, editor, checklist, desenho, paleta e runtime do FAB.
+- Referências consultadas: Apple HIG Layout (https://developer.apple.com/design/human-interface-guidelines/layout), Typography (https://developer.apple.com/design/human-interface-guidelines/typography), Dark Mode (https://developer.apple.com/design/human-interface-guidelines/dark-mode), e Google Material 3 theming (https://developer.android.com/codelabs/m3-design-theming).
+- Validação CI ainda pendente. Não há preview autenticado isolado; nenhum deploy, login real, alteração remota do Supabase ou teste com dados reais foi executado.
+- PR #380 será criada após revisão do diff e checker; não mesclar até CI verde.
+- Prevenção de perdas continua adiada.
