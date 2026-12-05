@@ -1064,3 +1064,6 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Não houve alteração em `main`, merge, deploy, execução de migration, gravação de dados ou mudança de permissões no Supabase.
 
 - Correção após a primeira execução de CI: o transplante do renderer preservou por engano o corpo antigo de `configProfileHeader()` logo após a nova função, gerando JavaScript inválido e repetindo o ID estático `config-profile-sync`. O bloco órfão foi removido em commit separado; não houve alteração da tela antiga além de eliminar a duplicação. Revalidar toda a suíte antes de abrir/mesclar.
+
+- A correção do cabeçalho foi salva em `60b3760`; a duplicação órfã de 2.206 caracteres foi removida. O checker agora também exige uma única declaração de `configProfileHeader()` e ausência do corpo antigo órfão, além da verificação geral de IDs únicos.
+- A primeira execução do CI foi feita no commit anterior à correção e, portanto, continua registrada como falha histórica. A validação Supabase isolada passou integralmente. Um novo ciclo do CI de aplicação precisa confirmar o commit corrigido antes de qualquer merge.
