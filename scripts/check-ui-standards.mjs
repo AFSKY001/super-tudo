@@ -616,6 +616,10 @@ requireCheck(
   routine.includes('rt-history-person-head'),
   'Routine history must use the shared avatar bridge without duplicating profile queries.'
 );
+requireCheck(
+  routine.includes("+'</span></div></div></button>'+(expanded?"),
+  'Routine history must close the avatar/name row before its disclosure controls.'
+);
 
 
 requireCheck(
