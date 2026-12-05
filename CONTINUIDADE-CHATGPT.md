@@ -486,3 +486,13 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - CI disparado para o HEAD 47eba4009f5679f6fd39a70832ecd4dde87450cd: seis workflows da PR em andamento (distribuição, auditoria, remediação, login/sessão, Node.js e Windows), além do build de push. Não declarar aprovação até todos concluírem; não houve deploy de produção.
 - A PR #369 permanece draft. O GitHub reportou mergeable=false logo após os dois commits, possivelmente por atualização concorrente da main; não foi feito force push nem tentativa de merge. Reavaliar a base e o estado de conflito após a CI.
 - Nenhuma lógica de salvamento, sincronização, compartilhamento, permissões, tabela, migration, dados ou secrets foi alterada. A validação visual Android/Chrome da issue #184 e a inspeção da prévia continuam pendentes.
+
+
+## 18. Correção da dependência minimatch identificada pelo CI — 05/12/2026
+
+- A falha do workflow Test dependency security remediation não foi causada pela limpeza de CSS. O log identificou a versão fixada minimatch 11.0.8, dependência transitiva de javascript-obfuscator 5.11.0, dentro da faixa afetada pelo advisory GHSA-3924-r96c-gp9w / CVE-2026-141514 (11.0.6 a 11.0.9; correção publicada em 11.0.10).
+- Atualizado o override de desenvolvimento em package.json de 11.0.8 para 11.0.10 (commit a2c7333771d65835ce49ea1c56c1b908ad056094).
+- Atualizado o único pacote minimatch do package-lock.json para 11.0.10, com URL e integrity do tarball correspondente; dependências transitivas e demais pacotes foram mantidos (commit 1d89a1b734163ba7996ca5439515be42a51c7da8).
+- Os dois arquivos foram relidos após gravação. O lock contém uma única entrada node_modules/minimatch e ela aponta para 11.0.10; package.json e lockfile estão alinhados quanto ao override. A validação definitiva depende de npm ci, auditoria e build no CI.
+- A versão corrigida é apenas ferramenta de desenvolvimento/build; não altera o código servido nem a versão do aplicativo. Não houve mudança de autenticação, dados, permissões ou deploy.
+- Próxima etapa: confirmar que npm ci instala minimatch 11.0.10 e que o workflow de remediação conclui; depois conferir check:notes, UI global, build protegido e preview da PR #369. Se restar vulnerabilidade baixa sem correção, ajustar a política do workflow sem esconder ou rebaixar o alerta.
