@@ -1749,3 +1749,12 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Acrescentado contrato em `scripts/check-ui-standards.mjs` para impedir que o override local retorne e garantir o uso do foco global.
 - Arquivos: `index.html`, `scripts/check-ui-standards.mjs` e este documento. Sem alteração funcional, autenticação, permissões, sincronização, Supabase, migrations ou produção.
 - CI do novo commit pendente. A prévia continua somente visual enquanto usar o endpoint Supabase de produção.
+
+
+## 139. Nome acessível completo nos cartões de menu — 05/12/2026
+
+- Removido o `aria-label` redundante dos cartões de Ajustes e Registro. O atributo substituía o conteúdo visível como nome acessível e fazia leitores de tela perderem a descrição contextual do cartão.
+- Os botões agora expõem seu texto interno (título + dica) como nome acessível; ícones decorativos e setas continuam ocultos da árvore de acessibilidade.
+- Adicionado teste de contrato em `scripts/check-ui-standards.mjs` e documentada a regra no design system.
+- Arquivos: `index.html`, `scripts/check-ui-standards.mjs`, `docs/UI-DESIGN-SYSTEM.md` e este documento. Nenhuma mudança em permissões, ações, autenticação, sincronização, Supabase ou produção.
+- CI deste HEAD pendente. PR #383 permanece draft; a prévia só deve ser usada para inspeção visual sem login ou gravação enquanto apontar ao backend de produção.
