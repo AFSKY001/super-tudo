@@ -1712,12 +1712,12 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 
 ## Prévia de desenvolvimento válida — 05/12/2026
 
-- Build atual: `7b3e3f0c-e54a-44a6-9f66-af4cc41617a1`, commit `3ed69c6152c1df0307992bfdc44ccc64f549515e`, branch `integration/consolidated-ui-routine-20261205`.
+- Build atual: `7daa8ba6-1720-4eaa-ae7f-c093b847c7c4`, commit `a6d14f95b2479eac6353e2dfa4b8cc21d6dc145f`, branch `integration/consolidated-ui-routine-20261205`. O build anterior `7b3e3f0c-e54a-44a6-9f66-af4cc41617a1` foi substituído por esta atualização documental.
 - URL persistente da prévia: `https://integration-consolidated-ui-routine-20261205-super-tudo.josealissondos.workers.dev`.
-- URL única desta implantação: `https://0191cc64-super-tudo.josealissondos.workers.dev`.
+- URL única desta implantação: `https://dd38856c-super-tudo.josealissondos.workers.dev`.
 - Build confirmado nos logs: `npm run build:protected` executado; 19 arquivos em `dist`; `index.html` com 1.245.449 bytes; 7 scripts inline protegidos; Service Worker protegido; sem source maps; nenhum arquivo de projeto Supabase incluído.
 - Deploy executado por `npx wrangler preview`, com resultado `Preview: integration/consolidated-ui-routine-20261205 (updated)`. Não foi usado `wrangler deploy`; o Worker está isolado em preview. O build antigo `c46b8506-0aa9-4a1b-9818-d02e8441bcc6` foi anterior à correção do comando e deve ser ignorado.
-- Trigger de preview está limitado à branch de integração; `build_command` é `npm run build:protected` e `deploy_command` é `npx wrangler preview`. O trigger de produção não foi alterado.
-- CI do commit `3ed69c6152c1df0307992bfdc44ccc64f549515e` aprovado: build protegido, Node 22, Node 24, Windows, auditoria de dependências, árvore de dependências corrigida, login/sessão e Workers Builds.
+- Trigger de preview está limitado à branch de integração; `build_command` é `npm run build:protected` e `deploy_command` é `npx wrangler preview`. Exclusões de caminho `*.md` e `docs/**` evitam reconstruções em alterações somente documentais. O trigger de produção não foi alterado.
+- CI do commit `a6d14f95b2479eac6353e2dfa4b8cc21d6dc145f` aprovado: build protegido, Node 22, Node 24, Windows, auditoria de dependências, árvore de dependências corrigida, login/sessão e Workers Builds.
 - A prévia continua ligada ao endpoint Supabase de produção: somente inspeção visual, sem login e sem gravação. A validação funcional requer staging Supabase.
 
