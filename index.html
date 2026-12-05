@@ -410,7 +410,7 @@ button.ibtn-del{background:transparent;color:var(--cor-erro);border:1px solid va
 .reg-menu-head h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.015em}
 .reg-menu-head p{margin:0;color:var(--mu);font-size:13px;line-height:1.4}
 .reg-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.reg-menu-tile{width:100%;min-width:0;min-height:98px;display:flex;align-items:center;gap:11px;padding:14px 12px;text-align:left;border:1px solid var(--bd);border-radius:var(--r-l,18px);background:var(--cd);color:var(--tx);box-shadow:var(--sh1);font:inherit}
+.reg-menu-tile{width:100%;min-width:0;display:flex;align-items:center;text-align:left;font:inherit}
 .reg-menu-tile:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 .reg-menu-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;color:var(--pr)}
 .reg-menu-icon>.ic{width:25px;height:25px}
@@ -419,17 +419,14 @@ button.ibtn-del{background:transparent;color:var(--cor-erro);border:1px solid va
 .reg-menu-label{display:block;text-align:left;font-size:13px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
 .reg-menu-hint{display:block;color:var(--mu);font-size:10.5px;line-height:1.2}
 .reg-menu-arrow{flex:0 0 auto;color:var(--mu);font-size:20px;line-height:1}
-.reg-menu-screen.launch-menu .reg-menu-grid{gap:9px}
-.reg-menu-screen.launch-menu .reg-menu-tile{min-height:76px;padding:11px 10px;gap:9px}
 .reg-menu-screen.launch-menu .reg-menu-icon{width:25px;height:25px;flex-basis:25px}
 .reg-menu-screen.launch-menu .reg-menu-icon>.ic,.reg-menu-screen.launch-menu .reg-menu-icon>.emj-svg{width:20px;height:20px}
 .reg-menu-screen.launch-menu .reg-menu-label{font-size:12px;line-height:1.25}
 .reg-menu-screen.launch-menu .reg-menu-hint{font-size:10px}
 .reg-detail-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}
 .reg-detail-nav .ch{min-height:34px;padding:6px 11px}
-@media(min-width:720px){.reg-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.reg-menu-tile{min-height:104px;padding:16px}.reg-menu-screen.launch-menu .reg-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:360px){.reg-menu-grid{grid-template-columns:1fr}.reg-menu-tile{min-height:78px}}
-@media(hover:hover){.reg-menu-tile:hover{border-color:var(--bd);box-shadow:var(--sh2);transform:translateY(-1px)}}
+@media(min-width:720px){.reg-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.reg-menu-screen.launch-menu .reg-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.reg-menu-grid{grid-template-columns:1fr}}
 
 
 /* Navegação compacta: um único retorno por nível, sem alterar a identidade visual */
