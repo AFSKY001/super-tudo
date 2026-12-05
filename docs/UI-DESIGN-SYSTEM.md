@@ -1010,3 +1010,11 @@ A interface do Bloco de Notas passa a priorizar leitura rápida e ações explí
 - Google Material 3: escala tipográfica, papéis de cor e estados acessíveis.
 
 A implementação mantém a identidade Super Tudo em azul/violeta e prioriza a densidade útil da lista, sem copiar literalmente componentes de terceiros.
+
+
+## Cartões principais e Rotina — refinamento de dezembro de 2026
+
+- Cartões de primeiro nível podem usar um degradê de marca muito discreto, baseado no token semântico `--cor-primaria` e na superfície do tema; o objetivo é reforçar identidade sem competir com os dados.
+- Cartões internos devem retornar à superfície neutra `--sf`, sem sombra adicional. O raio interno deriva do raio externo menos o padding interno.
+- Na Rotina, datas devem ser legíveis em pt-BR, o título do mês capitaliza apenas a primeira letra e a animação de conclusão usa o token global de movimento, sem duração rígida local.
+- Referências: Apple HIG Layout (https://developer.apple.com/design/human-interface-guidelines/layout) para hierarquia, agrupamento e adaptação; Apple HIG Pickers (https://developer.apple.com/design/human-interface-guidelines/pickers) para seletores contextuais e valores previsíveis; Google Material 3 (https://developer.android.com/develop/ui/compose/designsystems/material3) para papéis de cor, superfícies e distinção tonal entre níveis.
