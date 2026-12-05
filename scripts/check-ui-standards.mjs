@@ -618,6 +618,12 @@ requireCheck(
   customEvaluation.includes("profileAvatarMarkup(_0x53b402,_0x53b402['n'])"),
   'Custom evaluation history must show avatars only when the record resolves to a real employee.'
 );
+requireCheck(
+  html.includes("function profileAvatarUpdateSelectPreview(selectId,previewId)") &&
+  html.includes("id=\"pel_person_preview\"") &&
+  html.includes("onchange=\"profileAvatarUpdateSelectPreview('pel_person','pel_person_preview')\""),
+  'Employee selection for public evaluation links must preserve the native select and show the selected employee avatar beside it.'
+);
 
 if (failures.length) {
   console.error('Super Tudo UI standards check failed:');
