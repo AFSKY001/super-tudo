@@ -573,6 +573,12 @@ requireCheck(html.includes("group('Notificações',notifications)")&&html.includ
 
 
 requireCheck(
+  (html.match(/function configProfileHeader\\s*\\(/g) || []).length === 1 &&
+  html.includes('profileAvatarImageMarkup(name)') &&
+  !html.slice(html.indexOf('function configProfileHeader()') + 1, html.indexOf('function openConfigSchedules()')).includes("const member=(S.team||[]).find(item=>V.me&&String(item.id)===String(V.me.id));\n const name="),
+  'Profile header must have one declaration and no orphaned legacy body.'
+);
+requireCheck(
   html.includes("const PROFILE_AVATAR_KEYS=['classico','moderna','inteligente','animada','determinado']") &&
   html.includes('function profileAvatarMarkup(person,name)') &&
   html.includes('window.stProfileAvatarMarkup') &&
