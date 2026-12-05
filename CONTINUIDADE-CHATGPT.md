@@ -1731,3 +1731,12 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Arquivos alterados: `routine.js`, `scripts/check-routine.mjs` e este documento. Nenhuma alteração em autenticação, permissões, sincronização remota, schema, RLS, migration, Supabase ou produção.
 - Validação automatizada da nova revisão: pendente de CI no novo HEAD. A prévia consolidada permanece apenas para inspeção visual; não usar login nem gravar dados enquanto o backend apontar para produção.
 - Próximo passo: aguardar CI completo no HEAD atualizado e manter a PR em draft até validação visual aprovada e ambiente de staging isolado para testes funcionais.
+
+
+## 137. Preservar atribuições feitas diretamente pelo menu de checklists — 05/12/2026
+
+- Segunda revisão da ponte Cadastro → Rotina identificou que `rtAssignChecklistModel`, chamado pelo menu de checklists, cria atribuições com origem `checklist-model`. Essas atribuições são manuais e independentes do campo de seleção do cadastro do funcionário.
+- Corrigido `syncEmployeeProfileRoutineAssignments`: agora encerra exclusivamente atribuições com origem `employee-profile-model`. Não encerra `person-profile`, `checklist-model` ou outras origens gerenciadas por fluxos independentes.
+- Teste de regressão ampliado com atribuição manual via menu de checklists; verifica preservação ao remover uma seleção e ao limpar todas as seleções no cadastro.
+- Arquivos: `routine.js`, `scripts/check-routine.mjs` e este documento. Sem alteração no Supabase, RLS, migrations, autenticação, produção ou dados reais.
+- CI do novo HEAD pendente. PR #383 continua em rascunho até CI completo, revisão visual e staging Supabase isolado.
