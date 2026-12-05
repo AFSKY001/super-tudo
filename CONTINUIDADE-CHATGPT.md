@@ -1956,3 +1956,8 @@ Consulta em 2026-12-05:
 ### Segurança
 - Nenhuma alteração em main, Supabase remoto, autenticação, permissões, dados, migration, versão ou cache.
 - Nenhum deploy de produção, merge, rollback ou ação de escrita em preview.
+
+
+### Reconciliação pendente da linha de avatares
+- A branch integration/profile-avatars-mainline-20261205 está 36 commits à frente e 8 atrás da main. A comparação do merge-base até a main confirmou que os oito commits posteriores alteram somente dois arquivos: docs/UI-REVIEW-2026-12-05.md (adicionado, 223 linhas) e scripts/check-launch-consistency.mjs (adicionado, 64 linhas). Ambos não existem ainda na branch de avatares; package.json da main não chama esse checker no build:deploy, portanto ele é uma verificação manual/documental neste momento.
+- Não houve conflito funcional identificado nessa diferença, mas não criar merge commit artificial nem forçar atualização de referência. Antes de integrar a PR #373, preservar os dois arquivos da main e confirmar a comparação final/estado mergeable.
