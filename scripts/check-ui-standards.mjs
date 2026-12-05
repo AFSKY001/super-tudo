@@ -573,7 +573,7 @@ requireCheck(html.includes("group('Notificações',notifications)")&&html.includ
 
 
 requireCheck(
-  (html.match(/function configProfileHeader\\s*\\(/g) || []).length === 1 &&
+  html.split('function configProfileHeader(').length === 2 &&
   html.includes('profileAvatarImageMarkup(name)') &&
   !html.slice(html.indexOf('function configProfileHeader()') + 1, html.indexOf('function openConfigSchedules()')).includes("const member=(S.team||[]).find(item=>V.me&&String(item.id)===String(V.me.id));\n const name="),
   'Profile header must have one declaration and no orphaned legacy body.'
