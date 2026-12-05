@@ -1119,6 +1119,8 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - **Validação pendente:** aguardar CI e confirmar no log que `Deploy isolated test preview` executou (não foi `skipped` nem apenas ignorado por ausência de secret). Depois testar HTTP da URL e registrar o resultado. Nenhuma alteração na `main`, merge ou deploy de produção.
 
 ## 76. Prévia isolada de avatares publicada (2026-12-05)
+- **Verificação externa da página:** o deploy foi confirmado pela API do Cloudflare, mas a ferramenta de navegação usada nesta sessão não conseguiu abrir o hostname `workers.dev`; portanto, ainda não foi possível inspecionar o HTML renderizado ou confirmar a tela visualmente por aqui. A URL acima é o endereço do Worker efetivamente publicado, não uma confirmação de que o navegador do usuário já exibiu a tela corretamente.
+
 
 - **CI:** execução [47524989213](https://github.com/AFSKY001/super-tudo/actions/runs/47524989213), commit `1ff62becd0344333b142a00b67fcbee2c1cec8fd` — conclusão **success**. Build protegido, verificação global de UI, validação dos cinco assets e etapa `Deploy isolated test preview` passaram.
 - **Worker isolado publicado:** `super-tudo-profile-avatars` no subdomínio `josealissondos.workers.dev`. URL estável: https://super-tudo-profile-avatars.josealissondos.workers.dev
