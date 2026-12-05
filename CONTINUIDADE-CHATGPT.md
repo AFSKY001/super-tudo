@@ -513,3 +513,13 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - O deploy protegido de produção ficou skipped. O artefato protegido foi gerado e enviado como artefato de CI, não publicado em produção.
 - Node.js 22/24, auditoria, remediação, login/sessão e distribuição já passaram. A validação Windows ainda estava em andamento na última consulta.
 - PR #369 continua draft. O campo mergeable voltou a false na consulta, apesar da comparação da branch com a main atual indicar ausência de commits pendentes da main; não forçar atualização nem tentar merge enquanto o GitHub não esclarecer o estado. A inspeção visual humana da prévia continua pendente.
+
+
+## 19. CI completo aprovado para a limpeza das Notas e correção de minimatch — 05/12/2026
+
+- No HEAD 1d89a1b734163ba7996ca5439515be42a51c7da8, os seis workflows de PR concluíram com sucesso: Prepare deployment distribution (47505097704), Test dependency security remediation (47505097729), Dependency security audit (47505097720), Validate login and session restoration (47505097721), Test Node.js compatibility (47505097771) e Validate dependency remediation on Windows (47505097749).
+- O build principal passou por todos os contratos, inclusive check:ui e check:notes, e pelo build protegido. O preview isolado também passou e foi atualizado no Worker super-tudo-pr369. O deploy de produção ficou skipped.
+- O teste de remediação confirmou npm ci, npm audit fix, auditoria high/critical, contratos de sync/UI e manifesto candidato. A versão minimatch 11.0.10 está efetivamente instalada/aceita pelo pipeline.
+- A comparação do HEAD da PR com a main mais recente (commit de referência bfec315a46083be880ba86962a4b3976548c6e41) informa 13 commits de diferença desde a base comum, mas os únicos arquivos modificados pela main nesse intervalo são as 138 linhas novas de CONTINUIDADE-CHATGPT.md; não há alteração de código concorrente da main. Ainda assim, a API da PR continua reportando mergeable=false e sua base_sha exibida permanece antiga (8e732ea0cd9073567a69e29875e881dbc0d57643). Não fazer force push, merge, mudança de base ou fechamento automático; manter draft e investigar o estado do GitHub antes de promover.
+- Preview atual: https://super-tudo-pr369.josealissondos.workers.dev. Continua sem inspeção visual humana em Android/Chrome/desktop. O usuário precisa conferir a prévia visualmente antes de aprovar qualquer integração.
+- Nenhuma publicação em produção, mudança de dados, migração, permissão ou configuração de autenticação ocorreu nesta etapa.
