@@ -24,7 +24,7 @@ function harness({equipment=[{id:'eq-1',n:'Freezer antigo',num:'01',k:'freezer',
   _0x2c2823(code){return ({0x3a3:'eq-n',0x446:'value',0x207:'equip',0x4d0:'Informe o nome do equipamento.'})[code]??String(code);},
   uid:()=> 'eq-new',
   save:()=>saveResult,
-  R(){this.renders=(this.renders||0)+1;},
+  R:()=>{context.renders=(context.renders||0)+1},
   window:{
    stAlert:message=>alerts.push(message),
    stConfirm:async()=>confirmResult
