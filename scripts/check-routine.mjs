@@ -494,6 +494,10 @@ assert.doesNotMatch(routineSource,/function calendarSheet\(\)[\s\S]{0,500}genera
   && routinePhotoPathValidationSource.includes("substring(split_part(p_record_id, '|', 3), 9, 2)::int"),
   'O caminho da foto deve conter três partes não vazias, ID de atividade e data de calendário válida.'
   );
+  assert.ok(routineSource.includes('rt-task-row.is-completing .rt-task-check{animation:rt-check-pop var(--st-motion-base,180ms)'), 'O pop do checkbox deve usar o token global de movimento, sem duração rígida.');
+  assert.match(routineSource,/function todayScreen\(\)[\s\S]{0,1000}calendarDateLabel\(day\(\),\{day:'numeric',month:'long'\}\)/,'A data de hoje na Rotina deve usar formato legível pt-BR.');
+  assert.match(routineSource,/\.rt-calendar-month\{[^}]*text-transform:none\}/,'O título do calendário deve manter a preposição “de” em minúscula.');
+  assert.match(routineSource,/const monthTitleRaw=calendarDateLabel\(selected,\{month:'long',year:'numeric'\}\),monthTitle=monthTitleRaw\?monthTitleRaw\.charAt\(0\)\.toLocaleUpperCase\('pt-BR'\)\+monthTitleRaw\.slice\(1\):monthTitleRaw/,'O título do calendário deve capitalizar somente a primeira letra do mês.');
 }
 assert.match(indexSource,/function lStat\(personRecord\)[\s\S]{0,900}teamDone=reports\.reduce\(\(sum,row\)=>sum\+row\.dn,0\)[\s\S]{0,300}teamTotal=reports\.reduce\(\(sum,row\)=>sum\+row\.tk\.length,0\)/,'O progresso da equipe deve somar ocorrências concluídas e planejadas, sem tirar média simples dos percentuais individuais.');
 assert.match(indexSource,/combinedTotal=own\.tk\.length\+teamTotal,combinedDone=own\.dn\+teamDone[\s\S]{0,180}pct:combinedTotal\?combinedDone\/combinedTotal:null/,'O progresso combinado do líder deve ser ponderado pelo total de atividades, incluindo as próprias.');
