@@ -957,3 +957,11 @@ A comparação dos três arquivos tocados tanto pela main quanto pela PR confirm
 - Nova execução `47516796771`: https://github.com/AFSKY001/super-tudo/actions/runs/47516796771. Checkout, CLI e preparação passaram; stack local está sendo iniciada. Ainda não declarar 25/25 nem limite de upload aprovado até concluir os passos pgTAP e Storage HTTP.
 - A execução anterior já mostrou que o stack é iniciado e encerrado corretamente; os testes originais 24/24 passaram no run `47516235190`. A extensão agora inclui a verificação de caminho pertencente a outro usuário e rejeição de upload acima de 100 KiB.
 - Nenhuma alteração foi feita no banco remoto, em produção, nas funções de login ou na interface; sem deploy, merge, recurso pago ou alteração de visibilidade do repositório.
+
+
+## 59. Validação completa da migration de avatar em stack isolado (2026-12-05)
+- GitHub Actions run `47516890851`: https://github.com/AFSKY001/super-tudo/actions/runs/47516890851. Resultado final validado nos logs: migration aplicada no banco temporário, reset local concluído, pgTAP `Files=1, Tests=25`, `All tests successful`, `Result: PASS`.
+- Teste HTTP do Storage passou: upload acima de 100 KiB foi corretamente rejeitado; o usuário conseguiu excluir seu próprio objeto; o avatar do colega da mesma organização foi preservado. Mensagem do teste: `Storage API delete checks passed: own object deleted; same-organization peer object preserved.`
+- Stack local temporária encerrada com sucesso. Nenhum acesso ao projeto remoto foi usado; não houve alteração em produção, deploy, merge ou custo de recurso Supabase.
+- Esta validação cobre fixture isolada de perfis/organizações e o Storage real do Supabase local. Não substitui validação de integração contra o schema completo de produção. Migration ainda não foi aplicada remotamente.
+- Próximo passo: auditoria da integração no cliente (sessão Supabase, leitura de perfil, cabeçalho de Ajustes e demais componentes que identificam pessoas), com pesquisa atualizada antes de qualquer edição. A UI ainda não está integrada e os assets finais ainda precisam ser verificados/adicionados. Não alterar autenticação existente como atalho.
