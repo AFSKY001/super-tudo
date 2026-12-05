@@ -979,3 +979,18 @@ Não aplicar seletores universais para todos os elementos `button`, `section` ou
 - Cartões internos devem acompanhar a geometria do cartão externo: o raio interno é calculado como `max(0px, raio externo − padding do cartão interno)`, usando `--ui-card-radius` e `--ui-card-nested-padding`. Com os valores atuais (16px e 12px), o raio interno resulta em 4px.
 - A borda do cartão interno deve ser translúcida (`color-mix` com `transparent`) para separar superfícies sem competir com o fundo. Não usar uma borda sólida de alto contraste como decoração.
 - Aplicar o contrato globalmente em `.c .c`; não criar exceções por tela. Se os tokens globais mudarem, o raio interno deve continuar derivado deles.
+
+
+## Superfície global dos cartões — consolidação técnica 05/12/2026
+
+- Cartões principais reutilizam o token único `--ui-card-background`, com degradê azul-violeta de baixa intensidade derivado de `--cor-primaria` e `--cd` (8% no início, 2% no trecho intermediário). Não criar gradientes locais por módulo.
+- Cartões aninhados usam superfície neutra `--sf` e não recebem sombra própria; o raio continua calculado a partir do raio externo menos o padding interno, com borda translúcida.
+- A composição não altera conteúdo, dados, permissões, autenticação, navegação ou sincronização.
+- O degradê é uma assinatura discreta de superfície, não uma mudança para cartões predominantemente azuis. Estados semânticos continuam independentes.
+- Esta consolidação técnica não representa aprovação final do redesign visual. A intensidade e a leitura dos cartões ainda precisam ser conferidas na prévia isolada em celular e desktop, nos temas claro e escuro.
+
+Referências consultadas em 05/12/2026:
+- Apple Human Interface Guidelines — Layout: https://developer.apple.com/design/human-interface-guidelines/layout — agrupar conteúdo relacionado, preservar hierarquia e adaptar o layout ao espaço disponível.
+- Apple Human Interface Guidelines — Accessibility: https://developer.apple.com/design/human-interface-guidelines/accessibility — contraste, indicadores além da cor, legibilidade e alvos de interação.
+- Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — contraste de texto, contraste de elementos não textuais, descrição de ícones e alvos de toque de 48dp.
+- Android Developers — Material 3 theming: https://developer.android.com/codelabs/m3-design-theming — aplicar cor segundo hierarquia; não usar cor primária em todos os componentes.
