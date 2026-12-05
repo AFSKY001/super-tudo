@@ -1715,3 +1715,28 @@ Consulta em 2026-12-05:
 2. Rodar `npm run build:deploy` e todos os workflows aplicáveis no HEAD atualizado; manter a PR draft.
 3. Fazer inspeção visual em Android/Chrome e desktop, claro/escuro, sem login ou gravação no backend conectado. O usuário ainda precisa confirmar a aparência real; CI verde não substitui validação visual.
 4. Somente após o Bloco A validado, seguir para o Bloco B (Rotina) sem reimplementar o trabalho de datas já concluído.
+
+
+## 95. Bloco A — reserva de espaço para navegação e FAB (05/12/2026)
+
+### Alterações feitas na branch `integration/ui-global-mainline-20261205-clean`
+- `index.html`: em larguras até 1023px, `.page-content` passa a reservar 90px + safe area no fim da rolagem, evitando que o último conteúdo de Avaliações e outras páginas fique sob a navegação inferior.
+- `index.html`: o mural de Notas passa a reservar no mobile a área real do FAB (94px de bottom + 58px de altura + 16px de respiro) mais safe area; o último cartão pode ser rolado para fora da região de sobreposição.
+- `index.html`: o FAB só usa bottom de 26px a partir de 1024px. Entre 720px e 1023px, a navegação inferior continua presente e o FAB conserva o posicionamento mobile.
+- `scripts/check-ui-standards.mjs`: adicionadas asserções para o espaço seguro de `.page-content`, o scroll do mural e o breakpoint correto do FAB.
+- `docs/UI-DESIGN-SYSTEM.md`: documentado o contrato de rolagem, navegação inferior, FAB e safe area.
+- Nenhuma rota, ação, permissão, autenticação, sincronização, dado ou regra de negócio foi alterada.
+
+### Validação pendente
+- Esta alteração ainda precisa passar pelo CI completo da PR #375 no novo HEAD.
+- Não foi feita inspeção visual real em Android/Chrome ou desktop nesta etapa; o padding é uma correção estrutural para permitir rolagem, não uma declaração de aprovação visual.
+- Os itens 5 e 6 da revisão (versão solta em Gestão e placeholder do select) continuam pendentes de investigação delimitada no JavaScript ofuscado. Não foi feita substituição global de “—”.
+- A decisão de navegação do item 1 continua aguardando o usuário.
+- A prévia Cloudflare permanece inadequada para operações que gravem no Supabase conectado. Não fazer login nem mutações.
+
+### Referências consultadas antes da alteração
+- Apple HIG Layout: https://developer.apple.com/design/human-interface-guidelines/layout
+- Apple HIG Scroll Views: https://developer.apple.com/design/human-interface-guidelines/scroll-views
+- Android Developers Adapt layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout
+- Android Developers Layout basics: https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-basics
+- Aplicação: preservar a rolagem natural, respeitar safe areas e não deixar controles fixos cobrirem conteúdo.

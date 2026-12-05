@@ -180,6 +180,18 @@ requireCheck(
   'Primary cards must use the shared subtle semantic gradient while nested cards remain neutral and un-elevated.'
 );
 
+requireCheck(
+  html.includes('.page-content{min-width:0}') &&
+  html.includes('@media(max-width:1023px){.page-content{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}}'),
+  'Scrollable page content must reserve room for the mobile bottom navigation and device safe area.'
+);
+requireCheck(
+  html.includes('.nt-page{position:relative;min-height:65vh;padding:4px 0 calc(168px + env(safe-area-inset-bottom,0px));') &&
+  html.includes('@media(min-width:1024px){.nt-page{padding-bottom:100px}.nt-fab{bottom:26px}}') &&
+  !html.includes('.nt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nt-page{padding-bottom:30px}.nt-fab{bottom:26px}'),
+  'Notes content must scroll clear of its fixed FAB; the desktop FAB offset must not apply while the bottom navigation is present.'
+);
+
 const requiredPatterns = [
   ['primary color token', /--cor-primaria\s*:\s*#0066cc/i],
   ['background token', /--fundo\s*:\s*#f5f6f8/i],

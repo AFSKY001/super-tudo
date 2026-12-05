@@ -994,3 +994,12 @@ Referências consultadas em 05/12/2026:
 - Apple Human Interface Guidelines — Accessibility: https://developer.apple.com/design/human-interface-guidelines/accessibility — contraste, indicadores além da cor, legibilidade e alvos de interação.
 - Android Developers — Accessibility: https://developer.android.com/design/ui/mobile/guides/foundations/accessibility — contraste de texto, contraste de elementos não textuais, descrição de ícones e alvos de toque de 48dp.
 - Android Developers — Material 3 theming: https://developer.android.com/codelabs/m3-design-theming — aplicar cor segundo hierarquia; não usar cor primária em todos os componentes.
+
+
+## 16. Conteúdo rolável, navegação inferior e FAB do Bloco de Notas
+
+- Em larguras até 1023px, a área `.page-content` reserva 90px adicionais mais `safe-area-inset-bottom`, evitando que o fim do conteúdo fique sob a navegação inferior fixa.
+- O mural de Notas reserva no mobile o espaço do FAB fixo (94px de afastamento inferior + 58px de diâmetro + 16px de respiro), somado à safe area. Assim, o último cartão pode ser rolado para fora da área de sobreposição.
+- Entre 720px e 1023px, a navegação inferior continua presente e o FAB mantém seu posicionamento mobile. O posicionamento inferior de 26px só é aplicado a partir de 1024px, quando o layout passa ao modo amplo.
+- Não criar um contêiner de rolagem aninhado para resolver sobreposição. Preservar o fluxo de rolagem atual e respeitar safe areas.
+- Referências: Apple HIG Layout e Scroll Views; Android Developers Adapt layouts e Layout basics. O objetivo é respeitar áreas seguras, manter ações visíveis e adaptar a apresentação à largura disponível.

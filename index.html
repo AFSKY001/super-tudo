@@ -392,6 +392,7 @@ button.ibtn-del{background:transparent;color:var(--cor-erro);border:1px solid va
 .launch-plus{width:64px;height:64px;min-height:64px!important;border:0;border-radius:19px;background:var(--pr);color:var(--on);font:400 32px/1 var(--fn);box-shadow:0 8px 20px color-mix(in srgb,var(--cor-primaria) 20%,transparent)}
 .launch-info{margin:12px 0 0;color:var(--mu);font:14px/1.55 var(--fn)}
 .page-content{min-width:0}
+@media(max-width:1023px){.page-content{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
 .page-content>.c:first-child{margin-top:0}
 .page-content h2{font:700 16px/1.3 var(--fn);letter-spacing:-.015em;margin:20px 2px 9px}
 .page-content h3{font:650 15px/1.35 var(--fn)}
@@ -2195,7 +2196,7 @@ label.st-ios-toggle:has(input:checked)::before{background:var(--ok)}label.st-ios
 
 /* Bloco de notas — mural de post-its integrado ao design system */
 html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
-.nt-page{position:relative;min-height:65vh;padding:4px 0 88px;overflow-x:clip;overscroll-behavior-x:contain;animation:nt-fade .22s ease both}
+.nt-page{position:relative;min-height:65vh;padding:4px 0 calc(168px + env(safe-area-inset-bottom,0px));overflow-x:clip;overscroll-behavior-x:contain;animation:nt-fade .22s ease both}
 .nt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 2px 14px}
 .nt-head h2{margin:8px 0 2px;font-size:clamp(21px,4vw,27px);letter-spacing:-.04em}
 .nt-back{min-height:44px;padding:7px 11px;border:1px solid var(--borda);border-radius:12px;background:var(--superficie);color:var(--texto);font:600 13px system-ui}.nt-editor .nt-back{background:#ffffffa8;color:#202938;border-color:#20293833}
@@ -2297,7 +2298,8 @@ html:has(.nt-page),html:has(.nt-editor){overscroll-behavior-x:contain}
 @keyframes nt-pin{from{opacity:0;transform:translateY(-15px) scale(1.5)}to{opacity:1;transform:translateY(0)}}
 @keyframes nt-fade{from{opacity:0}to{opacity:1}}
 @keyframes nt-spin{to{transform:rotate(360deg)}}
-@media(min-width:720px){.nt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nt-page{padding-bottom:30px}.nt-fab{bottom:26px}}
+@media(min-width:720px){.nt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1024px){.nt-page{padding-bottom:100px}.nt-fab{bottom:26px}}
 @media(min-width:1050px){.nt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:360px){.nt-grid{gap:10px 8px}.nt-card{padding:12px 10px 9px;min-height:132px}.nt-card-body{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.nt-page,.nt-card,.nt-pin,.nt-empty,.nt-spinner,.nt-editor,.nt-fab,.nt-color-dot{animation:none;transition:none}.nt-spinner{border-top-color:var(--borda)}}
