@@ -173,3 +173,11 @@ A leitura direta do roteamento atual (rReg, RSEC, rRegLancMain) mostrou que a ta
 A versão 3.75.66 padroniza a Ficha Técnica: cabeçalho .launch-title com o SVG registrado, cartão de ação global e painel .launch-insight com três métricas (receitas, ingredientes e média por ficha), inclusive no estado vazio. O teste check-recipes protege esses elementos. Permissões, validação, salvamento, edição, exclusão e estrutura de dados foram preservados.
 
 A conclusão anterior de que quatro telas eram funções de Lançamentos fora do padrão não deve ser usada como diagnóstico final. estoque, mov e semv exigem auditorias próprias; não impor a elas o mesmo fluxo de criação/histórico/resumo sem verificar a semântica de leitura, importação e conferência.
+
+## Movimentação — separação das duas ações de “+” — 06/12/2026
+
+- A importação universal permanece como a ação principal no topo da tela. O fluxo de leitura da planilha, classificação ENTR/PRE/MAN, verificação de duplicidade e encaminhamento para Conferências não foi alterado.
+- O segundo “+” não é uma segunda importação: abre o formulário manual de entrega de etiquetas, que grava no registro existente de etiquetas. Ele foi removido do cartão “Alteração de preço (etiquetas)” e movido para o cabeçalho da seção própria “Entregues no mês”.
+- O componente etiqBox agora aceita uma ação secundária opcional; as outras telas que o usam continuam sem essa ação. O salvamento manual segue pelo addL() existente.
+- Foi criado scripts/check-movement-layout.mjs, incluído no build:deploy e no workflow build-protected. O contrato verifica a posição do botão principal, a posição da ação manual, a classificação das linhas, a proteção contra reimportação e o fluxo de salvamento.
+- Versão registrada: 3.75.67. A validação automatizada deve ser concluída antes de considerar a mudança aprovada. Não alterar dados, conferências já importadas ou permissões.
