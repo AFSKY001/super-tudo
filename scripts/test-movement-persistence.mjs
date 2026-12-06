@@ -35,11 +35,12 @@ assert.match(html,/movCommitImport\(_0x20816f,_0x142e9d,_0x3d15cb,_0x176d9a\)/,'
 assert.match(html,/function movClass\(itemId,queue\)\{return movClassifyItem\(itemId,queue\);\}/);
 assert.match(html,/movRestoreState\(snapshot\)/);
 
-const names=['movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem'];
-const source=names.map(extractFunction).join(String.fromCharCode(10))+String.fromCharCode(10)+'globalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem};';
+const names=['movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem','movEntSave'];
+const source=names.map(extractFunction).join(String.fromCharCode(10))+String.fromCharCode(10)+'globalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem,saveManualLabel:movEntSave};';
 
 function baseState(){
  return {
+  log:{etiq:[{id:'label-old',n:'Ana',q:'2'}]},
   movB:[{id:'manual-old',arq:'old.xlsx',items:[{id:'old-item',c:'OLD',fila:'MAN'}]}],
   conf:[{id:'conf-old',src:'mov_ent',items:[{id:'old-conf-item',c:'OLD'}]}]
  };
@@ -47,20 +48,27 @@ function baseState(){
 function harness({state=baseState(),saveResult=true}={}){
  const alerts=[];
  let saves=0,renders=0,uid=0;
+ const formValues={d:'2026-12-06',n:'Ana',r:'assinatura-data',m:'Reposição',q:'12'};
+ const order=[],afterNewCalls=[];
  const sandbox={
   S:structuredClone(state),
-  V:{me:{id:'user-1',n:'Operador'}},
+  V:{me:{id:'user-1',n:'Operador'},movEnt:1,reg:'mov',add:1,ed:'editing',regTab:'form',rs:'mov'},
+  FS:{etiq:{F:[{k:'d'},{k:'n'},{k:'r'},{k:'m'},{k:'q'}]}},
+  $:id=>({value:formValues[id.slice(2)]??''}),
+  ownBy:()=>({by:'user-1',sent:false}),
+  afterNew:(type,record)=>{order.push('afterNew');afterNewCalls.push({type,record:structuredClone(record)});},
+  scrollTo:()=>order.push('scroll'),
   uid:()=> 'generated-'+(++uid),
   today:()=> '2026-12-06',
-  save:()=>{saves++;return saveResult;},
-  R:()=>{renders++;},
+  save:()=>{saves++;order.push('save');return saveResult;},
+  R:()=>{renders++;order.push('render');},
   window:{stAlert:message=>alerts.push(message)},
   movConfImport:(items,type,src,file,label,signature)=>({id:'new-'+src,t:type,src,nome:label,file:file.name,sig:signature,items:items.map(item=>({id:item.id,c:item.c}))}),
   movConf:(items,type,src,label,signature)=>({id:'classified-'+src,t:type,src,nome:label,sig:signature,items:items.map(item=>({id:item.id,c:item.c}))})
  };
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
- return {sandbox,alerts,get saves(){return saves;},get renders(){return renders;}};
+ return {sandbox,alerts,formValues,order,afterNewCalls,get saves(){return saves;},get renders(){return renders;}};
 }
 const asJson=value=>JSON.stringify(value);
 const items=[
@@ -125,4 +133,36 @@ const meta={rem:false,data:'2026-12-06'};
  assert.equal(h.saves,0,'missing item must not persist a no-op');
  console.log('PASS - item inexistente não altera nem salva dados');
 }
-console.log('PASS - persistência de Movimentação: 5 cenários.');
+{
+ const h=harness({saveResult:false}),before=asJson(h.sandbox.S.log.etiq);
+ const ok=h.sandbox.api.saveManualLabel();
+ assert.equal(ok,false);
+ assert.equal(asJson(h.sandbox.S.log.etiq),before,'failed manual label save must restore the previous log');
+ assert.equal(h.sandbox.V.movEnt,1,'the form must remain open after a failed save');
+ assert.equal(h.renders,0,'the form must not rerender and discard typed values after a failed save');
+ assert.equal(h.afterNewCalls.length,0,'notifications must not be emitted for an uncommitted label');
+ assert.equal(h.saves,1);
+ console.log('PASS - falha na entrega manual preserva registro anterior, formulário e não notifica');
+}
+{
+ const h=harness({saveResult:true});
+ const ok=h.sandbox.api.saveManualLabel();
+ assert.equal(ok,true);
+ assert.equal(h.sandbox.S.log.etiq.length,2);
+ const saved=h.sandbox.S.log.etiq[1];
+ assert.deepEqual({d:saved.d,n:saved.n,r:saved.r,m:saved.m,q:saved.q,by:saved.by,sent:saved.sent},{d:'2026-12-06',n:'Ana',r:'assinatura-data',m:'Reposição',q:'12',by:'user-1',sent:false});
+ assert.equal(h.afterNewCalls.length,1,'notification hook must run only after persistence succeeds');
+ assert.deepEqual(h.order.slice(0,2),['save','afterNew'],'the record must be persisted before notifications are created');
+ assert.equal(h.sandbox.V.movEnt,0);
+ assert.equal(h.sandbox.V.ed,null);
+ assert.equal(h.renders,1);
+ console.log('PASS - entrega manual salva campos e só então dispara notificação e fecha formulário');
+}
+{
+ const h=harness({state:{log:{},movB:[],conf:[]},saveResult:false});
+ const ok=h.sandbox.api.saveManualLabel();
+ assert.equal(ok,false);
+ assert.equal(Object.hasOwn(h.sandbox.S.log,'etiq'),false,'failed first save must not leave an empty or phantom log');
+ console.log('PASS - falha no primeiro lançamento não deixa lista fantasma de etiquetas');
+}
+console.log('PASS - persistência de Movimentação: 8 cenários.');
