@@ -1916,3 +1916,14 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - HEAD da PR #383 após integração: `7d8731be057dc3b7c686b125e837d949b653bc28`; PR continua draft e `mergeable=true`. Os seis workflows desse HEAD foram iniciados e ainda estavam pendentes/em andamento no momento do registro. Não declarar aprovação até todos terminarem.
 - Escopo mantido: nenhuma mudança em permissões, validação, modelo de dados, sincronização global, Supabase remoto, migrations, RLS, autenticação, dados reais ou Worker de produção. Nenhum login/gravação na prévia conectada ao Supabase de produção. Sem merge ou publicação.
 - Prevenção de perdas continua adiada.
+
+
+## 153. Revalidação do teste de persistência de Receitas — 06/12/2026
+
+- A primeira execução de `check:recipes` após adicionar o teste de persistência falhou por defeito no harness: `recipeList()` tentava acessar `this.S`, mas a função extraída e executada em VM não recebia esse `this`. O checker visual/validação de receitas passou antes desse erro; não foi uma falha da lógica de produção.
+- O harness foi corrigido para fechar sobre o estado compartilhado (`state.log.receitas`) em vez de depender de `this`. A leitura atual de `scripts/test-recipe-persistence.mjs` confirma essa correção.
+- O contrato de versão foi alinhado para `3.75.68` em `package.json`, `package-lock.json`, `sw.js` e `docs/UI-DESIGN-SYSTEM.md`; a verificação direta do texto confirma a baseline e o contrato dos campos presentes no design system.
+- HEAD de código/documentação consultado após a correção: `d67a0645045e631fc0081925a8f7fe57e6c9336f`. Os seis workflows foram reiniciados e estavam em andamento no momento do registro. Ainda não há aprovação final do novo teste; aguardar o resultado de `Prepare deployment distribution` e compatibilidade Node.js 22/24, além dos demais workflows.
+- PR #383 permanece aberta em draft e `mergeable=true`; não houve merge, preview novo ou deploy de produção. A versão estável e a `main` permanecem intactas.
+- Escopo continua limitado à persistência local da Ficha Técnica; sem alteração de permissões, schema, RLS, autenticação, Supabase remoto, dados reais ou Worker de produção. A prévia ligada ao Supabase de produção não deve ser usada para login/gravação.
+- Prevenção de perdas continua adiada.
