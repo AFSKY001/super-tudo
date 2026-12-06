@@ -58,6 +58,16 @@ function harness({rows=[],saveResult=true,confirmResult=true}={}){
  console.log('PASS - cadastro bem-sucedido persiste e fecha o formulário');
 }
 {
+ const existing={...validRecipe(),id:'r1',createdAt:1};const h=harness({rows:[existing],saveResult:true});
+ const draft={...validRecipe({nome:'Pão editado'}),id:'r1',createdAt:1};h.sandbox.V.recipeDraft=draft;
+ h.sandbox.runRecipeSave();
+ assert.equal(h.sandbox.S.log.receitas.length,1);
+ assert.equal(h.sandbox.S.log.receitas[0].nome,'Pão editado');
+ assert.equal(h.sandbox.S.log.receitas[0].createdAt,1);
+ assert.equal(h.sandbox.V.recipeDraft,null);
+ console.log('PASS - edição bem-sucedida atualiza a ficha e preserva a data de criação');
+}
+{
  const existing={...validRecipe(),id:'r1'};const h=harness({rows:[existing],saveResult:false});
  await h.sandbox.runRecipeDelete('r1');
  assert.equal(h.sandbox.S.log.receitas.length,1,'failed delete must restore the record');
@@ -77,4 +87,4 @@ function harness({rows=[],saveResult=true,confirmResult=true}={}){
  assert.equal(h.sandbox.S.log.receitas.length,1);
  console.log('PASS - cancelamento da confirmação não altera a lista');
 }
-console.log('PASS - persistência de receitas: 6 cenários.');
+console.log('PASS - persistência de receitas: 7 cenários.');
