@@ -36,8 +36,8 @@ const importStart=html.indexOf('function semvImport(){');
 const importEnd=html.indexOf('function semvHora(',importStart);
 assert.notEqual(importStart,-1);
 const importSource=html.slice(importStart,importEnd);
-assert.match(importSource,/semvApplyImport\\(_0x191f95,_0x11c804\\['name'\\],_0x481578,_0x23c8e9\\)/,'Import must delegate its confirmed mutation to the rollback-safe helper.');
-assert.match(importSource,/Esta\\\\x20planilha\\\\x20já\\\\x20foi\\\\x20importada/,'Duplicate import protection must remain.');
+assert.match(importSource,/semvApplyImport\(_0x191f95,_0x11c804\['name'\],_0x481578,_0x23c8e9\)/,'Import must delegate its confirmed mutation to the rollback-safe helper.');
+assert.match(importSource,/Esta\\x20planilha\\x20já\\x20foi\\x20importada/,'Duplicate import protection must remain.');
 
 function baseState(){
  return {
