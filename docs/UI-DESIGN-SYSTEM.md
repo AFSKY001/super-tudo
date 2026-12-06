@@ -1353,3 +1353,8 @@ Menus Gestão e Ajustes devem manter hierarquia, ícones SVG lineares e rótulos
 
 - Cartões de Gestão, Ajustes e Registro devem usar o texto visível do próprio botão como nome acessível. Não aplicar `aria-label` apenas com o título quando o cartão também apresenta uma descrição útil: esse atributo substitui o conteúdo textual e oculta a dica de leitores de tela.
 - Ícones decorativos e setas permanecem com `aria-hidden="true"`; o nome e a descrição são lidos pelo conteúdo real do botão.
+
+
+## Assinaturas estáveis de importação — 3.75.72
+
+As importações de Movimentação e Produtos sem venda geram assinaturas independentes da ordem das linhas: cada linha é serializada pelos campos de identidade do fluxo e as linhas resultantes são ordenadas antes da composição. Linhas repetidas são mantidas (não há deduplicação automática). Ao comparar registros já salvos, a assinatura antiga é normalizada pela mesma ordenação, preservando a detecção de importações históricas sem regravar seus dados. Os contratos runtime cobrem reordenação, repetição legítima, diferença de conteúdo e compatibilidade com assinaturas antigas.
