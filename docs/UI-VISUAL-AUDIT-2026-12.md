@@ -160,3 +160,16 @@ A proposta de vermelho como primário descrita nas primeiras etapas desta audito
 - Vermelho permanece reservado a erro, exclusão e estados destrutivos, nunca como decoração ou cor primária dominante.
 
 Esta decisão prevalece sobre qualquer proposta anterior conflitante nesta auditoria. A aprovação visual final ainda depende da inspeção da prévia em Android/Chrome.
+
+## Correção de escopo da auditoria de Lançamentos — 06/12/2026
+
+A leitura direta do roteamento atual (rReg, RSEC, rRegLancMain) mostrou que a tabela comparativa da revisão anterior misturava telas de tipos diferentes:
+
+- estoque é uma seção independente do Registro, renderizada por rEstoque(); o detalhe de histórico é somente leitura e não deve receber automaticamente um botão de criação.
+- mov é uma seção independente, renderizada por rMov(); reúne importação de movimentações, entradas/ruptura, alterações de preço e listas encaminhadas à Conferência.
+- semv é outra seção independente, renderizada por rSemv(); apresenta listas de produtos sem venda e seu fluxo de conferência.
+- A Ficha Técnica de Receitas é uma extensão de Lançamentos: routine.js registra a chave receitas, inclui seu ícone SVG em REG_MENU_ICON_PATHS e conecta a tela ao renderer central por bridge.rRegLanc. A revisão anterior estava errada ao afirmar que a implementação visual da receita ficava no index.html.
+
+A versão 3.75.66 padroniza a Ficha Técnica: cabeçalho .launch-title com o SVG registrado, cartão de ação global e painel .launch-insight com três métricas (receitas, ingredientes e média por ficha), inclusive no estado vazio. O teste check-recipes protege esses elementos. Permissões, validação, salvamento, edição, exclusão e estrutura de dados foram preservados.
+
+A conclusão anterior de que quatro telas eram funções de Lançamentos fora do padrão não deve ser usada como diagnóstico final. estoque, mov e semv exigem auditorias próprias; não impor a elas o mesmo fluxo de criação/histórico/resumo sem verificar a semântica de leitura, importação e conferência.
