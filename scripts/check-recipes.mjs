@@ -25,6 +25,14 @@ assert.match(routine,/bridge\.rRegLanc=function\(\)[\s\S]{0,140}if\(V\.reg===rec
 assert.match(routine,/S\.log\[recipeKey\]=Array\.isArray\(S\.log\[recipeKey\]\)\?S\.log\[recipeKey\]:\[\]/);
 assert.match(routine,/const recipeSave=/);
 assert.match(routine,/root\.stConfirm\('Excluir a ficha técnica/);
+assert.match(routine,/const recipeSummaryHTML=rows=>/,'Recipe list must render the shared three-metric summary.');
+assert.match(routine,/class="launch-insight" aria-label="Resumo da função"/);
+assert.match(routine,/metric\(rows\.length,'Receitas cadastradas'\)/);
+assert.match(routine,/metric\(ingredientCount,'Ingredientes cadastrados'\)/);
+assert.match(routine,/metric\(average,'Média por ficha'\)/);
+assert.match(routine,/bridge\.REG_MENU_ICON_PATHS\?\.\[recipeKey\]/,'Recipe heading must reuse its registered SVG icon.');
+assert.match(routine,/class="launch-title"/,'Recipe heading must use the shared launch title style.');
+assert.match(routine,/recipeSummaryHTML\(rows\)/,'Recipe summary must remain visible in the list state, including the empty state.');
 for(const field of ['pesoInicial','pesoFinal','rendimento','unidadeRendimento','pessoas','tempoPreparo','tempoForno','preparo','usaEmbalagem','tipoEmbalagem','quantidadeEmbalagem','responsavel','dataVersao'])assert.ok(routine.includes(field),'Missing recipe field: '+field);
 assert.match(index,/set rRegLanc\(value\)\{rRegLanc=value\}/);
 assert.match(index,/get REG_MENU_ICON_PATHS\(\)\{return REG_MENU_ICON_PATHS\}/);

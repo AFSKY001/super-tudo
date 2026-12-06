@@ -1685,3 +1685,417 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - A PR antiga #369 continua divergente e não deve ser mesclada; PRs antigas #372/#375/#376 também não devem ser integradas em bloco. Reaplicar somente alterações isoladas e comprovadas sobre a main.
 - Próxima frente: auditoria funcional da atribuição individual de modelos da Rotina por funcionário e dos estados de sincronização/persistência, usando os testes existentes e sem alterar backend ou permissões sem diagnóstico. Em paralelo, seguir a auditoria da identidade visual dos menus/submenus que ainda não receberam revisão, em blocos coerentes.
 - Prevenção de perdas permanece adiada.
+
+## Consolidação das PRs #369 e #382 — 05/12/2026
+
+- Criada a branch de integração `integration/consolidated-ui-routine-20261205`, baseada diretamente na `main` (`dc2a8ec327edf520ef3aeda672b3fd1694c0aeb9`). A PR #369 não foi mesclada inteira porque seu histórico estava muito divergente; as alterações úteis foram reaproveitadas por comparação de três vias.
+- `index.html` e `routine.js` receberam merge seletivo: alterações visuais, painel azul/violeta, notas, ícones SVG, histórico de Estoque, contratos de importação/conferência e telas da Rotina foram portados, preservando correções mais recentes da `main` em autenticação, sessão, perfil/foto, sincronização e navegação.
+- A ponte `syncEmployeeProfileRoutineAssignments` já existia na PR #369 e é idêntica à implementação da #382; não foi duplicada. Foi incorporada a melhoria exclusiva da #382: snapshot e restauração de `routineOccurrences` quando o salvamento do cadastro falha, com verificação automatizada correspondente.
+- `notes.js` e `avaliacao.html` já estavam iguais à versão atual da `main`; não foram sobrescritos. O workflow atual da `main` foi preservado para evitar reativar publicação em Worker antigo. O arquivo de continuidade histórico obsoleto da PR #369 não foi copiado.
+- Foram portados/mesclados os testes de dashboard, navegação, notas, notificações, Rotina/calendário, sincronização, conferência e importação CSV. O build protegido continua sem publicar produção.
+- Versão de integração definida como `3.75.65`; `package.json`, `package-lock.json`, `index.html` e `sw.js` alinhados.
+- A identidade final segue azul-marinho `#111827`, superfícies `#1B2637`, azul `#315FCB`/`#8AB4F8` e violeta `#A99BFF`; vermelho fica restrito a erro e ações destrutivas. O experimento de vermelho como primário não foi adotado.
+- **Validações pendentes nesta etapa:** CI completo, build protegido e inspeção visual da prévia. A prévia usa atualmente o endpoint Supabase de produção; não fazer login nem testes que gravem dados até haver ambiente Supabase de staging.
+- **Segurança:** nenhuma migration/RLS, banco remoto, dado real ou Worker de produção foi alterado nesta consolidação. Não mesclar à `main` nem publicar a versão estável sem aprovação do usuário.
+
+## Validação final da consolidação — 05/12/2026
+
+- Branch atual: `integration/consolidated-ui-routine-20261205`; PR #383 em rascunho, baseada na `main`. Último commit validado antes desta atualização documental: `235c144d0f81dd6de2da14a80e06f2efca809ba2`.
+- CI aprovado: build protegido; dashboard; navegação; identidade visual; avaliação pública; notificações; sincronização; hierarquia de setores; Rotina e calendário; pickers; receitas; notas; importação CSV/conferência; consistência de versão; cabeçalhos de segurança; auditoria de dependências; compatibilidade Node.js 22/24; teste Windows; login e restauração de sessão.
+- A tela de Rotina do dia usa o cabeçalho e cartões de progresso/pessoas da versão integrada; o formulário de funcionário mostra os modelos apenas para acesso completo e filtra IDs de modelos que já não existem. A ponte de atribuição restaura também `routineOccurrences` em caso de falha no salvamento.
+- CSS: identidade azul-marinho/azul/violeta preservada; superfícies de cartão vinculadas ao token de destaque; duplicações exatas de regras de Notas removidas; CSS legado `rot-task-detail-scroll` removido do shell e estilos atuais de Rotina mantidos no módulo próprio. Foto de perfil e controles de identidade preservados.
+- O build de preview `c46b8506-0aa9-4a1b-9818-d02e8441bcc6` terminou com sucesso, mas foi iniciado antes de corrigirmos o `build_command` do trigger (estava vazio). **Não usar esse preview como versão atual.**
+- Trigger de preview exclusivo da branch `integration/consolidated-ui-routine-20261205` atualizado em 05/12/2026 para `build_command: npm run build:protected` e `deploy_command: npx wrangler preview`. A próxima atualização desta branch gera uma prévia com `dist` recém-construído; o trigger de produção não foi alterado.
+- O workflow marcou como ignorados os passos de deploy de produção; nenhum Worker de produção, migration/RLS, banco Supabase ou dado real foi alterado.
+- **Segurança da prévia:** o app ainda referencia o endpoint Supabase de produção. A prévia serve para inspeção visual; não fazer login nem gravar dados até configurar/confirmar um Supabase de staging.
+- PRs #369 e #382 permanecem sem merge; nenhum código foi apagado dos históricos antigos. Não mesclar a #383 à `main` nem publicar a versão estável sem aprovação do usuário.
+
+## Prévia de desenvolvimento válida — 05/12/2026
+
+- Build atual: `7daa8ba6-1720-4eaa-ae7f-c093b847c7c4`, commit `a6d14f95b2479eac6353e2dfa4b8cc21d6dc145f`, branch `integration/consolidated-ui-routine-20261205`. O build anterior `7b3e3f0c-e54a-44a6-9f66-af4cc41617a1` foi substituído por esta atualização documental.
+- URL persistente da prévia: `https://integration-consolidated-ui-routine-20261205-super-tudo.josealissondos.workers.dev`.
+- URL única desta implantação: `https://dd38856c-super-tudo.josealissondos.workers.dev`.
+- Build confirmado nos logs: `npm run build:protected` executado; 19 arquivos em `dist`; `index.html` com 1.245.449 bytes; 7 scripts inline protegidos; Service Worker protegido; sem source maps; nenhum arquivo de projeto Supabase incluído.
+- Deploy executado por `npx wrangler preview`, com resultado `Preview: integration/consolidated-ui-routine-20261205 (updated)`. Não foi usado `wrangler deploy`; o Worker está isolado em preview. O build antigo `c46b8506-0aa9-4a1b-9818-d02e8441bcc6` foi anterior à correção do comando e deve ser ignorado.
+- Trigger de preview está limitado à branch de integração; `build_command` é `npm run build:protected` e `deploy_command` é `npx wrangler preview`. Exclusões de caminho `*.md` e `docs/**` evitam reconstruções em alterações somente documentais. O trigger de produção não foi alterado.
+- CI do commit `a6d14f95b2479eac6353e2dfa4b8cc21d6dc145f` aprovado: build protegido, Node 22, Node 24, Windows, auditoria de dependências, árvore de dependências corrigida, login/sessão e Workers Builds.
+- A prévia continua ligada ao endpoint Supabase de produção: somente inspeção visual, sem login e sem gravação. A validação funcional requer staging Supabase.
+
+
+
+## 136. Revisão de segurança da ponte Cadastro → Rotina — 05/12/2026
+
+- Na revisão da integração consolidada, foi identificado um caso que os testes anteriores não cobriam: uma atribuição criada manualmente no menu Rotina usa a origem `person-profile`; se o modelo tivesse sido criado a partir de um checklist, a sincronização do cadastro poderia encerrá-la ao remover o checklist do perfil.
+- Correção inicial aplicada na branch: a sincronização passou a preservar `person-profile`. Na revisão seguinte (seção 137), também foi corrigida a origem `checklist-model`, pois ela representa atribuições manuais feitas diretamente pelo menu de checklists; a regra final encerra exclusivamente `employee-profile-model`.
+- Teste de regressão atualizado para cobrir atribuição manual de modelo derivado de checklist, tanto ao remover uma seleção quanto ao limpar todas as seleções. Os testes continuam cobrindo remoção/reatribuição, preservação de histórico concluído, IDs inválidos, autorização e rollback.
+- Arquivos alterados: `routine.js`, `scripts/check-routine.mjs` e este documento. Nenhuma alteração em autenticação, permissões, sincronização remota, schema, RLS, migration, Supabase ou produção.
+- Validação automatizada da nova revisão: pendente de CI no novo HEAD. A prévia consolidada permanece apenas para inspeção visual; não usar login nem gravar dados enquanto o backend apontar para produção.
+- Próximo passo: aguardar CI completo no HEAD atualizado e manter a PR em draft até validação visual aprovada e ambiente de staging isolado para testes funcionais.
+
+
+## 137. Preservar atribuições feitas diretamente pelo menu de checklists — 05/12/2026
+
+- Segunda revisão da ponte Cadastro → Rotina identificou que `rtAssignChecklistModel`, chamado pelo menu de checklists, cria atribuições com origem `checklist-model`. Essas atribuições são manuais e independentes do campo de seleção do cadastro do funcionário.
+- Corrigido `syncEmployeeProfileRoutineAssignments`: agora encerra exclusivamente atribuições com origem `employee-profile-model`. Não encerra `person-profile`, `checklist-model` ou outras origens gerenciadas por fluxos independentes.
+- Teste de regressão ampliado com atribuição manual via menu de checklists; verifica preservação ao remover uma seleção e ao limpar todas as seleções no cadastro.
+- Arquivos: `routine.js`, `scripts/check-routine.mjs` e este documento. Sem alteração no Supabase, RLS, migrations, autenticação, produção ou dados reais.
+- CI do novo HEAD pendente. PR #383 continua em rascunho até CI completo, revisão visual e staging Supabase isolado.
+
+
+## 138. Foco de teclado unificado nos cartões de menu — 05/12/2026
+
+- Revisão de Gestão, Ajustes e menus de módulos encontrou uma regra antiga `.reg-menu-tile:focus-visible` com azul primário. Pela especificidade CSS, ela prevalecia sobre o foco violeta global e deixava os cartões inconsistentes com os demais controles.
+- Removida a regra local redundante. Todos os cartões de menu agora herdam o indicador global `button:focus-visible` (violeta, 2px, offset 2px), preservando foco visível, navegação por teclado e os estilos de hover/toque.
+- Acrescentado contrato em `scripts/check-ui-standards.mjs` para impedir que o override local retorne e garantir o uso do foco global.
+- Arquivos: `index.html`, `scripts/check-ui-standards.mjs` e este documento. Sem alteração funcional, autenticação, permissões, sincronização, Supabase, migrations ou produção.
+- CI do novo commit pendente. A prévia continua somente visual enquanto usar o endpoint Supabase de produção.
+
+
+## 139. Nome acessível completo nos cartões de menu — 05/12/2026
+
+- Removido o `aria-label` redundante dos cartões de Ajustes e Registro. O atributo substituía o conteúdo visível como nome acessível e fazia leitores de tela perderem a descrição contextual do cartão.
+- Os botões agora expõem seu texto interno (título + dica) como nome acessível; ícones decorativos e setas continuam ocultos da árvore de acessibilidade.
+- Adicionado teste de contrato em `scripts/check-ui-standards.mjs` e documentada a regra no design system.
+- Arquivos: `index.html`, `scripts/check-ui-standards.mjs`, `docs/UI-DESIGN-SYSTEM.md` e este documento. Nenhuma mudança em permissões, ações, autenticação, sincronização, Supabase ou produção.
+- CI deste HEAD pendente. PR #383 permanece draft; a prévia só deve ser usada para inspeção visual sem login ou gravação enquanto apontar ao backend de produção.
+
+## 140. Auditoria estrutural dos menus Gestão e Ajustes — 05/12/2026
+
+- Retomada feita sobre a branch `integration/consolidated-ui-routine-20261205`, sem reaplicar commits antigos nem substituir arquivos inteiros.
+- Regras obrigatórias relidas: `AGENTS.md` e `docs/UI-DESIGN-SYSTEM.md`.
+- Ajustes: conferidos o agrupamento semântico (Conta, Preferências, Notificações, Ajuda, Administração e Sistema), o filtro de busca, o estado vazio acessível e a montagem dos cartões por `configMenuCard()`/grade compartilhada. Os cartões usam ícones SVG decorativos, título + descrição visíveis e ação no próprio botão.
+- Dimensões de Ajustes confirmadas no CSS: mínimo de 82px e padding de 12px em telas maiores; 76px e 10px no breakpoint mobile. Espaçamento entre grupos e grade são próprios do layout, sem alterar o contrato global dos controles.
+- Gestão e os demais menus reutilizam `.reg-menu-tile` e `.reg-menu-grid`; o contrato global de navegação mantém dimensões responsivas, foco compartilhado, hover/toque e movimento reduzido. O histórico do design system já registra a remoção dos overrides locais de superfície, toque e foco.
+- Não foi encontrada, nesta leitura estática, uma regressão objetiva que justifique alterar espaçamentos, reduzir cartões ou adicionar overrides. Não foi feita mudança de código visual sem evidência de problema; isso evita criar mais uma camada CSS.
+- O commit `b379e85c61a207a79bf4116b8bf7e7ec66b370e1` reforça o teste do foco violeta compartilhado, exigindo também `outline-offset: 2px`. Workflows associados ao commit: build/distribuição protegida, Node.js, auditoria/remediação de dependências, Windows e restauração de sessão — todos concluídos com sucesso.
+- PR #383 permanece draft. Esta auditoria foi estática; não equivale a inspeção visual real em Android/Chrome e desktop, nos temas claro/escuro. A prévia continua apontando para o Supabase de produção: usar somente para inspeção visual, sem login ou gravação.
+- Nenhuma alteração em autenticação, permissões, sincronização, banco, migrations, RLS, Supabase remoto ou Worker de produção.
+- Próxima etapa: continuar a auditoria visual dos módulos/submenus que ainda não foram revisados, comparando o resultado real em celular e desktop. Se a prévia não puder ser validada visualmente com segurança, manter a PR em draft e avançar apenas em verificações estáticas/testes automatizados.
+- Prevenção de perdas continua adiada.
+
+## 141. Auditoria estática de Registro, Lançamentos e Estoque — 05/12/2026
+
+- Revisados os renderizadores `rRegLaunchMenu()`, `rReg()`, `rRegLancMain()`, `rEstoque()` e os auxiliares de navegação/histórico.
+- Os cartões de Lançamentos reutilizam `.reg-menu-tile`/ `.reg-menu-grid`, exibem título e dica, e retornam ao menu Registro por ação explícita. Os formulários e históricos usam os cabeçalhos e componentes compartilhados de Gestão.
+- O Estoque consolida registros dos módulos de perdas/avarias/ruptura/vencimento, desperdício, transformação, requisições, lotes, pedidos, movimentações, produtos sem venda e conferências; mantém histórico individual por produto e ordena por data decrescente.
+- Os dados dinâmicos apresentados no catálogo e histórico passam por `esc()`; as ações de abrir/voltar usam chave de produto em `dataset`, sem inserir HTML vindo diretamente do registro. O agrupamento evita unir produtos com códigos de barras/códigos conflitantes e evita duplicar eventos identificados.
+- A busca do catálogo é normalizada para acentos/caixa e aplicada ao nome, código e código de barras. Ela é confirmada por `change` (não por `input`): preserva o foco durante a digitação porque a tela usa renderização completa; não foi alterada sem uma solução de busca incremental que preserve o cursor.
+- O histórico de produto vazio informa que ainda não há registros importados; o catálogo vazio também comunica ausência de produtos. Não foi identificada falha reproduzível que justifique mudança funcional ou visual nesta leitura estática.
+- Não houve alteração de código, dados, permissões, autenticação, sincronização, Supabase, migrations, RLS ou produção nesta etapa. Esta revisão não substitui teste visual/funcional em ambiente isolado.
+- Próxima etapa: auditoria dos fluxos internos de Avaliações e Desempenho, especialmente cabeçalhos, estados vazios, filtros e cartões em telas estreitas; preservar a PR #383 em draft até staging e revisão visual segura.
+- Prevenção de perdas continua adiada.
+
+## 142. Auditoria de Avaliações e Desempenho — 05/12/2026
+
+- Revisados os fluxos de avaliação interna e externa (renderizador de Avaliações, histórico, links públicos e avaliacao.html), além dos cálculos de Desempenho: agregação de Rotina/checklists/avaliações, índices por pessoa e mês, comparação por setor, estados sem dados e exportação CSV.
+- O formulário externo mantém token obrigatório, aviso de anonimato, estados acessíveis de carregamento/erro/sucesso, perguntas obrigatórias, bloqueio de envio duplicado e possibilidade de tentar novamente após falha. A montagem das perguntas usa nós DOM e textContent, sem inserir texto de perguntas como HTML.
+- Encontrada inconsistência objetiva no alvo de toque: a escala de respostas tinha 48px no padrão, mas uma regra mobile reduzia para 46px. Corrigido para manter 48px em telas estreitas.
+- Reforçado scripts/check-public-evaluation.mjs com um contrato adicional para impedir que a regra mobile reduza as opções abaixo de 48px.
+- Arquivos alterados nesta etapa: avaliacao.html e scripts/check-public-evaluation.mjs. Commits: 395e29cf9aabe2a4e9798f54139779377b2b2150 (correção) e 24963c095ee3b3c922b91f0724218518ece9486e (teste).
+- CI iniciado para o novo HEAD; no momento do registro, os workflows de compatibilidade Node.js e distribuição protegida estavam em andamento. Confirmar conclusão verde antes de considerar a correção validada.
+- Auditoria do Desempenho foi estática; não foi feito login nem teste de gravação na prévia porque ela continua apontando para o Supabase de produção. Não foram alterados dados, autenticação, permissões, sincronização, schema, RLS, migrations, Supabase remoto ou Worker de produção.
+- PR #383 permanece em draft. Próxima etapa: conferir o resultado final do CI, seguir a revisão dos módulos restantes e realizar inspeção visual somente em ambiente seguro/staging.
+- Prevenção de perdas continua adiada.
+
+## 143. Rollback seguro na importação de planilhas de Conferências — 05/12/2026
+
+- A auditoria dos fluxos de Conferências/Importações encontrou uma falha concreta em impXL(): os registros e o histórico da importação eram adicionados ao estado S antes de save(), mas a falha de persistência não restaurava o estado anterior.
+- Corrigido com snapshot integral do estado antes da primeira mutação. Se save() falhar, as chaves atuais são removidas, o snapshot é restaurado e a interface informa que nada foi importado; o estado não fica pendente para um salvamento posterior. Em caso de sucesso, o comportamento e a confirmação existentes são preservados.
+- Adicionado contrato em scripts/check-imports.mjs para exigir snapshot antes da mutação e restauração integral no ramo de falha. Esse script já faz parte de check:imports, executado pelo build protegido.
+- Arquivos: index.html e scripts/check-imports.mjs. Commits da correção/teste: 812c7082851298aa9f37c22a36412de1b614caa7, 4483c517a3c9ac6b9299a45f93788b09958c8763 e ajuste de sintaxe 4f96269e7caa9a2a1f64f03f71d1c3fd9d488018.
+- Conferidas as rotinas existentes de rollback para salvar/excluir conferências, excluir itens/listas, pedidos vinculados e salvar divergências. Os testes existentes cobrem restauração de estado, manutenção de rascunho e envio de notificações somente após persistência.
+- O parser CSV já possui testes para BOM, delimitadores, aspas escapadas, campos multilinha, CRLF, aspas inválidas, duplicatas e impressão digital de arquivo/setor. Não foram alterados os critérios de importação nem os dados existentes.
+- Workflow de push do commit final estava em andamento no momento do registro. A validação final depende do CI verde; não declarar a correção aprovada antes disso.
+- Nenhum teste foi executado contra dados reais ou Supabase remoto. Não foram alterados autenticação, permissões, sincronização, schema, RLS, migrations ou Worker de produção. PR #383 continua draft.
+- Próxima etapa: aguardar o workflow, então continuar a auditoria dos módulos restantes (Recebimento de frios, Equipamentos e rotinas administrativas), sem abrir a prévia para login/gravação enquanto usar o backend de produção.
+- Prevenção de perdas continua adiada.
+
+## 144. Retomada e reconciliação do estado GitHub — 05/12/2026
+
+- Retomada feita a partir do repositório, sem reaplicar alterações anteriores. A branch de integração desta PR é `integration/consolidated-ui-routine-20261205`; a PR #383 permanece aberta em draft.
+- Comparação atual contra `main`: branch com 39 commits à frente e 2 atrás; estado `diverged`. O diff reporta 26 arquivos, incluindo `index.html`, `routine.js`, `sw.js`, workflows, testes e documentação. **Não mesclar nem atualizar a referência da branch à força.** Antes de qualquer merge, reconciliar os dois commits novos da main e revisar especialmente os arquivos compartilhados/ofuscados.
+- A PR #383 documenta consolidação de UI, Notas, Estoque e Rotina, com versão declarada 3.75.65 e build protegido anterior aprovado no commit de código informado no corpo da PR. Isso não substitui CI do HEAD atual nem teste funcional real.
+- A documentação da própria branch já registra as etapas 142 (auditoria de Avaliações/Desempenho) e 143 (rollback de persistência na importação de Conferências). A correção de Avaliações manteve 48 px no alvo mobile; a correção de importação restaura o snapshot integral quando `save()` falha. Não repetir essas tarefas sem novo defeito reproduzível.
+- Consulta de workflows/status para o commit `f976ee216355831f06062dca3b8d49a417977f7d` não retornou execuções nem status associados. Portanto, não declarar esse commit validado por CI. Confirmar o HEAD exato da PR e seus checks antes de avançar para integração.
+- A PR #382 (atribuição de modelos de Rotina no cadastro) também permanece draft; o corpo descreve testes automatizados e preview, mas a prévia aponta para o Supabase de produção. Não autenticar, gravar, excluir ou testar dados nela.
+- Não houve merge, deploy de produção, migration, alteração remota do Supabase, RLS, autenticação ou dados reais nesta retomada.
+- Próximo passo seguro: obter o HEAD/checks atuais da PR #383, reconciliar os 2 commits de diferença com a main em branch limpa e só então continuar a auditoria dos módulos restantes (Recebimento de frios, Equipamentos e rotinas administrativas), com alterações pequenas por módulo e testes próprios.
+- Prevenção de perdas continua adiada.
+
+## 145. Revalidação do CI e auditoria de Equipamentos/Recebimento — 05/12/2026
+
+- HEAD atual da PR #383: `f8d2eaf0444c73df953bd790ca6a3de29656102f`; base registrada pela PR: `dc2a8ec327edf520ef3aeda672b3fd1694c0aeb9`; main atual consultada: `7f618c86ebfc65589c84a10eced1c3db2d14ed64`.
+- Os dois commits posteriores à base da PR alteram somente `docs/UI-REVIEW-2026-12-05.md`; não foi encontrada mudança de código na main que precise ser portada para `index.html` ou `routine.js`. A PR informa `mergeable=true`, mas permanece draft e não foi mesclada.
+- CI consultado para o HEAD atual: seis workflows concluídos com sucesso — restauração de login/sessão, validação Windows da remediação, teste de remediação de dependências, auditoria de dependências, build protegido/distribuição e compatibilidade Node.js. Status combinado não retornou status adicionais; os workflows são a evidência disponível.
+- Auditoria estática de Equipamentos: os limites configuráveis são usados por `tstat()` para classificar ideal/tolerável/risco; o fallback distingue congelados (-18/-12 °C) e resfriados (5/8 °C). `saveEq()` valida nome, valores numéricos e tolerável maior que ideal. O formulário de temperatura exige equipamento cadastrado e temperatura numérica para novo lançamento.
+- Achado funcional que requer correção/teste isolado: `saveEq()` altera/adiciona o equipamento e limpa `V.eqe` antes de chamar `save()`, sem verificar o retorno. `delEq()` também remove o equipamento e ignora o retorno. A investigação posterior corrigiu a premissa sobre `save()`: ela retorna `false` quando a gravação de `S` no armazenamento local lança erro, mas **pode retornar sucesso mesmo quando a persistência da fila de sincronização falha**, porque `syncQueueChanges()` chama `syncPersist()`, retorna sem propagar `false`, e `save()` não verifica esse resultado. Assim, os fluxos de Equipamentos não devem ser corrigidos isoladamente antes de definir e testar o contrato transacional entre dados locais e fila de sincronização.
+- Auditoria de Recebimento de frios: `newFrios()` cria uma ocorrência independente a partir do modelo `CK.rec`; `ckSaveRun()` exige responsável e pelo menos uma medição numérica, e o editor permite até três medições. O histórico exibe empresa, checklist, data e hora. Não foi identificado nesta leitura um defeito de validação que justifique alterar o fluxo.
+- Inconsistência visual confirmada no Recebimento de frios: `rChRec()` usa o cabeçalho e o cartão de ação compartilhados, mas o resumo mensal ainda é um parágrafo simples via `frResumo()`, em vez do painel de três métricas `.launch-insight` já usado por Temperaturas e outras telas de Lançamentos. Próxima alteração visual deve mostrar mês atual, mês anterior e variação, mantendo a contagem atual baseada nas ocorrências `CK.rc`; adicionar teste de contrato antes de editar.
+- Não houve alteração de código funcional nesta auditoria, nem acesso de login à prévia, gravação, alteração de dados, autenticação, permissões, Supabase, schema, RLS, migrations ou Worker de produção.
+- Próximo passo: criar testes isolados de rollback para salvar/excluir Equipamentos e teste de contrato do resumo de Recebimento; corrigir somente após comprovar a semântica de `save()` e da fila de sincronização. Depois seguir para os demais módulos administrativos.
+- Prevenção de perdas continua adiada.
+
+## 146. Persistência central: falha silenciosa entre dados locais e fila de sincronização — 05/12/2026
+
+- Continuação da auditoria de Equipamentos identificou que o risco é mais amplo que `saveEq()`/`delEq()`. A rotina global `save()` grava `S` em `localStorage` sob a chave ativa e, em seguida, chama `syncQueueChanges()`.
+- `syncQueueChanges()` atualiza `syncMeta.queue` e chama `syncPersist()`. Quando `syncPersist()` falha, retorna `false` e ativa `syncStorageLoadFailed`, mas `syncQueueChanges()` apenas retorna sem propagar a falha. Como `save()` não verifica o retorno de `syncQueueChanges()`, pode retornar `true` apesar de a fila não ter sido persistida.
+- Isso significa que o estado principal pode ter sido gravado localmente enquanto a operação necessária para sincronização não foi duravelmente enfileirada. A falha pode atingir vários módulos; por isso, não fazer um remendo exclusivo em Equipamentos nem alterar a semântica global de `save()` sem contrato e testes de regressão.
+- Testes existentes relevantes: `scripts/test-sync-persistence.mjs` cobre a falha de `syncPersist()` e o bloqueio do envio à nuvem; `scripts/test-conference-save.mjs` e `scripts/test-conference-persistence.mjs` demonstram padrões de snapshot/rollback de estado e preservação de rascunho. Ainda falta um teste que conecte a gravação de `S`, a atualização da fila e o resultado observado por `save()`.
+- Próxima etapa obrigatória: construir um teste isolado do contrato central com sucesso completo, falha ao gravar `S`, falha ao persistir `syncMeta`, sincronização desativada/sem identidade e falha durante restauração; definir como manter consistentes o valor anterior da chave principal, `S`, `syncMeta.queue` e `syncBaseline`. Só então implementar a menor correção central e adaptar `saveEq()`/`delEq()` com rollback e retenção do formulário em caso de falha.
+- O resumo de Recebimento de frios continua como melhoria visual pendente, sem alteração funcional: antes de mexer nele, adicionar contrato visual para as três métricas (mês atual, mês anterior e variação) e manter a contagem baseada em `CK.rc`.
+- Nenhum código foi alterado nesta etapa. Sem login à prévia, gravação de dados reais, acesso ou mudança no Supabase remoto, RLS, migrations, autenticação, permissões ou Worker de produção. PR #383 permanece em draft; não mesclar nem publicar.
+- Prevenção de perdas continua adiada.
+
+## 147. Rollback de persistência em Equipamentos — 05/12/2026
+
+- Corrigidos `saveEq()` e `delEq()`: ambos agora guardam snapshot dos equipamentos antes da mutação e só atualizam a tela depois de `save()` confirmar a gravação local. Se `save()` retornar `false`, a lista anterior é restaurada; ao salvar/editar, `V.eqe` também é restaurado para manter o formulário aberto. Cancelar a confirmação de exclusão continua sem alterar dados.
+- Criado `scripts/test-equipment-persistence.mjs` com sete cenários: rollback de edição, rollback de cadastro, rollback de exclusão, edição bem-sucedida, cadastro bem-sucedido, exclusão bem-sucedida e cancelamento. Adicionado `check:equipment` ao `package.json`/`build:deploy` e etapa explícita `Check equipment persistence rollback` ao workflow `.github/workflows/build-protected.yml`.
+- A primeira execução do novo teste revelou apenas um erro no próprio harness (contexto da função de renderização); o simulador foi corrigido. Na execução final do HEAD `faa186140b2deac290d95c5d1665b849043abd3c`, o novo teste passou e os dois workflows — distribuição protegida e compatibilidade Node.js 22/24 — concluíram com sucesso.
+- O workflow de distribuição terminou verde. `Deploy isolated test preview` foi ignorado pela condição da branch e `Deploy protected distribution to Cloudflare Workers` também foi ignorado pela condição de publicação manual em `main`; não houve preview nem deploy de produção.
+- PR #383 permanece aberta em draft, `mergeable=true`; não foi mesclada. Nenhuma alteração em Supabase remoto, autenticação, permissões, RLS, migrations, dados reais ou Worker de produção.
+- Observação mantida da seção 146: falha ao persistir a fila de sincronização é distinta de falha ao gravar `S`. O estado principal pode ficar salvo localmente enquanto o indicador de sincronização sinaliza erro; este ajuste de Equipamentos restaura o estado somente quando a gravação local falha (`save() === false`), sem desfazer dados que foram salvos localmente apenas porque a sincronização está pausada.
+- Próxima etapa: contrato visual para o resumo de Recebimento de frios (mês atual, mês anterior e variação), seguido da revisão dos outros módulos administrativos. Manter a PR em draft até inspeção visual segura e staging; não abrir a prévia conectada ao Supabase de produção para login/gravação.
+- Prevenção de perdas continua adiada.
+
+## 148. Resumo visual de Recebimento de frios — 05/12/2026
+
+- O resumo de `rChRec()` deixou de ser um parágrafo simples e passou a usar o componente compartilhado `.launch-insight`, sem cartão externo redundante. Exibe três métricas: ocorrências do mês atual, ocorrências do mês anterior e variação absoluta/percentual.
+- A contagem continua usando `frCount()` e, portanto, apenas ocorrências salvas de Recebimento (`rc` e não `nw`) em `CK`. A comparação calcula corretamente a virada de ano; quando o mês anterior não tem registros, a terceira métrica informa que não há base anterior, sem dividir por zero.
+- Removido o parágrafo que envolvia o painel de métricas, evitando HTML inválido e preservando a navegação para Histórico e o cartão de orientação.
+- Criado `scripts/check-chilled-receiving-summary.mjs` com contrato estrutural e teste runtime para mês atual/anterior, variação percentual, ausência de base anterior e montagem do painel. Incluído como `check:chilled-receiving` em `package.json`, `build:deploy` e no workflow `build-protected.yml`.
+- HEAD de código/documentação antes deste checkpoint: `afd7c9b9630fcec576e1ac450a9f2f4df81ede86`. Os dois workflows do HEAD terminaram com sucesso: distribuição protegida e compatibilidade Node.js 22/24. Dentro da distribuição, os testes `Check equipment persistence rollback` e `Check chilled receiving monthly summary` passaram; build protegido e verificação da distribuição também passaram.
+- `Deploy isolated test preview` e `Deploy protected distribution to Cloudflare Workers` foram ignorados pelas condições do workflow. Não houve publicação de preview, deploy de produção, merge ou gravação em Supabase. PR #383 permanece aberta em draft e `mergeable=true`.
+- Próxima etapa: seguir a auditoria dos demais módulos administrativos e preparar inspeção visual em staging isolado; não usar a prévia conectada ao Supabase de produção para login ou gravação.
+- Prevenção de perdas continua adiada.
+
+## 149. Retomada de 06/12/2026 — estado do PR e validação do HEAD
+
+- Retomada feita diretamente do GitHub. PR #383 continua aberta, em draft, com `mergeable=true`, base `main` e HEAD `262fc1745ecf94030c50941c55b6b8b26e1e2bff`. Não houve merge nem publicação.
+- CI consultado para esse HEAD: seis workflows concluídos com sucesso — auditoria de dependências, remediação de dependências, validação Windows, compatibilidade Node.js, build protegido/distribuição e restauração de login/sessão.
+- Comparação atual com `main`: branch divergente, 56 commits à frente e 2 atrás. Os dois commits exclusivos da `main` desde a base comum alteram somente `docs/UI-REVIEW-2026-12-05.md`; não há alteração de código a portar nesse intervalo. Os commits são `78fa17db71489eabd92dc624eaafb7e486b08b7a` e `7f618c86ebfc65589c84a10eced1c3db2d14ed64`. Não fazer merge/rebase automático nem mover a referência da branch; preservar o histórico da PR e avaliar a documentação separadamente.
+- A PR contém 28 arquivos alterados. Os blocos recentes das seções 147–148 (rollback local de Equipamentos e resumo mensal de Recebimento de frios) estão presentes. O CI mais recente não indica regressão nesses contratos.
+- A documentação de continuidade termina na seção 148; esta seção registra a retomada e o estado confirmado em 06/12. A próxima frente continua sendo auditoria dos módulos administrativos restantes, com foco em fluxos, estados vazios, persistência local e consistência visual. Antes de editar qualquer módulo, ler o código-fonte e os contratos aplicáveis; não inferir defeito apenas pela aparência ou por busca textual.
+- Limite de segurança mantido: a prévia continua conectada ao endpoint Supabase de produção; não fazer login, gravações ou exclusões nela. Nenhuma migration/RLS, dado real, autenticação, permissão, Supabase remoto ou Worker de produção foi alterado nesta retomada.
+- PR #383 permanece em draft. Não mesclar à `main` nem publicar a versão estável sem aprovação explícita e validação visual/funcional em ambiente seguro.
+- Prevenção de perdas continua adiada.
+
+## 150. Ficha Técnica de Receitas, correção de auditoria e reconciliação documental — 06/12/2026
+
+- Implementação visual da Ficha Técnica em routine.js: cabeçalho usa .launch-title e o SVG já registrado em REG_MENU_ICON_PATHS; cartão Nova ficha técnica mantém .launch-card/.launch-primary/.launch-plus/.launch-info; lista recebe .launch-insight com três métricas (receitas cadastradas, ingredientes cadastrados e média por ficha), inclusive no estado vazio, e data da última atualização quando disponível.
+- Não foram alterados permissões, validação, estrutura de dados, salvamento, edição, exclusão, ordenação ou integração com o renderer central. O checker scripts/check-recipes.mjs agora protege o cabeçalho SVG, os três indicadores e a presença do resumo no estado vazio.
+- Versão do app alinhada para 3.75.66 em package.json, package-lock.json, APP_VERSION/APP_HIST e URLs dos módulos em index.html, além do CACHE_NAME em sw.js. docs/UI-DESIGN-SYSTEM.md também foi alinhado à versão e ao texto exigido pelo contrato de interface.
+- Build protegido do HEAD 17f4b3ccf6507dbfc29b61bba618748ce8629d0a terminou com sucesso (workflow 47640384222). Os checks de UI, versão, segurança, sincronização, dashboard, navegação, Rotina, Receitas, Notas, importações e demais contratos passaram; o build protegido e a verificação da distribuição passaram. Preview isolado e deploy de produção foram ignorados. Não houve publicação.
+- O primeiro conjunto de workflows após o incremento de versão revelou uma falha documental preexistente: o design system dizia “O menu Gestão e Ajustes” enquanto o contrato exigia “Menus Gestão e Ajustes”. A documentação foi corrigida; no build seguinte, check-ui passou.
+- A auditoria Parte 6 foi reavaliada diretamente contra o roteamento real. estoque (rEstoque), mov (rMov) e semv (rSemv) são rotas independentes em RSEC, não quatro telas genéricas do mesmo molde de Lançamentos. A Ficha Técnica, ao contrário, é uma extensão de Lançamentos registrada por routine.js e bridge.rRegLanc. Não adicionar botão de criação ao histórico de Estoque nem forçar resumo sem entender os fluxos de Movimentação e Produtos sem venda.
+- A main tinha dois commits documentais posteriores à base da PR, causando conflito em docs/UI-REVIEW-2026-12-05.md. O conteúdo atualizado da main foi preservado integralmente nesse arquivo; a correção desta sessão foi movida para docs/UI-VISUAL-AUDIT-2026-12.md. PR #383 voltou a indicar mergeable=true; permanece aberta em draft.
+- HEAD mais recente ao registrar esta seção: fffcd4f6ecdea90298e7811adaedc0945a4313a0. Comparação: 68 commits à frente e 2 atrás da main. O CI foi iniciado novamente para esse HEAD; o teste de remediação de dependências já concluiu com sucesso e os demais workflows ainda estavam em execução. Não declarar aprovação total até consultar os checks finais desse SHA.
+- Próxima frente: auditoria separada de rEstoque, rMov e rSemv, começando pelo fluxo de Movimentação e pelos dois botões “+” (importação universal e registro manual de entrega de etiqueta). Preservar a função distinta de cada ação; não remover nem misturar ações sem validar o fluxo completo. Depois revisar a tela de comparação/importação citada na auditoria original, localizando sua rota real antes de editar.
+- Nenhum acesso de gravação à prévia, Supabase remoto, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção foi feito. Prevenção de perdas continua adiada.
+
+
+## 151. Correção da retomada: Ficha Técnica de Receitas — 06/12/2026
+
+- Correção de escopo: a solicitação de continuidade referia-se à **Ficha Técnica de Receitas** da Padaria, extensão de Lançamentos implementada em `routine.js`. A auditoria de Movimentação registrada na primeira versão desta seção foi iniciada por interpretação equivocada e **não deve ser tratada como trabalho solicitado nem como diagnóstico confirmado**. Nenhuma alteração funcional foi feita em Movimentação.
+- Estado visual confirmado no código da branch: cabeçalho `.launch-title` com SVG registrado em `REG_MENU_ICON_PATHS`; cartão Nova ficha técnica; painel `.launch-insight` com receitas cadastradas, ingredientes cadastrados e média por ficha, inclusive no estado vazio; lista de fichas com edição e exclusão. O renderer é ligado por `bridge.rRegLanc`.
+- O checker `scripts/check-recipes.mjs` existe e está integrado em `check:recipes`, `build:deploy` e no workflow protegido. Ele cobre normalização/validação, campos da ficha, limite de 14 ingredientes, integração com Lançamentos, SVG, três métricas e estado vazio.
+- A versão do app está em `3.75.67`; a padronização visual da Ficha Técnica foi registrada como `3.75.66`. A mudança posterior de `3.75.67` separou o botão de entrega manual de etiquetas da importação universal em Movimentação.
+- **Pendência funcional identificada nesta retomada:** `recipeSave()` altera/adiciona o registro em `S.log.receitas`, limpa `V.recipeDraft` e chama `save()` sem verificar o retorno. `recipeDelete()` remove a ficha e também ignora o retorno de `save()`. Em falha de persistência local, pode haver perda do rascunho ou exclusão em memória sem confirmação. O checker atual não testa esses cenários de falha/sucesso para salvar, editar e excluir.
+- Próxima etapa correta: criar testes isolados para cadastro, edição e exclusão com sucesso e com `save() === false`; implementar snapshot/rollback restrito à Ficha Técnica, preservando o rascunho e a confirmação de exclusão em caso de falha; integrar os testes ao build protegido e executar CI. Não alterar permissões, validação, estrutura dos dados nem sincronização global.
+- PR #383 permanece aberta em draft; o HEAD consultado é `ff1307998b9409b975bf2fe55d95c8e367536b8b`, com seis workflows ainda em andamento no momento da consulta. Não considerar o HEAD validado até todos terminarem. Não mesclar nem publicar produção.
+- Nenhum login ou gravação na prévia, alteração de Supabase remoto, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção foi feito nesta retomada. A prévia continua ligada ao endpoint Supabase de produção; somente inspeção visual é permitida.
+- Prevenção de perdas continua adiada.
+
+
+## 152. Rollback local de cadastro/edição/exclusão da Ficha Técnica — 06/12/2026
+
+- A retomada confirmou a pendência da seção 151: `recipeSave()` limpava o rascunho antes de verificar o retorno de `save()`, e `recipeDelete()` removia a ficha sem rollback em caso de falha local.
+- Corrigido em `routine.js`: salvar e editar agora guardam snapshot de `S.log.receitas`; se `save()` retornar `false`, restauram a lista, preservam o mesmo rascunho com os valores preenchidos, atualizam a tela e informam a falha. Em sucesso, fecham o formulário como antes.
+- Corrigido excluir: a lista é fotografada antes da remoção; se `save()` falhar, a ficha é restaurada e o usuário recebe aviso de que nenhum dado foi removido. Cancelar a confirmação continua sem mutação.
+- Criado `scripts/test-recipe-persistence.mjs` com sete cenários: cadastro falhando, edição falhando, cadastro bem-sucedido, edição bem-sucedida, exclusão falhando, exclusão bem-sucedida e cancelamento. `check:recipes` agora executa o checker visual/validação existente e o novo teste de persistência; o build protegido já chama `check:recipes`, portanto não foi necessário duplicar etapas no workflow.
+- Commits: correção `56781ceb05717039adc46d84c091fc6e59aaf86a`; teste `1e8394afd286d42137ba347d1a6b37eb1771f64f`; integração ao script `7d8731be057dc3b7c686b125e837d949b653bc28`.
+- HEAD da PR #383 após integração: `7d8731be057dc3b7c686b125e837d949b653bc28`; PR continua draft e `mergeable=true`. Os seis workflows desse HEAD foram iniciados e ainda estavam pendentes/em andamento no momento do registro. Não declarar aprovação até todos terminarem.
+- Escopo mantido: nenhuma mudança em permissões, validação, modelo de dados, sincronização global, Supabase remoto, migrations, RLS, autenticação, dados reais ou Worker de produção. Nenhum login/gravação na prévia conectada ao Supabase de produção. Sem merge ou publicação.
+- Prevenção de perdas continua adiada.
+
+
+## 153. Revalidação do teste de persistência de Receitas — 06/12/2026
+
+- A primeira execução de `check:recipes` após adicionar o teste de persistência falhou por defeito no harness: `recipeList()` tentava acessar `this.S`, mas a função extraída e executada em VM não recebia esse `this`. O checker visual/validação de receitas passou antes desse erro; não foi uma falha da lógica de produção.
+- O harness foi corrigido para fechar sobre o estado compartilhado (`S.log.receitas`) em vez de depender de `this`. A leitura atual de `scripts/test-recipe-persistence.mjs` confirma essa correção.
+- O contrato de versão foi alinhado para `3.75.68` em `package.json`, `package-lock.json`, `sw.js` e `docs/UI-DESIGN-SYSTEM.md`; a verificação direta do texto confirma a baseline e o contrato dos campos presentes no design system.
+- HEAD de código consultado após a correção: `d67a0645045e631fc0081925a8f7fe57e6c9336f`. Validação concluída com sucesso: `Prepare deployment distribution` (incluindo `check:recipes`, build protegido e verificação da distribuição), Node.js 22/24, auditoria de dependências, remediação de dependências e login/restauração de sessão. O job Windows foi cancelado pela execução concorrente; foi solicitado rerun apenas desse job (`146056980304`), ainda aguardando resultado. Portanto, os testes de Receitas e o build protegido passaram; a matriz completa só fecha após o job Windows.
+- PR #383 permanece aberta em draft e `mergeable=true`; não houve merge, preview novo ou deploy de produção. A versão estável e a `main` permanecem intactas.
+- Escopo continua limitado à persistência local da Ficha Técnica; sem alteração de permissões, schema, RLS, autenticação, Supabase remoto, dados reais ou Worker de produção. A prévia ligada ao Supabase de produção não deve ser usada para login/gravação.
+- Prevenção de perdas continua adiada.
+
+
+## 154. Fechamento validado de Receitas e retomada da auditoria administrativa — 06/12/2026
+
+- Fechamento da matriz CI do HEAD de código `d67a0645045e631fc0081925a8f7fe57e6c9336f`: os seis workflows terminaram com sucesso, inclusive Windows após rerun do job `146057574420`. Windows concluiu setup do Node, instalação exata do lockfile, auditoria de dependências e teste do shim de comando npm.
+- O log do job de distribuição confirma `npm run check:recipes` executado no build protegido. Checker de Receitas passou e os sete cenários de persistência passaram: falha/sucesso de cadastro, falha/sucesso de edição, falha/sucesso de exclusão e cancelamento da confirmação. Build protegido e verificação da distribuição também passaram.
+- `save()` foi inspecionado diretamente em `index.html`: retorna `true` após persistência local e enfileiramento de sincronização; retorna `false` quando o armazenamento local falha. Portanto, o contrato de rollback usado em `recipeSave()` e `recipeDelete()` corresponde ao retorno real da aplicação. Falha posterior de sincronização remota não deve desfazer dados já salvos localmente.
+- PR #383 permanece aberta em draft, mergeable=true; HEAD documental atual `b5e3e4b63e75fc5209772323f46a08d85cc04ee3`. O código validado é o HEAD `d67a0645045e631fc0081925a8f7fe57e6c9336f`; commits posteriores nesta sequência alteraram somente a documentação de continuidade. Não houve merge, deploy, preview, login ou gravação em Supabase.
+- Comparação atual da branch com `main`: divergente, 97 commits à frente e 2 atrás. Os dois commits exclusivos de `main` continuam sendo os commits documentais descritos na seção 149; não fazer merge/rebase automático nem mover a branch. A PR continua em draft aguardando inspeção visual segura e staging isolado.
+- Próxima etapa retomada do roteiro anterior: auditoria separada das rotas administrativas reais `rEstoque`, `rMov` e `rSemv`, começando por `rEstoque`. Mapear leitura, filtros, detalhes, edição/exclusão, persistência local, sincronização e estados vazios antes de propor alterações. Não aplicar um molde comum a rotas diferentes.
+- Segurança: a prévia continua conectada ao endpoint Supabase de produção; não fazer login, gravação ou exclusão nela. Nenhuma alteração em Supabase remoto, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
+
+
+## 155. Auditoria e correção inicial de Estoque — versão 3.75.69 — 06/12/2026
+
+- Retomada da auditoria das rotas administrativas, iniciando em `rEstoque`. A rota é uma consulta consolidada do histórico, não um cadastro independente: agrega registros de `S.log` (Desperdício, Ruptura, Vencidos com/sem troca, Avariados com/sem troca, Perdas de perecíveis, Transformações, Requisições, Lotes, Pedidos para prateleira e Empilhamento/organização), além de itens de `S.semvB`, `S.movB`, `S.conf` e `S.pdc`. Mantidos os fluxos separados; nenhum botão de cadastro foi adicionado ao histórico.
+- Defeito confirmado em `stockBuildCatalog()`: os campos de quantidade e preço usavam operador `||`, descartando o valor numérico zero como se fosse ausência. Corrigido para `??` em `record.q ?? record.quantidade` e `record.preco ?? record.pv`, preservando zero sem alterar os demais campos ou as fontes.
+- Criado `scripts/test-stock-catalog.mjs` com três cenários: quantidade/preço zero permanecem visíveis; registros com mesmo código são consolidados e mantêm histórico de fontes diferentes; nomes iguais com códigos diferentes permanecem como produtos separados. Criado `check:stock` e incluído tanto em `build:deploy` quanto como etapa explícita do workflow protegido `.github/workflows/build-protected.yml`.
+- Versão alinhada para `3.75.69` em `package.json`, `package-lock.json`, `index.html` (APP_VERSION, APP_HIST e query strings dos módulos), `sw.js` e `docs/UI-DESIGN-SYSTEM.md`.
+- Validação do HEAD `99f280d3763da29217468ee093ff130b9b8a061b`: os seis workflows concluíram com sucesso — Windows, Node.js 22/24, build protegido/distribuição, auditoria de dependências, remediação de dependências e login/restauração. A etapa explícita `Check stock catalog history and zero-value fields` passou; `Build protected Cloudflare distribution` e verificação da distribuição também passaram. Os três cenários do catálogo passaram.
+- PR #383 permanece aberta em draft e `mergeable=true`; não houve merge, preview, deploy de produção ou gravação no Supabase. A comparação com `main` segue divergente, com os dois commits documentais exclusivos de `main`; não fazer merge/rebase automático.
+- Próxima etapa: continuar auditoria de `rEstoque` para verificar identidade/mesclagem de produtos, deduplicação de eventos, datas e segurança de exibição; depois auditar `rMov` e `rSemv` separadamente. Nenhuma outra alteração funcional foi feita nesta etapa.
+- Nenhum login/gravação na prévia conectada ao Supabase de produção, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
+
+## 155. Auditoria do catálogo e histórico de Estoque — 06/12/2026
+
+- rEstoque foi confirmado como tela de consulta: lista de produtos com busca por nome/código/EAN e detalhe de histórico agregado por produto. Não foi criado botão de cadastro, pois não existe fluxo de criação nessa tela.
+- Corrigido stockBuildCatalog em index.html: quantidade e preço usam nullish coalescing na montagem dos detalhes, preservando zero. A deduplicação de eventos sem ID passou a considerar quantidade, motivo, lote, validade, tipo, destino, estoque, custo unitário/total, preço e loja; eventos distintos deixam de ser fundidos apenas por compartilharem produto/data.
+- A deduplicação continua reconhecendo a mesma ocorrência de Produtos sem venda e sua conferência, pois ambas mantêm os mesmos dados de origem. Agrupamento por código e separação de nomes iguais com códigos diferentes foram preservados.
+- Criado scripts/test-stock-catalog.mjs com sete cenários: quantidade/preço zero, agrupamento por código entre módulos, nomes iguais com códigos diferentes, zero versus quantidade ausente, preços diferentes, deduplicação importação/conferência e catálogo vazio. check:stock foi integrado ao build:deploy e ao workflow protegido.
+- Versão alinhada em 3.75.70 em package.json, package-lock.json, APP_VERSION/APP_HIST, URLs dos scripts, CACHE_NAME do Service Worker e docs/UI-DESIGN-SYSTEM.md.
+- CI no HEAD de código a517dbed4b0868674f43a3bd1123bb105f11e14a: build protegido, check:stock, check:recipes, check:movement, check:ui, check:version e demais contratos passaram; Node.js 22/24, Windows, login/sessão, auditoria de dependências e teste da árvore corrigida passaram. Deploy de preview e produção foram ignorados.
+- A documentação visual de Estoque foi atualizada em docs/UI-VISUAL-AUDIT-2026-12.md. A inspeção visual manual Android/Chrome continua pendente; não usar a prévia conectada ao Supabase de produção para login ou gravações.
+- PR #383 continua aberta em draft e mergeable=true. O código validado permanece em a517dbed4b0868674f43a3bd1123bb105f11e14a; o commit de documentação posterior não alterou código. Não mesclar nem publicar sem aprovação explícita.
+- Próxima frente: auditar rSemv() (Produtos sem venda), começando pelo fluxo de importação, comparação entre listas, exclusão e conferência. Preservar os históricos de totais e validar deduplicação antes de qualquer alteração.
+- Prevenção de perdas continua adiada.
+
+
+## 156. Auditoria inicial de Produtos sem venda — correções de rollback — 06/12/2026
+
+- Retomada a partir da seção 155, com inspeção de `rSemv()`, importação, conferência, exclusão de listas/produtos e histórico.
+- Defeitos confirmados em `index.html`:
+  - `semvStateSnapshot()` era declarada `async`, embora só fizesse cópia síncrona; os três fluxos de importação/exclusão chamavam sem `await`, portanto o rollback recebia uma Promise em vez do snapshot e não restaurava os dados.
+  - `semvDelLista` tinha declaração duplicada `async async function`, sintaxe inválida no script.
+- Correções feitas na branch de integração:
+  - Tornado `semvStateSnapshot()` síncrona, compatível com todos os chamadores existentes.
+  - Corrigida a declaração de `semvDelLista` para um único modificador `async`.
+  - Atualizado `scripts/test-semv-persistence.mjs` para preservar o prefixo `async function` ao extrair funções para o VM, validar as declarações e montar o código de teste com quebras de linha reais. O harness anterior descartava o prefixo assíncrono e não exercitava corretamente o código de produção.
+- Arquivos alterados: `index.html` e `scripts/test-semv-persistence.mjs`.
+- Commits desta correção: `ab887641edb25b8a624796c0b0b2400418bb8c82` (código); `6d71c36e22689b6ec29e46fbdc4b5d0def92c40b`, `d57d25c14f9590c9f7dd16644ac13c707864ef37`, `f05199136ff4be1604d55904d474f0c78179d173`, `ee7c4a4485808c541c5f99009aebf99be087cbd7` e `dea8300642dc597bf2abe8fb55a725f441eb47e3` (ajustes sucessivos do harness; manter rastreabilidade).
+- Verificação direta do HEAD: não há mais `async async function semvDelLista`; existe uma única declaração `async function semvDelLista`; `semvStateSnapshot()` agora é síncrona. O teste cobre nove cenários de importação, substituição de códigos entre listas, preservação de totais históricos, exclusão com rollback, conferência com rollback e cancelamento.
+- CI: workflow de compatibilidade Node.js foi enfileirado no HEAD `dea8300642dc597bf2abe8fb55a725f441eb47e3`; aguardar resultado e confirmar que o build protegido executou `check:semv`. Não declarar validação automatizada concluída até o resultado.
+- Não houve merge, deploy, login/gravação na prévia, alteração remota de Supabase, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
+- Próximo passo: confirmar CI e corrigir eventuais falhas do harness; depois concluir auditoria de `rSemv()` (identidade de produto/códigos duplicados, assinatura de reimportação, totais e consistência do histórico). Em seguida auditar `rMov()` separadamente, sem misturar fluxos.
+
+
+### Atualização da seção 156 — diagnóstico do primeiro CI e correção do harness
+
+- O primeiro CI do teste novo falhou antes de executar os cenários: o próprio arquivo `scripts/test-semv-persistence.mjs` tinha erro de sintaxe na montagem do código VM (string de origem sem fechamento). Os sete testes de catálogo de Estoque passaram antes dessa etapa; Node 22 e 24 falharam no mesmo ponto.
+- Corrigido o fechamento da string de montagem em commit `dba6e0cf31066d153e78a2b81f82a873591bc708`. A correção é somente no harness; a correção funcional de `index.html` permanece em `ab887641edb25b8a624796c0b0b2400418bb8c82`.
+- Aguardar novo CI no HEAD posterior ao commit `dba6e0c`; ainda não há aprovação confirmada. Não mesclar nem publicar enquanto o teste não passar.
+
+
+### Fechamento da validação automatizada da seção 156 — 06/12/2026
+
+- Corrigidas duas asserções do checker de importação: o código de produção está ofuscado e usa escapes `\\x20` na string literal; o padrão anterior procurava barras invertidas extras e não correspondia ao texto real. Não foi necessário alterar a lógica funcional para corrigir essa falha.
+- Commit do ajuste final do checker: `a4fb1b34ea8fd9b0549f9bb645ee1142cd3abef5`.
+- CI do HEAD `a4fb1b34ea8fd9b0549f9bb645ee1142cd3abef5` aprovado:
+  - Build protegido: sucesso; todos os contratos executados, inclusive `check:semv`, Estoque, Receitas, Movimentação, Rotina, sincronização, Notas, UI e Service Worker.
+  - Node.js 22 e 24: sucesso.
+  - Windows: sucesso.
+  - Auditoria de dependências e teste da árvore corrigida: sucesso.
+  - Login/restauração de sessão: sucesso.
+  - `check:semv`: nove cenários aprovados, cobrindo rollback e sucesso de importação, exclusão de lista/produto, preservação de totais históricos, conferência, rascunho e cancelamento.
+- Build protegido e distribuição verificados; passos de deploy isolado e produção foram ignorados. Não houve publicação, merge, login/gravação na prévia, nem alteração de Supabase.
+- PR #383 permanece aberta em draft. A versão estável/main não foi alterada.
+- Próximo passo: completar revisão de borda de `rSemv()` — duplicidade de códigos dentro da mesma planilha, assinatura de reimportação e identidade na exclusão de produto — antes de avançar para a auditoria funcional de `rMov()`.
+
+
+## 157. Rollback de Movimentação e robustez da exclusão de Produtos sem venda — 06/12/2026
+
+- Produtos sem venda: `semvDelItem` passou a comparar `String(item.c)` com `String(code)` na lista e na conferência. Isso evita falha ao excluir registros legados cujo código esteja armazenado como número enquanto o botão envia texto.
+- Adicionado cenário de regressão para exclusão de código numérico legado; o teste de Produtos sem venda agora cobre 10 cenários (o log da rodada anterior reportou 9 antes da inclusão do cenário adicional).
+- Movimentação: identificado que importação e classificação alteravam `S.conf`/`S.movB` antes do `save()`; em falha local, o estado em memória ficava alterado sem persistência.
+- Criados `movStateSnapshot()`, `movRestoreState()` e `movCommitImport()`. A importação universal agora delega a gravação a esse helper; se `save()` falhar, restaura conferências e fila manual, avisa que nada foi alterado e renderiza o estado recuperado.
+- Extraída a classificação para `movClassifyItem()`; a função de interface `movClass()` encaminha para ela. A classificação também restaura o lote de origem e a fila de conferências em falha de salvamento. Metadados de remarcação (arquivo original/data) continuam preservados.
+- Criado `scripts/test-movement-persistence.mjs` e integrado ao comando `check:movement`/build protegido. Cinco cenários runtime aprovados: rollback de importação, separação de Entrada/Preço/MAN em sucesso, rollback de classificação, classificação bem-sucedida preservando metadados e item inexistente sem gravação. O checker visual/layout existente manteve as 12 verificações.
+- Commits de Movimentação: `ddfc74b90359918c623b1e428728ea5367bcfc33` (snapshot/import rollback), `d2dd0de37419887c37199cab4ee876880ac7f0d0` (extração da classificação), `3dcec7aec9fd2e2c16a1bd03419b2d178b8ab2cd` (teste), `b60b281606fc3cb379bb4f8c63ddfb2335232315` (integração no package), `2669dbd158c71750be9847a107a5f16838a8aa21` e `c29c40f51e018004e8a70b475b1788072ab758c3` (correções do harness de teste).
+- CI do HEAD `c29c40f51e018004e8a70b475b1788072ab758c3`: build protegido aprovado, Node.js 22/24 aprovados, auditoria de dependências, teste de remediação e login/sessão aprovados. Windows ainda estava em execução na última consulta; aguardar conclusão antes de considerar CI totalmente verde.
+- O build validou todos os contratos do projeto, incluindo `check:semv`, `check:movement`, Estoque, Receitas, Rotina, sincronização, Notas, UI e Service Worker. Deploy de preview e produção foram ignorados; sem merge, sem publicação, sem acesso de escrita ao Supabase.
+- PR #383 continua em draft; `main` e produção não foram alteradas. Prevenção de perdas continua adiada.
+- Próxima etapa: concluir CI Windows; revisar assinatura/duplicidade de importação e os fluxos de conferência associados a Movimentação, sem misturar os módulos. Depois executar uma revisão integrada e atualizar este documento novamente.
+
+
+### Fechamento final da CI e próxima pendência — 06/12/2026
+
+- Windows concluiu com sucesso no HEAD de código `c29c40f51e018004e8a70b475b1788072ab758c3`.
+- Após o checkpoint documental, a PR #383 executou novamente a CI no HEAD `d6e08737d0d4d3bfa5ba0132508e030b59ff275f`: build protegido, Node.js 22/24, Windows, auditoria/teste de dependências e login/sessão concluídos com sucesso.
+- No build do HEAD documental, `Deploy isolated test preview` e `Deploy protected distribution to Cloudflare Workers` foram explicitamente `skipped`. Nenhuma publicação foi feita.
+- Nova observação para a continuação: o botão manual “Entrega de etiqueta” usa `movEntSave()` → `addL()`, o caminho genérico de lançamentos. `addL()` limpa o estado do formulário e chama `save()` sem tratar o retorno. Auditar especificamente esse caminho e os efeitos de `afterNew()/notifyAdm()` antes de decidir uma correção; não alterar o comportamento genérico de todos os formulários sem cobertura de regressão.
+- A próxima etapa é testar a persistência da entrega manual de etiqueta em sucesso/falha/cancelamento e preservar o rascunho se o armazenamento local falhar. Depois revisar a consistência da conferência de Entrada/Preço, deduplicação de importações e atualizar os contratos.
+
+## 158. Continuação da auditoria de identidade e deduplicação de Estoque — 06/12/2026
+
+- Retomada a partir do conteúdo atual da branch e da PR #383, sem presumir que o checkpoint antigo de Movimentação ainda era a próxima tarefa.
+- Revisados diretamente stockNorm(), stockBuildCatalog(), rEstoque() e scripts/test-stock-catalog.mjs.
+- Confirmado o comportamento atual:
+  - A identidade tenta primeiro código normalizado, depois código de barras e, sem identificadores conflitantes, nome normalizado.
+  - Produtos com mesmo nome e códigos diferentes permanecem separados.
+  - Histórico de módulos diferentes é preservado.
+  - A deduplicação de ocorrências sem ID considera fonte, identificadores, nome, data e campos operacionais; valores zero e valores ausentes permanecem distintos.
+  - Na importação de Produtos sem venda, a conferência recebe o mesmo rótulo de origem, data e campos usados pelo lote; o teste atual comprova que a mesma ocorrência aparece uma única vez no histórico.
+  - A tela rEstoque() é somente consulta, com busca e detalhe; não cria, edita ou exclui registros.
+- Os sete cenários existentes em scripts/test-stock-catalog.mjs cobrem zeros, agrupamento por código, nomes iguais com códigos diferentes, eventos distintos, deduplicação entre importação/conferência e catálogo vazio.
+- Ponto de borda ainda não coberto: quando um registro tem código que já aponta para um produto e código de barras que já aponta para outro produto diferente. O código atual dá prioridade ao código e depois atualiza os mapas; precisamos definir e testar esse conflito sem fundir silenciosamente dois produtos já existentes. Não alterar a regra sem um teste que preserve ambos os históricos.
+- Outro limite observado: eventos sem ID e sem campos suficientes para distingui-los podem produzir a mesma assinatura; não há base segura para deduplicar ocorrências legítimas idênticas além dos campos atualmente disponíveis.
+- Nenhuma alteração funcional foi feita nesta etapa; não houve gravação no Supabase nem acesso de escrita a dados reais.
+- Estado verificado da PR #383: aberta, em draft, mergeable; HEAD 2ddc75e9eb40b4c8f233c568baa3f1a32bfb1f2b. Os seis workflows associados ao HEAD concluíram com sucesso: build/distribuição protegida, Node.js, Windows, auditoria e remediação de dependências, login/restauração de sessão. Isso valida o código submetido, mas não substitui inspeção visual Android/Chrome.
+- Não houve merge, publicação em produção ou mudança em main. Prevenção de perdas permanece adiada.
+- Próxima etapa: criar teste isolado para conflito simultâneo de código e barras, resolver a identidade sem colapsar produtos distintos; depois revisar rMov e rSemv separadamente para consistência das referências ao catálogo e deduplicação.
+
+## 159. Conflito de identidade do Estoque e persistência da entrega manual de etiquetas — 06/12/2026
+
+- Corrigida a associação do catálogo em stockBuildCatalog(): os mapas de código e código de barras agora preservam o primeiro vínculo estabelecido e não sobrescrevem uma identidade já atribuída quando chega um registro conflitante. A precedência de identificação pelo código continua preservada.
+- Adicionado o oitavo cenário em scripts/test-stock-catalog.mjs: dois produtos já identificados por códigos diferentes recebem um registro conflitante de barras; ambos continuam separados, e um evento posterior identificado apenas pela barra continua associado ao produto original. O teste foi executado e passou na CI.
+- A entrega manual de etiquetas foi retirada do caminho genérico addL(). movEntSave() agora monta o registro com os mesmos campos do formulário e metadados de autoria, persiste primeiro e só depois executa afterNew() para gerar a notificação.
+- Em falha de save(), a lista anterior é restaurada (com cópia do array antes da inclusão), o formulário não é rerenderizado nem fechado e nenhuma notificação é disparada. Em sucesso, o formulário fecha e a navegação volta para Movimentação.
+- Atualizado scripts/check-movement-layout.mjs para exigir o salvamento isolado e a ordem persistência → notificação, em vez de exigir a chamada genérica addL().
+- Ampliado scripts/test-movement-persistence.mjs de 5 para 8 cenários: falha preserva registros/formulário e não notifica; sucesso salva os campos e notifica só depois; falha no primeiro registro não deixa uma lista fantasma. Os oito cenários passaram.
+- A primeira execução da CI apontou dois problemas reais do processo: o contrato de layout ainda exigia addL() e o teste detectou que a cópia do array de etiquetas precisava ser independente. Ambos foram corrigidos; a nova execução validou os testes.
+- HEAD de código validado: db5bbd6cf67b92a5fad43c116a579056301d3fe3. CI completa aprovada no PR #383: Node.js 22/24, Windows, auditoria de dependências, teste de remediação, login/restauração de sessão e build protegido. No build, os contratos de Estoque (8 cenários) e Movimentação (12 verificações de layout + 8 cenários de persistência) passaram.
+- O build protegido gerou artefatos de validação, mas Deploy isolated test preview e Deploy protected distribution to Cloudflare Workers permaneceram skipped. Nenhuma publicação foi feita.
+- Não houve merge, gravação no Supabase ou alteração de main. PR #383 continua aberta e em draft. Prevenção de perdas permanece adiada.
+- Próxima etapa: revisar consistência das conferências de Entrada e Alteração de preço, regras de reimportação/deduplicação em Movimentação e Produtos sem venda, e depois validar visualmente a entrega manual em Android/Chrome antes de considerar a PR pronta.
+
+
+## 160. Auditoria integrada de conferências e reimportação — 06/12/2026
+
+- Conferidas as rotas de Movimentação e Produtos sem venda separadamente, junto dos contratos de persistência de conferências.
+- Movimentação:
+  - `movCommitImport()` separa corretamente as linhas `ENT`, `PRE` e `MAN`: Entrada e Alteração de preço geram conferências distintas (`mov_ent` e `mov_pre`), enquanto motivos não reconhecidos permanecem na fila manual para classificação posterior.
+  - A importação grava conferências e fila manual em uma única operação; se `save()` falha, o snapshot restaura ambas.
+  - `movClassifyItem()` move o item da fila manual para a conferência escolhida e preserva metadados de remarcação; falha no salvamento restaura a origem.
+  - `movConfImport()` mantém assinatura, arquivo e metadados de remarcação nas conferências. Os oito cenários de persistência atuais cobrem rollback, separação de filas, classificação e entrega manual de etiquetas.
+- Conferências:
+  - `cfSetDirect()` restaura conferência e os registros auxiliares de ruptura/alteração de preço se o salvamento falha.
+  - `cfRupDirect()` restaura tanto a conferência quanto o log de ruptura.
+  - `cfAssign()` mantém a seleção de linhas para nova tentativa quando o salvamento falha e só limpa a seleção após sucesso.
+  - O teste atual cobre quatro cenários desses fluxos. Não foi encontrado motivo para alterar o contrato de persistência nesta etapa.
+- Produtos sem venda:
+  - `semvApplyImport()` remove das listas ativas e da conferência vinculada os códigos substituídos, cria uma nova lista/conferência e acrescenta uma linha de histórico; se o salvamento falha, restaura listas, histórico, códigos e conferências.
+  - O histórico de totais anteriores permanece intacto ao substituir itens ativos. A exclusão também preserva o histórico, conforme os testes existentes.
+- Ponto de borda confirmado, ainda sem alteração funcional: as assinaturas de reimportação em Movimentação e Produtos sem venda são montadas na ordem das linhas da planilha. Reimportar o mesmo conteúdo com linhas reordenadas pode não ser reconhecido como duplicata. Em Movimentação o usuário ainda recebe confirmação explícita para importar novamente; em Produtos sem venda, a comparação falha e uma nova lista/histórico pode ser criada enquanto os códigos anteriores são substituídos.
+- Próxima correção proposta: tornar a assinatura independente da ordem das linhas, preservando linhas repetidas (não deduplicar produtos automaticamente) e mantendo compatibilidade com assinaturas antigas já gravadas. Antes de alterar, adicionar testes que comprovem: mesma planilha em ordem diferente é reconhecida; linhas duplicadas legítimas continuam representadas; planilhas com valores/códigos diferentes continuam distintas.
+- A inspeção visual da entrega manual de etiquetas em Android/Chrome continua pendente e depende de validação no dispositivo; não foi simulada nem declarada concluída nesta auditoria.
+- Não houve alteração funcional nesta etapa, merge, publicação, gravação no Supabase ou mudança em `main`. A PR #383 permanece aberta em draft e mergeable. Os seis workflows associados ao HEAD documental `68da57d8c51a841d45ec2dd424c25b784be4c62a` concluíram com sucesso.
+- Prevenção de perdas continua adiada.
+
+
+## 161. Assinaturas estáveis para reimportação — 06/12/2026
+
+- Continuação direta do ponto de borda registrado na seção 160: as assinaturas de Movimentação e Produtos sem venda dependiam da ordem das linhas da planilha.
+- Implementada em `index.html` a função compartilhada `stableImportSignature(rows, fields)`: serializa os campos relevantes de cada linha, ordena as linhas serializadas e preserva ocorrências repetidas. A função `normalizeImportSignature(signature)` ordena as partes de assinaturas já armazenadas antes da comparação, permitindo reconhecer importações antigas sem reescrever os registros históricos.
+- Movimentação usa os campos `c`, `mot`, `preco` e `loja`; Produtos sem venda usa `c`, `p` e `te`. A lógica de importação, conferência, classificação, rollback e histórico permanece intacta; só a identidade da planilha foi estabilizada.
+- Os testes runtime foram ampliados: `scripts/test-movement-persistence.mjs` cobre 8 cenários anteriores de persistência + assinatura estável (reordenação, linhas repetidas, valores diferentes, compatibilidade legada e normalização idempotente); `scripts/test-semv-persistence.mjs` cobre 10 cenários anteriores + assinatura estável com os mesmos limites. Ambos passaram no build protegido.
+- Versão atualizada para `3.75.72` em `package.json`, `package-lock.json`, `APP_VERSION`, primeira entrada de `APP_HIST`, parâmetros de cache dos módulos e `CACHE_NAME` do Service Worker. O design system registra a regra de assinatura e foi alinhado à baseline 3.75.72.
+- Compatibilidade de sessão preservada explicitamente: `restoreLogin()` continua aceitando estados autenticados salvos em `3.75.71`, além das versões históricas já listadas.
+- Commits principais: código `ba3055f033305d2057f7743a9853ab9b5f51da8f`; testes Movimentação `ca10daa9e3353729ccc1c0980a2670c81613608b` e Produtos sem venda `db81c40c4185cf08b69c782ad8f418636c7df83f`; versão/Service Worker/documentação de design nos commits `3e47ffeb5b4acb62db98f84e6f33b714fa60b46d`, `5e20723a4e5e839cfdcaaf768d35458541756244`, `3ee62c009fcfdedaa794547762498a7a95f4b639` e `711a2f4761daf9f266982afa20e6e4b5d7b25beb`; correção de quebras de linha nos testes em `012e1c9daee98acf5ddb82fe4cf30cb2b8c70fdb` e `80e4731107d341c9144f6448138afebe44fc4b2b`; contratos corrigidos em `2bb24a7ea14931a4ce6286cef72e12d05966164f` e `d337b1ab4e8f34a478ec48ffa3feedb07daaf110`; testes de idempotência `77792c3004d0049e469ad49097b7a957d35eb1ec` e `04a8cc6ae216970a3be51d5c12d8eb5c14f7beb6`.
+- Primeiro CI no HEAD `80e4731107d341c9144f6448138afebe44fc4b2b` identificou duas exigências válidas que faltavam: baseline do design system e aceitação da sessão anterior `3.75.71`. Ambos foram corrigidos. CI final no HEAD de código `04a8cc6ae216970a3be51d5c12d8eb5c14f7beb6`: build protegido/distribuição, Node.js 22, Node.js 24, Windows, auditoria de dependências, remediação de dependências e login/restauração de sessão — todos **success**. No build passaram `check:semv`, `check:movement`, `check:recipes`, consistência de versão e verificação da distribuição. Deploy de preview e produção ficaram `skipped`; nenhuma publicação ocorreu.
+- PR #383 permanece aberta em draft. Nenhum merge, deploy/preview autenticado, publicação de produção, login/gravação com dados reais, migration, RLS, alteração de Supabase ou Worker de produção. A prévia ligada ao endpoint Supabase de produção continua restrita a inspeção visual, sem login ou gravações. Prevenção de perdas permanece adiada.
+- Receitas: a possível tarefa interrompida foi verificada contra as seções 151–154. A Ficha Técnica já teve rollback local de cadastro/edição/exclusão, sete cenários de persistência, validação do retorno real de `save()` e CI completa aprovados; o `check:recipes` também passou nesta rodada. Não há pendência conhecida dessa correção de Receitas.
+- Próximo passo: inspeção visual/funcional manual em Android/Chrome dos fluxos de importação e entrega manual de etiquetas. Depois continuar as auditorias separadas de `rMov()` e `rSemv()`; não reabrir Receitas sem novo defeito reproduzido.

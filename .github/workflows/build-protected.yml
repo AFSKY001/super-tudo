@@ -46,6 +46,16 @@ jobs:
         run: npm run check:sector-hierarchy
       - name: Check Progresso and performance summary
         run: npm run check:performance
+      - name: Check equipment persistence rollback
+        run: npm run check:equipment
+      - name: Check stock catalog history and zero-value fields
+        run: npm run check:stock
+      - name: Check Products Without Sales import and conference persistence
+        run: npm run check:semv
+      - name: Check chilled receiving monthly summary
+        run: npm run check:chilled-receiving
+      - name: Check dashboard layout and behavior
+        run: npm run check:dashboard
       - name: Check bottom navigation and screen routing
         run: npm run check:navigation
       - name: Check notification sound settings and playback
@@ -64,6 +74,8 @@ jobs:
         run: npm run check:pickers
       - name: Check bakery recipe form and shared launch integration
         run: npm run check:recipes
+      - name: Check movement import and label-delivery layout
+        run: npm run check:movement
       - name: Check notes module and security contract
         run: npm run check:notes
       - name: Check CSV imports and duplicate protection
