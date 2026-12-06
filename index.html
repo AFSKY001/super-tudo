@@ -2852,10 +2852,10 @@ async function semvDelItem(batchId,code){
  if(!batch)return;
  if(!await window.stConfirm('Excluir este produto desta lista e da conferência?',{title:'Excluir produto'}))return;
  const snapshot=semvStateSnapshot();
- batch.itens=(batch.itens||[]).filter(item=>item.c!==code);
+ batch.itens=(batch.itens||[]).filter(item=>String(item.c)!==String(code));
  batch.n=batch.itens.length;
  const conference=(S.conf||[]).find(item=>item.id===batch.conf);
- if(conference&&Array.isArray(conference.items))conference.items=conference.items.filter(item=>item.c!==code);
+ if(conference&&Array.isArray(conference.items))conference.items=conference.items.filter(item=>String(item.c)!==String(code));
  if(!save()){
   semvRestoreState(snapshot);
   window.stAlert('Não foi possível excluir o produto. Nenhum dado foi removido.');
