@@ -1867,3 +1867,14 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - `Deploy isolated test preview` e `Deploy protected distribution to Cloudflare Workers` foram ignorados pelas condições do workflow. Não houve publicação de preview, deploy de produção, merge ou gravação em Supabase. PR #383 permanece aberta em draft e `mergeable=true`.
 - Próxima etapa: seguir a auditoria dos demais módulos administrativos e preparar inspeção visual em staging isolado; não usar a prévia conectada ao Supabase de produção para login ou gravação.
 - Prevenção de perdas continua adiada.
+
+## 149. Retomada de 06/12/2026 — estado do PR e validação do HEAD
+
+- Retomada feita diretamente do GitHub. PR #383 continua aberta, em draft, com `mergeable=true`, base `main` e HEAD `262fc1745ecf94030c50941c55b6b8b26e1e2bff`. Não houve merge nem publicação.
+- CI consultado para esse HEAD: seis workflows concluídos com sucesso — auditoria de dependências, remediação de dependências, validação Windows, compatibilidade Node.js, build protegido/distribuição e restauração de login/sessão.
+- Comparação atual com `main`: branch divergente, 56 commits à frente e 2 atrás. Os dois commits exclusivos da `main` desde a base comum alteram somente `docs/UI-REVIEW-2026-12-05.md`; não há alteração de código a portar nesse intervalo. Os commits são `78fa17db71489eabd92dc624eaafb7e486b08b7a` e `7f618c86ebfc65589c84a10eced1c3db2d14ed64`. Não fazer merge/rebase automático nem mover a referência da branch; preservar o histórico da PR e avaliar a documentação separadamente.
+- A PR contém 28 arquivos alterados. Os blocos recentes das seções 147–148 (rollback local de Equipamentos e resumo mensal de Recebimento de frios) estão presentes. O CI mais recente não indica regressão nesses contratos.
+- A documentação de continuidade termina na seção 148; esta seção registra a retomada e o estado confirmado em 06/12. A próxima frente continua sendo auditoria dos módulos administrativos restantes, com foco em fluxos, estados vazios, persistência local e consistência visual. Antes de editar qualquer módulo, ler o código-fonte e os contratos aplicáveis; não inferir defeito apenas pela aparência ou por busca textual.
+- Limite de segurança mantido: a prévia continua conectada ao endpoint Supabase de produção; não fazer login, gravações ou exclusões nela. Nenhuma migration/RLS, dado real, autenticação, permissão, Supabase remoto ou Worker de produção foi alterado nesta retomada.
+- PR #383 permanece em draft. Não mesclar à `main` nem publicar a versão estável sem aprovação explícita e validação visual/funcional em ambiente seguro.
+- Prevenção de perdas continua adiada.
