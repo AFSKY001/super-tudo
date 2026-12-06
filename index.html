@@ -2939,7 +2939,7 @@ function movConf(_0x462eb2,_0x3de7f6,_0x461bd2,_0x3d713b,_0x4bda5b){const _0x370
 }
 function movClass(itemId,queue){return movClassifyItem(itemId,queue);}
 function movEntSave(){
- const type='etiq',previous=S.log[type],records=Array.isArray(previous)?previous:[];
+ const type='etiq',previous=S.log[type],records=Array.isArray(previous)?previous.slice():[];
  const record={id:uid()};
  FS[type].F.forEach(field=>{const input=$('f_'+field.k);if(input)record[field.k]=input.value;});
  record.u=Date.now();
