@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const html=await fs.readFile(path.join(root,'index.html'),'utf8');
 assert.doesNotMatch(html,/async\s+async\s+function\s+semvDelLista/,'List deletion must have exactly one async modifier.');
-assert.match(html,/function semvStateSnapshot\(\)\s*\{/,'Snapshot must be synchronous because callers restore it immediately.');
+assert.match(html,/function semvStateSnapshot\(\)\s*\{/,'Snapshot must be synchronous because callers restore it immediately.');\nassert.match(html,/function stableImportSignature\(rows,fields\)/);\nassert.match(html,/stableImportSignature\(_0x191f95,\['c','p','te'\]\)/);\nassert.match(html,/normalizeImportSignature\(/);
 
 function extractFunction(name){
  const asyncStart=html.indexOf('async function '+name+'(');
@@ -30,8 +30,8 @@ function extractFunction(name){
  throw new Error('Unclosed function '+name);
 }
 
-const functionNames=['semvStateSnapshot','semvRestoreState','semvApplyImport','semvDelLista','semvDelItem','semvSaveConf'];
-const source=functionNames.map(extractFunction).join('\n')+'\nglobalThis.api={snapshot:semvStateSnapshot,restore:semvRestoreState,applyImport:semvApplyImport,deleteList:semvDelLista,deleteItem:semvDelItem,saveConference:semvSaveConf};';
+const functionNames=['stableImportSignature','normalizeImportSignature','semvStateSnapshot','semvRestoreState','semvApplyImport','semvDelLista','semvDelItem','semvSaveConf'];
+const source=functionNames.map(extractFunction).join('\n')+'\nglobalThis.api={signature:stableImportSignature,normalizeSignature:normalizeImportSignature,snapshot:semvStateSnapshot,restore:semvRestoreState,applyImport:semvApplyImport,deleteList:semvDelLista,deleteItem:semvDelItem,saveConference:semvSaveConf};';
 const importStart=html.indexOf('function semvImport(){');
 const importEnd=html.indexOf('function semvHora(',importStart);
 assert.notEqual(importStart,-1);
@@ -162,4 +162,17 @@ const imported=[{c:'B',p:'Produto B',bar:'222',est:4,ce:2,te:8,novo:false},{c:'C
  assert.equal(h.saves,0,'cancelled deletion must not call save');
  console.log('PASS - cancelar exclusão não altera listas nem conferências');
 }
-console.log('PASS - persistência de Produtos sem venda: 9 cenários.');
+{
+ const h=harness();
+ const rows=[{c:'001',p:'Arroz',te:10},{c:'002',p:'Feijão',te:20},{c:'001',p:'Arroz',te:10}];
+ const fields=['c','p','te'];
+ const signature=h.sandbox.api.signature(rows,fields);
+ assert.equal(signature,h.sandbox.api.signature([rows[2],rows[0],rows[1]],fields),'row order must not affect the import signature');
+ assert.equal(signature.split(';').length,3,'duplicate rows must remain represented');
+ assert.notEqual(signature,h.sandbox.api.signature(rows.slice(0,2),fields),'repeated rows must not be silently deduplicated');
+ const legacy=rows.map(row=>[row.c,row.p,row.te].join('|')).join(';');
+ assert.equal(h.sandbox.api.normalizeSignature(legacy),signature,'legacy signatures must remain comparable regardless of row order');
+ assert.notEqual(signature,h.sandbox.api.signature([{...rows[0],te:11},rows[1],rows[2]],fields),'different totals must remain distinct');
+ console.log('PASS - assinatura de Produtos sem venda ignora ordem, preserva repetidos e reconhece histórico legado');
+}
+console.log('PASS - persistência de Produtos sem venda: 10 cenários + assinatura estável.');
