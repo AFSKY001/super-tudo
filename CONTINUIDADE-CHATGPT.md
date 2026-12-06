@@ -2061,3 +2061,26 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - O build protegido gerou artefatos de validação, mas Deploy isolated test preview e Deploy protected distribution to Cloudflare Workers permaneceram skipped. Nenhuma publicação foi feita.
 - Não houve merge, gravação no Supabase ou alteração de main. PR #383 continua aberta e em draft. Prevenção de perdas permanece adiada.
 - Próxima etapa: revisar consistência das conferências de Entrada e Alteração de preço, regras de reimportação/deduplicação em Movimentação e Produtos sem venda, e depois validar visualmente a entrega manual em Android/Chrome antes de considerar a PR pronta.
+
+
+## 160. Auditoria integrada de conferências e reimportação — 06/12/2026
+
+- Conferidas as rotas de Movimentação e Produtos sem venda separadamente, junto dos contratos de persistência de conferências.
+- Movimentação:
+  - `movCommitImport()` separa corretamente as linhas `ENT`, `PRE` e `MAN`: Entrada e Alteração de preço geram conferências distintas (`mov_ent` e `mov_pre`), enquanto motivos não reconhecidos permanecem na fila manual para classificação posterior.
+  - A importação grava conferências e fila manual em uma única operação; se `save()` falha, o snapshot restaura ambas.
+  - `movClassifyItem()` move o item da fila manual para a conferência escolhida e preserva metadados de remarcação; falha no salvamento restaura a origem.
+  - `movConfImport()` mantém assinatura, arquivo e metadados de remarcação nas conferências. Os oito cenários de persistência atuais cobrem rollback, separação de filas, classificação e entrega manual de etiquetas.
+- Conferências:
+  - `cfSetDirect()` restaura conferência e os registros auxiliares de ruptura/alteração de preço se o salvamento falha.
+  - `cfRupDirect()` restaura tanto a conferência quanto o log de ruptura.
+  - `cfAssign()` mantém a seleção de linhas para nova tentativa quando o salvamento falha e só limpa a seleção após sucesso.
+  - O teste atual cobre quatro cenários desses fluxos. Não foi encontrado motivo para alterar o contrato de persistência nesta etapa.
+- Produtos sem venda:
+  - `semvApplyImport()` remove das listas ativas e da conferência vinculada os códigos substituídos, cria uma nova lista/conferência e acrescenta uma linha de histórico; se o salvamento falha, restaura listas, histórico, códigos e conferências.
+  - O histórico de totais anteriores permanece intacto ao substituir itens ativos. A exclusão também preserva o histórico, conforme os testes existentes.
+- Ponto de borda confirmado, ainda sem alteração funcional: as assinaturas de reimportação em Movimentação e Produtos sem venda são montadas na ordem das linhas da planilha. Reimportar o mesmo conteúdo com linhas reordenadas pode não ser reconhecido como duplicata. Em Movimentação o usuário ainda recebe confirmação explícita para importar novamente; em Produtos sem venda, a comparação falha e uma nova lista/histórico pode ser criada enquanto os códigos anteriores são substituídos.
+- Próxima correção proposta: tornar a assinatura independente da ordem das linhas, preservando linhas repetidas (não deduplicar produtos automaticamente) e mantendo compatibilidade com assinaturas antigas já gravadas. Antes de alterar, adicionar testes que comprovem: mesma planilha em ordem diferente é reconhecida; linhas duplicadas legítimas continuam representadas; planilhas com valores/códigos diferentes continuam distintas.
+- A inspeção visual da entrega manual de etiquetas em Android/Chrome continua pendente e depende de validação no dispositivo; não foi simulada nem declarada concluída nesta auditoria.
+- Não houve alteração funcional nesta etapa, merge, publicação, gravação no Supabase ou mudança em `main`. A PR #383 permanece aberta em draft e mergeable. Os seis workflows associados ao HEAD documental `68da57d8c51a841d45ec2dd424c25b784be4c62a` concluíram com sucesso.
+- Prevenção de perdas continua adiada.
