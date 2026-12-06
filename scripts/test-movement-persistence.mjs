@@ -1,0 +1,128 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const html=await fs.readFile(path.join(root,'index.html'),'utf8');
+
+function extractFunction(name){
+ const start=html.indexOf('function '+name+'(');
+ assert.notEqual(start,-1,'Missing function '+name);
+ const brace=html.indexOf('{',start);
+ let depth=0,quote=null,escaped=false;
+ for(let i=brace;i<html.length;i++){
+  const char=html[i];
+  if(quote){
+   if(escaped)escaped=false;
+   else if(char==='\\\\')escaped=true;
+   else if(char===quote)quote=null;
+   continue;
+  }
+  if(char==='"'||char==="'"||char==='\\x60'){quote=char;continue;}
+  if(char==='{')depth++;
+  else if(char==='}'&&--depth===0)return html.slice(start,i+1);
+ }
+ throw new Error('Unclosed function '+name);
+}
+
+const importStart=html.indexOf('async function movImport(){');
+const importEnd=html.indexOf('function movClassifyItem(',importStart);
+assert.ok(importStart>=0&&importEnd>importStart,'Movement importer source must be present.');
+assert.match(html,/function movCommitImport\(items,file,signature,fileMeta\)/);
+assert.match(html,/movCommitImport\(_0x20816f,_0x142e9d,_0x3d15cb,_0x176d9a\)/,'Universal import must delegate its commit.');
+assert.match(html,/function movClass\(itemId,queue\)\{return movClassifyItem\(itemId,queue\);\}/);
+assert.match(html,/movRestoreState\(snapshot\)/);
+
+const names=['movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem'];
+const source=names.map(extractFunction).join('\\n')+'\\nglobalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem};';
+
+function baseState(){
+ return {
+  movB:[{id:'manual-old',arq:'old.xlsx',items:[{id:'old-item',c:'OLD',fila:'MAN'}]}],
+  conf:[{id:'conf-old',src:'mov_ent',items:[{id:'old-conf-item',c:'OLD'}]}]
+ };
+}
+function harness({state=baseState(),saveResult=true}={}){
+ const alerts=[];
+ let saves=0,renders=0,uid=0;
+ const sandbox={
+  S:structuredClone(state),
+  V:{me:{id:'user-1',n:'Operador'}},
+  uid:()=> 'generated-'+(++uid),
+  today:()=> '2026-12-06',
+  save:()=>{saves++;return saveResult;},
+  R:()=>{renders++;},
+  window:{stAlert:message=>alerts.push(message)},
+  movConfImport:(items,type,src,file,label,signature)=>({id:'new-'+src,t:type,src,nome:label,file:file.name,sig:signature,items:items.map(item=>({id:item.id,c:item.c}))}),
+  movConf:(items,type,src,label,signature)=>({id:'classified-'+src,t:type,src,nome:label,sig:signature,items:items.map(item=>({id:item.id,c:item.c}))})
+ };
+ vm.createContext(sandbox);
+ vm.runInContext(source,sandbox);
+ return {sandbox,alerts,get saves(){return saves;},get renders(){return renders;}};
+}
+const asJson=value=>JSON.stringify(value);
+const items=[
+ {id:'entry-1',c:'100',fila:'ENT',p:'Produto entrada'},
+ {id:'price-1',c:'200',fila:'PRE',p:'Produto preço'},
+ {id:'manual-1',c:'300',fila:'MAN',p:'Produto manual'}
+];
+const file={name:'movimentacao.xlsx'};
+const meta={rem:false,data:'2026-12-06'};
+
+{
+ const h=harness({saveResult:false}),before=asJson(h.sandbox.S);
+ const ok=h.sandbox.api.commitImport(items,file,'signature-1',meta);
+ assert.equal(ok,false);
+ assert.equal(asJson(h.sandbox.S),before,'failed import must restore both conference and manual queues');
+ assert.equal(h.saves,1);
+ assert.ok(h.alerts.some(message=>message.includes('Nenhuma movimentação foi alterada')));
+ console.log('PASS - falha na importação restaura conferências e fila manual');
+}
+{
+ const h=harness({saveResult:true});
+ const ok=h.sandbox.api.commitImport(items,file,'signature-1',meta);
+ assert.equal(ok,true);
+ assert.equal(h.sandbox.S.conf.length,3,'ENT and PRE must become separate conference lists');
+ assert.deepEqual(h.sandbox.S.conf.slice(1).map(item=>item.src),['mov_ent','mov_pre']);
+ assert.equal(h.sandbox.S.movB.length,2);
+ assert.deepEqual(h.sandbox.S.movB[1].items.map(item=>item.id),['manual-1'],'unknown reasons remain in the manual classification queue');
+ assert.equal(h.sandbox.S.movB[1].sig,'signature-1');
+ assert.ok(h.alerts.some(message=>message.includes('3 linha(s) importada(s)')));
+ console.log('PASS - importação bem-sucedida separa Entrada, Preço e classificação manual');
+}
+{
+ const state=baseState();
+ state.movB=[{id:'remarcacao',arq:'remarcacao.xlsx',arqRem:true,dataArquivo:'2026-12-01',arquivoOriginal:'origem.xlsx',items:[{id:'item-1',c:'400',fila:'MAN'}]}];
+ const h=harness({state,saveResult:false}),before=asJson(h.sandbox.S);
+ const ok=h.sandbox.api.classify('item-1','ENT');
+ assert.equal(ok,false);
+ assert.equal(asJson(h.sandbox.S),before,'failed classification must restore the source batch and conference queue');
+ assert.ok(h.alerts.some(message=>message.includes('Nenhuma movimentação foi alterada')));
+ console.log('PASS - falha ao classificar restaura item e lote de origem');
+}
+{
+ const state=baseState();
+ state.movB=[{id:'remarcacao',arq:'remarcacao.xlsx',arqRem:true,dataArquivo:'2026-12-01',arquivoOriginal:'origem.xlsx',items:[{id:'item-1',c:'400',fila:'MAN'}]}];
+ const h=harness({state,saveResult:true});
+ const ok=h.sandbox.api.classify('item-1','ENT');
+ assert.equal(ok,true);
+ assert.equal(h.sandbox.S.movB.length,0);
+ assert.equal(h.sandbox.S.conf.length,2);
+ const created=h.sandbox.S.conf[1];
+ assert.equal(created.src,'mov_ent');
+ assert.equal(created.arqRem,true);
+ assert.equal(created.dataArquivo,'2026-12-01');
+ assert.equal(created.arquivoOriginal,'origem.xlsx');
+ console.log('PASS - classificação bem-sucedida move item e preserva metadados de remarcação');
+}
+{
+ const h=harness({saveResult:true}),before=asJson(h.sandbox.S);
+ const ok=h.sandbox.api.classify('missing','ENT');
+ assert.equal(ok,false);
+ assert.equal(asJson(h.sandbox.S),before);
+ assert.equal(h.saves,0,'missing item must not persist a no-op');
+ console.log('PASS - item inexistente não altera nem salva dados');
+}
+console.log('PASS - persistência de Movimentação: 5 cenários.');
