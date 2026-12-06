@@ -34,4 +34,31 @@ vm.runInContext(source,context);
  assert.equal(catalog.length,2,'same name with different product codes must remain separate');
  console.log('PASS - nomes iguais com códigos diferentes não são mesclados');
 }
-console.log('PASS - catálogo de Estoque: 3 cenários.');
+{
+ context.S.log={desp:[{p:'Produto teste',c:'000123',q:0,d:'2026-12-01'},{p:'Produto teste',c:'000123',d:'2026-12-01'}]};
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,1);
+ assert.equal(catalog[0].history.length,2,'zero quantity and missing quantity are distinct events');
+ console.log('PASS - evento com quantidade zero não é confundido com evento sem quantidade');
+}
+{
+ context.S.log={desp:[{p:'Produto teste',c:'000124',q:1,preco:0,d:'2026-12-01'},{p:'Produto teste',c:'000124',q:1,preco:5,d:'2026-12-01'}]};
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,1);
+ assert.equal(catalog[0].history.length,2,'different prices must remain separate events');
+ console.log('PASS - eventos com preços diferentes não são deduplicados');
+}
+{
+ const item={c:'000300',p:'Feijão',bar:'333',est:3,ce:4,te:12};
+ context.S={log:{},semvB:[{arq:'semv.csv',data:'2026-12-04',itens:[item]}],movB:[],conf:[{nome:'Produtos sem venda · semv.csv',d:'2026-12-04',items:[{...item}]}],pdc:[]};
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,1);
+ assert.equal(catalog[0].history.length,1,'matching import and conference event must appear once');
+ console.log('PASS - item importado e sua conferência não duplicam o histórico');
+}
+{
+ context.S={log:{},semvB:[],movB:[],conf:[],pdc:[]};
+ assert.equal(context.buildStockCatalog().length,0);
+ console.log('PASS - catálogo sem fontes retorna lista vazia');
+}
+console.log('PASS - catálogo de Estoque: 7 cenários.');
