@@ -718,16 +718,20 @@ function scheduleLocalMidnight(){const now=new Date(),next=new Date(now.getFullY
   if(!recipeCanWrite())return root.stAlert('Você não tem permissão para salvar receitas.');
   const draft=V.recipeDraft;if(!draft)return;
   const data=Core.recipes.normalize(draft),error=Core.recipes.validate(data);if(error)return root.stAlert(error);
-  const rows=recipeList(),old=draft.id&&draft.id!=='new'?rows.find(item=>String(item.id)===String(draft.id)):null,now=Date.now();
+  const rows=recipeList(),snapshot=JSON.parse(JSON.stringify(rows)),old=draft.id&&draft.id!=='new'?rows.find(item=>String(item.id)===String(draft.id)):null,now=Date.now();
   const record={...data,id:old?.id||'recipe-'+uid(),createdAt:old?.createdAt||draft.createdAt||now,updatedAt:now};
   if(old)Object.assign(old,record);else rows.unshift(record);
-  V.recipeDraft=null;save();R();
+  if(save()===false){S.log[recipeKey]=snapshot;V.recipeDraft=draft;R();return root.stAlert('Não foi possível salvar a ficha técnica. Seus dados continuam no formulário.');}
+  V.recipeDraft=null;R();
  };
  const recipeDelete=async id=>{
   if(!recipeCanWrite())return root.stAlert('Você não tem permissão para excluir receitas.');
-  const recipe=recipeList().find(item=>String(item.id)===String(id));if(!recipe)return;
+  const rows=recipeList(),recipe=rows.find(item=>String(item.id)===String(id));if(!recipe)return;
   if(!await root.stConfirm('Excluir a ficha técnica de "'+(recipe.nome||'Receita')+'"? Esta ação não poderá ser desfeita.',{title:'Excluir ficha técnica'}))return;
-  S.log[recipeKey]=recipeList().filter(item=>String(item.id)!==String(id));save();R();
+  const snapshot=JSON.parse(JSON.stringify(rows));
+  S.log[recipeKey]=rows.filter(item=>String(item.id)!==String(id));
+  if(save()===false){S.log[recipeKey]=snapshot;R();return root.stAlert('Não foi possível excluir a ficha técnica. Nenhum dado foi removido.');}
+  R();
  };
  const recipeFieldHtml=(label,key,value,type='text',extra='')=>'<label>'+label+'<input type="'+type+'" '+extra+' value="'+e(value??'')+'" oninput="stRecipeField(\''+key+'\',this.value)"></label>';
  const recipeIngredientsHtml=d=>d.ingredientes.map((item,index)=>{
