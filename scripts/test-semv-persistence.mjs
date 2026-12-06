@@ -31,7 +31,7 @@ function extractFunction(name){
 }
 
 const functionNames=['semvStateSnapshot','semvRestoreState','semvApplyImport','semvDelLista','semvDelItem','semvSaveConf'];
-const source=functionNames.map(extractFunction).join('\n')+'\nglobalThis.api={snapshot:semvStateSnapshot,restore:semvRestoreState,applyImport:semvApplyImport,deleteList:semvDelLista,deleteItem:semvDelItem,saveConference:semvSaveConf};
+const source=functionNames.map(extractFunction).join('\n')+'\nglobalThis.api={snapshot:semvStateSnapshot,restore:semvRestoreState,applyImport:semvApplyImport,deleteList:semvDelLista,deleteItem:semvDelItem,saveConference:semvSaveConf};';
 const importStart=html.indexOf('function semvImport(){');
 const importEnd=html.indexOf('function semvHora(',importStart);
 assert.notEqual(importStart,-1);
