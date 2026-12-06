@@ -30,13 +30,13 @@ function extractFunction(name){
 const importStart=html.indexOf('async function movImport(){');
 const importEnd=html.indexOf('function movClassifyItem(',importStart);
 assert.ok(importStart>=0&&importEnd>importStart,'Movement importer source must be present.');
-assert.match(html,/function movCommitImport\(items,file,signature,fileMeta\)/);
+assert.match(html,/function movCommitImport\(items,file,signature,fileMeta\)/);\nassert.match(html,/function stableImportSignature\(rows,fields\)/);\nassert.match(html,/stableImportSignature\(_0x20816f,\['c','mot','preco','loja'\]\)/);\nassert.match(html,/normalizeImportSignature\(/);
 assert.match(html,/movCommitImport\(_0x20816f,_0x142e9d,_0x3d15cb,_0x176d9a\)/,'Universal import must delegate its commit.');
 assert.match(html,/function movClass\(itemId,queue\)\{return movClassifyItem\(itemId,queue\);\}/);
 assert.match(html,/movRestoreState\(snapshot\)/);
 
-const names=['movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem','movEntSave'];
-const source=names.map(extractFunction).join(String.fromCharCode(10))+String.fromCharCode(10)+'globalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem,saveManualLabel:movEntSave};';
+const names=['stableImportSignature','normalizeImportSignature','movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem','movEntSave'];
+const source=names.map(extractFunction).join(String.fromCharCode(10))+String.fromCharCode(10)+'globalThis.api={signature:stableImportSignature,normalizeSignature:normalizeImportSignature,snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem,saveManualLabel:movEntSave};';
 
 function baseState(){
  return {
@@ -165,4 +165,17 @@ const meta={rem:false,data:'2026-12-06'};
  assert.equal(Object.hasOwn(h.sandbox.S.log,'etiq'),false,'failed first save must not leave an empty or phantom log');
  console.log('PASS - falha no primeiro lançamento não deixa lista fantasma de etiquetas');
 }
-console.log('PASS - persistência de Movimentação: 8 cenários.');
+{
+ const h=harness();
+ const rows=[{c:'100',mot:'Entrada',preco:null,loja:'A'},{c:'200',mot:'Preço',preco:3.5,loja:'B'},{c:'100',mot:'Entrada',preco:null,loja:'A'}];
+ const fields=['c','mot','preco','loja'];
+ const signature=h.sandbox.api.signature(rows,fields);
+ assert.equal(signature,h.sandbox.api.signature([rows[1],rows[2],rows[0]],fields),'row order must not affect the import signature');
+ assert.equal(signature.split(';').length,3,'duplicate rows must remain represented');
+ assert.notEqual(signature,h.sandbox.api.signature(rows.slice(0,2),fields),'removing a repeated row must change the signature');
+ const legacy=rows.map(row=>[row.c,row.mot,row.preco,row.loja].join('|')).join(';');
+ assert.equal(h.sandbox.api.normalizeSignature(legacy),signature,'legacy order-dependent signatures must normalize to the same identity');
+ assert.notEqual(signature,h.sandbox.api.signature([{...rows[0],preco:9},rows[1],rows[2]],fields),'different row values must remain distinct');
+ console.log('PASS - assinatura de Movimentação ignora ordem, preserva repetidos e reconhece histórico legado');
+}
+console.log('PASS - persistência de Movimentação: 9 cenários + assinatura estável.');
