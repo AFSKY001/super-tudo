@@ -178,6 +178,7 @@ const meta={rem:false,data:'2026-12-06'};
  assert.notEqual(signature,h.sandbox.api.signature(rows.slice(0,2),fields),'removing a repeated row must change the signature');
  const legacy=rows.map(row=>[row.c,row.mot,row.preco,row.loja].join('|')).join(';');
  assert.equal(h.sandbox.api.normalizeSignature(legacy),signature,'legacy order-dependent signatures must normalize to the same identity');
+ assert.equal(h.sandbox.api.normalizeSignature(signature),signature,'canonical signatures must remain stable when normalized again');
  assert.notEqual(signature,h.sandbox.api.signature([{...rows[0],preco:9},rows[1],rows[2]],fields),'different row values must remain distinct');
  console.log('PASS - assinatura de Movimentação ignora ordem, preserva repetidos e reconhece histórico legado');
 }
