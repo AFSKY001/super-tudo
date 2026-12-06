@@ -123,6 +123,17 @@ const imported=[{c:'B',p:'Produto B',bar:'222',est:4,ce:2,te:8,novo:false},{c:'C
  assert.deepEqual(h.sandbox.S.conf[0].items.map(item=>item.c),['A']);
  assert.equal(h.sandbox.S.semvB[0].n,1);
  console.log('PASS - exclusão bem-sucedida remove o produto da lista e da conferência');
+
+{
+ const state=baseState();
+ state.semvB[0].itens[1].c=2024;
+ state.conf[0].items[1].c=2024;
+ const h=harness({state,saveResult:true});
+ await h.sandbox.api.deleteItem('old','2024');
+ assert.deepEqual(h.sandbox.S.semvB[0].itens.map(item=>item.c),['A']);
+ assert.deepEqual(h.sandbox.S.conf[0].items.map(item=>item.c),['A']);
+ console.log('PASS - exclusão compara códigos legados numéricos e códigos importados como texto');
+}
 }
 {
  const h=harness({saveResult:false});
