@@ -41,7 +41,7 @@ check(/etiqBox\(S\[_0x4d8210\(0x5f2\)\]\['etiq'\]\|\|\[\],'<button class="bt g" 
 check(!/Alteração\\x20de\\x20preço\\x20\(etiquetas\)<\/b><div\\x20class=\\x22row/.test(rMov), 'O segundo botão + não fica mais aninhado no cartão de importação de alteração de preço.');
 check(/movFila\(_0x3c8c5a\)/.test(movImport) && /'ENT':0x0,'PRE':0x0,'MAN':0x0/.test(movImport), 'A importação continua classificando Entrada, Preço e motivos desconhecidos separadamente.');
 check(/Esta\\x20lista\\x20já\\x20foi\\x20importada/.test(movImport), 'A proteção contra reimportação da mesma lista permanece.');
-check(/V\['reg'\]='etiq',addL\(\)/.test(movEntSave), 'O formulário manual continua usando o fluxo existente de salvamento.');
+check(/FS\[type\]\.F\.forEach/.test(movEntSave) && /if\(!save\(\)\)/.test(movEntSave) && /afterNew\(type,record\)/.test(movEntSave) && !/addL\(\)/.test(movEntSave), 'O formulário manual usa salvamento isolado, restaura em caso de falha e só notifica após persistir.');
 
 if (failures.length) {
   console.error('Contrato de Movimentação falhou:');
