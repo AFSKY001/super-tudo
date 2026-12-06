@@ -50,6 +50,8 @@ jobs:
         run: npm run check:equipment
       - name: Check stock catalog history and zero-value fields
         run: npm run check:stock
+      - name: Check Products Without Sales import and conference persistence
+        run: npm run check:semv
       - name: Check chilled receiving monthly summary
         run: npm run check:chilled-receiving
       - name: Check dashboard layout and behavior
