@@ -2019,3 +2019,12 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - O build validou todos os contratos do projeto, incluindo `check:semv`, `check:movement`, Estoque, Receitas, Rotina, sincronização, Notas, UI e Service Worker. Deploy de preview e produção foram ignorados; sem merge, sem publicação, sem acesso de escrita ao Supabase.
 - PR #383 continua em draft; `main` e produção não foram alteradas. Prevenção de perdas continua adiada.
 - Próxima etapa: concluir CI Windows; revisar assinatura/duplicidade de importação e os fluxos de conferência associados a Movimentação, sem misturar os módulos. Depois executar uma revisão integrada e atualizar este documento novamente.
+
+
+### Fechamento final da CI e próxima pendência — 06/12/2026
+
+- Windows concluiu com sucesso no HEAD de código `c29c40f51e018004e8a70b475b1788072ab758c3`.
+- Após o checkpoint documental, a PR #383 executou novamente a CI no HEAD `d6e08737d0d4d3bfa5ba0132508e030b59ff275f`: build protegido, Node.js 22/24, Windows, auditoria/teste de dependências e login/sessão concluídos com sucesso.
+- No build do HEAD documental, `Deploy isolated test preview` e `Deploy protected distribution to Cloudflare Workers` foram explicitamente `skipped`. Nenhuma publicação foi feita.
+- Nova observação para a continuação: o botão manual “Entrega de etiqueta” usa `movEntSave()` → `addL()`, o caminho genérico de lançamentos. `addL()` limpa o estado do formulário e chama `save()` sem tratar o retorno. Auditar especificamente esse caminho e os efeitos de `afterNew()/notifyAdm()` antes de decidir uma correção; não alterar o comportamento genérico de todos os formulários sem cobertura de regressão.
+- A próxima etapa é testar a persistência da entrega manual de etiqueta em sucesso/falha/cancelamento e preservar o rascunho se o armazenamento local falhar. Depois revisar a consistência da conferência de Entrada/Preço, deduplicação de importações e atualizar os contratos.
