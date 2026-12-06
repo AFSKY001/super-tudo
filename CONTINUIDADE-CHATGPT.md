@@ -1905,3 +1905,18 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Nenhum código funcional foi alterado nesta etapa. Não houve login ou gravação na prévia, nem alterações em Supabase remoto, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção.
 - Próxima etapa: criar testes isolados de falha/sucesso para importação, classificação e entrega manual de etiquetas; implementar rollback com o menor escopo possível; executar os contratos e o build protegido. Em seguida auditar separadamente Estoque e Produtos sem venda, sem misturar seus fluxos.
 - Prevenção de perdas continua adiada.
+
+## 151. Movimentação — separação da importação universal e entrega manual de etiquetas — 06/12/2026
+
+- A tela rMov foi ajustada no index.html. O botão principal “+ Importar lista” continua no topo e mantém o fluxo universal de importação de planilha. O cartão “Alteração de preço (etiquetas)” deixou de conter o segundo “+”.
+- O botão “+ Entrega de etiqueta” foi movido para o cabeçalho da seção própria “Entregues no mês”. O componente etiqBox agora aceita uma ação HTML opcional; chamadas em outras telas continuam sem ação adicional. A seção mantém a agregação mensal por nome/motivo e o estado vazio.
+- O formulário manual continua usando V.reg='etiq' e addL() existentes. Não alterei schema, campos, permissões, persistência, conferências importadas ou lógica de sincronização.
+- A importação universal permanece intacta: leitura CSV/XLS/XLSX, classificação ENTR/PRE/MAN, confirmação de duplicidade, encaminhamento de entradas e alterações para Conferências e manutenção de itens de motivo desconhecido para classificação posterior.
+- Criado scripts/check-movement-layout.mjs com 12 verificações estáticas cobrindo: localização das funções, ação opcional do painel, posição do botão principal, posição do botão manual, remoção do botão aninhado, classificação ENTR/PRE/MAN, proteção contra reimportação e fluxo de salvamento. O check:movement foi adicionado a package.json, build:deploy e .github/workflows/build-protected.yml.
+- Versão incrementada e alinhada em 3.75.67: package.json, package-lock.json, APP_VERSION, APP_HIST, URLs de scripts e CACHE_NAME do Service Worker. docs/UI-DESIGN-SYSTEM.md e docs/UI-VISUAL-AUDIT-2026-12.md foram atualizados.
+- Validação no HEAD de código a1221ac30d9a02b7635474c12e9716bf01e87e42: workflow build protegido passou, incluindo check:movement, check:recipes, check:ui, check:version, os contratos de sincronização, importação, Rotina, Notas e dashboard. Node.js 22 e 24 passaram; Windows passou; login/sessão passou; auditoria de dependências e teste da árvore corrigida passaram. O build protegido e a verificação da distribuição passaram.
+- Preview isolado e deploy de produção foram ignorados. Não houve publicação nem acesso de gravação ao Supabase. A inspeção visual manual em Android/Chrome continua pendente.
+- A PR #383 continua aberta em draft e mergeable=true; a branch segue divergente do main (69 commits à frente e 2 atrás). Não mesclar sem aprovação explícita e validação final.
+- HEAD documental após registrar a aprovação: ff1307998b9409b975bf2fe55d95c8e367536b8b. O commit é somente documental; o último HEAD de código validado pelos workflows é a1221ac30d9a02b7635474c12e9716bf01e87e42.
+- Próxima frente: auditar rEstoque() e rSemv() como rotas independentes. Em Estoque, preservar a natureza de consulta somente leitura; em Produtos sem venda, entender a comparação entre importações e a conferência antes de mudar qualquer cabeçalho, resumo ou ação. Não presumir que essas telas precisam de um botão de criação.
+- Prevenção de perdas continua adiada.
