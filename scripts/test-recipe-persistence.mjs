@@ -16,12 +16,13 @@ function validRecipe(overrides={}){
 }
 function harness({rows=[],saveResult=true,confirmResult=true}={}){
  const alerts=[];let renders=0;
+ const state={log:{receitas:JSON.parse(JSON.stringify(rows))}};
  const sandbox={
-  S:{log:{receitas:JSON.parse(JSON.stringify(rows))}},
+  S:state,
   V:{recipeDraft:null},
   Core,recipeKey:'receitas',
   recipeCanWrite:()=>true,
-  recipeList(){this.S.log.receitas=Array.isArray(this.S.log.receitas)?this.S.log.receitas:[];return this.S.log.receitas;},
+  recipeList(){state.log.receitas=Array.isArray(state.log.receitas)?state.log.receitas:[];return state.log.receitas;},
   uid:()=> 'new-id',
   save:()=>saveResult,
   R:()=>{renders++;},
