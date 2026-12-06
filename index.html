@@ -3036,7 +3036,7 @@ function stockBuildCatalog(){
    else if(named!==product)byName.set(nn,null);
   }
   const id=record.id?String(record.id):'';
-  const eventKey=id?source+'|'+id:[source,code,bar,name,record.d||record.data||'',record.q||'',record.m||''].join('|');
+  const eventKey=id?source+'|'+id:[source,code,bar,name,record.d||record.data||'',record.q??record.quantidade??'',record.m??record.mot??record.motivo??'',record.l??record.lote??'',record.va??record.validade??'',record.tr??record.tipo??'',record.g??record.destino??'',record.est??'',record.ce??'',record.te??'',record.preco??record.pv??'',record.loja??''].join('|');
   if(seen.has(eventKey))return;
   seen.add(eventKey);
   const date=record.d||record.data||record.dataArquivo||record.created_at||record.createdAt||'';
