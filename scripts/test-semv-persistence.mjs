@@ -175,6 +175,7 @@ const imported=[{c:'B',p:'Produto B',bar:'222',est:4,ce:2,te:8,novo:false},{c:'C
  assert.notEqual(signature,h.sandbox.api.signature(rows.slice(0,2),fields),'repeated rows must not be silently deduplicated');
  const legacy=rows.map(row=>[row.c,row.p,row.te].join('|')).join(';');
  assert.equal(h.sandbox.api.normalizeSignature(legacy),signature,'legacy signatures must remain comparable regardless of row order');
+ assert.equal(h.sandbox.api.normalizeSignature(signature),signature,'canonical signatures must remain stable when normalized again');
  assert.notEqual(signature,h.sandbox.api.signature([{...rows[0],te:11},rows[1],rows[2]],fields),'different totals must remain distinct');
  console.log('PASS - assinatura de Produtos sem venda ignora ordem, preserva repetidos e reconhece histórico legado');
 }
