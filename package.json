@@ -1,12 +1,12 @@
 {
   "name": "super-tudo",
   "private": true,
-  "version": "3.75.68",
+  "version": "3.75.69",
   "description": "Protected build tooling for the proprietary Super Tudo application",
   "scripts": {
     "build:protected": "node scripts/build-protected.mjs",
     "check:ui": "node scripts/check-ui-standards.mjs",
-    "build:deploy": "npm run check:version && npm run check:security-headers && npm run check:ui && npm run check:public-evaluation && npm run check:performance && npm run check:equipment && npm run check:chilled-receiving && npm run check:dashboard && npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:sector-hierarchy && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:movement && npm run check:notes && npm run check:imports && npm run build:protected",
+    "build:deploy": "npm run check:version && npm run check:security-headers && npm run check:ui && npm run check:public-evaluation && npm run check:performance && npm run check:equipment && npm run check:stock && npm run check:chilled-receiving && npm run check:dashboard && npm run check:navigation && npm run check:notification-sounds && npm run check:notification-reliability && npm run check:sync && npm run check:sector-hierarchy && npm run check:routine && npm run check:service-worker && npm run check:pickers && npm run check:recipes && npm run check:movement && npm run check:notes && npm run check:imports && npm run build:protected",
     "deploy": "npm run build:deploy && wrangler deploy",
     "check:equipment": "node scripts/test-equipment-persistence.mjs",
     "check:chilled-receiving": "node scripts/check-chilled-receiving-summary.mjs",
@@ -26,7 +26,8 @@
     "check:security-headers": "node scripts/check-security-headers.mjs",
     "check:public-evaluation": "node scripts/check-public-evaluation.mjs",
     "check:dashboard": "node scripts/check-dashboard.mjs",
-    "check:movement": "node scripts/check-movement-layout.mjs"
+    "check:movement": "node scripts/check-movement-layout.mjs",
+    "check:stock": "node scripts/test-stock-catalog.mjs"
   },
   "devDependencies": {
     "javascript-obfuscator": "5.11.0",
