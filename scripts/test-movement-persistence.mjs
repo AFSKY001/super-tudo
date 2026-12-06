@@ -36,7 +36,7 @@ assert.match(html,/function movClass\(itemId,queue\)\{return movClassifyItem\(it
 assert.match(html,/movRestoreState\(snapshot\)/);
 
 const names=['movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem'];
-const source=names.map(extractFunction).join('\n')+'\nglobalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem};
+const source=names.map(extractFunction).join(String.fromCharCode(10))+String.fromCharCode(10)+'globalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem};';
 
 function baseState(){
  return {
