@@ -3174,8 +3174,8 @@ function stockBuildCatalog(){
   if(name&&(!product.name||product.name==='Produto sem descrição'||name.length>product.name.length))product.name=name;
   if(code&&!product.code)product.code=code;
   if(bar&&!product.bar)product.bar=bar;
-  if(nc)byCode.set(nc,product);
-  if(nb)byBar.set(nb,product);
+  if(nc&&!byCode.has(nc))byCode.set(nc,product);
+  if(nb&&!byBar.has(nb))byBar.set(nb,product);
   if(nn){
    const named=byName.get(nn);
    if(named===undefined)byName.set(nn,product);
