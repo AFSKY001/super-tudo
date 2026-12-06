@@ -2004,3 +2004,18 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - Build protegido e distribuição verificados; passos de deploy isolado e produção foram ignorados. Não houve publicação, merge, login/gravação na prévia, nem alteração de Supabase.
 - PR #383 permanece aberta em draft. A versão estável/main não foi alterada.
 - Próximo passo: completar revisão de borda de `rSemv()` — duplicidade de códigos dentro da mesma planilha, assinatura de reimportação e identidade na exclusão de produto — antes de avançar para a auditoria funcional de `rMov()`.
+
+
+## 157. Rollback de Movimentação e robustez da exclusão de Produtos sem venda — 06/12/2026
+
+- Produtos sem venda: `semvDelItem` passou a comparar `String(item.c)` com `String(code)` na lista e na conferência. Isso evita falha ao excluir registros legados cujo código esteja armazenado como número enquanto o botão envia texto.
+- Adicionado cenário de regressão para exclusão de código numérico legado; o teste de Produtos sem venda agora cobre 10 cenários (o log da rodada anterior reportou 9 antes da inclusão do cenário adicional).
+- Movimentação: identificado que importação e classificação alteravam `S.conf`/`S.movB` antes do `save()`; em falha local, o estado em memória ficava alterado sem persistência.
+- Criados `movStateSnapshot()`, `movRestoreState()` e `movCommitImport()`. A importação universal agora delega a gravação a esse helper; se `save()` falhar, restaura conferências e fila manual, avisa que nada foi alterado e renderiza o estado recuperado.
+- Extraída a classificação para `movClassifyItem()`; a função de interface `movClass()` encaminha para ela. A classificação também restaura o lote de origem e a fila de conferências em falha de salvamento. Metadados de remarcação (arquivo original/data) continuam preservados.
+- Criado `scripts/test-movement-persistence.mjs` e integrado ao comando `check:movement`/build protegido. Cinco cenários runtime aprovados: rollback de importação, separação de Entrada/Preço/MAN em sucesso, rollback de classificação, classificação bem-sucedida preservando metadados e item inexistente sem gravação. O checker visual/layout existente manteve as 12 verificações.
+- Commits de Movimentação: `ddfc74b90359918c623b1e428728ea5367bcfc33` (snapshot/import rollback), `d2dd0de37419887c37199cab4ee876880ac7f0d0` (extração da classificação), `3dcec7aec9fd2e2c16a1bd03419b2d178b8ab2cd` (teste), `b60b281606fc3cb379bb4f8c63ddfb2335232315` (integração no package), `2669dbd158c71750be9847a107a5f16838a8aa21` e `c29c40f51e018004e8a70b475b1788072ab758c3` (correções do harness de teste).
+- CI do HEAD `c29c40f51e018004e8a70b475b1788072ab758c3`: build protegido aprovado, Node.js 22/24 aprovados, auditoria de dependências, teste de remediação e login/sessão aprovados. Windows ainda estava em execução na última consulta; aguardar conclusão antes de considerar CI totalmente verde.
+- O build validou todos os contratos do projeto, incluindo `check:semv`, `check:movement`, Estoque, Receitas, Rotina, sincronização, Notas, UI e Service Worker. Deploy de preview e produção foram ignorados; sem merge, sem publicação, sem acesso de escrita ao Supabase.
+- PR #383 continua em draft; `main` e produção não foram alteradas. Prevenção de perdas continua adiada.
+- Próxima etapa: concluir CI Windows; revisar assinatura/duplicidade de importação e os fluxos de conferência associados a Movimentação, sem misturar os módulos. Depois executar uma revisão integrada e atualizar este documento novamente.
