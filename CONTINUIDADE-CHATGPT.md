@@ -1988,3 +1988,19 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - O primeiro CI do teste novo falhou antes de executar os cenários: o próprio arquivo `scripts/test-semv-persistence.mjs` tinha erro de sintaxe na montagem do código VM (string de origem sem fechamento). Os sete testes de catálogo de Estoque passaram antes dessa etapa; Node 22 e 24 falharam no mesmo ponto.
 - Corrigido o fechamento da string de montagem em commit `dba6e0cf31066d153e78a2b81f82a873591bc708`. A correção é somente no harness; a correção funcional de `index.html` permanece em `ab887641edb25b8a624796c0b0b2400418bb8c82`.
 - Aguardar novo CI no HEAD posterior ao commit `dba6e0c`; ainda não há aprovação confirmada. Não mesclar nem publicar enquanto o teste não passar.
+
+
+### Fechamento da validação automatizada da seção 156 — 06/12/2026
+
+- Corrigidas duas asserções do checker de importação: o código de produção está ofuscado e usa escapes `\\x20` na string literal; o padrão anterior procurava barras invertidas extras e não correspondia ao texto real. Não foi necessário alterar a lógica funcional para corrigir essa falha.
+- Commit do ajuste final do checker: `a4fb1b34ea8fd9b0549f9bb645ee1142cd3abef5`.
+- CI do HEAD `a4fb1b34ea8fd9b0549f9bb645ee1142cd3abef5` aprovado:
+  - Build protegido: sucesso; todos os contratos executados, inclusive `check:semv`, Estoque, Receitas, Movimentação, Rotina, sincronização, Notas, UI e Service Worker.
+  - Node.js 22 e 24: sucesso.
+  - Windows: sucesso.
+  - Auditoria de dependências e teste da árvore corrigida: sucesso.
+  - Login/restauração de sessão: sucesso.
+  - `check:semv`: nove cenários aprovados, cobrindo rollback e sucesso de importação, exclusão de lista/produto, preservação de totais históricos, conferência, rascunho e cancelamento.
+- Build protegido e distribuição verificados; passos de deploy isolado e produção foram ignorados. Não houve publicação, merge, login/gravação na prévia, nem alteração de Supabase.
+- PR #383 permanece aberta em draft. A versão estável/main não foi alterada.
+- Próximo passo: completar revisão de borda de `rSemv()` — duplicidade de códigos dentro da mesma planilha, assinatura de reimportação e identidade na exclusão de produto — antes de avançar para a auditoria funcional de `rMov()`.
