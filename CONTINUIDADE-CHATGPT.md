@@ -1927,3 +1927,14 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - PR #383 permanece aberta em draft e `mergeable=true`; não houve merge, preview novo ou deploy de produção. A versão estável e a `main` permanecem intactas.
 - Escopo continua limitado à persistência local da Ficha Técnica; sem alteração de permissões, schema, RLS, autenticação, Supabase remoto, dados reais ou Worker de produção. A prévia ligada ao Supabase de produção não deve ser usada para login/gravação.
 - Prevenção de perdas continua adiada.
+
+
+## 154. Fechamento validado de Receitas e retomada da auditoria administrativa — 06/12/2026
+
+- Fechamento da matriz CI do HEAD de código `d67a0645045e631fc0081925a8f7fe57e6c9336f`: os seis workflows terminaram com sucesso, inclusive Windows após rerun do job `146057574420`. Windows concluiu setup do Node, instalação exata do lockfile, auditoria de dependências e teste do shim de comando npm.
+- O log do job de distribuição confirma `npm run check:recipes` executado no build protegido. Checker de Receitas passou e os sete cenários de persistência passaram: falha/sucesso de cadastro, falha/sucesso de edição, falha/sucesso de exclusão e cancelamento da confirmação. Build protegido e verificação da distribuição também passaram.
+- `save()` foi inspecionado diretamente em `index.html`: retorna `true` após persistência local e enfileiramento de sincronização; retorna `false` quando o armazenamento local falha. Portanto, o contrato de rollback usado em `recipeSave()` e `recipeDelete()` corresponde ao retorno real da aplicação. Falha posterior de sincronização remota não deve desfazer dados já salvos localmente.
+- PR #383 permanece aberta em draft, mergeable=true; HEAD documental atual `b5e3e4b63e75fc5209772323f46a08d85cc04ee3`. O código validado é o HEAD `d67a0645045e631fc0081925a8f7fe57e6c9336f`; commits posteriores nesta sequência alteraram somente a documentação de continuidade. Não houve merge, deploy, preview, login ou gravação em Supabase.
+- Comparação atual da branch com `main`: divergente, 97 commits à frente e 2 atrás. Os dois commits exclusivos de `main` continuam sendo os commits documentais descritos na seção 149; não fazer merge/rebase automático nem mover a branch. A PR continua em draft aguardando inspeção visual segura e staging isolado.
+- Próxima etapa retomada do roteiro anterior: auditoria separada das rotas administrativas reais `rEstoque`, `rMov` e `rSemv`, começando por `rEstoque`. Mapear leitura, filtros, detalhes, edição/exclusão, persistência local, sincronização e estados vazios antes de propor alterações. Não aplicar um molde comum a rotas diferentes.
+- Segurança: a prévia continua conectada ao endpoint Supabase de produção; não fazer login, gravação ou exclusão nela. Nenhuma alteração em Supabase remoto, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
