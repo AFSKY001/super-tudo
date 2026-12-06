@@ -2028,3 +2028,22 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - No build do HEAD documental, `Deploy isolated test preview` e `Deploy protected distribution to Cloudflare Workers` foram explicitamente `skipped`. Nenhuma publicação foi feita.
 - Nova observação para a continuação: o botão manual “Entrega de etiqueta” usa `movEntSave()` → `addL()`, o caminho genérico de lançamentos. `addL()` limpa o estado do formulário e chama `save()` sem tratar o retorno. Auditar especificamente esse caminho e os efeitos de `afterNew()/notifyAdm()` antes de decidir uma correção; não alterar o comportamento genérico de todos os formulários sem cobertura de regressão.
 - A próxima etapa é testar a persistência da entrega manual de etiqueta em sucesso/falha/cancelamento e preservar o rascunho se o armazenamento local falhar. Depois revisar a consistência da conferência de Entrada/Preço, deduplicação de importações e atualizar os contratos.
+
+## 158. Continuação da auditoria de identidade e deduplicação de Estoque — 06/12/2026
+
+- Retomada a partir do conteúdo atual da branch e da PR #383, sem presumir que o checkpoint antigo de Movimentação ainda era a próxima tarefa.
+- Revisados diretamente stockNorm(), stockBuildCatalog(), rEstoque() e scripts/test-stock-catalog.mjs.
+- Confirmado o comportamento atual:
+  - A identidade tenta primeiro código normalizado, depois código de barras e, sem identificadores conflitantes, nome normalizado.
+  - Produtos com mesmo nome e códigos diferentes permanecem separados.
+  - Histórico de módulos diferentes é preservado.
+  - A deduplicação de ocorrências sem ID considera fonte, identificadores, nome, data e campos operacionais; valores zero e valores ausentes permanecem distintos.
+  - Na importação de Produtos sem venda, a conferência recebe o mesmo rótulo de origem, data e campos usados pelo lote; o teste atual comprova que a mesma ocorrência aparece uma única vez no histórico.
+  - A tela rEstoque() é somente consulta, com busca e detalhe; não cria, edita ou exclui registros.
+- Os sete cenários existentes em scripts/test-stock-catalog.mjs cobrem zeros, agrupamento por código, nomes iguais com códigos diferentes, eventos distintos, deduplicação entre importação/conferência e catálogo vazio.
+- Ponto de borda ainda não coberto: quando um registro tem código que já aponta para um produto e código de barras que já aponta para outro produto diferente. O código atual dá prioridade ao código e depois atualiza os mapas; precisamos definir e testar esse conflito sem fundir silenciosamente dois produtos já existentes. Não alterar a regra sem um teste que preserve ambos os históricos.
+- Outro limite observado: eventos sem ID e sem campos suficientes para distingui-los podem produzir a mesma assinatura; não há base segura para deduplicar ocorrências legítimas idênticas além dos campos atualmente disponíveis.
+- Nenhuma alteração funcional foi feita nesta etapa; não houve gravação no Supabase nem acesso de escrita a dados reais.
+- Estado verificado da PR #383: aberta, em draft, mergeable; HEAD 2ddc75e9eb40b4c8f233c568baa3f1a32bfb1f2b. Os seis workflows associados ao HEAD concluíram com sucesso: build/distribuição protegida, Node.js, Windows, auditoria e remediação de dependências, login/restauração de sessão. Isso valida o código submetido, mas não substitui inspeção visual Android/Chrome.
+- Não houve merge, publicação em produção ou mudança em main. Prevenção de perdas permanece adiada.
+- Próxima etapa: criar teste isolado para conflito simultâneo de código e barras, resolver a identidade sem colapsar produtos distintos; depois revisar rMov e rSemv separadamente para consistência das referências ao catálogo e deduplicação.
