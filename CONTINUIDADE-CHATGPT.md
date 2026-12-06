@@ -1963,3 +1963,21 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - PR #383 continua aberta em draft e mergeable=true. O código validado permanece em a517dbed4b0868674f43a3bd1123bb105f11e14a; o commit de documentação posterior não alterou código. Não mesclar nem publicar sem aprovação explícita.
 - Próxima frente: auditar rSemv() (Produtos sem venda), começando pelo fluxo de importação, comparação entre listas, exclusão e conferência. Preservar os históricos de totais e validar deduplicação antes de qualquer alteração.
 - Prevenção de perdas continua adiada.
+
+
+## 156. Auditoria inicial de Produtos sem venda — correções de rollback — 06/12/2026
+
+- Retomada a partir da seção 155, com inspeção de `rSemv()`, importação, conferência, exclusão de listas/produtos e histórico.
+- Defeitos confirmados em `index.html`:
+  - `semvStateSnapshot()` era declarada `async`, embora só fizesse cópia síncrona; os três fluxos de importação/exclusão chamavam sem `await`, portanto o rollback recebia uma Promise em vez do snapshot e não restaurava os dados.
+  - `semvDelLista` tinha declaração duplicada `async async function`, sintaxe inválida no script.
+- Correções feitas na branch de integração:
+  - Tornado `semvStateSnapshot()` síncrona, compatível com todos os chamadores existentes.
+  - Corrigida a declaração de `semvDelLista` para um único modificador `async`.
+  - Atualizado `scripts/test-semv-persistence.mjs` para preservar o prefixo `async function` ao extrair funções para o VM, validar as declarações e montar o código de teste com quebras de linha reais. O harness anterior descartava o prefixo assíncrono e não exercitava corretamente o código de produção.
+- Arquivos alterados: `index.html` e `scripts/test-semv-persistence.mjs`.
+- Commits desta correção: `ab887641edb25b8a624796c0b0b2400418bb8c82` (código); `6d71c36e22689b6ec29e46fbdc4b5d0def92c40b`, `d57d25c14f9590c9f7dd16644ac13c707864ef37`, `f05199136ff4be1604d55904d474f0c78179d173`, `ee7c4a4485808c541c5f99009aebf99be087cbd7` e `dea8300642dc597bf2abe8fb55a725f441eb47e3` (ajustes sucessivos do harness; manter rastreabilidade).
+- Verificação direta do HEAD: não há mais `async async function semvDelLista`; existe uma única declaração `async function semvDelLista`; `semvStateSnapshot()` agora é síncrona. O teste cobre nove cenários de importação, substituição de códigos entre listas, preservação de totais históricos, exclusão com rollback, conferência com rollback e cancelamento.
+- CI: workflow de compatibilidade Node.js foi enfileirado no HEAD `dea8300642dc597bf2abe8fb55a725f441eb47e3`; aguardar resultado e confirmar que o build protegido executou `check:semv`. Não declarar validação automatizada concluída até o resultado.
+- Não houve merge, deploy, login/gravação na prévia, alteração remota de Supabase, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
+- Próximo passo: confirmar CI e corrigir eventuais falhas do harness; depois concluir auditoria de `rSemv()` (identidade de produto/códigos duplicados, assinatura de reimportação, totais e consistência do histórico). Em seguida auditar `rMov()` separadamente, sem misturar fluxos.
