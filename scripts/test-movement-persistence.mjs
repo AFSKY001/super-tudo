@@ -30,7 +30,10 @@ function extractFunction(name){
 const importStart=html.indexOf('async function movImport(){');
 const importEnd=html.indexOf('function movClassifyItem(',importStart);
 assert.ok(importStart>=0&&importEnd>importStart,'Movement importer source must be present.');
-assert.match(html,/function movCommitImport\(items,file,signature,fileMeta\)/);\nassert.match(html,/function stableImportSignature\(rows,fields\)/);\nassert.match(html,/stableImportSignature\(_0x20816f,\['c','mot','preco','loja'\]\)/);\nassert.match(html,/normalizeImportSignature\(/);
+assert.match(html,/function movCommitImport\(items,file,signature,fileMeta\)/);
+assert.match(html,/function stableImportSignature\(rows,fields\)/);
+assert.match(html,/stableImportSignature\(_0x20816f,\['c','mot','preco','loja'\]\)/);
+assert.match(html,/normalizeImportSignature\(/);
 assert.match(html,/movCommitImport\(_0x20816f,_0x142e9d,_0x3d15cb,_0x176d9a\)/,'Universal import must delegate its commit.');
 assert.match(html,/function movClass\(itemId,queue\)\{return movClassifyItem\(itemId,queue\);\}/);
 assert.match(html,/movRestoreState\(snapshot\)/);
