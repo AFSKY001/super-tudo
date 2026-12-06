@@ -16,11 +16,11 @@ function extractFunction(name){
   const char=html[i];
   if(quote){
    if(escaped)escaped=false;
-   else if(char==='\\\\')escaped=true;
+   else if(char==='\\')escaped=true;
    else if(char===quote)quote=null;
    continue;
   }
-  if(char==='"'||char==="'"||char==='\\x60'){quote=char;continue;}
+  if(char==='"'||char==="'"||char==='\x60'){quote=char;continue;}
   if(char==='{')depth++;
   else if(char==='}'&&--depth===0)return html.slice(start,i+1);
  }
@@ -36,7 +36,7 @@ assert.match(html,/function movClass\(itemId,queue\)\{return movClassifyItem\(it
 assert.match(html,/movRestoreState\(snapshot\)/);
 
 const names=['movStateSnapshot','movRestoreState','movCommitImport','movClassifyItem'];
-const source=names.map(extractFunction).join('\\n')+'\\nglobalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem};';
+const source=names.map(extractFunction).join('\n')+'\nglobalThis.api={snapshot:movStateSnapshot,restore:movRestoreState,commitImport:movCommitImport,classify:movClassifyItem};
 
 function baseState(){
  return {
