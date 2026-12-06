@@ -5,10 +5,12 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const html=await fs.readFile(path.join(root,'index.html'),'utf8');\nassert.doesNotMatch(html,/async\\s+async\\s+function\\s+semvDelLista/,'List deletion must have exactly one async modifier.');\nassert.match(html,/function semvStateSnapshot\\(\\)\\s*\\{/,'Snapshot must be synchronous because callers restore it immediately.');
+const html=await fs.readFile(path.join(root,'index.html'),'utf8');
+assert.doesNotMatch(html,/async\\s+async\\s+function\\s+semvDelLista/,'List deletion must have exactly one async modifier.');\nassert.match(html,/function semvStateSnapshot\\(\\)\\s*\\{/,'Snapshot must be synchronous because callers restore it immediately.');
 
 function extractFunction(name){
- const asyncStart=html.indexOf('async function '+name+'(');\n const start=asyncStart>=0?asyncStart:html.indexOf('function '+name+'(');
+ const asyncStart=html.indexOf('async function '+name+'(');
+ const start=asyncStart>=0?asyncStart:html.indexOf('function '+name+'(');
  assert.notEqual(start,-1,'Missing function '+name);
  const brace=html.indexOf('{',start);
  let depth=0,quote=null,escaped=false;
