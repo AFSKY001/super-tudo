@@ -26,7 +26,7 @@
     "check:security-headers": "node scripts/check-security-headers.mjs",
     "check:public-evaluation": "node scripts/check-public-evaluation.mjs",
     "check:dashboard": "node scripts/check-dashboard.mjs",
-    "check:movement": "node scripts/check-movement-layout.mjs",
+    "check:movement": "node scripts/check-movement-layout.mjs && node scripts/test-movement-persistence.mjs",
     "check:stock": "node scripts/test-stock-catalog.mjs",
     "check:semv": "node scripts/test-semv-persistence.mjs"
   },
