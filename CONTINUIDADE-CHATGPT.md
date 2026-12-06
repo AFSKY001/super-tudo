@@ -1950,3 +1950,16 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - PR #383 permanece aberta em draft e `mergeable=true`; não houve merge, preview, deploy de produção ou gravação no Supabase. A comparação com `main` segue divergente, com os dois commits documentais exclusivos de `main`; não fazer merge/rebase automático.
 - Próxima etapa: continuar auditoria de `rEstoque` para verificar identidade/mesclagem de produtos, deduplicação de eventos, datas e segurança de exibição; depois auditar `rMov` e `rSemv` separadamente. Nenhuma outra alteração funcional foi feita nesta etapa.
 - Nenhum login/gravação na prévia conectada ao Supabase de produção, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
+
+## 155. Auditoria do catálogo e histórico de Estoque — 06/12/2026
+
+- rEstoque foi confirmado como tela de consulta: lista de produtos com busca por nome/código/EAN e detalhe de histórico agregado por produto. Não foi criado botão de cadastro, pois não existe fluxo de criação nessa tela.
+- Corrigido stockBuildCatalog em index.html: quantidade e preço usam nullish coalescing na montagem dos detalhes, preservando zero. A deduplicação de eventos sem ID passou a considerar quantidade, motivo, lote, validade, tipo, destino, estoque, custo unitário/total, preço e loja; eventos distintos deixam de ser fundidos apenas por compartilharem produto/data.
+- A deduplicação continua reconhecendo a mesma ocorrência de Produtos sem venda e sua conferência, pois ambas mantêm os mesmos dados de origem. Agrupamento por código e separação de nomes iguais com códigos diferentes foram preservados.
+- Criado scripts/test-stock-catalog.mjs com sete cenários: quantidade/preço zero, agrupamento por código entre módulos, nomes iguais com códigos diferentes, zero versus quantidade ausente, preços diferentes, deduplicação importação/conferência e catálogo vazio. check:stock foi integrado ao build:deploy e ao workflow protegido.
+- Versão alinhada em 3.75.70 em package.json, package-lock.json, APP_VERSION/APP_HIST, URLs dos scripts, CACHE_NAME do Service Worker e docs/UI-DESIGN-SYSTEM.md.
+- CI no HEAD de código a517dbed4b0868674f43a3bd1123bb105f11e14a: build protegido, check:stock, check:recipes, check:movement, check:ui, check:version e demais contratos passaram; Node.js 22/24, Windows, login/sessão, auditoria de dependências e teste da árvore corrigida passaram. Deploy de preview e produção foram ignorados.
+- A documentação visual de Estoque foi atualizada em docs/UI-VISUAL-AUDIT-2026-12.md. A inspeção visual manual Android/Chrome continua pendente; não usar a prévia conectada ao Supabase de produção para login ou gravações.
+- PR #383 continua aberta em draft e mergeable=true. O código validado permanece em a517dbed4b0868674f43a3bd1123bb105f11e14a; o commit de documentação posterior não alterou código. Não mesclar nem publicar sem aprovação explícita.
+- Próxima frente: auditar rSemv() (Produtos sem venda), começando pelo fluxo de importação, comparação entre listas, exclusão e conferência. Preservar os históricos de totais e validar deduplicação antes de qualquer alteração.
+- Prevenção de perdas continua adiada.
