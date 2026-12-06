@@ -752,11 +752,21 @@ function scheduleLocalMidnight(){const now=new Date(),next=new Date(now.getFullY
   const yieldText=recipe.rendimento?[recipe.rendimento,recipe.unidadeRendimento].filter(Boolean).join(' '):'—';
   return '<article class="c"><div class="row sp"><div><b>'+e(recipe.nome||'Receita sem nome')+'</b><div class="mu">'+ingredients+' ingrediente(s) · Peso final: '+e(weight)+'</div></div><span class="b">'+e(recipe.dataVersao||'Sem versão')+'</span></div><div class="row sp u-mt8"><span class="mu">Rendimento: '+e(yieldText)+' · Preparo: '+e(recipe.tempoPreparo||'—')+'</span></div><div class="mu u-mt8">Responsável: '+e(recipe.responsavel||'—')+'</div><div class="row u-mt10"><button type="button" class="bt g" onclick="stRecipeEdit(\''+e(recipe.id)+'\')">Editar ficha</button><button type="button" class="bt d" onclick="stRecipeDelete(\''+e(recipe.id)+'\')">Excluir</button></div></article>';
  };
+ const recipeSummaryHTML=rows=>{
+  const ingredientCount=rows.reduce((total,recipe)=>total+(recipe.ingredientes||[]).filter(item=>item?.nome).length,0);
+  const average=rows.length?(ingredientCount/rows.length).toFixed(1).replace('.',','):'0';
+  const latest=rows[0]?.updatedAt?Core.localDate(new Date(rows[0].updatedAt)).split('-').reverse().join('/'):'—';
+  const metric=(value,label)=>'<div class="launch-insight-metric"><b class="launch-insight-value">'+e(String(value))+'</b><span class="launch-insight-label">'+e(label)+'</span></div>';
+  return '<section class="launch-insight" aria-label="Resumo da função"><div class="launch-insight-head"><span class="launch-insight-title">Resumo da função</span><span class="mu">Atualizado com os registros salvos</span></div><div class="launch-insight-grid">'+metric(rows.length,'Receitas cadastradas')+metric(ingredientCount,'Ingredientes cadastrados')+metric(average,'Média por ficha')+'</div><div class="launch-insight-foot">Última atualização: '+e(latest)+'</div></section>';
+ };
  const recipePage=()=>{
   if(V.recipeDraft)return recipeEditor();
   const rows=[...recipeList()].sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  const iconPath=bridge.REG_MENU_ICON_PATHS?.[recipeKey]||'';
+  const icon=iconPath?'<svg class="ic reg-menu-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPath+'</svg>':'';
+  const heading='<h2 class="launch-title">'+icon+'<span>Ficha técnica de receitas</span></h2><p class="mu">Padaria · Controle e padronização da produção</p>';
   const plus='<div class="c launch-card launch-primary"><button type="button" class="launch-plus" aria-label="Cadastrar receita" title="Cadastrar receita" onclick="stRecipeNew()">+</button><div class="launch-primary-copy"><b>Nova ficha técnica</b><p class="launch-info">Cadastre os ingredientes, rendimento e padrão de produção da padaria.</p></div></div>';
-  return '<section><div class="row sp"><div><h2>Ficha técnica de receitas</h2><p class="mu">Padaria · Controle e padronização da produção</p></div><span class="b">'+rows.length+' receita(s)</span></div>'+plus+'<div class="u-mt10"><h3>Receitas cadastradas</h3>'+(rows.length?rows.map(recipeCard).join(''):'<div class="c mu">Nenhuma receita cadastrada. Toque no botão + para criar a primeira ficha técnica.</div>')+'</div></section>';
+  return '<section>'+heading+plus+recipeSummaryHTML(rows)+'<div class="u-mt10"><h3>Receitas cadastradas</h3>'+(rows.length?rows.map(recipeCard).join(''):'<div class="c mu">Nenhuma receita cadastrada. Toque no botão + para criar a primeira ficha técnica.</div>')+'</div></section>';
  };
  bridge.rRegLanc=function(){if(V.reg===recipeKey)return recipePage();return typeof originalLaunchRenderer==='function'?originalLaunchRenderer.apply(this,arguments):'';};
  root.stRecipeField=recipeField;root.stRecipeIngredientField=recipeIngredientField;
