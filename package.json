@@ -15,7 +15,7 @@
     "check:routine": "node scripts/check-routine.mjs && node scripts/check-routine-calendar.mjs",
     "check:service-worker": "node scripts/check-service-worker.mjs",
     "check:pickers": "node scripts/check-pickers.mjs",
-    "check:recipes": "node scripts/check-recipes.mjs",
+    "check:recipes": "node scripts/check-recipes.mjs && node scripts/test-recipe-persistence.mjs",
     "check:notes": "node scripts/check-notes.mjs",
     "check:notification-sounds": "node scripts/check-notification-sounds.mjs",
     "check:notification-reliability": "node scripts/check-notification-reliability.mjs",
