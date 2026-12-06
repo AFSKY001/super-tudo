@@ -1,0 +1,37 @@
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const html=await fs.readFile(new URL('../index.html',import.meta.url),'utf8');
+const start=html.indexOf('function stockNorm(value){');
+const end=html.indexOf('function stockOpen(element){',start);
+assert.notEqual(start,-1,'stockNorm must exist');
+assert.notEqual(end,-1,'stock catalog helpers must end before stockOpen');
+const source=html.slice(start,end)+'\nglobalThis.buildStockCatalog=stockBuildCatalog;';
+const context={S:{log:{},semvB:[],movB:[],conf:[],pdc:[]}};
+vm.createContext(context);
+vm.runInContext(source,context);
+
+{
+ context.S.log.desp=[{id:'zero-1',p:'Produto teste',c:'000123',q:0,preco:0,d:'2026-12-01'}];
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,1);
+ assert.match(catalog[0].history[0].details,/Quantidade: 0/,'zero quantity must remain visible');
+ assert.match(catalog[0].history[0].details,/Preço: 0/,'zero price must remain visible');
+ console.log('PASS - quantidade e preço iguais a zero são preservados no histórico');
+}
+{
+ context.S.log={desp:[{id:'d1',p:'Farinha',c:'000456',q:2,d:'2026-12-01'}],rup:[{id:'r1',p:'Farinha de trigo',c:'000456',q:1,d:'2026-12-02'}]};
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,1,'same normalized product code must produce one catalog item');
+ assert.equal(catalog[0].history.length,2,'history from both modules must be retained');
+ assert.equal(catalog[0].name,'Farinha de trigo','longer descriptive name should remain the display name');
+ console.log('PASS - código igual reúne o produto e preserva histórico de módulos diferentes');
+}
+{
+ context.S.log={desp:[{id:'d1',p:'Arroz',c:'111',d:'2026-12-01'},{id:'d2',p:'Arroz',c:'222',d:'2026-12-01'}]};
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,2,'same name with different product codes must remain separate');
+ console.log('PASS - nomes iguais com códigos diferentes não são mesclados');
+}
+console.log('PASS - catálogo de Estoque: 3 cenários.');
