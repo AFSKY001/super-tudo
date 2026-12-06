@@ -1981,3 +1981,10 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - CI: workflow de compatibilidade Node.js foi enfileirado no HEAD `dea8300642dc597bf2abe8fb55a725f441eb47e3`; aguardar resultado e confirmar que o build protegido executou `check:semv`. Não declarar validação automatizada concluída até o resultado.
 - Não houve merge, deploy, login/gravação na prévia, alteração remota de Supabase, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção. Prevenção de perdas continua adiada.
 - Próximo passo: confirmar CI e corrigir eventuais falhas do harness; depois concluir auditoria de `rSemv()` (identidade de produto/códigos duplicados, assinatura de reimportação, totais e consistência do histórico). Em seguida auditar `rMov()` separadamente, sem misturar fluxos.
+
+
+### Atualização da seção 156 — diagnóstico do primeiro CI e correção do harness
+
+- O primeiro CI do teste novo falhou antes de executar os cenários: o próprio arquivo `scripts/test-semv-persistence.mjs` tinha erro de sintaxe na montagem do código VM (string de origem sem fechamento). Os sete testes de catálogo de Estoque passaram antes dessa etapa; Node 22 e 24 falharam no mesmo ponto.
+- Corrigido o fechamento da string de montagem em commit `dba6e0cf31066d153e78a2b81f82a873591bc708`. A correção é somente no harness; a correção funcional de `index.html` permanece em `ab887641edb25b8a624796c0b0b2400418bb8c82`.
+- Aguardar novo CI no HEAD posterior ao commit `dba6e0c`; ainda não há aprovação confirmada. Não mesclar nem publicar enquanto o teste não passar.
