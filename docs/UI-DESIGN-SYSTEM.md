@@ -2,7 +2,7 @@
 
 **Status:** padrão de referência para todas as telas e atualizações futuras.  
 **Escopo:** aplicação inteira, não apenas Dashboard ou uma área específica.  
-**Base visual observada:** versão 3.75.66 da branch de integração, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
+**Base visual observada:** versão 3.75.67 da branch de integração, incluindo os refinamentos de Avaliações, Bloco de Notas e os indicadores vetoriais de progresso.
 
 Este documento formaliza a direção visual que já existe no aplicativo e estabelece como evoluí-la sem criar padrões paralelos. As regras de contribuição obrigatórias também estão em `/AGENTS.md`.
 
@@ -1343,7 +1343,7 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 
 ## 15. Contrato global de campos e foco
 
-**Baseline consolidada: versão 3.75.66.** Os formulários devem compartilhar o mesmo padrão de campos, estados de foco, validação e espaçamento. O foco precisa permanecer visível por teclado e toque assistivo; rótulos, mensagens e controles devem continuar associados semanticamente. Não criar variações locais quando o componente global já atende ao fluxo.
+**Baseline consolidada: versão 3.75.67.** Os formulários devem compartilhar o mesmo padrão de campos, estados de foco, validação e espaçamento. O foco precisa permanecer visível por teclado e toque assistivo; rótulos, mensagens e controles devem continuar associados semanticamente. Não criar variações locais quando o componente global já atende ao fluxo.
 
 Menus Gestão e Ajustes devem manter hierarquia, ícones SVG lineares e rótulos consistentes. A identidade visual aprovada permanece azul-marinho, azul e violeta, com superfícies discretas, cartões de raio consistente e bordas translúcidas.
 
