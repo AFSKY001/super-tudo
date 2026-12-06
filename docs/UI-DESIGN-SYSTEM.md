@@ -1343,7 +1343,7 @@ Menus Gestão e Ajustes: formulários e filtros devem reutilizar esse contrato, 
 
 ## 15. Contrato global de campos e foco
 
-**Baseline consolidada: versão 3.75.69.** Os formulários devem compartilhar o mesmo padrão de campos, estados de foco, validação e espaçamento. O foco precisa permanecer visível por teclado e toque assistivo; rótulos, mensagens e controles devem continuar associados semanticamente. Não criar variações locais quando o componente global já atende ao fluxo.
+**Baseline consolidada: versão 3.75.70.** Os formulários devem compartilhar o mesmo padrão de campos, estados de foco, validação e espaçamento. O foco precisa permanecer visível por teclado e toque assistivo; rótulos, mensagens e controles devem continuar associados semanticamente. Não criar variações locais quando o componente global já atende ao fluxo.
 
 Menus Gestão e Ajustes devem manter hierarquia, ícones SVG lineares e rótulos consistentes. A identidade visual aprovada permanece azul-marinho, azul e violeta, com superfícies discretas, cartões de raio consistente e bordas translúcidas.
 
