@@ -1904,3 +1904,15 @@ Estas são instruções permanentes de prioridade e processo para o Super Tudo. 
 - PR #383 permanece aberta em draft; o HEAD consultado é `ff1307998b9409b975bf2fe55d95c8e367536b8b`, com seis workflows ainda em andamento no momento da consulta. Não considerar o HEAD validado até todos terminarem. Não mesclar nem publicar produção.
 - Nenhum login ou gravação na prévia, alteração de Supabase remoto, migrations, RLS, autenticação, permissões, dados reais ou Worker de produção foi feito nesta retomada. A prévia continua ligada ao endpoint Supabase de produção; somente inspeção visual é permitida.
 - Prevenção de perdas continua adiada.
+
+
+## 152. Rollback local de cadastro/edição/exclusão da Ficha Técnica — 06/12/2026
+
+- A retomada confirmou a pendência da seção 151: `recipeSave()` limpava o rascunho antes de verificar o retorno de `save()`, e `recipeDelete()` removia a ficha sem rollback em caso de falha local.
+- Corrigido em `routine.js`: salvar e editar agora guardam snapshot de `S.log.receitas`; se `save()` retornar `false`, restauram a lista, preservam o mesmo rascunho com os valores preenchidos, atualizam a tela e informam a falha. Em sucesso, fecham o formulário como antes.
+- Corrigido excluir: a lista é fotografada antes da remoção; se `save()` falhar, a ficha é restaurada e o usuário recebe aviso de que nenhum dado foi removido. Cancelar a confirmação continua sem mutação.
+- Criado `scripts/test-recipe-persistence.mjs` com seis cenários: cadastro falhando, edição falhando, cadastro bem-sucedido, exclusão falhando, exclusão bem-sucedida e cancelamento. `check:recipes` agora executa o checker visual/validação existente e o novo teste de persistência; o build protegido já chama `check:recipes`, portanto não foi necessário duplicar etapas no workflow.
+- Commits: correção `56781ceb05717039adc46d84c091fc6e59aaf86a`; teste `1e8394afd286d42137ba347d1a6b37eb1771f64f`; integração ao script `7d8731be057dc3b7c686b125e837d949b653bc28`.
+- HEAD da PR #383 após integração: `7d8731be057dc3b7c686b125e837d949b653bc28`; PR continua draft e `mergeable=true`. Os seis workflows desse HEAD foram iniciados e ainda estavam pendentes/em andamento no momento do registro. Não declarar aprovação até todos terminarem.
+- Escopo mantido: nenhuma mudança em permissões, validação, modelo de dados, sincronização global, Supabase remoto, migrations, RLS, autenticação, dados reais ou Worker de produção. Nenhum login/gravação na prévia conectada ao Supabase de produção. Sem merge ou publicação.
+- Prevenção de perdas continua adiada.
