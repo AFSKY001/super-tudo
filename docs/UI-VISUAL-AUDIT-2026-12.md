@@ -181,3 +181,12 @@ A conclusão anterior de que quatro telas eram funções de Lançamentos fora do
 - O componente etiqBox agora aceita uma ação secundária opcional; as outras telas que o usam continuam sem essa ação. O salvamento manual segue pelo addL() existente.
 - Foi criado scripts/check-movement-layout.mjs, incluído no build:deploy e no workflow build-protected. O contrato verifica a posição do botão principal, a posição da ação manual, a classificação das linhas, a proteção contra reimportação e o fluxo de salvamento.
 - Versão registrada: 3.75.67. Validação automatizada concluída no HEAD a1221ac30d9a02b7635474c12e9716bf01e87e42: o contrato check:movement passou no workflow de build protegido. Build, distribuição protegida, Node.js 22/24, Windows, login/sessão e auditorias de dependências passaram. Preview isolado e deploy de produção foram ignorados. A inspeção visual manual no Android/Chrome continua pendente. Não alterar dados, conferências já importadas ou permissões.
+
+## Estoque — catálogo e histórico de produtos — 06/12/2026
+
+- A auditoria de rEstoque confirmou que a tela é de consulta: a lista pesquisa nome/código/EAN e abre um histórico agregado por produto. O detalhe não tem fluxo de criação; nenhum botão de cadastro foi acrescentado.
+- Corrigido em stockBuildCatalog: quantidade e preço agora usam nullish coalescing ao montar os detalhes, preservando valores numéricos iguais a zero.
+- A chave de deduplicação para eventos sem ID agora inclui quantidade, motivo, lote, validade, tipo, destino, estoque, custo unitário/total, preço e loja. Assim, dois eventos sem ID com valores diferentes não são indevidamente fundidos; o mesmo item da importação de Produtos sem venda e sua conferência continua aparecendo uma única vez.
+- Criado scripts/test-stock-catalog.mjs com sete cenários: zero em quantidade/preço, agrupamento por código entre módulos, nomes iguais com códigos distintos, zero versus quantidade ausente, preços diferentes, deduplicação entre importação/conferência e catálogo vazio.
+- O check:stock foi integrado ao build:deploy. A versão 3.75.70 foi alinhada em package.json, package-lock.json, index.html, sw.js e docs/UI-DESIGN-SYSTEM.md.
+- CI no HEAD a517dbed4b0868674f43a3bd1123bb105f11e14a: build protegido e check-stock passaram; Node.js 22/24, Windows, login/sessão, auditoria de dependências e teste da árvore corrigida passaram. Deploy de preview e produção foram ignorados. A inspeção visual manual no Android/Chrome continua pendente.
