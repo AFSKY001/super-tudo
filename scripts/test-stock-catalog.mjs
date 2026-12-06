@@ -61,4 +61,20 @@ vm.runInContext(source,context);
  assert.equal(context.buildStockCatalog().length,0);
  console.log('PASS - catálogo sem fontes retorna lista vazia');
 }
-console.log('PASS - catálogo de Estoque: 7 cenários.');
+{
+ context.S={log:{desp:[
+  {id:'a1',p:'Arroz tipo A',c:'111',bar:'333',d:'2026-12-01'},
+  {id:'b1',p:'Arroz tipo B',c:'222',bar:'444',d:'2026-12-01'},
+  {id:'a2',p:'Arroz tipo A',c:'111',bar:'444',d:'2026-12-02'},
+  {id:'b2',p:'Arroz tipo B',bar:'444',d:'2026-12-03'}
+ ]},semvB:[],movB:[],conf:[],pdc:[]};
+ const catalog=context.buildStockCatalog();
+ assert.equal(catalog.length,2,'a conflicting barcode must not merge two products already identified by distinct codes');
+ const productA=catalog.find(item=>item.code==='111');
+ const productB=catalog.find(item=>item.code==='222');
+ assert.ok(productA&&productB,'both independently identified products must remain in the catalog');
+ assert.equal(productA.history.length,2,'the record with a known code must follow code identity');
+ assert.equal(productB.history.length,2,'the conflicting barcode mapping must remain attached to its original product');
+ console.log('PASS - conflito entre código e barras preserva as duas identidades e seus históricos');
+}
+console.log('PASS - catálogo de Estoque: 8 cenários.');
