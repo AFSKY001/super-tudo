@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const html=await fs.readFile(path.join(root,'index.html'),'utf8');
 assert.doesNotMatch(html,/async\s+async\s+function\s+semvDelLista/,'List deletion must have exactly one async modifier.');
-assert.match(html,/function semvStateSnapshot\(\)\s*\{/,'Snapshot must be synchronous because callers restore it immediately.');\nassert.match(html,/function stableImportSignature\(rows,fields\)/);\nassert.match(html,/stableImportSignature\(_0x191f95,\['c','p','te'\]\)/);\nassert.match(html,/normalizeImportSignature\(/);
+assert.match(html,/function semvStateSnapshot\(\)\s*\{/,'Snapshot must be synchronous because callers restore it immediately.');
+assert.match(html,/function stableImportSignature\(rows,fields\)/);
+assert.match(html,/stableImportSignature\(_0x191f95,\['c','p','te'\]\)/);
+assert.match(html,/normalizeImportSignature\(/);
 
 function extractFunction(name){
  const asyncStart=html.indexOf('async function '+name+'(');
